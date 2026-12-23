@@ -47,7 +47,7 @@ const Stat = {
 };
 
 /* ---------- 圖表共用 ---------- */
-const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp" width="128" height="128"/></pattern><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M1 0v4" stroke="#33406b" stroke-width=".8" opacity=".55"/></pattern></defs></svg>';
+const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp?v=39baed" width="128" height="128"/></pattern><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M1 0v4" stroke="#33406b" stroke-width=".8" opacity=".55"/></pattern></defs></svg>';
 document.body.insertAdjacentHTML?.('afterbegin', DEFS);
 const IN = '#1f9e8f', OUT = '#f0653f', REST = '#9a96aa';
 // 色塊撒一層細顆粒
