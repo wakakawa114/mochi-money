@@ -280,7 +280,6 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "選單":"Menú",
 "回首頁":"Ir al inicio",
 "晚餐 1200 四個人分":"Cena 80 entre 4 personas",
-"午餐 120":"Almuerzo 12",
 "100 美金是多少？":"¿Cuánto son 100 dólares?",
 "檢查訂閱":"Revisar suscripciones",
 "今天還能花 <b>{0}</b>":"Hoy <b>{0}</b>",
@@ -878,7 +877,9 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "這次要買":"Esta compra",
 "買完還剩":"Quedaría",
 "最近 12 個月":"Últimos 12 meses",
-"這個我還不會。你可以這樣跟我說：\n・午餐 120、昨天計程車 250\n・剛剛那筆改成 150\n・上個月咖啡花了多少？\n・這個月為什麼花這麼多？\n・上次剪髮是什麼時候？\n・可以買 3000 的鞋嗎？\n・存到 50000 要多久？\n・晚餐 1200 四個人分\n・拉麵 1200 日圓\n・每月預算 20000":"Eso aún no lo sé hacer. Prueba así:\n• Almuerzo 12, taxi ayer 15\n• Cambia el último a 15\n• ¿Cuánto en café el mes pasado?\n• ¿Por qué gasté tanto este mes?\n• ¿Cuándo fue mi última peluquería?\n• ¿Puedo comprar unos zapatos de 60?\n• ¿Cuánto tardo en ahorrar 5000?\n• Cena 80 entre 4 personas\n• Ramen 1200 yenes\n• Presupuesto mensual 1500"};
+"這個我還不會。你可以這樣跟我說：\n・午餐 120、昨天計程車 250\n・剛剛那筆改成 150\n・上個月咖啡花了多少？\n・這個月為什麼花這麼多？\n・上次剪髮是什麼時候？\n・可以買 3000 的鞋嗎？\n・存到 50000 要多久？\n・晚餐 1200 四個人分\n・拉麵 1200 日圓\n・每月預算 20000":"Eso aún no lo sé hacer. Prueba así:\n• Almuerzo 12, taxi ayer 15\n• Cambia el último a 15\n• ¿Cuánto en café el mes pasado?\n• ¿Por qué gasté tanto este mes?\n• ¿Cuándo fue mi última peluquería?\n• ¿Puedo comprar unos zapatos de 60?\n• ¿Cuánto tardo en ahorrar 5000?\n• Cena 80 entre 4 personas\n• Ramen 1200 yenes\n• Presupuesto mensual 1500",
+"這個月為什麼花這麼多？":"¿Por qué gasté tanto este mes?",
+"午餐 120、咖啡 60":"Almuerzo 12, café 2"};
 LEX = { // 認字前先去掉重音並轉小寫
   norm: s => s.toLowerCase().normalize('NFC').replace(/[\u00c0-\u017f]/g, c => c.normalize('NFD')[0]), tidy: s => s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'),
   trim: s => { let p; do { p = s; s = s.replace(/^(?:en|de|del|por|para|el|la|los|las|un|una|unos|unas|con|mi|y|al|a)\s+|\s+(?:en|de|del|por|para|el|la|los|las|un|una|con|y|a|al)$|^[\s,.!?¡¿:;-]+|[\s,.!?¡¿:;-]+$/gi, ''); } while (s !== p); return cap1(s); },

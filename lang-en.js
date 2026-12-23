@@ -280,7 +280,6 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "選單":"Menu",
 "回首頁":"Home",
 "晚餐 1200 四個人分":"Dinner 120 split 4 ways",
-"午餐 120":"Lunch 12",
 "100 美金是多少？":"How much is 100 euros?",
 "檢查訂閱":"Check subscriptions",
 "今天還能花 <b>{0}</b>":"Today <b>{0}</b>",
@@ -878,7 +877,9 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "這次要買":"This purchase",
 "買完還剩":"Left after",
 "最近 12 個月":"Last 12 months",
-"這個我還不會。你可以這樣跟我說：\n・午餐 120、昨天計程車 250\n・剛剛那筆改成 150\n・上個月咖啡花了多少？\n・這個月為什麼花這麼多？\n・上次剪髮是什麼時候？\n・可以買 3000 的鞋嗎？\n・存到 50000 要多久？\n・晚餐 1200 四個人分\n・拉麵 1200 日圓\n・每月預算 20000":"I can't do that yet. Try something like:\n• Lunch 12, taxi yesterday 25\n• Change the last one to 15\n• How much on coffee last month?\n• Why did I spend so much this month?\n• When was my last haircut?\n• Can I buy shoes for 90?\n• How long to save 5000?\n• Dinner 120 split 4 ways\n• Ramen 1200 yen\n• Monthly budget 2000"};
+"這個我還不會。你可以這樣跟我說：\n・午餐 120、昨天計程車 250\n・剛剛那筆改成 150\n・上個月咖啡花了多少？\n・這個月為什麼花這麼多？\n・上次剪髮是什麼時候？\n・可以買 3000 的鞋嗎？\n・存到 50000 要多久？\n・晚餐 1200 四個人分\n・拉麵 1200 日圓\n・每月預算 20000":"I can't do that yet. Try something like:\n• Lunch 12, taxi yesterday 25\n• Change the last one to 15\n• How much on coffee last month?\n• Why did I spend so much this month?\n• When was my last haircut?\n• Can I buy shoes for 90?\n• How long to save 5000?\n• Dinner 120 split 4 ways\n• Ramen 1200 yen\n• Monthly budget 2000",
+"這個月為什麼花這麼多？":"Why did I spend so much this month?",
+"午餐 120、咖啡 60":"Lunch 12, coffee 5"};
 LEX = {
   norm: s => s.toLowerCase(), trim: s => { let p; do { p = s; s = s.replace(/^(?:for|on|at|the|a|an|my|some|of|in|and|from|with|to)\s+|\s+(?:for|on|at|the|a|of|in|was|is|and|from|to)$|^[\s,.!?:;-]+|[\s,.!?:;-]+$/gi, ''); } while (s !== p); return cap1(s); },
   words: { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },

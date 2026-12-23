@@ -79,7 +79,7 @@ function go(v) {
   document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   stage = null; reposition(); if (was === 'home' || v === 'home') Mascot.place(...(({ x, y, s }) => [x, y, s])(target()), v === 'home' ? -1 : 1);
   Mascot.setFace('normal');
-  if (v === 'chat') { stamp(); if (!$('#log').classList.contains('go')) chips([$t`晚餐 1200 四個人分`, $t`午餐 120`, $t`100 美金是多少？`, $t`檢查訂閱`]); }
+  if (v === 'chat') { stamp(); if (!$('#log').classList.contains('go')) chips([$t`這個月為什麼花這麼多？`, $t`午餐 120、咖啡 60`, $t`晚餐 1200 四個人分`, $t`100 美金是多少？`]); }
   if (v === 'stats') renderStats(true);
   if (v === 'home') { $('#msg').blur(); $('#bal').dataset.v = ''; setTimeout(refresh, 260); setTimeout(() => view === 'home' && mood(), 900); }
 }
