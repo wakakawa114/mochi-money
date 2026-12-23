@@ -14,6 +14,14 @@ iPhone：用 Safari 打開 → 分享 → 加入主畫面。
 
 統計與財務分析在 `stats.js`，上半是純計算（包含某個月的訂閱扣款 `Stat.charges`，訂閱月曆用；今天能花多少 `Stat.plan`、未來 30 天 `Stat.coming`、跟平常比 `Stat.diff`、省錢試算 `Stat.cuts`、單項上限 `Stat.caps`）。分析頁分「重點」和「收支圖表」（`statView`），圖表是 `monthCharts` 和 `yearCharts`。想存的錢和上限存在 `goal`、`caps`。
 
+## 聊天怎麼聽懂
+
+`brain.js` 用規則拆句子（期間 + 項目 + 想知道什麼），直接拿手機裡的紀錄算答案，不連網、不是 AI 模型。
+- 查帳：`Brain.look()` 拆句 → `solve()` 算答案和小圖。沒講的部分從上一句補（10 分鐘內）。
+- 決定順序在 `think()`：算式 → 一次記多筆 → 改／刪一筆 → 存錢目標 → 查帳 → 原本的 `parse()`。`think()` 只看不改，可以單獨測。
+- 每種語言的規則：中文是 `ZH_ASK`，其他在 `tools/i18n/lex-*.js` 的 `ask`。
+- 測試：`node tools/i18n/ask.js [語言] [-v]`，句子和正確答案在 `ask-cases.js`。聽不懂某句話時，先把它加進去再改規則。
+
 ## 語言
 
 支援繁體中文（原文）、简体中文、English、日本語、한국어、Español。在「設定 → 語言」切換，選擇存在 `localStorage` 的 `mochi-lang`。

@@ -488,12 +488,8 @@
 現在買會超出 {0}，建議再等等。¦Buying it now would put you {0} over. Better to wait.¦今買うと{0}オーバーします。もう少し待ちましょう。¦지금 사면 {0} 초과해요. 조금 기다리는 게 좋아요.¦Si lo compras ahora, te pasas {0}. Mejor espera.
 付得起。買完可花用剩 {0}，用掉現在的 {1}%。¦You can afford it. That leaves {0} and uses {1}% of what you have now.¦買えます。残りは{0}で、今使えるお金の{1}%を使います。¦살 수 있어요. 사고 나면 {0} 남고, 지금 쓸 수 있는 돈의 {1}%를 써요.¦Puedes. Te quedarían {0} y usas el {1}% de lo que tienes ahora.
 最近 7 天¦Last 7 days¦この7日間¦최근 7일¦Últimos 7 días
-{0}收入 {1}。¦{0}: {1} income.¦{0}の収入は{1}です。¦{0} 수입은 {1}이에요.¦{0}: {1} de ingresos.
-{0}在{1}上花了 {2}。¦{0}: {2} on {1:l}.¦{0}は{1}に{2}使いました。¦{0} {1}에 {2} 썼어요.¦{0}: {2} en {1:l}.
-{0}一共花了 {1}。¦{0}: {1} spent.¦{0}は合計{1}使いました。¦{0} 모두 {1} 썼어요.¦{0}: {1} gastados.
 今天想看什麼？¦What would you like to see today?¦今日は何を見ますか？¦오늘은 뭘 볼까요?¦¿Qué quieres ver hoy?
 不客氣，這是我的工作。¦You're welcome, that's my job.¦どういたしまして。これがお仕事です。¦천만에요, 제 일인걸요.¦De nada, es mi trabajo.
-這個我還不會。你可以這樣跟我說：⏎・午餐 120、昨天計程車 250⏎・晚餐 1200 四個人分⏎・可以買 3000 的鞋嗎？⏎・每個月存 3000⏎・拉麵 1200 日圓⏎・100 美金是多少？⏎・新增訂閱 Netflix⏎・每月預算 20000¦I can't do that yet. Try something like:⏎• Lunch 12, taxi yesterday 25⏎• Dinner 120 split 4 ways⏎• Can I buy shoes for 90?⏎• Save 100 every month⏎• Ramen 1200 yen⏎• How much is 100 euros?⏎• Add Netflix subscription⏎• Monthly budget 2000¦それはまだできません。こんなふうに話しかけてください：⏎・ランチ 900円、昨日のタクシー 2500円⏎・夕食4800円を4人で割り勘⏎・8000円の靴、買える？⏎・毎月10000円貯金する⏎・ラーメン 12ドル⏎・100ドルはいくら？⏎・Netflixのサブスクを追加⏎・毎月の予算 200000¦그건 아직 못 해요. 이렇게 말해 보세요:⏎• 점심 9000원, 어제 택시 12000원⏎• 저녁 48000원 4명이 나누기⏎• 80000원 신발 사도 돼?⏎• 매달 100000원 저축⏎• 라멘 1200엔⏎• 100달러는 얼마야?⏎• 넷플릭스 구독 추가⏎• 월 예산 2000000¦Eso aún no lo sé hacer. Prueba así:⏎• Almuerzo 12, taxi ayer 15⏎• Cena 80 entre 4 personas⏎• ¿Puedo comprar unos zapatos de 60?⏎• Ahorrar 100 cada mes⏎• Ramen 1200 yenes⏎• ¿Cuánto son 100 dólares?⏎• Añadir suscripción a Netflix⏎• Presupuesto mensual 1500
 其他花費呢，哪類最多？¦Which other category is biggest?¦ほかでいちばん多いのは？¦다른 지출은 뭐가 가장 많아?¦¿Y qué otra categoría es la mayor?
 看其他花費¦Other spending¦ほかの支出を見る¦다른 지출 보기¦Ver otros gastos
 這個月的錢，花在這些地方。¦Here's where this month's money went.¦今月のお金はここに使いました。¦이번 달 돈은 여기에 썼어요.¦En esto se fue el dinero de este mes.
@@ -784,3 +780,102 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 到官網管理訂閱¦Manage on the website¦公式サイトで管理¦공식 사이트에서 관리¦Gestionar en la web oficial
 到官網退訂¦Cancel on the website¦公式サイトで解約¦공식 사이트에서 해지¦Darse de baja en la web
 3C¦Gadgets¦ガジェット¦전자기기¦Tecno
+這週¦This week¦今週¦이번 주¦Esta semana
+上週¦Last week¦先週¦지난주¦La semana pasada
+上上週¦The week before last¦先々週¦지지난주¦Hace dos semanas
+去年¦Last year¦去年¦작년¦El año pasado
+開始記帳以來¦Since you started¦記録を始めてから¦기록 시작 이후¦Desde que empezaste
+最近 {0} 天¦Last {0} days¦直近{0}日間¦최근 {0}일¦Últimos {0} días
+最近 {0} 週¦Last {0} {0#week|weeks}¦直近{0}週間¦최근 {0}주¦Últimas {0} semanas
+最近 {0} 個月¦Last {0} {0#month|months}¦直近{0}か月¦최근 {0}개월¦Últimos {0} meses
+前一週¦The week before¦その前の週¦그 전 주¦La semana anterior
+再往前 {0} 天¦The {0} days before¦その前の{0}日間¦그 전 {0}일¦Los {0} días anteriores
+「{0}」¦“{0}”¦「{0}」¦‘{0}’¦«{0}»
+{0}同期¦{0} to date¦{0}の同時期¦{0} 같은 기간¦{0} a estas alturas
+跟{0}差不多¦About the same as {0:l}¦{0}とほぼ同じ¦{0}과 비슷해요¦Parecido a {0:l}
+比{0}多 {1}¦{1} more than {0:l}¦{0}より{1}多い¦{0}보다 {1} 많음¦{1} más que {0:l}
+比{0}少 {1}¦{1} less than {0:l}¦{0}より{1}少ない¦{0}보다 {1} 적음¦{1} menos que {0:l}
+沒找到「{0}」的紀錄，先給你看全部的。¦I found nothing for “{0}”, so here is everything.¦「{0}」の記録が見つからないので、全体をお見せします。¦‘{0}’ 기록이 없어서 전체를 보여 드릴게요.¦No encontré nada de «{0}», así que te muestro todo.
+已經花的¦Spent so far¦使った分¦지금까지¦Gastado ya
+照這樣到月底¦By month end¦月末の見込み¦월말 예상¦A fin de mes
+照目前的速度，這個月大約會花 {0}，月底帳戶大約剩 {1}。¦At this pace you will spend about {0} this month and end it with about {1} in your account.¦このペースだと今月の支出は約{0}、月末の残高は約{1}です。¦이대로면 이번 달 약 {0} 쓰고, 월말 잔액은 약 {1}이에요.¦A este ritmo gastarás unos {0} este mes y te quedarán unos {1} en la cuenta.
+{0}收入 {1}，支出 {2}，留下 {3}。¦{0}: income {1}, spending {2}, {3} kept.¦{0}は収入{1}、支出{2}で、{3}残りました。¦{0} 수입 {1}, 지출 {2}, {3} 남았어요.¦{0}: ingresos {1}, gastos {2}, quedan {3}.
+{0}收入 {1}，支出 {2}，超出 {3}。¦{0}: income {1}, spending {2}, {3} over.¦{0}は収入{1}、支出{2}で、{3}の赤字です。¦{0} 수입 {1}, 지출 {2}, {3} 초과했어요.¦{0}: ingresos {1}, gastos {2}, {3} de más.
+{0}{1}和{2}花得一樣多。¦{0}: {1:l} and {2:l} cost the same.¦{0}の{1}と{2}は同じ金額です。¦{0} {1}, {2} 지출이 같아요.¦{0}: lo mismo en {1:l} que en {2:l}.
+{0}{1}花得比較多，多了 {2}。¦{0}: {1:l} cost more, by {2}.¦{0}は{1}のほうが{2}多いです。¦{0} {1} 쪽에 {2} 더 썼어요.¦{0}: gastaste más en {1:l}, {2} más.
+還沒有{0}的紀錄。¦Nothing recorded for {0:l} yet.¦{0}の記録はまだありません。¦{0} 기록이 아직 없어요.¦Aún no hay registros de {0:l}.
+上次{0}是 {1}{2}，{3}。{4}¦Last {0:l}: {1:l}{2}, {3}.{4}¦前回の{0}は{1}{2}、{3}です。{4}¦마지막 {0}: {1}{2}, {3}.{4}¦Último registro de {0:l}: {1:l}{2}, {3}.{4}
+（{0} 天前）¦␣({0} {0#day|days} ago)¦（{0}日前）¦␣({0}일 전)¦␣(hace {0} {0#día|días})
+平常大約 {0} 天一次。¦Usually about every {0} days.¦ふだんは約{0}日に1回です。¦보통 {0}일에 한 번쯤이에요.¦Suele ser cada {0} días.
+上次¦last time¦前回¦마지막¦última vez
+{0} 天前¦{0} {0#day|days} ago¦{0}日前¦{0}일 전¦Hace {0} {0#día|días}
+{0}沒有{1}的紀錄。¦{0}: nothing recorded for {1:l}.¦{0}は{1}の記録がありません。¦{0} {1} 기록이 없어요.¦{0}: sin registros de {1:l}.
+{0}沒有收入。¦{0}: no income.¦{0}は収入がありません。¦{0} 수입이 없어요.¦{0}: sin ingresos.
+{0}沒有支出。¦{0}: no spending.¦{0}は支出がありません。¦{0} 지출이 없어요.¦{0}: sin gastos.
+上次是 {0}，{1}。¦The last one was {0:l}, {1}.¦前回は{0}、{1}です。¦마지막은 {0}, {1}이에요.¦La última vez: {0:l}, {1}.
+最大的幾筆在這裡。¦Here are the biggest ones.¦金額が大きいのはこちらです。¦큰 지출은 이거예요.¦Aquí están los mayores.
+{0}花了 {1}，跟平常差不多。¦{0}: {1} spent, about the same as usual.¦{0}の支出は{1}で、ふだんとほぼ同じです。¦{0} {1} 썼고, 평소와 비슷해요.¦{0}: {1} gastados, más o menos lo de siempre.
+{0}比平常多花 {1}，主要是{2}多了 {3}。¦{0}: {1} more than usual, mostly {2:l} (+{3}).¦{0}はふだんより{1}多く、おもに{2}が{3}増えました。¦{0} 평소보다 {1} 더 썼어요. 주로 {2} (+{3}) 때문이에요.¦{0}: {1} más de lo normal, sobre todo en {2:l} (+{3}).
+{0}比平常少花 {1}，主要是{2}少了 {3}。¦{0}: {1} less than usual, mostly {2:l} (−{3}).¦{0}はふだんより{1}少なく、おもに{2}が{3}減りました。¦{0} 평소보다 {1} 덜 썼어요. 주로 {2} (−{3}) 덕분이에요.¦{0}: {1} menos de lo normal, sobre todo en {2:l} (−{3}).
+裡面最大的一筆是「{0}」{1}。¦The biggest one there is “{0}” at {1}.¦その中でいちばん大きいのは「{0}」の{1}です。¦그중 가장 큰 건 ‘{0}’ {1}이에요.¦El mayor de ellos es «{0}», {1}.
+{0}花了 {1}，前面沒有紀錄可以比。¦{0}: {1} spent. There is nothing earlier to compare with.¦{0}の支出は{1}です。比べられる前の記録がありません。¦{0} {1} 썼어요. 비교할 이전 기록이 없어요.¦{0}: {1} gastados. No hay nada anterior para comparar.
+{0}和{1}一樣，都是 {2}。¦{0}: the same as {1:l}, {2}.¦{0}は{1}と同じ{2}です。¦{0}, {1} 모두 {2}이에요.¦{0}: igual que {1:l}, {2}.
+{0}{1} {2}，比{3}多 {4}（{5}%）。¦{0}: {1:l} {2}, up {4} ({5}%) from {3:l}.¦{0}の{1}は{2}で、{3}より{4}（{5}%）多いです。¦{0} {1} {2}, {3}보다 {4} ({5}%) 많아요.¦{0}: {1:l} {2}, {4} ({5}%) más que {3:l}.
+{0}{1} {2}，比{3}少 {4}（{5}%）。¦{0}: {1:l} {2}, down {4} ({5}%) from {3:l}.¦{0}の{1}は{2}で、{3}より{4}（{5}%）少ないです。¦{0} {1} {2}, {3}보다 {4} ({5}%) 적어요.¦{0}: {1:l} {2}, {4} ({5}%) menos que {3:l}.
+{0}{1}最大一筆是「{2}」{3}，{4}。¦{0}, the biggest {1:l} entry: “{2}” at {3} ({4:l}).¦{0}の{1}でいちばん大きいのは「{2}」の{3}（{4}）です。¦{0} {1} 중 가장 큰 건 ‘{2}’ {3} ({4})이에요.¦{0}, lo mayor en {1:l}: «{2}», {3} ({4:l}).
+{0}{1}一共 {2} 次，{3}。{4}¦{0}: {1:l} {2} {2#time|times}, {3} in total.{4}¦{0}の{1}は{2}回、合計{3}です。{4}¦{0} {1} {2}번, 모두 {3}이에요.{4}¦{0}: {1:l} {2} {2#vez|veces}, {3} en total.{4}
+平均 {0} 天一次。¦That is once every {0} days.¦平均で{0}日に1回です。¦평균 {0}일에 한 번이에요.¦Una vez cada {0} días de media.
+{0}{1}平均一個月 {2}。¦{0}: {1:l} averages {2} a month.¦{0}の{1}は1か月平均{2}です。¦{0} {1} 한 달 평균 {2}이에요.¦{0}: {1:l}, {2} al mes de media.
+{0}{1}平均一天 {2}。¦{0}: {1:l} averages {2} a day.¦{0}の{1}は1日平均{2}です。¦{0} {1} 하루 평균 {2}이에요.¦{0}: {1:l}, {2} al día de media.
+{0}{1}平均一次 {2}，共 {3} 次。¦{0}: {1:l} averages {2} each, {3} {3#time|times}.¦{0}の{1}は1回平均{2}、全部で{3}回です。¦{0} {1} 한 번 평균 {2}, 모두 {3}번이에요.¦{0}: {1:l}, {2} por vez de media, {3} {3#vez|veces}.
+{0}花最多的是 {1}（{2}），一共 {3}。{4}¦{0}: the biggest day was {1} ({2}), {3} in total.{4}¦{0}でいちばん使ったのは{1}（{2}）、合計{3}です。{4}¦{0} 가장 많이 쓴 날은 {1} ({2}), 모두 {3}이에요.{4}¦{0}: el día de más gasto fue el {1} ({2}), {3} en total.{4}
+不含房租這類固定支出。¦Fixed costs like rent are left out.¦家賃などの固定費は除いています。¦월세 같은 고정 지출은 뺐어요.¦Sin contar gastos fijos como el alquiler.
+{0}{1}有 {2} 筆，一共 {3}。¦{0}: {2} {1:l} {2#entry|entries}, {3} in total.¦{0}の{1}は{2}件、合計{3}です。¦{0} {1} {2}건, 모두 {3}이에요.¦{0}: {2} {2#registro|registros} de {1:l}, {3} en total.
+{0}收入最多的是{1}，{2}，占 {3}%。¦{0}: most income came from {1:l}, {2} ({3}%).¦{0}の収入でいちばん多いのは{1}、{2}（{3}%）です。¦{0} 수입은 {1} 비중이 가장 커요. {2} ({3}%).¦{0}: la mayor fuente de ingresos es {1:l}, {2} ({3}%).
+{0}花最多的是{1}，{2}，占 {3}%。¦{0}: most went to {1:l}, {2} ({3}%).¦{0}いちばん使ったのは{1}、{2}（{3}%）です。¦{0} 지출은 {1} 비중이 가장 커요. {2} ({3}%).¦{0}: lo que más se llevó es {1:l}, {2} ({3}%).
+{0}{1}一共 {2}，最高的是 {3}，{4}。¦{0}: {1:l} {2} in total. The peak was {3:l}, {4}.¦{0}の{1}は合計{2}です。いちばん多いのは{3}の{4}です。¦{0} {1} 모두 {2}. 가장 많은 때는 {3}, {4}이에요.¦{0}: {1:l}, {2} en total. El pico fue {3:l}, {4}.
+{0}{1}收入 {2}。¦{0}: {2} from {1:l}.¦{0}の{1}の収入は{2}です。¦{0} {1} 수입 {2}이에요.¦{0}: {2} de {1:l}.
+{0}收入 {1}。¦{0}: income {1}.¦{0}の収入は{1}です。¦{0} 수입 {1}이에요.¦{0}: ingresos {1}.
+{0}在{1}上花了 {2}。¦{0}: {2} spent on {1:l}.¦{0}の{1}は{2}です。¦{0} {1}에 {2} 썼어요.¦{0}: {2} gastados en {1:l}.
+{0}一共花了 {1}。¦{0}: {1} spent in total.¦{0}の支出は合計{1}です。¦{0} 모두 {1} 썼어요.¦{0}: {1} gastados en total.
+看全部 {0} 筆¦See all {0}¦{0}件すべて見る¦{0}건 모두 보기¦Ver los {0}
+{0}花了多少？¦How much on {0:l}?¦{0}はいくら使った？¦{0} 얼마 썼어?¦¿Cuánto en {0:l}?
+那上個月呢？¦And last month?¦じゃあ先月は？¦그럼 지난달은?¦¿Y el mes pasado?
+平均一次多少？¦Average each time?¦平均でいくら？¦평균 얼마야?¦¿Media por vez?
+幾次？¦How many times?¦何回？¦몇 번이야?¦¿Cuántas veces?
+最貴的是哪一筆？¦Which was the biggest?¦いちばん高いのは？¦가장 비싼 건 뭐야?¦¿Cuál fue el más caro?
+上次是什麼時候？¦When was the last time?¦前回はいつ？¦마지막은 언제야?¦¿Cuándo fue la última vez?
+列出明細¦List them¦明細を見せて¦내역 보여 줘¦Ver el detalle
+為什麼？¦Why?¦なぜ？¦왜 그래?¦¿Por qué?
+跟上個月比呢？¦Compared with last month?¦先月と比べると？¦지난달과 비교하면?¦¿Comparado con el mes pasado?
+哪類花最多？¦Which category costs most?¦どのカテゴリが多い？¦어떤 분류가 가장 많아?¦¿Qué categoría pesa más?
+哪天花最多？¦Which day was biggest?¦いちばん使った日は？¦가장 많이 쓴 날은?¦¿Qué día gasté más?
+照這樣月底會剩多少？¦At this pace, what's left at month end?¦このペースだと月末は？¦이대로면 월말에 얼마 남아?¦A este ritmo, ¿cómo acabo el mes?
+記好 {0} 筆，支出一共 {1}。¦Saved {0} entries, {1} in spending.¦{0}件記録しました。支出は合計{1}です。¦{0}건 적었어요. 지출은 모두 {1}이에요.¦{0} registros guardados, {1} en gastos.
+記好 {0} 筆了。¦Saved {0} entries.¦{0}件記録しました。¦{0}건 적었어요.¦{0} registros guardados.
+全部復原¦Undo all¦すべて元に戻す¦모두 되돌리기¦Deshacer todo
+好，都拿掉了。¦OK, all removed.¦はい、すべて取り消しました。¦네, 모두 지웠어요.¦Listo, todos quitados.
+找不到這筆紀錄。¦I couldn't find that entry.¦その記録は見つかりません。¦그 기록을 못 찾았어요.¦No encuentro ese registro.
+找到 {0} 筆，點一下要改的那筆。¦Found {0}. Tap the one you mean.¦{0}件見つかりました。変えたいものをタップしてください。¦{0}건 찾았어요. 바꿀 것을 눌러 주세요.¦Hay {0}. Toca el que quieras cambiar.
+刪掉了。¦Deleted.¦削除しました。¦지웠어요.¦Eliminado.
+改好了。¦Changed.¦変更しました。¦바꿨어요.¦Cambiado.
+好，改回來了。¦OK, changed back.¦はい、元に戻しました。¦네, 되돌렸어요.¦Listo, como estaba.
+最近幾個月沒有存下錢，先看看哪裡可以少花。¦You haven't saved anything in recent months. Let's see where you can cut back.¦ここ数か月は貯金できていません。まず減らせるところを見てみましょう。¦최근 몇 달은 모은 돈이 없어요. 먼저 줄일 곳을 볼까요?¦En los últimos meses no has ahorrado. Veamos primero dónde recortar.
+{0} 個月後¦In {0} {0#month|months}¦{0}か月後¦{0}개월 뒤¦En {0} {0#mes|meses}
+你最近平均一個月存 {0}，存到 {1} 大約要 {2} 個月。¦You've been saving about {0} a month. Reaching {1} takes about {2} {2#month|months}.¦最近は月平均{0}貯まっています。{1}までは約{2}か月です。¦최근 한 달 평균 {0} 모으고 있어요. {1}까지는 약 {2}개월이에요.¦Últimamente ahorras unos {0} al mes. Llegar a {1} llevaría unos {2} {2#mes|meses}.
+存到 {0}¦Save {0}¦{0}まで貯める¦{0} 모으기¦Ahorrar {0}
+約 {0} 個月¦About {0} {0#month|months}¦約{0}か月¦약 {0}개월¦Unos {0} {0#mes|meses}
+記成支出¦Save as spending¦支出として記録¦지출로 적기¦Guardar como gasto
+沒用之後又扣了 {0} 個月¦Charged for {0} {0#month|months} since last use¦使わなくなってから{0}か月分の支払い¦안 쓴 뒤로 {0}개월 결제¦{0} {0#mes cobrado|meses cobrados} sin usar
+有在用的月份¦Months in use¦使っていた月¦쓴 달¦Meses en uso
+餘額最低會剩 {0}¦Lowest balance {0}¦残高の最低は{0}¦최저 잔액 {0}¦Saldo mínimo {0}
+沒用還在扣¦Charged, not used¦使わず支払い中¦안 쓰는데 결제¦Cobrados sin usar
+用了 {0}%¦{0}% used¦{0}%使用¦{0}% 사용¦{0}% usado
+用了 {0}¦{0} used¦{0}使用¦{0} 사용¦{0} usados
+這個月第 {0} 次{1}，一共 {2}¦{1}: {0} times this month, {2} in total¦今月{0}回目の{1}、合計{2}¦이번 달 {1} {0}번째, 모두 {2}¦{1}: {0} veces este mes, {2} en total
+這個月能花的¦To spend this month¦今月使えるお金¦이번 달 쓸 수 있는 돈¦Para gastar este mes
+這個月過了 {0}%¦{0}% of the month gone¦今月は{0}%経過¦이번 달 {0}% 지남¦{0}% del mes
+這次要買¦This purchase¦今回の買い物¦이번 구매¦Esta compra
+買完還剩¦Left after¦買ったあと¦사고 남는 돈¦Quedaría
+最近 12 個月¦Last 12 months¦直近12か月¦최근 12개월¦Últimos 12 meses
+這個我還不會。你可以這樣跟我說：⏎・午餐 120、昨天計程車 250⏎・剛剛那筆改成 150⏎・上個月咖啡花了多少？⏎・這個月為什麼花這麼多？⏎・上次剪髮是什麼時候？⏎・可以買 3000 的鞋嗎？⏎・存到 50000 要多久？⏎・晚餐 1200 四個人分⏎・拉麵 1200 日圓⏎・每月預算 20000¦I can't do that yet. Try something like:⏎• Lunch 12, taxi yesterday 25⏎• Change the last one to 15⏎• How much on coffee last month?⏎• Why did I spend so much this month?⏎• When was my last haircut?⏎• Can I buy shoes for 90?⏎• How long to save 5000?⏎• Dinner 120 split 4 ways⏎• Ramen 1200 yen⏎• Monthly budget 2000¦それはまだできません。こんなふうに話しかけてください：⏎・ランチ 900円、昨日のタクシー 2500円⏎・さっきのを1500円に変更⏎・先月のコーヒーはいくら？⏎・今月はなぜこんなに使った？⏎・前回の散髪はいつ？⏎・8000円の靴、買える？⏎・50万円貯めるのに何か月？⏎・夕食4800円を4人で割り勘⏎・ラーメン 12ドル⏎・毎月の予算 200000¦그건 아직 못 해요. 이렇게 말해 보세요:⏎• 점심 9000원, 어제 택시 12000원⏎• 방금 거 15000원으로 바꿔 줘⏎• 지난달 커피 얼마 썼어?⏎• 이번 달 왜 이렇게 많이 썼어?⏎• 마지막 미용실은 언제야?⏎• 80000원 신발 사도 돼?⏎• 500만원 모으려면 몇 달 걸려?⏎• 저녁 48000원 4명이 나누기⏎• 라멘 1200엔⏎• 월 예산 2000000¦Eso aún no lo sé hacer. Prueba así:⏎• Almuerzo 12, taxi ayer 15⏎• Cambia el último a 15⏎• ¿Cuánto en café el mes pasado?⏎• ¿Por qué gasté tanto este mes?⏎• ¿Cuándo fue mi última peluquería?⏎• ¿Puedo comprar unos zapatos de 60?⏎• ¿Cuánto tardo en ahorrar 5000?⏎• Cena 80 entre 4 personas⏎• Ramen 1200 yenes⏎• Presupuesto mensual 1500
