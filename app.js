@@ -404,7 +404,8 @@ function balSheet() { const p = Store.pendingSum(), r = Store.reserved(), q = St
 /* ---------- iPhone 安裝提示 ---------- */
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 function installSheet() { sheet(`<h2 style="--c:var(--blue)">${$t`先把我放到主畫面，`}<em>${$t`再開始記帳。`}</em></h2><div style="margin-top:12px"><div class="row"><span class="ic">1</span><div><b>${$t`點 Safari 的「分享」`}</b><small>${$t`看不到的話，先點「⋯」或網址列左邊的圖示`}</small></div></div><div class="row"><span class="ic">2</span><div><b>${$t`選「加入主畫面」`}</b><small>${$t`在清單下面，或點「顯示更多」`}</small></div></div><div class="row"><span class="ic">3</span><div><b>${$t`從主畫面的圖示打開`}</b></div></div></div><p class="sub">${$t`Safari 和主畫面的帳目是分開的，從圖示開始記才不會分兩邊。`}</p><button class="cta">${$t`知道了`}</button>`, { face: 'happy', init: b => b.querySelector('.cta').onclick = shut }); }
-if (IOS && !APP) setTimeout(() => !stage && installSheet(), 2600);
+if (IOS && !APP) setTimeout(() => { // 同一個分頁只提醒一次，換語言或更新後重新載入不再跳
+  if (stage) return; try { if (sessionStorage.getItem('mochi-tip')) return; sessionStorage.setItem('mochi-tip', 1); } catch {} installSheet(); }, 2600);
 if (APP) navigator.storage?.persist?.().catch(() => {});
 
 /* ---------- 啟動 ---------- */

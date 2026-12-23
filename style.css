@@ -282,3 +282,4 @@ html:lang(ja) body{font-family:-apple-system,"SF Pro Text","Hiragino Sans","Noto
 html:lang(ko) body{font-family:-apple-system,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
 [data-wide] .tri strong{font-size:calc(min(var(--f),var(--q))*.9)}[data-wide] #ics button,[data-wide] .ics button{white-space:nowrap}
 @media(max-width:340px){.row b,.row small,.df small{white-space:normal;line-height:1.3}}
+.f select{padding-right:32px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%232d3860' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
