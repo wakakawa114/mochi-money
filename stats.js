@@ -47,12 +47,11 @@ const Stat = {
 };
 
 /* ---------- 圖表共用 ---------- */
-const WASH = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="wash" width="180" height="180" patternUnits="userSpaceOnUse"><image href="wash.webp" width="180" height="180"/></pattern><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M1 0v4" stroke="#2a2624" stroke-width=".8" opacity=".55"/></pattern></defs></svg>';
-document.body.insertAdjacentHTML?.('afterbegin', WASH);
-const IN = '#2f74ad', OUT = '#b5532d', REST = '#9a938a';
-const jig = (a, b = 0) => Math.sin(a * 12.99 + b * 78.2) * .55;
-// 上色加一層水彩，再用細線勾邊
-const inkBox = (x, y, w, h, c, o = 1) => { const d = `M${x + jig(x, 1)} ${y + jig(y, 2)}L${x + w + jig(x, 3)} ${y + jig(y, 4)}L${x + w + jig(x, 5)} ${y + h + jig(y, 6)}L${x + jig(x, 7)} ${y + h + jig(y, 8)}Z`; return `<g opacity="${o}"><path d="${d}" fill="${c}"/><path d="${d}" fill="url(#wash)" stroke="#2a2624" stroke-width=".9" stroke-linejoin="round"/></g>`; };
+const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp" width="128" height="128"/></pattern><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M1 0v4" stroke="#33406b" stroke-width=".8" opacity=".55"/></pattern></defs></svg>';
+document.body.insertAdjacentHTML?.('afterbegin', DEFS);
+const IN = '#1f9e8f', OUT = '#f0653f', REST = '#9a96aa';
+// 色塊撒一層細顆粒
+const slab = (x, y, w, h, c, o = 1) => { const b = `x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(3, w / 2, h / 2)}"`; return `<g opacity="${o}"><rect ${b} fill="${c}"/><rect ${b} fill="url(#grain)"/></g>`; };
 const short = v => { const a = Math.abs(v), z = st().cur === 'TWD' || st().cur === 'JPY' || st().cur === 'KRW'; return (v < 0 ? '−' : '') + (z && a >= 1e4 ? +(a / 1e4).toFixed(a < 1e5 ? 1 : 0) + ' 萬' : !z && a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : !z && a >= 1e4 ? +(a / 1e3).toFixed(0) + 'k' : Math.round(a).toLocaleString('en-US')); };
 const niceMax = v => { const p = 10 ** Math.floor(Math.log10(v || 1)); return [1, 1.5, 2, 3, 4, 5, 7.5, 10].find(k => k * p >= v) * p; };
 const T = (x, y, t, a = '', o = '') => `<text x="${x}" y="${y}" ${a ? `text-anchor="${a}"` : ''} ${o}>${t}</text>`;
@@ -72,14 +71,14 @@ function flowChart(p) {
   const S = 190 / total, H0 = a => a.reduce((h, g) => h + Math.max(g.v * S, 18) + 6, -6), H = Math.max(H0(L), H0(R), 190) + 12, mid = (H - total * S) / 2;
   const col = (a, x0, x1, side) => { let y = (H - H0(a)) / 2, m = mid; return a.map(g => { const h = Math.max(1.5, g.v * S), slot = Math.max(h, 18), t = y + (slot - h) / 2, b = m; y += slot + 6; m += g.v * S; const c = (x0 + x1) / 2, h2 = g.v * S;
     const d = side ? `M${x0} ${b}C${c} ${b} ${c} ${t} ${x1} ${t}V${t + h}C${c} ${t + h} ${c} ${b + h2} ${x0} ${b + h2}Z` : `M${x0} ${t}C${c} ${t} ${c} ${b} ${x1} ${b}V${b + h2}C${c} ${b + h2} ${c} ${t + h} ${x0} ${t + h}Z`;
-    return `<g ${g.go ? `data-g="${g.go}"` : ''}><path d="${d}" fill="${g.c}" opacity=".34"/><path d="${d}" fill="url(#wash)" opacity=".7"/>${inkBox(side ? x1 : x0 - 7, t, 7, h, g.c)}${T(side ? x1 - 6 : x0 + 6, t + h / 2 + 4, `${g.n}<tspan dx="5" class="n">${short(g.v)}</tspan>`, side ? 'end' : '')}</g>`; }).join(''); };
-  return `<svg class="flow" viewBox="0 0 320 ${H.toFixed(0)}" role="img" aria-label="收入 ${money(inc)} 流向各類支出 ${money(out)}">${col(L, 8, 146, 0)}${col(R, 153, 312, 1)}${inkBox(146, mid, 7, total * S, '#4a4541')}</svg>`;
+    return `<g ${g.go ? `data-g="${g.go}"` : ''}><path d="${d}" fill="${g.c}" opacity=".34"/><path d="${d}" fill="url(#grain)" opacity=".7"/>${slab(side ? x1 : x0 - 7, t, 7, h, g.c)}${T(side ? x1 - 6 : x0 + 6, t + h / 2 + 4, `${g.n}<tspan dx="5" class="n">${short(g.v)}</tspan>`, side ? 'end' : '')}</g>`; }).join(''); };
+  return `<svg class="flow" viewBox="0 0 320 ${H.toFixed(0)}" role="img" aria-label="收入 ${money(inc)} 流向各類支出 ${money(out)}">${col(L, 8, 146, 0)}${col(R, 153, 312, 1)}${slab(146, mid, 7, total * S, '#4a5685')}</svg>`;
 }
 function donut(L, sel, sweep = 1) {
   const P = (a, r) => `${(110 + Math.sin(a) * r).toFixed(1)} ${(110 - Math.cos(a) * r).toFixed(1)}`, T2 = Math.PI * 2 * sweep; let at = 0;
   const S = L.map(g => { const a = at / 100 * T2; at += g.pct; return { g, a, b: at / 100 * T2 }; });
-  const seg = s => { const on = sel === s.g.k, R = on ? 104 : 100, r = 74, gap = L.length > 1 ? Math.min(.02, (s.b - s.a) / 4) : 0, a = s.a + gap, b = s.b - gap, n = Math.max(2, Math.ceil((b - a) * 14)), o = [], q = []; for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; o.push(P(t, R + jig(t, 3))); q.unshift(P(t, r + jig(t, 5))); } return `M${o.join('L')}L${q.join('L')}Z`; };
-  return `<svg viewBox="0 0 220 220" aria-hidden="true">${S.map(s => { const d = seg(s); return `<g data-g="${s.g.k}" opacity="${sel && sel !== s.g.k ? .35 : 1}"><path d="${d}" fill="${s.g.c}"/><path d="${d}" fill="url(#wash)" stroke="#2a2624" stroke-width="1" stroke-linejoin="round"/></g>`; }).join('')}</svg>` +
+  const seg = s => { const on = sel === s.g.k, R = on ? 104 : 100, r = 74, gap = L.length > 1 ? Math.min(.02, (s.b - s.a) / 4) : 0, a = s.a + gap, b = s.b - gap, n = Math.max(2, Math.ceil((b - a) * 14)), o = [], q = []; for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; o.push(P(t, R)); q.unshift(P(t, r)); } return `M${o.join('L')}L${q.join('L')}Z`; };
+  return `<svg viewBox="0 0 220 220" aria-hidden="true">${S.map(s => { const d = seg(s); return `<g data-g="${s.g.k}" opacity="${sel && sel !== s.g.k ? .35 : 1}"><path d="${d}" fill="${s.g.c}"/><path d="${d}" fill="url(#grain)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>`; }).join('')}</svg>` +
     (sweep === 1 ? S.filter(s => s.g.pct >= 7).map((s, i) => { const m = (s.a + s.b) / 2; return `<span class="pin" style="left:${(110 + Math.sin(m) * 87) / 2.2}%;top:${(110 - Math.cos(m) * 87) / 2.2}%;--i:${i}">${art(s.g.k)}</span>`; }).join('') : '');
 }
 function blocks(L, sel) { // 面積等於金額
@@ -96,16 +95,16 @@ function blocks(L, sel) { // 面積等於金額
 function monthBars(M, sel) {
   const D = M.map(m => ({ m, i: Stat.in(m), o: Stat.out(m) })), mx = niceMax(Math.max(1, ...D.map(d => Math.max(d.i, d.o)))), w = 292 / D.length, y0 = 92, k = 78 / mx, X = i => 28 + i * w;
   return `<svg class="ch" viewBox="0 0 320 200" role="img" aria-label="每月收入與支出">${[1, .5, -.5, -1].map(v => `<path class="gr" d="M28 ${y0 - v * 78}H320"/>${T(24, y0 - v * 78 + 4, short(Math.abs(v) * mx), 'end')}`).join('')}
-  ${D.map((d, i) => { const o = d.m === sel ? 1 : .5, x = X(i) + w * .19, b = w * .62; return `<g>${d.i ? inkBox(x, y0 - d.i * k, b, d.i * k - 1, IN, o) : ''}${d.o ? inkBox(x, y0 + 1, b, d.o * k - 1, OUT, o) : ''}${T(X(i) + w / 2, 194, +d.m.slice(5), 'middle', d.m === sel ? 'class="on"' : '')}</g>`; }).join('')}
-  <path d="M28 ${y0}H320" stroke="#2a2624" stroke-width="1"/><path d="M${D.map((d, i) => `${X(i) + w / 2} ${y0 - (d.i - d.o) * k}`).join('L')}" fill="none" stroke="#2a2624" stroke-width="1.200"/>${D.map((d, i) => `<circle cx="${X(i) + w / 2}" cy="${y0 - (d.i - d.o) * k}" r="${d.m === sel ? 4 : 2.6}" fill="${d.m === sel ? '#2a2624' : '#fbf8f1'}" stroke="#2a2624" stroke-width="1.200"/>`).join('')}</svg>`;
+  ${D.map((d, i) => { const o = d.m === sel ? 1 : .5, x = X(i) + w * .19, b = w * .62; return `<g>${d.i ? slab(x, y0 - d.i * k, b, d.i * k - 1, IN, o) : ''}${d.o ? slab(x, y0 + 1, b, d.o * k - 1, OUT, o) : ''}${T(X(i) + w / 2, 194, +d.m.slice(5), 'middle', d.m === sel ? 'class="on"' : '')}</g>`; }).join('')}
+  <path d="M28 ${y0}H320" stroke="#33406b" stroke-width="1"/><path d="M${D.map((d, i) => `${X(i) + w / 2} ${y0 - (d.i - d.o) * k}`).join('L')}" fill="none" stroke="#33406b" stroke-width="1.200"/>${D.map((d, i) => `<circle cx="${X(i) + w / 2}" cy="${y0 - (d.i - d.o) * k}" r="${d.m === sel ? 4 : 2.6}" fill="${d.m === sel ? '#33406b' : '#fff'}" stroke="#33406b" stroke-width="1.200"/>`).join('')}</svg>`;
 }
 // 折線：這一期（磚紅）對上一期（灰），可以拖著看
 function lines(A, B, { max, ref, refName, xs, c = OUT, min = 0 }) {
-  const n = Math.max(A.length, B?.length || 0, xs.length), hi = niceMax(Math.max(1, max ?? 0, ref || 0, ...A, ...(B || []))), lo = min < 0 ? -niceMax(-min) : 0, X = i => 32 + i * 284 / Math.max(1, n - 1), Y = v => 14 + (hi - v) / (hi - lo) * 132, P = L => L.map((v, i) => `${X(i).toFixed(1)} ${(Y(v) + jig(i, 2) * .8).toFixed(1)}`).join('L'), e = A.length - 1;
+  const n = Math.max(A.length, B?.length || 0, xs.length), hi = niceMax(Math.max(1, max ?? 0, ref || 0, ...A, ...(B || []))), lo = min < 0 ? -niceMax(-min) : 0, X = i => 32 + i * 284 / Math.max(1, n - 1), Y = v => 14 + (hi - v) / (hi - lo) * 132, P = L => L.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L'), e = A.length - 1;
   return `<svg class="ch" viewBox="0 0 320 168" data-n="${n}" aria-hidden="true">${[hi, (hi + lo) / 2, lo].map(v => `<path class="gr" d="M32 ${Y(v)}H316"/>${T(28, Y(v) + 4, short(v), 'end')}`).join('')}
   ${A.length ? `<path d="M${X(0)} ${Y(Math.max(lo, 0))}L${P(A)}L${X(e)} ${Y(Math.max(lo, 0))}Z" fill="${c}" opacity=".13"/><path d="M${X(0)} ${Y(Math.max(lo, 0))}L${P(A)}L${X(e)} ${Y(Math.max(lo, 0))}Z" fill="url(#hatch)" opacity=".22"/>` : ''}
-  ${ref ? `<path d="M32 ${Y(ref)}H316" stroke="#2a2624" stroke-width="1"/>${T(314, Y(ref) - 5, refName, 'end')}` : ''}${B?.length ? `<path d="M${P(B)}" fill="none" stroke="${REST}" stroke-width="1.800" stroke-linejoin="round"/>` : ''}${A.length ? `<path d="M${P(A)}" fill="none" stroke="${c}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(e)}" cy="${Y(A[e])}" r="4" fill="${c}" stroke="#fbf8f1" stroke-width="2"/>` : ''}
-  <g class="xh"><path stroke="#2a2624" stroke-width="1" d="M0 8V148"/></g>${xs.map(([i, t]) => T(X(i), 163, t, i === 0 ? 'start' : i >= n - 1 ? 'end' : 'middle')).join('')}</svg>`;
+  ${ref ? `<path d="M32 ${Y(ref)}H316" stroke="#33406b" stroke-width="1"/>${T(314, Y(ref) - 5, refName, 'end')}` : ''}${B?.length ? `<path d="M${P(B)}" fill="none" stroke="${REST}" stroke-width="1.800" stroke-linejoin="round"/>` : ''}${A.length ? `<path d="M${P(A)}" fill="none" stroke="${c}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(e)}" cy="${Y(A[e])}" r="4" fill="${c}" stroke="#fff" stroke-width="2"/>` : ''}
+  <g class="xh"><path stroke="#33406b" stroke-width="1" d="M0 8V148"/></g>${xs.map(([i, t]) => T(X(i), 163, t, i === 0 ? 'start' : i >= n - 1 ? 'end' : 'middle')).join('')}</svg>`;
 }
 // 拖曳或滑過時顯示那一點的數字
 function scrub(box, n, x0, x1, show, rest) {
@@ -164,10 +163,10 @@ function cumul(p) { // 累計支出：月看每天，年看每月
 function paneTrend(p) {
   const M = trendMonths(), sel = statPick || (M.includes(statM) ? statM : M[11]), A = cumul(p), B = Stat.first() <= Stat.prev(p) + (statP === 'y' ? '-12' : '') ? cumul(Stat.prev(p)) : [], N = statP === 'y' ? 12 : Stat.days(p).n, f = statP === 'm' && Stat.forecast(p), g = st().budget, bal = M.filter(m => m >= Stat.first() && m <= ym(new Date())).map(m => Stat.balanceAt(m === ym(new Date()) ? today() : m + '-31'));
   const C = Object.keys(CATS).filter(k => k !== 'income').map(k => ({ k, v: M.map(m => Stat.add(Stat.tx(m, x => x.amt < 0 && x.cat === k))) })).filter(c => c.v.some(Boolean)).sort((a, b) => b.v.reduce((x, y) => x + y) - a.v.reduce((x, y) => x + y)), full = m => m >= Stat.first() && m < ym(new Date());
-  return `<div class="card" id="tb"><h3>每月收支</h3><div class="rd"></div>${monthBars(M, sel)}${legend([[IN, '收入'], [OUT, '支出'], ['#2a2624', '結餘']])}</div>
+  return `<div class="card" id="tb"><h3>每月收支</h3><div class="rd"></div>${monthBars(M, sel)}${legend([[IN, '收入'], [OUT, '支出'], ['#33406b', '結餘']])}</div>
   <div class="card" id="tc"><h3>${pname()}累計支出</h3><div class="rd"></div>${lines(A, B, { ref: statP === 'm' && g > 0 ? g : 0, refName: '預算', xs: statP === 'y' ? [[0, '1 月'], [5, '6 月'], [11, '12 月']] : [[0, '1 日'], [14, '15 日'], [N - 1, N + ' 日']] })}${legend([[OUT, pname()], ...(B.length ? [[REST, statP === 'y' ? '前一年' : '上個月']] : [])])}${f && f.left ? `<p class="nt">照目前的速度，月底大約花 <b>${money(f.out)}</b>${g > 0 ? (f.out > g ? `，會超出預算 ${money(fix(f.out - g, st().cur))}` : `，在預算內`) : ''}。</p>` : ''}</div>
   ${bal.length > 1 ? `<div class="card" id="tw"><h3>帳戶餘額</h3><div class="rd"></div>${lines(bal, null, { c: IN, min: Math.min(...bal), xs: [[0, +M.find(m => m >= Stat.first()).slice(5) + ' 月'], [bal.length - 1, +M.filter(m => m <= ym(new Date())).at(-1).slice(5) + ' 月']] })}</div>` : ''}
-  <div class="card"><h3>各類別 12 個月</h3><div class="sm">${C.map(({ k, v }) => { const mx = Math.max(...v), i = M.indexOf(statM), j = i < 0 ? 11 : i, past = v.filter((_, q) => q !== j && full(M[q])), avg = past.length ? past.reduce((a, b) => a + b, 0) / past.length : 0; return `<div>${tile(k)}<span><b>${CATS[k].n}</b><small>平均 ${short(avg)}</small></span><svg viewBox="0 0 120 34" aria-hidden="true">${v.map((q, n) => q ? inkBox(n * 10 + 1.5, 33 - q / mx * 31, 7, q / mx * 31, CATS[k].c, n === j ? 1 : .45) : '').join('')}</svg><strong>${money(v[j])}</strong></div>`; }).join('') || '<p class="sub">還沒有支出紀錄。</p>'}</div></div>
+  <div class="card"><h3>各類別 12 個月</h3><div class="sm">${C.map(({ k, v }) => { const mx = Math.max(...v), i = M.indexOf(statM), j = i < 0 ? 11 : i, past = v.filter((_, q) => q !== j && full(M[q])), avg = past.length ? past.reduce((a, b) => a + b, 0) / past.length : 0; return `<div>${tile(k)}<span><b>${CATS[k].n}</b><small>平均 ${short(avg)}</small></span><svg viewBox="0 0 120 34" aria-hidden="true">${v.map((q, n) => q ? slab(n * 10 + 1.5, 33 - q / mx * 31, 7, q / mx * 31, CATS[k].c, n === j ? 1 : .45) : '').join('')}</svg><strong>${money(v[j])}</strong></div>`; }).join('') || '<p class="sub">還沒有支出紀錄。</p>'}</div></div>
   <details class="card"><summary>看數字表</summary>${monthTable([...M].reverse().filter(m => m <= ym(new Date())))}</details>`;
 }
 function wireTrend(r, p) {
@@ -178,7 +177,7 @@ function wireTrend(r, p) {
   const T0 = M.filter(m => m >= Stat.first() && m <= ym(new Date())), sw = i => $('#tw .rd').innerHTML = `<b>${T0[i].slice(0, 4)}/${+T0[i].slice(5)}</b><span>${money(Stat.balanceAt(T0[i] === ym(new Date()) ? today() : T0[i] + '-31'))}</span>`; if ($('#tw')) { sw(T0.length - 1); scrub($('#tw'), T0.length, 32, 316, sw, () => sw(T0.length - 1)); }
 }
 
-const heat = (v, mx) => v ? `color-mix(in srgb,${OUT} ${Math.round(14 + 72 * Math.min(1, v / mx) ** .7)}%,#fbf8f1)` : '';
+const heat = (v, mx) => v ? `color-mix(in srgb,${OUT} ${Math.round(14 + 72 * Math.min(1, v / mx) ** .7)}%,#fffaf5)` : '';
 const capOf = D => { const a = Object.values(D).sort((x, y) => x - y); return a[Math.floor(a.length * .92)] || 1; }; // 房租那種大數字不要把其他天壓成白色
 function paneCal(p) {
   const D = Stat.daily(p), mx = capOf(D), W = '日一二三四五六', max = Object.entries(D).sort((a, b) => b[1] - a[1])[0], out = Stat.out(p);
@@ -193,7 +192,7 @@ const facts = L => `<div class="fc">${L.map(([a, b, c]) => `<div class="card"><s
 function weekCard(p) { // 星期幾的平均，不含房租這類固定支出
   const s = Array(7).fill(0), n = Array(7).fill(0), f = Stat.first() + '-01'; for (let d = new Date((p.length === 4 ? p + '-01-01' : p + '-01') + 'T12:00'); ymd(d).startsWith(p) && ymd(d) <= today(); d.setDate(d.getDate() + 1)) if (ymd(d) >= f) n[d.getDay()]++; for (const x of Stat.tx(p, x => x.amt < 0 && !Stat.fixed(x))) s[new Date(x.date + 'T12:00').getDay()] -= x.amt;
   const v = [1, 2, 3, 4, 5, 6, 0].map(i => ({ i, v: n[i] ? s[i] / n[i] : 0 })), mx = Math.max(...v.map(q => q.v)); if (!mx) return ''; const hi = v.reduce((a, b) => b.v > a.v ? b : a);
-  return `<div class="card"><h3>星期${'日一二三四五六'[hi.i]}最會花</h3><svg class="ch" viewBox="0 0 320 128" role="img" aria-label="${v.map(q => `星期${'日一二三四五六'[q.i]} ${money(fix(q.v, st().cur))}`).join('，')}">${v.map((q, k) => { const h = q.v / mx * 84, x = 8 + k * 44; return `${q.v ? inkBox(x + 8, 106 - h, 26, h, OUT, q === hi ? 1 : .5) : ''}${T(x + 21, 100 - h, short(q.v), 'middle')}${T(x + 21, 123, '日一二三四五六'[q.i], 'middle', q === hi ? 'class="on"' : '')}`; }).join('')}<path d="M8 106H312" stroke="#2a2624" stroke-width="1"/></svg><p class="nt">平均一天的花費，不含房租、水電和訂閱等固定支出。</p></div>`;
+  return `<div class="card"><h3>星期${'日一二三四五六'[hi.i]}最會花</h3><svg class="ch" viewBox="0 0 320 128" role="img" aria-label="${v.map(q => `星期${'日一二三四五六'[q.i]} ${money(fix(q.v, st().cur))}`).join('，')}">${v.map((q, k) => { const h = q.v / mx * 84, x = 8 + k * 44; return `${q.v ? slab(x + 8, 106 - h, 26, h, OUT, q === hi ? 1 : .5) : ''}${T(x + 21, 100 - h, short(q.v), 'middle')}${T(x + 21, 123, '日一二三四五六'[q.i], 'middle', q === hi ? 'class="on"' : '')}`; }).join('')}<path d="M8 106H312" stroke="#33406b" stroke-width="1"/></svg><p class="nt">平均一天的花費，不含房租、水電和訂閱等固定支出。</p></div>`;
 }
 function wireCal(r) { r.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { statDay = statDay === b.dataset.d ? '' : b.dataset.d; renderStats(); }); if (statP === 'y') r.querySelectorAll('.yr [data-go]').forEach(b => b.onclick = () => { statM = b.dataset.go; statP = 'm'; renderStats(2); }); }
 
@@ -207,8 +206,8 @@ function paneHealth(p) {
    ${row('固定支出占收入', h.fixed, '%', 100, 50, '房租、水電、訂閱、保險，常見上限是 50%', h.fixed <= 50, ['在範圍內', '壓力偏大'], '記下收入就能算')}
    ${row('緊急預備金', h.fund, '個月', 12, 3, `餘額能撐多久，常見建議是 3 到 6 個月`, h.fund >= 3, ['有準備', '還不太夠'], '有支出紀錄就能算')}
    ${row('訂閱占支出', h.sub, '%', 30, 10, '超過 10% 值得檢查一次', h.sub <= 10, ['不多', '偏高'], '有支出紀錄就能算')}</div>
-  <div class="card"><h3>需要、想要、留下來</h3><div class="sp" role="img" aria-label="需要 ${a}%，想要 ${b}%，留下來 ${d}%">${[[a, '#4a4541'], [b, OUT], [d, IN]].map(([w, k]) => w ? `<i style="flex:${w};--k:${k}">${w >= 9 ? w + '%' : ''}</i>` : '').join('')}</div>
-   ${[['#4a4541', '需要', s.need, '吃飯、房租、交通、醫療', 50], [OUT, '想要', s.want, '娛樂、購物、訂閱、咖啡點心', 30], [IN, '留下來', s.save, '還沒花掉的收入', 20]].map(([k, n, v, t, z]) => `<div class="row sw"><i style="--k:${k}"></i><div><b>${n}</b><small>${t}</small></div><strong>${money(v)}<small>參考 ${z}%</small></strong></div>`).join('')}${s.inc < s.need + s.want ? '<p class="nt">花的比收入多，所以比例是用支出來算。</p>' : ''}</div>
+  <div class="card"><h3>需要、想要、留下來</h3><div class="sp" role="img" aria-label="需要 ${a}%，想要 ${b}%，留下來 ${d}%">${[[a, '#4a5685'], [b, OUT], [d, IN]].map(([w, k]) => w ? `<i style="flex:${w};--k:${k}">${w >= 9 ? w + '%' : ''}</i>` : '').join('')}</div>
+   ${[['#4a5685', '需要', s.need, '吃飯、房租、交通、醫療', 50], [OUT, '想要', s.want, '娛樂、購物、訂閱、咖啡點心', 30], [IN, '留下來', s.save, '還沒花掉的收入', 20]].map(([k, n, v, t, z]) => `<div class="row sw"><i style="--k:${k}"></i><div><b>${n}</b><small>${t}</small></div><strong>${money(v)}<small>參考 ${z}%</small></strong></div>`).join('')}${s.inc < s.need + s.want ? '<p class="nt">花的比收入多，所以比例是用支出來算。</p>' : ''}</div>
   ${f && f.left ? `<div class="card"><h3>月底預估</h3><div class="big">${money(f.out)}</div><p class="nt">還有 ${f.left} 天。固定支出以外，目前平均一天花 ${money(f.day)}。${st().budget > 0 ? (f.out > st().budget ? `想守住預算，接下來一天要在 ${money(Math.max(0, Math.floor((st().budget - Stat.out(p) - Store.pendingSum()) / f.left)))} 以內。` : '照這樣會在預算內。') : ''}</p></div>` : ''}
   ${F.length ? `<div class="card"><h3>值得看一眼</h3>${F.map((q, i) => `<button type="button" class="row" data-f="${i}">${tile(q.k)}<div><b class="wrap">${q.t}</b><small>${q.s}</small></div></button>`).join('')}</div>` : ''}
   ${top.length ? `<div class="card"><h3>最常花在</h3>${top.map(q => `<div class="row">${txIcon(q.x)}<div><b>${esc(q.note)}</b><small>${q.n} 次，平均 ${money(fix(q.v / q.n, c))}</small></div><strong>${money(fix(q.v, c))}</strong></div>`).join('')}</div>` : ''}

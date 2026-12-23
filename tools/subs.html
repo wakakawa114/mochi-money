@@ -71,5 +71,5 @@ const G = {
   tool: p('y', 'M33 5a11 11 0 0 0-11 15L6 36c-2 2-1 5 1 6s4 1 5-1l16-16A11 11 0 0 0 43 12l-7 6-6-1-1-6z'),
 };
 const miss = SERVICES.filter(s => !D[s.name]).map(s => s.name).concat(GEN.filter(q => !G[q.k]).map(q => q.k)); if (miss.length) throw document.body.textContent = '還沒畫：' + miss;
-sheet(Object.fromEntries([...SERVICES.map(s => [s.name, D[s.name]]), ...GEN.map(q => ['_' + q.k, G[q.k]])]), 1, 9);
+sheet(Object.fromEntries([...SERVICES.map(s => [s.name, D[s.name]]), ...GEN.map(q => ['_' + q.k, G[q.k]])]), 9);
 </script>

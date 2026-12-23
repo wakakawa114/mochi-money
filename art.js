@@ -1,14 +1,14 @@
 // 記帳項目與圖示。每個項目屬於一個類別（CATS），圖示是手繪的，原稿在 tools/draw.html，畫好存成 art.webp。
 const CATS = {
-  food:{n:'餐飲',c:'#be7a35',m:'hop',k:/早餐|午餐|晚餐|宵夜|餐|飯|麵|吃|咖啡|飲料|奶茶|便當|火鍋|零食|水果|超商|全聯|菜/},
-  move:{n:'交通',c:'#6e549f',m:'drive',k:/捷運|公車|計程車|uber|高鐵|台鐵|火車|加油|停車|油錢|機票|悠遊|騎/i},
-  shop:{n:'購物',c:'#c9779b',m:'swing',k:/買|衣|鞋|褲|包包|蝦皮|momo|網購|3c|手機|耳機|化妝|保養品/i},
-  home:{n:'居家',c:'#2f864f',m:'hop',k:/房租|水費|電費|水電|瓦斯|網路|電話費|家具|清潔|日用|衛生紙|管理費/},
-  fun:{n:'娛樂',c:'#d09f44',m:'wiggle',k:/電影|遊戲|ktv|唱歌|展覽|門票|旅|書|演唱會|酒|聚會/i},
-  health:{n:'健康',c:'#436aae',m:'beat',k:/看醫生|診所|藥|牙|掛號|健身|保健|醫/},
-  sub:{n:'訂閱',c:'#a0583e',m:'flip',k:/訂閱|會員|月費/},
-  other:{n:'其他',c:'#9a938a',m:'hop',k:/$^/},
-  income:{n:'收入',c:'#2f74ad',m:'flip',k:/薪水|薪資|收入|獎金|獎學金|中獎|紅包|退款|退稅|利息|股利|股息|配息|入帳|接案|稿費|兼職|打工|零用錢|補助|津貼|賣掉|二手/},
+  food:{n:'餐飲',c:'#ff985d',m:'hop',k:/早餐|午餐|晚餐|宵夜|餐|飯|麵|吃|咖啡|飲料|奶茶|便當|火鍋|零食|水果|超商|全聯|菜/},
+  move:{n:'交通',c:'#8982ec',m:'drive',k:/捷運|公車|計程車|uber|高鐵|台鐵|火車|加油|停車|油錢|機票|悠遊|騎/i},
+  shop:{n:'購物',c:'#ff8bb6',m:'swing',k:/買|衣|鞋|褲|包包|蝦皮|momo|網購|3c|手機|耳機|化妝|保養品/i},
+  home:{n:'居家',c:'#37bba2',m:'hop',k:/房租|水費|電費|水電|瓦斯|網路|電話費|家具|清潔|日用|衛生紙|管理費/},
+  fun:{n:'娛樂',c:'#e8aa47',m:'wiggle',k:/電影|遊戲|ktv|唱歌|展覽|門票|旅|書|演唱會|酒|聚會/i},
+  health:{n:'健康',c:'#57a8ee',m:'beat',k:/看醫生|診所|藥|牙|掛號|健身|保健|醫/},
+  sub:{n:'訂閱',c:'#ff715f',m:'flip',k:/訂閱|會員|月費/},
+  other:{n:'其他',c:'#a9a5b8',m:'hop',k:/$^/},
+  income:{n:'收入',c:'#1f9e8f',m:'flip',k:/薪水|薪資|收入|獎金|獎學金|中獎|紅包|退款|退稅|利息|股利|股息|配息|入帳|接案|稿費|兼職|打工|零用錢|補助|津貼|賣掉|二手/},
 };
 // 項目：[類別, 名稱, 認字規則, 收入圖表用的顏色]
 const ITEMS = {
@@ -20,14 +20,14 @@ const ITEMS = {
   doctor:['health','看醫生',/醫|診所|掛號/], pill:['health','藥品',/藥|保健/], tooth:['health','看牙',/牙/], gym:['health','健身',/健身|運動/], health:['health','其他健康'],
   sub:['sub','訂閱',/訂閱/],
   gift:['other','送禮',/禮物|送禮/], hongout:['other','包紅包',/包.*紅包|給.*紅包|紅包給|禮金/], pet:['other','寵物',/寵物|貓|狗/], school:['other','學費',/學費|補習|課/], insure:['other','保險',/保險|保費/], tax:['other','稅金',/稅|罰單/], hair:['other','剪髮',/剪髮|剪頭髮|染髮|美髮/], other:['other','其他'],
-  salary:['income','薪水',/薪/,'#2f74ad'], bonus:['income','獎金',/獎/,'#d09f44'], side:['income','兼職接案',/接案|稿費|兼職|打工/,'#6e549f'], hong:['income','紅包',/紅包/,'#a0583e'], invest:['income','股利利息',/利息|股利|股息|配息/,'#2f864f'], refund:['income','退款',/退/,'#7d9ab5'], sell:['income','賣東西',/賣|二手/,'#be7a35'], subsidy:['income','補助',/補助|津貼/,'#c9779b'], pocket:['income','零用錢',/零用/,'#b8a27a'], income:['income','其他收入',undefined,'#9fb3c4'],
+  salary:['income','薪水',/薪/,'#1f9e8f'], bonus:['income','獎金',/獎/,'#e8aa47'], side:['income','兼職接案',/接案|稿費|兼職|打工/,'#8982ec'], hong:['income','紅包',/紅包/,'#ff715f'], invest:['income','股利利息',/利息|股利|股息|配息/,'#57a8ee'], refund:['income','退款',/退/,'#a9a5b8'], sell:['income','賣東西',/賣|二手/,'#ff985d'], subsidy:['income','補助',/補助|津貼/,'#ff8bb6'], pocket:['income','零用錢',/零用/,'#c99a6b'], income:['income','其他收入',undefined,'#7fb8c9'],
 };
 for (const k in ITEMS) { const [cat, n, re, c] = ITEMS[k]; ITEMS[k] = { k, cat, n, re, c: c || CATS[cat].c, m: k === 'plane' ? 'fly' : k === 'hong' || k === 'hongout' ? 'swing' : CATS[cat].m }; }
 const matchItem = (text, cat) => Object.values(ITEMS).find(i => i.cat === cat && i.re?.test(text))?.k;
 // 舊的帳沒有存項目，就從備註認出來
 const itemOf = x => Object.hasOwn(ITEMS, x.item || '') && ITEMS[x.item].cat === x.cat ? ITEMS[x.item] : ITEMS[matchItem(x.note || '', x.cat) || x.cat];
 
-// art.webp：每列 15 格，每張圖連續 3 格；順序要和 tools/draw.html 一樣
+// art.webp：每列 15 格；順序要和 tools/draw.html 一樣
 const SHEET = 'food breakfast lunch dinner coffee drink snack grocery metro bus taxi move gas park rail plane shop clothes shoes parcel gadget beauty home rent water power stove net phone daily sofa fun movie game sing travel book ticket party health doctor pill tooth gym sub other gift hongout hong pet school insure tax hair salary bonus side invest refund sell subsidy pocket pay split income'.split(' ');
-const art = k => { const n = SHEET.indexOf(k) * 3; return `<i class="art" style="--x:${n % 15 / 14 * 100}%;--y:${Math.floor(n / 15) / 12 * 100}%" aria-hidden="true"></i>`; };
+const art = k => { const n = SHEET.indexOf(k); return `<i class="art" style="--x:${n % 15 / 14 * 100}%;--y:${Math.floor(n / 15) / 4 * 100}%" aria-hidden="true"></i>`; };
 const tile = (k, cls = '') => `<span class="tile ${cls}" style="--k:${ITEMS[k].c}">${art(k)}</span>`;

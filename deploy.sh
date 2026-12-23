@@ -3,7 +3,9 @@
 set -e
 cd "$(dirname "$0")"
 for f in *.js; do node --check "$f"; done
-V=$(cat index.html style.css currency.js catalog.js art.js store.js stats.js mascot.js app.js *.webp manifest.webmanifest | shasum | cut -c1-8)
+# 所有檔案共用同一個範圍，合在一起再檢查一次，抓重複的名稱
+T=$(mktemp -d); cat sky.js currency.js catalog.js art.js store.js stats.js mascot.js app.js > "$T/all.js"; node --check "$T/all.js"; rm -r "$T"
+V=$(cat index.html style.css sky.js currency.js catalog.js art.js store.js stats.js mascot.js app.js *.webp manifest.webmanifest | shasum | cut -c1-8)
 sed -i '' "s/const C = 'mochi-v[^']*'/const C = 'mochi-v$V'/" sw.js
 git add -A
 git commit -qm "$1

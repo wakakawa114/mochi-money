@@ -4,7 +4,7 @@ const Mascot = (() => {
   const cv = document.getElementById('mascot');
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   const FS = `precision highp float;
-uniform float res,t,yaw,pitch,roll,d5,d8,happy,sad,blink; uniform vec2 sq;
+uniform float res,t,yaw,pitch,roll,d5,d8,happy,sad,blink; uniform vec2 sq; uniform vec3 shd;
 mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float hs(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -14,33 +14,23 @@ float f(vec3 w){vec3 p=loc(w);float r=length(p.xy),a=atan(p.x,p.y);
  float rr=.9+k*(d5*cos(5.*a)+d8*cos(8.*a+t*1.6)+.012*sin(3.*a+t*1.3));
  return (length(vec3(p.xy/rr,p.z/.68))-1.)*.5;}
 void main(){
- // 鋼筆線每秒換 3 次，只動一點點
- float ft=floor(t*3.);vec2 u=(gl_FragCoord.xy/res*2.-1.)*1.62; float px=3.24/res;
+ vec2 u=(gl_FragCoord.xy/res*2.-1.)*1.62; float px=3.24/res;
  if(dot(u,u)>2.5){gl_FragColor=vec4(0);return;}
- u+=.009*(vec2(vn(u*3.2+ft*7.3),vn(u*3.2+ft*3.1+40.))-.5);
- float an=atan(u.x,u.y),th=.0085+.009*vn(vec2(an*2.6+ft*3.7,ft*5.)); // 墨線粗細不均
  vec3 p=vec3(u,1.35),best=p;float m=9.,d;
  for(int i=0;i<56;i++){d=f(p);if(d<m){m=d;best=p;}if(d<.0012||p.z<-1.35)break;p.z-=d;}
- float al=1.-smoothstep(th,th+px*.7,m);
+ float al=1.-smoothstep(.002,.002+px*.9,m);
  if(al<=0.){gl_FragColor=vec4(0);return;}
- float body=1.-smoothstep(.002,.002+px*.9,m);
  p=best;vec2 e=vec2(.006,0);
  vec3 n=normalize(vec3(f(p+e.xyy)-f(p-e.xyy),f(p+e.yxy)-f(p-e.yxy),f(p+e.yyx)-f(p-e.yyx)));
  float l=dot(n,normalize(vec3(-.45,.75,.6)));
- // 鋼筆排線：陰影處一組斜線，最暗處再交叉一組；底下鋪一層淡墨
- vec2 jt=.012*vec2(vn(u*5.+ft),vn(u*5.+9.+ft));vec2 hu=u+jt;
- float h1=abs(fract((hu.x*.8+hu.y*.6)*17.)-.5),h2=abs(fract((hu.x*.45+hu.y*.9)*17.)-.5),br=vn(u*9.);
- float sh=.36-l,k1=smoothstep(.0,.55,sh),k2=smoothstep(.42,.9,sh);
- vec3 INK=vec3(.165,.149,.141),c=vec3(1.,.993,.972);
- c=mix(c,vec3(.80,.83,.84),.55*smoothstep(-.12,.5,sh-br*.25));
- float hw=px*8.5;
- c=mix(c,INK,.62*step(.001,k1)*smoothstep(.05+k1*.1+hw,.05+k1*.1,h1)*smoothstep(.0,.12,sh-br*.16));
- c=mix(c,INK,.5*smoothstep(.05+hw,.05,h2)*smoothstep(.0,.12,sh-.4-br*.2));
+ // 暗面撒細顆粒，顏色跟著天空
+ vec3 INK=vec3(.2,.251,.42),c=mix(vec3(1.,.988,.972),shd,.8*smoothstep(0.,.8,.36-l+(hs(gl_FragCoord.xy)-.5)*.55));
  vec3 q=loc(p);float w=px*1.3;
  if(q.z>0.){
   float s=q.x<0.?-1.:1.;
+  vec2 ck=(vec2(abs(q.x),q.y)-vec2(.4,-.06))/vec2(.12,.07);c=mix(c,vec3(1.,.66,.62),.45*(1.-smoothstep(.2,1.2,dot(ck,ck))));
   vec2 g=vec2(q.x-s*.2,q.y-.07);
-  vec2 ge=g/vec2(.052,.088*max(.12,1.-blink));
+  vec2 ge=g/vec2(.058,.097*max(.12,1.-blink));
   float open=1.-smoothstep(-w*14.,w*14.,length(ge)-1.);
   float lid=.03-g.y-g.x*s*.75;
   open*=mix(1.,smoothstep(-w,w,lid),sad);
@@ -49,7 +39,6 @@ void main(){
   float ey=mix(open,hp,smoothstep(.35,.65,happy));
   c=mix(c,INK,ey);
  }
- c=mix(INK,c,body);
  gl_FragColor=vec4(min(c,1.)*al,al);
 }`;
   const U = {};
@@ -62,7 +51,7 @@ void main(){
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const k of ['res','t','yaw','pitch','roll','d5','d8','happy','sad','blink','sq']) U[k] = gl.getUniformLocation(pr, k);
+    for (const k of ['res','t','yaw','pitch','roll','d5','d8','happy','sad','blink','sq','shd']) U[k] = gl.getUniformLocation(pr, k);
   } else cv.style.background = 'radial-gradient(circle,#fff 0 58%,transparent 60%)';
 
   // 每個參數都是一條彈簧
@@ -76,7 +65,7 @@ void main(){
     happy:  { d5:.02, d8:.05, sx:1, sy:1, happy:1, sad:0 },
     wow:    { d5:.03, d8:.045, sx:.98, sy:1.04, happy:0, sad:0 },
   };
-  let face = 'normal', look = [0, 0], turns = 0, nextBlink = 2, blink = 0, last = 0, T = 0, faceTimer;
+  let shade = [1, .8, .72], face = 'normal', look = [0, 0], turns = 0, nextBlink = 2, blink = 0, last = 0, T = 0, faceTimer;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function setFace(n, ms) { face = n; for (const k in FACE[n]) S[k].to = FACE[n][k];
     clearTimeout(faceTimer); if (ms) faceTimer = setTimeout(() => setFace('normal'), ms); }
@@ -99,9 +88,9 @@ void main(){
     gl.uniform1f(U.res, cv.width); gl.uniform1f(U.t, T);
     for (const k of ['yaw','pitch','d5','d8','happy','sad']) gl.uniform1f(U[k], S[k].v);
     gl.uniform1f(U.roll, S.roll.v + (face === 'happy' ? Math.sin(T * 5) * .07 : Math.sin(T * 1.1) * .025));
-    gl.uniform1f(U.blink, blink ? b : 0); gl.uniform2f(U.sq, S.sx.v, S.sy.v);
+    gl.uniform1f(U.blink, blink ? b : 0); gl.uniform2f(U.sq, S.sx.v, S.sy.v); gl.uniform3fv(U.shd, shade);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   requestAnimationFrame(frame);
-  return { SIZE, el: cv, setFace, place, snap, poke, look: (x, y) => look = [x, y], pos: () => ({ x: S.x.v, y: S.y.v, s: S.s.v }) };
+  return { SIZE, el: cv, setFace, place, snap, poke, tint: c => shade = c, look: (x, y) => look = [x, y], pos: () => ({ x: S.x.v, y: S.y.v, s: S.s.v }) };
 })();

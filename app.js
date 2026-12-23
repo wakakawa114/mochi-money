@@ -55,12 +55,12 @@ function reposition(snap) {
 }
 function burst(n = 11) {
   const p = Mascot.pos(), r = 105 * p.s;
-  for (let i = 0; i < n; i++) { const a = Math.PI * (1 + (i + .5) / n), s = el('i', 'spark'); s.style.cssText = `left:${p.x}px;top:${p.y}px;background:#2a2624`; screen_.append(s);
+  for (let i = 0; i < n; i++) { const a = Math.PI * (1 + (i + .5) / n), s = el('i', 'spark'); s.style.cssText = `left:${p.x}px;top:${p.y}px;background:#33406b`; screen_.append(s);
     const at = d => `rotate(${a + Math.PI / 2}rad) translateY(${-d}px)`;
     s.animate([{ transform: at(r * .8) + ' scaleY(.3)', opacity: 0 }, { transform: at(r * 1.25), opacity: 1, offset: .4 }, { transform: at(r * 1.75) + ' scale(.3)', opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => s.remove(); }
 }
 function coin(from, delay = 0) {
-  return new Promise(res => setTimeout(() => { const c = el('div', 'flyer small boil', art('income')), t = Mascot.pos(); screen_.append(c);
+  return new Promise(res => setTimeout(() => { const c = el('div', 'flyer small', art('income')), t = Mascot.pos(); screen_.append(c);
     c.animate([{ transform: `translate(${from.x}px,${from.y}px) scale(.4)`, opacity: 0 }, { transform: `translate(${(from.x + t.x) / 2 + 50}px,${Math.min(from.y, t.y) - 40}px) scale(1.4) rotateY(200deg)`, opacity: 1, offset: .5 }, { transform: `translate(${t.x}px,${t.y}px) scale(.3) rotateY(400deg)`, opacity: .9 }], { duration: 620, easing: 'ease-in-out' })
       .onfinish = () => { c.remove(); Mascot.poke(); res(); }; }, delay));
 }
@@ -107,15 +107,15 @@ function sheet(html, { face = 'normal', init } = {}) {
 }
 const sheetBody = $('#sheetBody'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 麻糬旁邊舉著的大圖，換項目時用那一類的動作登場
-let holdT; function hold(k) { const h = $('#held'), f = () => h.innerHTML = k ? `<span class="boil m-${ITEMS[k].m}">${art(k)}</span>` : ''; clearTimeout(holdT); if (k && stage !== 'sheet') { h.innerHTML = ''; holdT = setTimeout(f, 260); } else f(); }
+let holdT; function hold(k) { const h = $('#held'), f = () => h.innerHTML = k ? `<span class="m-${ITEMS[k].m}">${art(k)}</span>` : ''; clearTimeout(holdT); if (k && stage !== 'sheet') { h.innerHTML = ''; holdT = setTimeout(f, 260); } else f(); }
 // 記好之後：支出的圖飛給麻糬、收入的圖帶著一串金幣，最後金額從可花用飄起來
 function fly(k, amt, from) {
-  if (view !== 'home') return; const up = () => { const e = el('div', 'delta', (amt > 0 ? '+' : '') + money(amt)), b = box($('#balance')); e.style.cssText = `left:${b.x + b.w / 2}px;top:${b.y}px;color:${amt > 0 ? '#2f6a9a' : '#a8402a'}`; screen_.append(e); setTimeout(() => e.remove(), 1500); };
+  if (view !== 'home') return; const up = () => { const e = el('div', 'delta', (amt > 0 ? '+' : '') + money(amt)), b = box($('#balance')); e.style.cssText = `left:${b.x + b.w / 2}px;top:${b.y}px;color:${amt > 0 ? '#12806f' : '#cf3f2a'}`; screen_.append(e); setTimeout(() => e.remove(), 1500); };
   const hit = () => { Mascot.poke(); Mascot.setFace('happy', 1900); burst(); up(); }; if (calm) return hit();
   const one = (html, cls, d, x, turn) => new Promise(r => { const c = el('div', cls, html), t = Mascot.pos(); screen_.append(c);
     c.animate([{ transform: `translate(${x}px,${from.y}px) scale(.5)`, opacity: 0 }, { transform: `translate(${x + (t.x - x) * .2}px,${from.y - 90}px) scale(1.15) rotate(${-turn}deg)`, opacity: 1, offset: .3 }, { transform: `translate(${(x + t.x) / 2 + turn * 2}px,${t.y - 110}px) scale(1) rotate(${turn}deg)`, opacity: 1, offset: .7 }, { transform: `translate(${t.x}px,${t.y}px) scale(.25) rotate(0deg)`, opacity: .9 }], { duration: 900, delay: d, easing: 'cubic-bezier(.4,.1,.5,1)', fill: 'backwards' }).onfinish = () => { c.remove(); r(); }; });
-  if (amt > 0) for (let i = 0; i < 6; i++) one(art('income'), 'flyer small boil', 90 + i * 75, 60 + (i * 97) % 270, i % 2 ? 16 : -16).then(() => Mascot.poke());
-  one(art(k), 'flyer boil', 0, from.x, 14).then(hit);
+  if (amt > 0) for (let i = 0; i < 6; i++) one(art('income'), 'flyer small', 90 + i * 75, 60 + (i * 97) % 270, i % 2 ? 16 : -16).then(() => Mascot.poke());
+  one(art(k), 'flyer', 0, from.x, 14).then(hit);
 }
 function shut() { if (!body.classList.contains('sh')) return; body.classList.remove('sh'); document.activeElement?.blur?.(); stage = null; hold(''); reposition(); Mascot.setFace('normal'); sheetEnd?.focus?.({ preventScroll: true }); refresh(); }
 new ResizeObserver(() => stage === 'sheet' && reposition()).observe($('#sheet'));
@@ -159,7 +159,7 @@ function txSheet(x = {}, income = x.amt > 0) {
       const L = lastOf(item), parts = [v.includes('+') ? `= ${money(a, cur.value)}` : '', cur.value !== st().cur && a > 0 ? `約 ${money(inBase(a, cur.value, income))}${st().fee && !income ? `（含 ${st().fee}% 手續費）` : ''}` : ''].filter(Boolean);
       hint.textContent = parts.join('・'); if (!v && L) { const q = el('button', 'same', `跟上次一樣 ${money(L.org?.amt || Math.abs(L.amt), L.org?.cur || st().cur)}`); q.type = 'button'; q.onclick = () => { v = String(L.org?.amt || Math.abs(L.amt)); cur.value = L.org?.cur || st().cur; if (!$('#xn').value && L.note !== ITEMS[item].n) $('#xn').value = L.note; show(true); }; hint.append(q); } };
     const grid = () => { const L = income ? Object.keys(ITEMS).filter(k => ITEMS[k].cat === 'income') : tab ? Object.keys(ITEMS).filter(k => ITEMS[k].cat === tab || (tab === 'other' && k === 'sub')) : favorites(); if (!tab && !income && !L.includes(item)) L[L.length - 1] = item;
-      $('#xg').innerHTML = L.map((k, i) => `<button type="button" data-k="${k}" style="--i:${i}" aria-pressed="${k === item}">${tile(k, 'boil')}<span>${ITEMS[k].n}</span></button>`).join(''); const at = $('#xg').children[L.indexOf(item)]; $('#xg').scrollLeft = at && at.offsetLeft > 250 ? at.offsetLeft - 130 : 0;
+      $('#xg').innerHTML = L.map((k, i) => `<button type="button" data-k="${k}" style="--i:${i}" aria-pressed="${k === item}">${tile(k)}<span>${ITEMS[k].n}</span></button>`).join(''); const at = $('#xg').children[L.indexOf(item)]; $('#xg').scrollLeft = at && at.offsetLeft > 250 ? at.offsetLeft - 130 : 0;
       $('#xg').querySelectorAll('button').forEach(q => q.onclick = () => { item = q.dataset.k; $('#xg').querySelectorAll('button').forEach(z => z.setAttribute('aria-pressed', z === q)); hold(item); Mascot.poke(); show(); }); };
     const kind = () => { b.querySelectorAll('.seg button').forEach(q => q.setAttribute('aria-pressed', !!q.dataset.i === income)); $('#xt').hidden = income; $('#tf').classList.toggle('in', income); hold(item); grid(); show(); };
     const when = () => { b.querySelector('.when span').textContent = dayName(date); $('#xy').hidden = date !== today(); };
@@ -302,7 +302,7 @@ async function reply(o) {
     case 'cancelsub': { const b = Store.active().find(b => svcOf(b) === o.svc); if (!b) return bot(`你的清單裡沒有 ${o.svc.name}。`); const undo = snapshot(); Store.cancel([b.id]); refresh(); Mascot.setFace('happy', 1800); await bot(`已停止記 ${b.name}，${b.trial ? `試用到期（${md(dueDate(b.next, b.day))}）前退訂就不會被扣款` : `每月省下 ${money(fix(Store.mon(b), base))}`}。\n實際退訂要到平台完成，我放進提醒了。`); return chips([['復原', () => { undo(); bot('好，加回來了。'); }], '檢查訂閱']); }
     case 'log': { const inc = o.cat === 'income', v = inBase(o.amt, o.cur, inc), x = Store.addTx({ org, amt: inc ? v : -v, cat: o.cat, item: o.item, note: (o.note || ITEMS[o.item].n).slice(0, 40), date: o.date });
       if (!(o.amt > 0)) { Store.delTx(x.id); return bot('金額要大於 0 喔。'); }
-      await bot(inc ? '入帳！記好了。' : '記好了。'); const c = add(el('div', 'card review', `<div class="row">${tile(o.item, 'boil m-' + ITEMS[o.item].m)}<div><b>${esc(x.note)}</b><small>${CATS[o.cat].n}・${o.day || '今天'}${org ? '・' + money(org.amt, org.cur) : ''}</small></div><strong>${money(x.amt)}</strong><button class="pill lite">復原</button></div>`));
+      await bot(inc ? '入帳！記好了。' : '記好了。'); const c = add(el('div', 'card review', `<div class="row">${tile(o.item, 'm-' + ITEMS[o.item].m)}<div><b>${esc(x.note)}</b><small>${CATS[o.cat].n}・${o.day || '今天'}${org ? '・' + money(org.amt, org.cur) : ''}</small></div><strong>${money(x.amt)}</strong><button class="pill lite">復原</button></div>`));
       c.querySelector('.pill').onclick = e => { Store.delTx(x.id); c.style.opacity = .45; e.target.replaceWith('已復原'); refresh(); };
       Mascot.setFace('happy', 1500); refresh(); return chips(['今天花了多少？', '我還能花多少？']); }
     case 'split': { if (!o.amt) { await bot('總共多少錢、幾個人？'); return splitSheet(); } const n = Math.min(50, Math.max(2, o.people || 2)), each = share(o.amt, n), mine = Math.max(0, fix(o.amt - each * (n - 1), base)) || each;
@@ -336,7 +336,7 @@ function dotCard() {
   const D = c.querySelector('.dots'), big = c.querySelector('.big'), s = c.querySelector('.s'), cols = [...D.querySelectorAll('i')]; let vals, cut = false, max = 0;
   const rest = () => { roll(big, money(vals[11])); const k = vals[0] ? vals[11] / vals[0] : 0; s.textContent = cut ? '每月，從現在起' : k >= 1.3 ? `每月，是 ${+months[0].slice(5)} 月的 ${k.toFixed(1).replace('.0', '')} 倍` : '每月'; };
   c.update = done => { cut = done; vals = months.map(m => Store.subMonth(m)); max = Math.max(max, ...vals, 1); c.style.setProperty('--c', cut ? 'var(--blue)' : 'var(--pink)');
-    cols.forEach((col, x) => { const m = x >> 1, n = vals[m] ? Math.max(1, Math.round(vals[m] / max * R)) : 0; [...col.children].forEach((b, y) => { b.classList.toggle('on', y < n); b.style.setProperty('--k', y >= n ? '#e6dfd1' : cut && m === 11 ? '#5f8fb8' : `color-mix(in srgb,#b5532d ${45 + m * 5}%,#f1dfd0)`); }); }); rest(); };
+    cols.forEach((col, x) => { const m = x >> 1, n = vals[m] ? Math.max(1, Math.round(vals[m] / max * R)) : 0; [...col.children].forEach((b, y) => { b.classList.toggle('on', y < n); b.style.setProperty('--k', y >= n ? '#f3e3d9' : cut && m === 11 ? '#37bba2' : `color-mix(in srgb,#f0653f ${45 + m * 5}%,#ffe3d6)`); }); }); rest(); };
   const at = e => { const r = D.getBoundingClientRect(), m = Math.max(0, Math.min(11, Math.floor((e.clientX - r.left) / r.width * 12))); D.classList.add('scrub'); D.querySelector('.lens').style.left = m / 12 * 100 + '%'; cols.forEach((q, x) => q.classList.toggle('cur', x >> 1 === m)); roll(big, money(vals[m])); s.textContent = `${months[m].slice(0, 4)} 年 ${+months[m].slice(5)} 月`; };
   const off = () => { D.classList.remove('scrub'); rest(); };
   D.onpointerdown = e => { D.setPointerCapture(e.pointerId); at(e); }; D.onpointermove = e => (e.pointerType === 'mouse' || e.buttons) && at(e); D.onpointerup = e => e.pointerType !== 'mouse' && off(); D.onpointerleave = D.onpointercancel = off;
@@ -377,6 +377,7 @@ function menuSheet() {
   const s = st(); sheet(`<h2>設定</h2>${s.demo ? '<p class="sub">現在看到的是示範資料。</p>' : ''}<form><div class="two">${field('mn', '怎麼稱呼你', `maxlength="12" value="${esc(s.name)}"`)}<label class="f">主要貨幣<select id="mc">${curOptions(s.cur)}</select></label></div>
   <div class="two">${field('mo', '起始餘額', `inputmode="decimal" value="${s.opening}"`)}${field('mr', '試算年利率 %', `inputmode="decimal" value="${s.rate}"`)}</div><div class="two">${field('mb', '每月預算', `inputmode="decimal" placeholder="不設定" value="${s.budget || ''}"`)}${field('mfee', '海外刷卡手續費 %', `inputmode="decimal" value="${s.fee}"`)}</div><button class="cta">儲存</button></form>
   <h3>匯率</h3><div class="row"><div><b id="rt">${rateLine()}</b><small>${rateNote()}・<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></small></div><button class="pill lite" id="rr">更新</button></div>
+  <h3>首頁天空</h3><div class="picks" id="skp">${[['', '自動'], ...Object.entries(SKIES).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button type="button" data-sky="${k}" class="${skyPick() === k ? 'on' : ''}">${n}</button>`).join('')}</div>
   <h3>資料</h3><p class="sub" style="text-align:start;margin:0 0 10px">帳目只存在這個瀏覽器。清除瀏覽資料會一起刪掉，請定期備份。</p><div class="picks"><button data-a="exp">備份</button><button data-a="csv">匯出 CSV</button><button data-a="imp">還原備份</button><button data-a="demo">載入示範</button></div><button class="cta bad" data-a="wipe">${s.demo ? '清空示範，開始記我的帳' : '清空所有資料'}</button><input type="file" id="mf" accept=".json,application/json" hidden>`, { init(b) {
     b.querySelector('form').onsubmit = e => { e.preventDefault(); const o = num($('#mo').value), r = num($('#mr').value); s.name = $('#mn').value.trim(); const c = $('#mc').value, bu = num($('#mb').value), fe = num($('#mfee').value); s.budget = bu > 0 ? bu : 0; if (fe >= 0 && fe <= 10) s.fee = fe; if (isFinite(o)) s.opening = o; if (r >= 0 && r <= 30) s.rate = r; Store.save(); if (c !== s.cur) return curSheet(c); shut(); toast('已儲存'); };
     $('#rr').onclick = async e => { const q = e.currentTarget; q.disabled = true; q.textContent = '更新中'; try { await Rates.refresh(true); menuSheet(); toast('匯率已更新'); } catch { q.disabled = false; q.textContent = '更新'; toast('連不上匯率服務，先用上次的'); } };
@@ -386,6 +387,7 @@ function menuSheet() {
     const safe = t => '"' + (/^[=+\-@]/.test(t) ? "'" : '') + t.replace(/"/g, '""') + '"';
     const arm = (q, f) => { if (q.dataset.ok) return f(); const t = q.textContent; q.dataset.ok = 1; q.textContent = '再按一次：會覆蓋目前所有資料'; setTimeout(() => { delete q.dataset.ok; q.textContent = t; }, 3500); };
     const fresh = t => { shut(); clearChat(); lastCur = null; statM = ym(new Date()); statP = 'm'; statTab = 'sum'; statSel = statDay = statPick = ''; go('home'); refresh(); mood(); toast(t); };
+    $('#skp').onclick = e => { const z = e.target.closest('[data-sky]'); if (!z) return; try { localStorage.setItem('mochi-sky', z.dataset.sky); } catch {} $('#skp').querySelectorAll('button').forEach(q => q.classList.toggle('on', q === z)); if (!APP) setSky(); };
     const A = { exp: () => { st().backup = today(); Store.save(); return dl(`麻糬記帳備份-${today()}.json`, JSON.stringify(st(), null, 1), 'application/json'); }, csv: () => dl(`麻糬記帳-${today()}.csv`, '\ufeff日期,類別,項目,備註,金額,幣別,原幣金額,原幣\n' + [...st().tx].sort(byDate).map(x => [x.date, CATS[x.cat].n, itemOf(x).n, safe(x.note), x.amt, st().cur, x.org ? x.org.amt : '', x.org ? x.org.cur : ''].join()).join('\n'), 'text/csv'),
       imp: () => $('#mf').click(), demo: q => arm(q, () => { Store.reset('demo'); fresh('已載入示範資料'); }), wipe: q => arm(q, () => { Store.reset(); fresh('已清空，從零開始'); }) };
     b.querySelectorAll('[data-a]').forEach(q => q.onclick = () => A[q.dataset.a](q));
@@ -409,7 +411,7 @@ if (IOS && !APP) setTimeout(() => !stage && installSheet(), 2600);
 if (APP) navigator.storage?.persist?.().catch(() => {});
 
 /* ---------- 啟動 ---------- */
-$('#acts').innerHTML = [['pay', '支出'], ['income', '收入'], ['split', '分帳'], ['sub', '訂閱']].map(([i, n], k) => `<button class="b" style="--i:${k}"><i class="boil">${art(i)}</i>${n}</button>`).join('');
+$('#acts').innerHTML = [['pay', '支出'], ['income', '收入'], ['split', '分帳'], ['sub', '訂閱']].map(([i, n], k) => `<button class="b" style="--i:${k}"><i>${art(i)}</i>${n}</button>`).join('');
 [() => txSheet({}, false), () => txSheet({}, true), () => splitSheet(), subsSheet].forEach((f, i) => $('#acts').children[i].onclick = f);
 $('nav').insertAdjacentHTML('beforeend', [['home', 'home', '首頁'], ['chat', 'face', '和麻糬聊天'], ['stats', 'stats', '統計']].map(([v, i, n]) => `<button data-v="${v}" aria-label="${n}">${I[i]}</button>`).join(''));
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.v));
@@ -421,8 +423,10 @@ let rec; $('#form').onsubmit = e => { e.preventDefault(); const v = $('#msg').va
   if (document.activeElement === $('#msg')) return; if (rec) return rec.stop(); const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast('這個瀏覽器不支援語音輸入');
   rec = new SR(); rec.lang = 'zh-TW'; rec.interimResults = true; const b = $('#send'); b.classList.add('rec'); rec.onresult = q => { $('#msg').value = [...q.results].map(r => r[0].transcript).join(''); }; rec.onerror = q => toast(q.error === 'service-not-allowed' ? '這裡不能用語音，改按鍵盤上的麥克風' : q.error === 'not-allowed' ? '需要允許麥克風才能語音輸入' : '沒聽清楚，再試一次'); rec.onend = () => { rec = null; b.classList.remove('rec'); $('#msg').oninput(); const t = $('#msg').value.trim(); if (t) { $('#msg').value = ''; $('#msg').oninput(); ask(t); } }; try { rec.start(); } catch { rec = null; b.classList.remove('rec'); } };
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = screen_.getBoundingClientRect(), p = Mascot.pos(), x = (e.clientX - b.left) / PHONE_SCALE - p.x, y = (e.clientY - b.top) / PHONE_SCALE - p.y; Mascot.look(Math.max(-.5, Math.min(.5, -x / 420)), Math.max(-.35, Math.min(.35, y / 700))); });
-const tick = () => { const d = new Date(); $('#clock').textContent = d.getHours() + ':' + pad(d.getMinutes()); }; tick(); setInterval(tick, 10000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshRates(); Store.sync(); Store.save(); refresh(); } });
+// 天空該換色時，在首頁閒著才換；主畫面 App 要重開頁面，狀態列才會一起變
+const reSky = () => { if (skyNow() === document.documentElement.dataset.sky || stage || view !== 'home') return; APP ? location.reload() : setSky(); };
+const tick = () => { const d = new Date(); $('#clock').textContent = d.getHours() + ':' + pad(d.getMinutes()); reSky(); }; setSky(); tick(); setInterval(tick, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshRates(); Store.sync(); Store.save(); refresh(); reSky(); } });
 addEventListener('resize', fit); visualViewport?.addEventListener('resize', fit); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
 const freshRates = () => Rates.refresh().then(ok => { if (ok) refresh(); }).catch(() => {}); freshRates();
 if ('serviceWorker' in navigator) {
