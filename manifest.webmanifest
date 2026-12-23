@@ -1,1 +1,1 @@
-{"name": "麻糬記帳", "short_name": "麻糬記帳", "lang": "zh-Hant", "start_url": "./", "display": "standalone", "background_color": "#8fd0f5", "theme_color": "#8fd0f5", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
+{"name": "麻糬記帳", "short_name": "麻糬記帳", "lang": "zh-Hant", "start_url": "./", "display": "standalone", "background_color": "#d5dfde", "theme_color": "#d5dfde", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}

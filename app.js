@@ -14,7 +14,9 @@ const I = {
   find: svg('<circle cx="10.500" cy="10.500" r="6.300"/><path d="M15.300 15.300L20 20"/>'), mic: svg(`<rect ${fill} x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11.500a6 6 0 0 0 12 0M12 17.500V21"/>`),
 };
 const st = () => Store.s, NAME = '麻糬';
-const ic = (name, color, off) => `<span class="ic ${off ? 'off' : ''}" style="--k:${color}">${esc([...name][0] || '?')}</span>`;
+// 訂閱的手繪圖：b 可以是使用者的訂閱，也可以是目錄裡的服務
+const svIcon = n => `<i class="sart" style="--x:${n % 9 / 8 * 100}%;--y:${Math.floor(n / 9) / 6 * 100}%" aria-hidden="true"></i>`;
+const ic = (b, off) => { const s = b.icon ? -1 : SERVICES.indexOf(b.plans ? b : svcOf(b)); return `<span class="sv ${off ? 'off' : ''}">${svIcon(s >= 0 ? s : SERVICES.length + GEN.indexOf(genOf(b)))}</span>`; };
 const plural = n => n === 1 ? '這個' : n + ' 個';
 
 /* ---------- 尺寸 ---------- */
@@ -47,13 +49,13 @@ function reposition(snap) {
   if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight; let z = 12;
   if (stage === 'island') { Mascot.place(W / 2, 80, .4); z = 45; }
   else if (stage === 'sheet') { const h = $('#sheet').offsetHeight; Mascot.place(W / 2, H - h - 8 - 22, .76); z = 25; }
-  else if (view === 'home') { const a = $('#aHome'); Mascot.place(W / 2, a.offsetTop + a.offsetHeight / 2, Math.min(.98, a.offsetHeight / 215)); }
+  else if (view === 'home') { const a = $('#aHome'); Mascot.place(W / 2, a.offsetTop + a.offsetHeight / 2, Math.min(.86, a.offsetHeight / 225)); }
   else { const t = $('header').offsetTop; Mascot.place(W / 2, t + 26, .31); }
   Mascot.el.style.zIndex = z; if (snap) Mascot.snap();
 }
 function burst(n = 11) {
   const p = Mascot.pos(), r = 105 * p.s;
-  for (let i = 0; i < n; i++) { const a = Math.PI * (1 + (i + .5) / n), s = el('i', 'spark'); s.style.cssText = `left:${p.x}px;top:${p.y}px;background:${['#ee6f62', '#6db4ea', '#fccb4c'][i % 3]}`; screen_.append(s);
+  for (let i = 0; i < n; i++) { const a = Math.PI * (1 + (i + .5) / n), s = el('i', 'spark'); s.style.cssText = `left:${p.x}px;top:${p.y}px;background:#2a2624`; screen_.append(s);
     const at = d => `rotate(${a + Math.PI / 2}rad) translateY(${-d}px)`;
     s.animate([{ transform: at(r * .8) + ' scaleY(.3)', opacity: 0 }, { transform: at(r * 1.25), opacity: 1, offset: .4 }, { transform: at(r * 1.75) + ' scale(.3)', opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => s.remove(); }
 }
@@ -64,7 +66,7 @@ function coin(from, delay = 0) {
 }
 let bubT; function bubble(text, ms = 4200) {
   const b = $('#bubble'); clearTimeout(bubT); b.classList.remove('on'); if (!text) return;
-  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; const a = $('#aHome'), top = a.offsetTop + a.offsetHeight / 2 - 112 * Math.min(.98, a.offsetHeight / 215) - 18;
+  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; const a = $('#aHome'), top = a.offsetTop + a.offsetHeight / 2 - 112 * Math.min(.86, a.offsetHeight / 225) - 18;
     b.style.left = '34px'; b.style.bottom = screen_.clientHeight - top + 'px'; b.classList.add('on'); bubT = setTimeout(() => b.classList.remove('on'), ms); }, 220);
 }
 let toastT; function toast(t, undo) { const e = $('#toast'); e.textContent = t; if (undo) { const b = el('button', '', '復原'); b.onclick = () => { e.classList.remove('on'); undo(); }; e.append(b); } e.classList.toggle('act', !!undo); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), undo ? 6000 : 2600); }
@@ -77,12 +79,13 @@ function go(v) {
   document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   stage = null; reposition(); if (was === 'home' || v === 'home') Mascot.place(...(({ x, y, s }) => [x, y, s])(target()), v === 'home' ? -1 : 1);
   Mascot.setFace('normal');
-  if (v === 'chat') { stamp(); if (!$('#log').classList.contains('go')) chips(['錢都花去哪了？', '晚餐 1200 四個人分', '我還能花多少？', '午餐 120']); }
+  if (v === 'chat') { stamp(); if (!$('#log').classList.contains('go')) chips(['幫我分析財務', '錢都花去哪了？', '晚餐 1200 四個人分', '我還能花多少？']); }
   if (v === 'stats') renderStats(true);
   if (v === 'home') { $('#msg').blur(); $('#bal').dataset.v = ''; setTimeout(refresh, 260); setTimeout(() => view === 'home' && mood(), 900); }
 }
-function target() { const W = screen_.clientWidth, a = $('#aHome'); return view === 'home' ? { x: W / 2, y: a.offsetTop + a.offsetHeight / 2, s: Math.min(.98, a.offsetHeight / 215) } : { x: W / 2, y: $('header').offsetTop + 26, s: .31 }; }
+function target() { const W = screen_.clientWidth, a = $('#aHome'); return view === 'home' ? { x: W / 2, y: a.offsetTop + a.offsetHeight / 2, s: Math.min(.86, a.offsetHeight / 225) } : { x: W / 2, y: $('header').offsetTop + 26, s: .31 }; }
 function refresh() {
+  { const m = ym(new Date()); $('#mini').innerHTML = `本月收入 <b>${money(Stat.in(m))}</b><i></i>支出 <b>${money(Stat.out(m))}</b>`; }
   roll($('#bal'), money(Store.spendable())); const L = $('#bal').dataset.v.length; $('#bal').style.fontSize = L > 11 ? '38px' : '';
   $('#bell').classList.toggle('on', Store.idle().length > 0 || st().subs.some(b => b.todo) || trials().length > 0); if (view === 'stats') renderStats();
 }
@@ -107,7 +110,7 @@ const sheetBody = $('#sheetBody'), calm = matchMedia('(prefers-reduced-motion:re
 let holdT; function hold(k) { const h = $('#held'), f = () => h.innerHTML = k ? `<span class="boil m-${ITEMS[k].m}">${art(k)}</span>` : ''; clearTimeout(holdT); if (k && stage !== 'sheet') { h.innerHTML = ''; holdT = setTimeout(f, 260); } else f(); }
 // 記好之後：支出的圖飛給麻糬、收入的圖帶著一串金幣，最後金額從可花用飄起來
 function fly(k, amt, from) {
-  if (view !== 'home') return; const up = () => { const e = el('div', 'delta', (amt > 0 ? '+' : '') + money(amt)), b = box($('#balance')); e.style.cssText = `left:${b.x + b.w / 2}px;top:${b.y}px;color:${amt > 0 ? '#2b8a57' : '#c12258'}`; screen_.append(e); setTimeout(() => e.remove(), 1500); };
+  if (view !== 'home') return; const up = () => { const e = el('div', 'delta', (amt > 0 ? '+' : '') + money(amt)), b = box($('#balance')); e.style.cssText = `left:${b.x + b.w / 2}px;top:${b.y}px;color:${amt > 0 ? '#2f6a9a' : '#a8402a'}`; screen_.append(e); setTimeout(() => e.remove(), 1500); };
   const hit = () => { Mascot.poke(); Mascot.setFace('happy', 1900); burst(); up(); }; if (calm) return hit();
   const one = (html, cls, d, x, turn) => new Promise(r => { const c = el('div', cls, html), t = Mascot.pos(); screen_.append(c);
     c.animate([{ transform: `translate(${x}px,${from.y}px) scale(.5)`, opacity: 0 }, { transform: `translate(${x + (t.x - x) * .2}px,${from.y - 90}px) scale(1.15) rotate(${-turn}deg)`, opacity: 1, offset: .3 }, { transform: `translate(${(x + t.x) / 2 + turn * 2}px,${t.y - 110}px) scale(1) rotate(${turn}deg)`, opacity: 1, offset: .7 }, { transform: `translate(${t.x}px,${t.y}px) scale(.25) rotate(0deg)`, opacity: .9 }], { duration: 900, delay: d, easing: 'cubic-bezier(.4,.1,.5,1)', fill: 'backwards' }).onfinish = () => { c.remove(); r(); }; });
@@ -203,7 +206,7 @@ const subNote = b => { const due = dueDate(b.next, b.day);
 const subPrice = b => `<strong>${money(b.price, b.cur)}<small>${b.cur !== st().cur || b.every > 1 ? `約 ${money(fix(Store.toBase(b.price, b.cur) / b.every, st().cur))}／月` : ''}</small></strong>`;
 function subsSheet() {
   const a = Store.active().sort((x, y) => Store.mon(y) - Store.mon(x)), ended = st().subs.filter(b => b.end), idle = Store.idle();
-  const row = b => `<button class="row" data-id="${b.id}">${ic(b.name, b.color, b.end)}<div><b>${esc(b.name)}</b><small>${subNote(b)}</small></div>${subPrice(b)}</button>`;
+  const row = b => `<button class="row" data-id="${b.id}">${ic(b, b.end)}<div><b>${esc(b.name)}</b><small>${subNote(b)}</small></div>${subPrice(b)}</button>`;
   sheet(`<h2 style="--c:var(--blue)">平均每月訂閱<em>${money(Store.subNow())}</em></h2>${a.length ? `<p class="sub">${a.length} 個訂閱，一年約 ${money(fix(Store.subNow() * 12, st().cur))}</p>` : ''}
   <button class="cta" id="sa" style="margin-bottom:8px">新增訂閱</button>${a.map(row).join('') || '<p class="sub">選一個你在用的服務，扣款日我會自動記帳。</p>'}
   ${idle.length ? `<button class="cta lite" id="sr">檢查沒在用的 ${idle.length} 個</button>` : ''}${ended.length ? '<h3>已取消</h3>' + ended.map(row).join('') : ''}`, { face: idle.length ? 'sad' : 'normal', init(b) {
@@ -213,8 +216,8 @@ function pickSheet() {
   let cat = ''; const have = new Set(Store.active().map(b => svcOf(b)?.name));
   sheet(`<h2>你訂了哪個？</h2>${field('kq', '', 'type="search" placeholder="搜尋 Netflix、Spotify…" aria-label="搜尋服務" autocomplete="off"')}<div class="picks one">${['', ...SVC_CATS].map(c => `<button data-c="${c}" class="${c ? '' : 'on'}">${c || '全部'}</button>`).join('')}</div><div id="kl" style="min-height:300px;margin-top:6px"></div>`, { init(b) {
     const up = () => { const q = $('#kq').value.trim(), l = q.toLowerCase(), L = SERVICES.map((s, i) => [s, i]).filter(([s]) => (!cat || s.cat === cat) && (!l || s.name.toLowerCase().includes(l) || s.re?.test(q)));
-      $('#kl').innerHTML = `<button class="row" data-n="-1"><span class="ic" style="--k:#9aa1ad">＋</span><div><b>${q ? `自訂「${esc(q)}」` : '自訂訂閱'}</b><small>清單裡沒有的，自己填</small></div></button>` + L.map(([s, i]) => { const p = s.plans.filter(p => p.price), lo = p.length && p.reduce((a, b) => a.every < b.every || (a.every === b.every && a.price <= b.price) ? a : b);
-        return `<button class="row" data-n="${i}">${ic(s.name, s.color)}<div><b>${esc(s.name)}</b><small class="${have.has(s.name) ? 'ok' : ''}">${have.has(s.name) ? '已加入' : s.cat}</small></div>${lo ? `<strong>${money(lo.price, lo.cur)}<small>${p.length > 1 ? '起／' : '／'}${per[lo.every]}</small></strong>` : ''}</button>`; }).join('');
+      $('#kl').innerHTML = `<button class="row" data-n="-1"><span class="ic">＋</span><div><b>${q ? `自訂「${esc(q)}」` : '自訂訂閱'}</b><small>清單裡沒有的，自己填</small></div></button>` + L.map(([s, i]) => { const p = s.plans.filter(p => p.price), lo = p.length && p.reduce((a, b) => a.every < b.every || (a.every === b.every && a.price <= b.price) ? a : b);
+        return `<button class="row" data-n="${i}">${ic(s)}<div><b>${esc(s.name)}</b><small class="${have.has(s.name) ? 'ok' : ''}">${have.has(s.name) ? '已加入' : s.cat}</small></div>${lo ? `<strong>${money(lo.price, lo.cur)}<small>${p.length > 1 ? '起／' : '／'}${per[lo.every]}</small></strong>` : ''}</button>`; }).join('');
       $('#kl').querySelectorAll('.row').forEach(r => r.onclick = () => +r.dataset.n < 0 ? subEdit(null, null, { name: q }) : subEdit(null, SERVICES[r.dataset.n])); };
     $('#kq').oninput = up; b.querySelectorAll('[data-c]').forEach(p => p.onclick = () => { cat = p.dataset.c; b.querySelectorAll('[data-c]').forEach(q => q.classList.toggle('on', q === p)); up(); }); up(); } });
 }
@@ -225,6 +228,7 @@ function subEdit(b, svc = b && svcOf(b), pre = {}) {
   sheet(`<h2>${b || svc ? esc(v.name) : '自訂訂閱'}</h2><form>${amtRow('sp', '每次扣款金額', v.price, v.cur)}
   ${plans.length ? `<div class="picks one">${plans.map((p, i) => `<button type="button" data-p="${i}" class="${p === first || (b && p.price === b.price && p.cur === b.cur && p.every === b.every) ? 'on' : ''}">${p.n}</button>`).join('')}</div><p class="sub">2026 年 12 月查到的參考價，請對照你的帳單。</p>` : svc && !b ? '<p class="sub">這個服務沒有可靠的公開價，請照帳單填。</p>' : ''}
   ${field('sn', '名稱', `maxlength="24" required placeholder="例如：影音平台" value="${esc(v.name)}"`)}
+  ${svc ? '' : `<div class="f">圖示</div><div class="picks one gen" role="group" aria-label="圖示">${GEN.map((q, i) => `<button type="button" data-g="${q.k}" aria-label="${q.n}">${svIcon(SERVICES.length + i)}<small>${q.n}</small></button>`).join('')}</div>`}
   <div class="two"><label class="f">多久扣一次<select id="se">${Object.keys(EVERY).map(k => `<option value="${k}" ${+k === v.every ? 'selected' : ''}>${EVERY[k]}</option>`).join('')}</select></label>${field('sd', '<span id="sdl">下次扣款日</span>', `type="date" required ${b?.end ? '' : `min="${b && next < min ? next : today()}"`} value="${next}"`)}</div>
   ${field('su', '上次使用日期', `type="date" max="${today()}" value="${b?.lastUsed || today()}"`)}
   ${b?.end ? '' : `<label class="chk"><input type="checkbox" id="str" ${b?.trial ? 'checked' : ''}><span>還在免費試用<small>到期前 3 天提醒你，要不要留</small></span></label>`}
@@ -232,10 +236,11 @@ function subEdit(b, svc = b && svcOf(b), pre = {}) {
     const hint = wireAmt('sp', (a, c) => a && +$('#se').value > 1 ? `平均每月 ${money(fix(Store.toBase(a, c) / $('#se').value, st().cur))}` : ''); $('#se').onchange = hint;
     const tr = () => $('#sdl').textContent = $('#str')?.checked ? '試用到期日' : '下次扣款日'; if ($('#str')) $('#str').onchange = tr; tr();
     r.querySelectorAll('[data-p]').forEach(q => q.onclick = () => { const p = plans[q.dataset.p]; $('#sp').value = p.price || ''; $('#spc').value = p.cur; $('#se').value = p.every; r.querySelectorAll('[data-p]').forEach(z => z.classList.toggle('on', z === q)); hint(); if (!p.price) $('#sp').focus(); });
+    let icon = b?.icon; const gen = () => { if (svc) return; r.querySelectorAll('[data-g]').forEach(z => z.classList.toggle('on', z.dataset.g === (icon || genOf({ name: $('#sn').value }).k))); const on = r.querySelector('.gen .on'); on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 120; }; r.querySelectorAll('[data-g]').forEach(z => z.onclick = () => { icon = z.dataset.g; gen(); }); $('#sn').oninput = gen; gen();
     r.querySelector('form').noValidate = true;
     r.querySelector('form').onsubmit = e => { e.preventDefault(); const price = num($('#sp').value), d = $('#sd').value, err = t => r.querySelector('.err').textContent = t; if (!(price > 0)) return err('請輸入每次扣款的金額。'); if (!d) return err($('#str')?.checked ? '請選試用到期日。' : '請選下次扣款日，看帳單或扣款通知就知道。'); if (!b?.end && d !== next && d < today()) return err('下次扣款日要選今天或之後。');
       const o = { name: $('#sn').value.trim() || '訂閱', price, cur: $('#spc').value, every: +$('#se').value, trial: !!$('#str')?.checked, lastUsed: $('#su').value || today(), color }; if (d !== next) { o.day = +d.slice(8); o.next = d.slice(0, 7); }
-      if (b) Object.assign(b, o); else st().subs.push({ id: uid(), ...o, svc: svc?.name, start: ym(new Date()), end: null, todo: false });
+      if (!svc && icon) o.icon = icon; if (b) Object.assign(b, o); else st().subs.push({ id: uid(), ...o, svc: svc?.name, start: ym(new Date()), end: null, todo: false });
       Store.sync(); Store.save(); subsSheet(); if (!b) toast(`已加入 ${o.name}`); };
     const on = (id, f) => { if ($(id)) $(id).onclick = () => { const undo = snapshot(); const t = f(); Store.save(); subsSheet(); if (t) toast(t, () => { undo(); if (stage === 'sheet') subsSheet(); }); }; };
     on('#su2', () => { b.lastUsed = today(); }); on('#sc', () => { Store.cancel([b.id]); return '已停止記帳，記得到平台退訂'; }); on('#st', () => { b.todo = false; }); on('#sx', () => { st().subs = st().subs.filter(q => q.id !== b.id); return '已刪除'; });
@@ -248,13 +253,13 @@ let chartCard = null, reviewCard = null;
 function review() {
   const L = Store.idle(); if (!L.length) return toast('目前沒有閒置的訂閱');
   const sum = Store.sumMon(L);
-  sheet(`<h2>你早就沒在用了，<em>它們還在扣錢。</em></h2><div style="margin-top:12px">${L.map(b => `<div class="row" data-id="${b.id}">${ic(b.name, b.color)}<div><b>${esc(b.name)}</b><small>上次使用：${+b.lastUsed.slice(5, 7)} 月 ${+b.lastUsed.slice(8)} 日</small></div><strong>${money(fix(Store.mon(b), st().cur))}</strong></div>`).join('')}</div>
+  sheet(`<h2>你早就沒在用了，<em>它們還在扣錢。</em></h2><div style="margin-top:12px">${L.map(b => `<div class="row" data-id="${b.id}">${ic(b)}<div><b>${esc(b.name)}</b><small>上次使用：${+b.lastUsed.slice(5, 7)} 月 ${+b.lastUsed.slice(8)} 日</small></div><strong>${money(fix(Store.mon(b), st().cur))}</strong></div>`).join('')}</div>
   <button class="cta">${L.length > 1 ? plural(L.length) + '全部取消' : '取消它'}</button><p class="sub">我會停止記帳並提醒你；實際退訂要到各平台完成。</p>`, { face: 'sad', init(b) {
     b.querySelectorAll('.row>strong').forEach(s => { const t = s.textContent; s.textContent = ''; roll(s, t); });
     const c = b.querySelector('.cta'); c.onclick = async () => {
       c.disabled = true; Mascot.setFace('wow'); $('#dim').onclick = null;
       Store.cancel(L.map(q => q.id));
-      for (const r of b.querySelectorAll('.row')) { const p = box(r); r.querySelector('.ic').classList.add('off'); const s = r.querySelector('small'); s.className = 'ok'; s.textContent = '已標記取消'; roll(r.querySelector('strong'), money(0)); coin({ x: p.x + p.w - 30, y: p.y }); await wait(300); }
+      for (const r of b.querySelectorAll('.row')) { const p = box(r); r.querySelector('.sv').classList.add('off'); const s = r.querySelector('small'); s.className = 'ok'; s.textContent = '已標記取消'; roll(r.querySelector('strong'), money(0)); coin({ x: p.x + p.w - 30, y: p.y }); await wait(300); }
       await wait(350); c.classList.add('done'); c.textContent = '✓ 都處理好了'; burst(); Mascot.setFace('happy'); await wait(1100);
       $('#dim').onclick = shut; if (view !== 'chat') go('chat'); body.classList.remove('sh'); sheetEnd?.focus?.({ preventScroll: true }); await island(sum, L.length); refresh(); await afterCancel(L, sum);
     }; } });
@@ -272,7 +277,7 @@ async function afterCancel(L, sum) {
   await bot(`這樣每個月多出 ${money(sum)}，想拿來做什麼？\n記得到各平台按下退訂，我放在右上角的提醒裡了。`);
   chips([['存起來', () => saving(sum, '存錢計畫')], ['旅遊基金', () => saving(sum, '旅遊基金')], ['先留著花', () => bot('好，那就留在可花用裡。')]]);
 }
-const reviewRow = (L, done) => `<div class="row"><div class="stack">${L.slice(0, 4).map(b => ic(b.name, b.color, done)).join('')}</div><div><b>${done ? `已取消 ${L.length} 個` : `${L.length} 個很久沒用`}</b></div>${done ? `<strong style="color:var(--blue)">${money(-Store.sumMon(L))}</strong>` : '<button class="pill">看看</button>'}</div>`;
+const reviewRow = (L, done) => `<div class="row"><div class="stack">${L.slice(0, 4).map(b => ic(b, done)).join('')}</div><div><b>${done ? `已取消 ${L.length} 個` : `${L.length} 個很久沒用`}</b></div>${done ? `<strong style="color:var(--blue)">${money(-Store.sumMon(L))}</strong>` : '<button class="pill">看看</button>'}</div>`;
 
 /* ---------- 聊天 ---------- */
 const log = $('#log');
@@ -283,7 +288,8 @@ const say = t => { log.classList.add('go'); const e = el('div', 'me'); e.textCon
 async function bot(t) { log.classList.add('go'); const d = add(el('div', 'bot typing', '<i></i><i></i><i></i>')); Mascot.look(-.25, -.2); await wait(650); d.remove(); Mascot.look(0, 0); const e = el('div', 'bot'); e.textContent = t; add(e); await wait(200); return e; }
 let queue = Promise.resolve();
 function ask(t) { say(t); chips([]); queue = queue.then(() => reply(parse(t))).catch(e => { console.error(e); return bot('我卡住了，請換個說法再試一次。'); }); }
-const MORE = ['錢都花去哪了？', '我還能花多少？', '這個月花了多少？', '檢查訂閱'];
+const MORE = ['錢都花去哪了？', '我還能花多少？', '幫我分析財務', '檢查訂閱'];
+const openStats = t => { statTab = t; statM = ym(new Date()); statP = 'm'; go('stats'); };
 const nice = n => { const p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.max(1, Math.round(n / p) * p); };
 const rateNote = () => Rates.time ? `匯率更新於 ${md(ymd(new Date(Rates.time)))}` : '用的是內建匯率，連上網會更新';
 async function reply(o) {
@@ -303,6 +309,8 @@ async function reply(o) {
       await bot(`${n} 個人分，算好了。`); const c = add(el('div', 'card', `<div class="t">每人</div><div class="big"></div><div class="s">總共 ${money(o.amt)}，向其他 ${n - 1} 人收 ${money(each * (n - 1))}</div><button class="cta">記下我的那份</button><button class="cta lite">複製分帳訊息</button>`)); c.style.setProperty('--c', 'var(--blue)'); roll(c.querySelector('.big'), money(each));
       const [a, b] = c.querySelectorAll('button'); a.onclick = () => { Store.addTx({ amt: -mine, cat: 'food', note: (o.note.replace(/分帳|平分|均分|分攤|怎麼分|個|分$|AA/gi, '').trim() || '分帳') + `（${n} 人分）` }); a.disabled = true; a.classList.add('done'); a.textContent = '✓ 已記下 ' + money(mine); Mascot.setFace('happy', 1500); refresh(); };
       b.onclick = () => copy(`這次一共 ${money(o.amt)}，${n} 個人分，每人 ${money(each)}，謝謝！`); return chips(MORE.slice(0, 2)); }
+    case 'insight': { const m = now, h = Stat.health(m), F = Stat.finds(m).slice(0, 3); if (!h.inc && !h.out) return bot('這個月還沒有紀錄，記幾筆之後我就能分析。'); await bot(`這個月收入 ${money(h.inc)}，支出 ${money(h.out)}${h.save === null ? '' : `，儲蓄率 ${Math.round(h.save)}%`}。${h.fund === null ? '' : `\n照平常的花法，餘額大約能撐 ${h.fund.toFixed(1)} 個月。`}`);
+      if (F.length) add(el('div', 'card', F.map(q => `<div class="row">${tile(q.k)}<div><b class="wrap">${q.t}</b><small>${q.s}</small></div></div>`).join(''))); return chips([['看完整分析', () => openStats('health')], '錢都花去哪了？', '我還能花多少？']); }
     case 'where': { const a = Store.subMonth(addMonths(now, -11)), b = Store.subNow(); if (Store.idle().length && b > a * 1.3) return subsReply('是訂閱。這一年它們悄悄變多了。'); return cats(); }
     case 'subs': return st().subs.length ? subsReply(Store.idle().length ? '有幾個你很久沒用了。' : '目前的訂閱都有在用，很好。') : (await bot('你還沒有加入訂閱，加進來我會幫你盯著。'), chips([['新增訂閱', pickSheet]]));
     case 'balance': { const left = Store.spendable(), d = new Date(), days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() + 1; await bot(left > 0 ? `可花用還有 ${money(left)}。到月底還有 ${days} 天，平均一天 ${money(Math.floor(left / days))}。` : `可花用是 ${money(left)}，已經超支了，先緩一緩。`); if (left <= 0) Mascot.setFace('sad', 2500); return chips(['這個月花了多少？', '錢都花去哪了？']); }
@@ -321,22 +329,6 @@ async function subsReply(text) {
   if (L.length) { reviewCard = add(el('div', 'card review', reviewRow(L))); reviewCard.querySelector('.pill').onclick = review; chips([['看看是哪些', review], '其他花費呢，哪類最多？'].map(x => x === '其他花費呢，哪類最多？' ? ['看其他花費', cats] : x)); } else chips(MORE.slice(1, 3));
 }
 async function cats() { const now = ym(new Date()); await bot('這個月的錢，花在這些地方。'); const c = add(el('div', 'card', `<div class="t">這個月支出</div><div class="big"></div>${catBars(now)}`)); c.style.setProperty('--c', 'var(--blue)'); roll(c.querySelector('.big'), money(Store.spent(now + '-01', now + '-31'))); chips(['這個月花了多少？', '我還能花多少？']); }
-// 支出照類別分、收入照項目分；選了一類就看裡面的項目
-function groups(m, income, cat) {
-  const n = {}; for (const x of st().tx) if (x.date.startsWith(m) && x.amt > 0 === income && (!cat || x.cat === cat)) { const k = income || cat ? itemOf(x).k : x.cat; n[k] = (n[k] || 0) + Math.abs(x.amt); }
-  const sum = Object.values(n).reduce((a, b) => a + b, 0) || 1; return Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ k, v, pct: v / sum * 100, n: !income && !cat ? CATS[k].n : ITEMS[k].n, c: ITEMS[k].c }));
-}
-const barRow = (g, max, i, on) => `<button type="button" class="bar" data-g="${g.k}" aria-pressed="${on}" style="--k:${g.c};--w:${Math.max(3, g.v / max * 100)}%;--i:${i}">${tile(g.k)}<span><b>${g.n}<small>${g.pct < 1 ? '<1' : Math.round(g.pct)}%</small></b><strong>${money(g.v)}</strong><u></u></span></button>`;
-function catBars(m) { const L = groups(m, false); return L.length ? `<div class="bars2 anim">${L.map((g, i) => barRow(g, L[0].v, i, false)).join('')}</div>` : '<p class="sub">這個月還沒有支出。</p>'; }
-// 手繪圓環：每一段的邊都抖一點，畫三張輪播
-function donut(L, sel, sweep = 1) {
-  const seed = (a, f) => Math.sin(a * 7.3 + f * 2.1) * 1.3 + Math.sin(a * 13.7 + f * 4.7) * .8, P = (a, r) => `${(110 + Math.sin(a) * r).toFixed(1)} ${(110 - Math.cos(a) * r).toFixed(1)}`, T = Math.PI * 2 * sweep;
-  let at = 0; const S = L.map(g => { const a = at / 100 * T; at += g.pct; return { g, a, b: at / 100 * T }; });
-  const seg = (s, f) => { const on = sel === s.g.k, R = on ? 98 : 93, r = on ? 55 : 58, gap = L.length > 1 ? Math.min(.022, (s.b - s.a) / 4) : 0, a = s.a + gap, b = s.b - gap, n = Math.max(2, Math.ceil((b - a) * 9)), o = [], q = []; for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; o.push(P(t, R + seed(t, f))); q.unshift(P(t, r + seed(t + 9, f))); } return `M${o.join('L')}L${q.join('L')}Z`; };
-  return `<svg viewBox="0 0 220 220" aria-hidden="true"><defs><pattern id="cray" width="128" height="128" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><image href="crayon.webp" width="128" height="128"/></pattern></defs>${[0, 1, 2].map(f => `<g class="f f${f}">${S.map(s => `<path data-g="${s.g.k}" d="${seg(s, f)}" fill="${s.g.c}" opacity="${sel && sel !== s.g.k ? .35 : 1}"/><path d="${seg(s, f)}" fill="url(#cray)" stroke="#3b3236" stroke-width="2.600" stroke-linejoin="round" pointer-events="none" opacity="${sel && sel !== s.g.k ? .4 : 1}"/>`).join('')}</g>`).join('')}</svg>` +
-    (sweep === 1 ? S.filter(s => s.g.pct >= 9).map((s, i) => { const m = (s.a + s.b) / 2; return `<span class="pin boil" style="left:${(110 + Math.sin(m) * 76) / 2.2}%;top:${(110 - Math.cos(m) * 76) / 2.2}%;--i:${i}">${art(s.g.k)}</span>`; }).join('') : '');
-}
-
 /* ---------- 點陣圖（可拖曳看每個月） ---------- */
 function dotCard() {
   const now = ym(new Date()), months = Array.from({ length: 12 }, (_, i) => addMonths(now, i - 11)), R = 8;
@@ -344,7 +336,7 @@ function dotCard() {
   const D = c.querySelector('.dots'), big = c.querySelector('.big'), s = c.querySelector('.s'), cols = [...D.querySelectorAll('i')]; let vals, cut = false, max = 0;
   const rest = () => { roll(big, money(vals[11])); const k = vals[0] ? vals[11] / vals[0] : 0; s.textContent = cut ? '每月，從現在起' : k >= 1.3 ? `每月，是 ${+months[0].slice(5)} 月的 ${k.toFixed(1).replace('.0', '')} 倍` : '每月'; };
   c.update = done => { cut = done; vals = months.map(m => Store.subMonth(m)); max = Math.max(max, ...vals, 1); c.style.setProperty('--c', cut ? 'var(--blue)' : 'var(--pink)');
-    cols.forEach((col, x) => { const m = x >> 1, n = vals[m] ? Math.max(1, Math.round(vals[m] / max * R)) : 0; [...col.children].forEach((b, y) => { b.classList.toggle('on', y < n); b.style.setProperty('--k', y >= n ? '#e3ddd2' : cut && m === 11 ? '#6db4ea' : `color-mix(in srgb,#ee6f62 ${45 + m * 5}%,#fbe0d6)`); }); }); rest(); };
+    cols.forEach((col, x) => { const m = x >> 1, n = vals[m] ? Math.max(1, Math.round(vals[m] / max * R)) : 0; [...col.children].forEach((b, y) => { b.classList.toggle('on', y < n); b.style.setProperty('--k', y >= n ? '#e6dfd1' : cut && m === 11 ? '#5f8fb8' : `color-mix(in srgb,#b5532d ${45 + m * 5}%,#f1dfd0)`); }); }); rest(); };
   const at = e => { const r = D.getBoundingClientRect(), m = Math.max(0, Math.min(11, Math.floor((e.clientX - r.left) / r.width * 12))); D.classList.add('scrub'); D.querySelector('.lens').style.left = m / 12 * 100 + '%'; cols.forEach((q, x) => q.classList.toggle('cur', x >> 1 === m)); roll(big, money(vals[m])); s.textContent = `${months[m].slice(0, 4)} 年 ${+months[m].slice(5)} 月`; };
   const off = () => { D.classList.remove('scrub'); rest(); };
   D.onpointerdown = e => { D.setPointerCapture(e.pointerId); at(e); }; D.onpointermove = e => (e.pointerType === 'mouse' || e.buttons) && at(e); D.onpointerup = e => e.pointerType !== 'mouse' && off(); D.onpointerleave = D.onpointercancel = off;
@@ -361,31 +353,13 @@ async function saving(monthly, name) {
   b.onclick = async () => { b.disabled = r.disabled = true; st().plans.push({ id: uid(), name, monthly, start: ym(new Date()), months: r.value * 12 }); Store.save(); b.classList.add('done'); b.textContent = '✓ 交給我'; chips([]); await wait(650); const p = box(b); go('home'); await coin({ x: p.x + p.w / 2, y: p.y }, 150); burst(); Mascot.setFace('happy', 2600); bubble(`每月先幫你留 ${money(monthly)}！`, 4500); };
 }
 
-/* ---------- 統計、搜尋、提醒、選單 ---------- */
-let statM = ym(new Date()), statIn = false, statSel = '', drawT;
-const txIcon = x => { const b = x.sub && st().subs.find(q => q.id === x.sub); return b ? ic(b.name, b.color) : tile(itemOf(x).k); };
+/* ---------- 明細、搜尋、提醒、選單（統計頁在 stats.js） ---------- */
+const txIcon = x => { const b = x.sub && st().subs.find(q => q.id === x.sub); return b ? ic(b) : tile(itemOf(x).k); };
 const txRow = (x, day = true) => `<button class="row" data-tx="${x.id}">${txIcon(x)}<div><b>${esc(x.note)}</b><small>${day === false ? '' : md(x.date) + '・'}${CATS[x.cat].n}${x.note === itemOf(x).n || /^其他/.test(itemOf(x).n) || x.sub ? '' : '・' + itemOf(x).n}${x.org ? '・' + money(x.org.amt, x.org.cur) : ''}</small></div><strong style="${x.amt > 0 ? 'color:var(--green)' : ''}">${x.amt > 0 ? '+' : ''}${money(x.amt)}</strong></button>`;
 const wireTx = r => r.querySelectorAll('[data-tx]').forEach(b => b.onclick = () => txSheet(st().tx.find(x => x.id === b.dataset.tx)));
 const byDate = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
 // 明細照日期分組，每天一個小計
 const byDay = L => { const D = new Map(); for (const x of L) D.set(x.date, [...(D.get(x.date) || []), x]); return [...D].map(([d, X]) => `<div class="day"><b>${dayName(d) === md(d) ? '' : dayName(d) + '　'}${md(d)}（${'日一二三四五六'[new Date(d + 'T12:00').getDay()]}）</b><span>${money(fix(X.reduce((a, x) => a + x.amt, 0), st().cur))}</span></div>` + X.map(x => txRow(x, false)).join('')).join(''); };
-function renderStats(anim) {
-  const m = statM, now = ym(new Date()), sp = Store.spent(m + '-01', m + '-31'), inc = Store.income(m), prev = Store.spent(addMonths(m, -1) + '-01', addMonths(m, -1) + '-' + (m === now ? pad(new Date().getDate()) : '31')), g = budget(m), r = $('#statBody'), top = r.scrollTop;
-  const diff = prev ? Math.round((sp / prev - 1) * 100) : null, G = groups(m, statIn); if (!G.some(q => q.k === statSel)) statSel = ''; const sel = G.find(q => q.k === statSel), sum = statIn ? inc : sp;
-  const L = st().tx.filter(x => x.date.startsWith(m) && (!sel || (x.amt > 0 === statIn && (statIn ? itemOf(x).k : x.cat) === statSel))).sort(byDate), sub = sel && !statIn && statSel !== 'sub' ? groups(m, false, statSel) : [];
-  r.innerHTML = `<div class="mon"><button class="round" aria-label="上個月">${I.prev}</button><b>${m.slice(0, 4)} 年 ${+m.slice(5)} 月</b><button class="round" aria-label="下個月" ${m >= now ? 'disabled' : ''}>${I.next}</button></div>
-  <div class="card ${anim ? 'anim' : ''}"><div class="seg wide" role="group" aria-label="看支出或收入"><button type="button" data-i="" aria-pressed="${!statIn}">支出<strong>${money(sp)}</strong></button><button type="button" data-i="1" aria-pressed="${statIn}">收入<strong>${money(inc)}</strong></button></div>
-  ${G.length ? `<div class="ring"><div class="pie">${donut(G, statSel, anim && !calm ? .02 : 1)}</div><div class="mid"><small>${sel ? sel.n : statIn ? '這個月收入' : '這個月支出'}</small><strong style="font-size:${money(sel ? sel.v : sum).length > 9 ? 18 : 23}px">${money(sel ? sel.v : sum)}</strong><small>${sel ? Math.round(sel.pct) + '%' : statIn ? `結餘 ${money(fix(inc - sp, st().cur))}` : diff === null ? '' : `比上月${m === now ? '同期' : ''}${diff > 0 ? '多' : '少'} ${Math.abs(diff)}%`}</small></div></div>` : `<div class="none boil">${art(statIn ? 'pocket' : 'pay')}<p class="sub">這個月還沒有${statIn ? '收入' : '支出'}。</p></div>`}
-  ${g && !statIn ? `<div class="cat bud" style="--k:${g.left < 0 ? 'var(--pink)' : 'var(--blue)'};--w:${Math.min(100, g.pct)}%"><span>預算 ${money(g.b)}</span><strong>${g.left < 0 ? `超出 ${money(-g.left)}` : `還剩 ${money(g.left)}`}</strong><u></u></div>` : ''}
-  <div class="bars2">${G.map((q, i) => barRow(q, G[0].v, i, q.k === statSel) + (q === sel && sub.length ? `<div class="kids">${sub.map(z => `<span>${tile(z.k)}${z.n}<strong>${money(z.v)}</strong></span>`).join('')}</div>` : '')).join('')}</div></div>
-  ${st().plans.length ? `<div class="card" style="--c:var(--blue)"><div class="t">存錢計畫</div>${st().plans.map(p => `<div class="row"><div><b>${esc(p.name)}</b><small>每月 ${money(p.monthly)}，共 ${p.months / 12} 年</small></div><button class="pill lite" data-p="${p.id}">停止</button></div>`).join('')}</div>` : ''}
-  <div class="card"><h3 style="margin:0">${sel ? sel.n + '明細' : '明細'}</h3>${byDay(L) || '<p class="sub">這個月還沒有紀錄。</p>'}</div>`;
-  r.scrollTop = top; const [a, b] = r.querySelectorAll('.mon .round'); a.onclick = () => { statM = addMonths(m, -1); renderStats(true); }; b.onclick = () => { statM = addMonths(m, 1); renderStats(true); }; wireTx(r);
-  r.querySelectorAll('.seg button').forEach(q => q.onclick = () => { if (!!q.dataset.i === statIn) return; statIn = !statIn; statSel = ''; Mascot.poke(); renderStats(true); });
-  const pie = r.querySelector('.pie'), pick = e => { const k = e.target.closest('[data-g]')?.dataset.g; if (k) { statSel = statSel === k ? '' : k; renderStats(); } }; r.querySelector('.bars2').onclick = pick; if (pie) pie.onclick = pick;
-  cancelAnimationFrame(drawT); if (pie && anim && !calm) { const t0 = performance.now() + 120, step = t => { const q = Math.min(1, Math.max(.02, (t - t0) / 750)), k = 1 - (1 - q) ** 3; pie.innerHTML = donut(G, statSel, q >= 1 ? 1 : k * .999); if (q < 1) drawT = requestAnimationFrame(step); }; drawT = requestAnimationFrame(step); }
-  r.querySelectorAll('[data-p]').forEach(q => q.onclick = () => { st().plans = st().plans.filter(p => p.id !== q.dataset.p); Store.save(); renderStats(); toast('已停止，預留的錢回到可花用'); });
-}
 function findSheet() {
   sheet(`<h2>找一筆</h2>${field('fq', '', 'type="search" placeholder="午餐、交通、120…" aria-label="搜尋" autocomplete="off"')}<div id="fr" style="min-height:300px;margin-top:8px"></div>`, { init(b) {
     const up = () => { const q = $('#fq').value.trim().toLowerCase(), L = st().tx.filter(x => !q || x.note.toLowerCase().includes(q) || CATS[x.cat].n.includes(q) || itemOf(x).n.toLowerCase().includes(q) || String(Math.abs(x.amt)).includes(q) || (x.org && (String(x.org.amt).includes(q) || CUR[x.org.cur][1].includes(q) || x.org.cur.toLowerCase() === q)) || x.date.includes(q)).sort(byDate); $('#fr').innerHTML = (q && L.length ? `<p class="sub" style="text-align:start">${L.length} 筆，支出 ${money(L.reduce((a, x) => a + (x.amt < 0 ? -x.amt : 0), 0))}</p>` : '') + (L.slice(0, 60).map(x => txRow(x)).join('') || '<p class="sub">找不到符合的紀錄。</p>') + (L.length > 60 ? '<p class="sub">只顯示最近 60 筆，再多打幾個字縮小範圍。</p>' : ''); wireTx($('#fr')); };
@@ -394,7 +368,7 @@ function findSheet() {
 const needBackup = () => { const s = st(); return !s.demo && s.tx.length >= 20 && (!s.backup || dayDiff(s.backup, today()) >= 30); };
 function bellSheet() {
   const idle = Store.idle(), todo = st().subs.filter(b => b.todo), back = needBackup(), soon = Store.active().map(b => [b, dayDiff(today(), dueDate(b.next, b.day))]).filter(x => x[1] <= (x[0].every >= 6 ? 30 : 7)).sort((a, b) => a[1] - b[1]);
-  sheet(`<h2>提醒</h2>${idle.length ? `<div class="card review" style="margin-top:12px">${reviewRow(idle)}</div>` : ''}${todo.length ? '<h3>記得到平台退訂</h3>' + todo.map(b => `<div class="row">${ic(b.name, b.color)}<div><b>${esc(b.name)}</b><small>${svcOf(b)?.url ? `<a href="${svcOf(b).url}" target="_blank" rel="noopener noreferrer">到官網退訂</a>` : '我已停止記帳'}</small></div><button class="pill lite" data-t="${b.id}">已退訂</button></div>`).join('') : ''}${soon.length ? '<h3>快扣款了</h3>' + soon.map(([b, d]) => `<button class="row" data-e="${b.id}">${ic(b.name, b.color)}<div><b>${esc(b.name)}</b><small>${d ? d + ' 天後' : '今天'}${b.trial ? '試用到期，不留就先退訂' : b.every > 1 ? `・${EVERY[b.every]}繳` : ''}</small></div><strong>${money(b.price, b.cur)}</strong></button>`).join('') : ''}${back ? '<h3>備份</h3><div class="row"><div><b>該備份了</b><small>帳目只在這台裝置上</small></div><button class="pill lite" id="bk">去備份</button></div>' : ''}${idle.length + todo.length + soon.length + back ? '' : '<p class="sub">沒有要處理的事。</p>'}`, { face: idle.length || todo.length ? 'normal' : 'happy', init(r) {
+  sheet(`<h2>提醒</h2>${idle.length ? `<div class="card review" style="margin-top:12px">${reviewRow(idle)}</div>` : ''}${todo.length ? '<h3>記得到平台退訂</h3>' + todo.map(b => `<div class="row">${ic(b)}<div><b>${esc(b.name)}</b><small>${svcOf(b)?.url ? `<a href="${svcOf(b).url}" target="_blank" rel="noopener noreferrer">到官網退訂</a>` : '我已停止記帳'}</small></div><button class="pill lite" data-t="${b.id}">已退訂</button></div>`).join('') : ''}${soon.length ? '<h3>快扣款了</h3>' + soon.map(([b, d]) => `<button class="row" data-e="${b.id}">${ic(b)}<div><b>${esc(b.name)}</b><small>${d ? d + ' 天後' : '今天'}${b.trial ? '試用到期，不留就先退訂' : b.every > 1 ? `・${EVERY[b.every]}繳` : ''}</small></div><strong>${money(b.price, b.cur)}</strong></button>`).join('') : ''}${back ? '<h3>備份</h3><div class="row"><div><b>該備份了</b><small>帳目只在這台裝置上</small></div><button class="pill lite" id="bk">去備份</button></div>' : ''}${idle.length + todo.length + soon.length + back ? '' : '<p class="sub">沒有要處理的事。</p>'}`, { face: idle.length || todo.length ? 'normal' : 'happy', init(r) {
     if (idle.length) r.querySelector('.pill').onclick = review; if ($('#bk')) $('#bk').onclick = menuSheet; r.querySelectorAll('[data-e]').forEach(q => q.onclick = () => subEdit(st().subs.find(b => b.id === q.dataset.e))); r.querySelectorAll('[data-t]').forEach(q => q.onclick = () => { st().subs.find(b => b.id === q.dataset.t).todo = false; Store.save(); bellSheet(); refresh(); }); } });
 }
 const rateLine = () => { const c = st().cur, a = c === 'USD' ? 'TWD' : 'USD'; return c === 'USD' ? `1 美元 ≈ ${Rates.of('TWD').toFixed(2)} 新台幣` : `1 美元 ≈ ${+(1 / Rates.conv(1, c, a)).toPrecision(5)} ${CUR[c][1]}`; };
@@ -411,7 +385,7 @@ function menuSheet() {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
     const safe = t => '"' + (/^[=+\-@]/.test(t) ? "'" : '') + t.replace(/"/g, '""') + '"';
     const arm = (q, f) => { if (q.dataset.ok) return f(); const t = q.textContent; q.dataset.ok = 1; q.textContent = '再按一次：會覆蓋目前所有資料'; setTimeout(() => { delete q.dataset.ok; q.textContent = t; }, 3500); };
-    const fresh = t => { shut(); clearChat(); lastCur = null; statM = ym(new Date()); go('home'); refresh(); mood(); toast(t); };
+    const fresh = t => { shut(); clearChat(); lastCur = null; statM = ym(new Date()); statP = 'm'; statTab = 'sum'; statSel = statDay = statPick = ''; go('home'); refresh(); mood(); toast(t); };
     const A = { exp: () => { st().backup = today(); Store.save(); return dl(`麻糬記帳備份-${today()}.json`, JSON.stringify(st(), null, 1), 'application/json'); }, csv: () => dl(`麻糬記帳-${today()}.csv`, '\ufeff日期,類別,項目,備註,金額,幣別,原幣金額,原幣\n' + [...st().tx].sort(byDate).map(x => [x.date, CATS[x.cat].n, itemOf(x).n, safe(x.note), x.amt, st().cur, x.org ? x.org.amt : '', x.org ? x.org.cur : ''].join()).join('\n'), 'text/csv'),
       imp: () => $('#mf').click(), demo: q => arm(q, () => { Store.reset('demo'); fresh('已載入示範資料'); }), wipe: q => arm(q, () => { Store.reset(); fresh('已清空，從零開始'); }) };
     b.querySelectorAll('[data-a]').forEach(q => q.onclick = () => A[q.dataset.a](q));
@@ -430,7 +404,7 @@ function balSheet() { const p = Store.pendingSum(), r = Store.reserved(), row = 
 
 /* ---------- iPhone 安裝提示 ---------- */
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-function installSheet() { sheet(`<h2 style="--c:var(--blue)">先把我放到主畫面，<em>再開始記帳。</em></h2><div style="margin-top:12px"><div class="row"><span class="ic" style="--k:#19a7f5">1</span><div><b>點 Safari 的「分享」</b><small>看不到的話，先點「⋯」或網址列左邊的圖示</small></div></div><div class="row"><span class="ic" style="--k:#19a7f5">2</span><div><b>選「加入主畫面」</b><small>在清單下面，或點「顯示更多」</small></div></div><div class="row"><span class="ic" style="--k:#19a7f5">3</span><div><b>從主畫面的圖示打開</b></div></div></div><p class="sub">Safari 和主畫面的帳目是分開的，從圖示開始記才不會分兩邊。</p><button class="cta">知道了</button>`, { face: 'happy', init: b => b.querySelector('.cta').onclick = shut }); }
+function installSheet() { sheet(`<h2 style="--c:var(--blue)">先把我放到主畫面，<em>再開始記帳。</em></h2><div style="margin-top:12px"><div class="row"><span class="ic">1</span><div><b>點 Safari 的「分享」</b><small>看不到的話，先點「⋯」或網址列左邊的圖示</small></div></div><div class="row"><span class="ic">2</span><div><b>選「加入主畫面」</b><small>在清單下面，或點「顯示更多」</small></div></div><div class="row"><span class="ic">3</span><div><b>從主畫面的圖示打開</b></div></div></div><p class="sub">Safari 和主畫面的帳目是分開的，從圖示開始記才不會分兩邊。</p><button class="cta">知道了</button>`, { face: 'happy', init: b => b.querySelector('.cta').onclick = shut }); }
 if (IOS && !APP) setTimeout(() => !stage && installSheet(), 2600);
 if (APP) navigator.storage?.persist?.().catch(() => {});
 
@@ -440,7 +414,7 @@ $('#acts').innerHTML = [['pay', '支出'], ['income', '收入'], ['split', '分�
 $('nav').insertAdjacentHTML('beforeend', [['home', 'home', '首頁'], ['chat', 'face', '和麻糬聊天'], ['stats', 'stats', '統計']].map(([v, i, n]) => `<button data-v="${v}" aria-label="${n}">${I[i]}</button>`).join(''));
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.v));
 $('#menu').innerHTML = I.menu; $('#bell').innerHTML = I.bell; $('#find').innerHTML = I.find; $('#send').innerHTML = I.mic;
-$('#menu').onclick = () => view === 'home' ? menuSheet() : go('home'); $('#aTop').onclick = () => go('home'); $('#bell').onclick = bellSheet; $('#find').onclick = findSheet; $('#balance').onclick = balSheet;
+$('#menu').onclick = () => view === 'home' ? menuSheet() : go('home'); $('#aTop').onclick = () => go('home'); $('#bell').onclick = bellSheet; $('#find').onclick = findSheet; $('#balance').onclick = balSheet; $('#mini').onclick = () => openStats('sum');
 $('#aHome').onclick = () => { Mascot.poke(); Mascot.setFace('happy', 1400); const d = Store.spent(today(), today()); bubble(['呵呵，好癢！', d ? `今天花了 ${money(d)}。` : '今天還沒花錢，厲害！', '要不要記一筆？', '戳我也不會變有錢喔。'][Math.floor(Math.random() * 4)], 2600); };
 $('#msg').oninput = () => { const t = !!$('#msg').value.trim(); $('#send').innerHTML = t ? I.up : I.mic; $('#send').ariaLabel = t ? '送出' : '語音輸入'; };
 let rec; $('#form').onsubmit = e => { e.preventDefault(); const v = $('#msg').value.trim(); if (v) { $('#msg').value = ''; $('#msg').oninput(); return ask(v); }

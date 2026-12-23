@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 for f in *.js; do node --check "$f"; done
-V=$(cat index.html style.css currency.js catalog.js art.js store.js mascot.js app.js *.webp manifest.webmanifest | shasum | cut -c1-8)
+V=$(cat index.html style.css currency.js catalog.js art.js store.js stats.js mascot.js app.js *.webp manifest.webmanifest | shasum | cut -c1-8)
 sed -i '' "s/const C = 'mochi-v[^']*'/const C = 'mochi-v$V'/" sw.js
 git add -A
 git commit -qm "$1

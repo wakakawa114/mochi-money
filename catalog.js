@@ -56,3 +56,6 @@ const SERVICES = [
   ['X Premium','生活','#2b2f36','https://x.com/settings/',[],/twitter|x premium/i],
 ].map(([name, cat, color, url, plans, re]) => ({ name, cat, color, url, re, plans: plans.map(([n, price, cur = 'TWD', every = 1]) => ({ n, price, cur, every })) }));
 const findSvc = t => SERVICES.find(s => t.toLowerCase().includes(s.name.toLowerCase())) || SERVICES.find(s => s.re?.test(t));
+// 清單以外的訂閱用通用圖：[代號, 名稱, 從名稱猜]。圖都在 subs.webp，順序是 SERVICES 接著 GEN，原稿在 tools/subs.html
+const GEN = [['card','會員'],['film','影音',/影|片|劇|動畫|tv|video/i],['music','音樂',/音樂|歌|podcast|music/i],['cloud','雲端',/雲|硬碟|備份|cloud|drive/i],['ai','AI',/\bai\b|ai |助理|機器人/i],['game','遊戲',/遊戲|電玩|game/i],['gym','健身',/健身|運動|瑜珈|gym/i],['news','新聞',/報|新聞|雜誌|news/i],['book','學習',/書|課|學|教/],['phone','電信',/電信|網路|門號|手機/],['tool','工具',/工具|軟體|app|主機|網域/i]].map(([k, n, re]) => ({ k, n, re }));
+const genOf = b => GEN.find(q => q.k === b.icon) || GEN.find(q => q.re?.test(b.name)) || GEN[0];

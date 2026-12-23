@@ -58,7 +58,7 @@ const Store = (() => {
     for (const x of [...o.tx, ...o.subs, ...o.plans]) x.id = safe(x.id);
     for (const x of o.tx) if (x.item != null && !Object.hasOwn(ITEMS, x.item)) delete x.item;
     for (const x of o.tx) if (x.sub != null) x.sub = safe(x.sub);
-    for (const b of o.subs) if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2';
+    for (const b of o.subs) { if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2'; if (b.icon != null && !GEN.some(q => q.k === b.icon)) delete b.icon; }
     return o;
   }
   let raw = null; try { raw = localStorage.getItem(KEY); s = JSON.parse(raw); } catch {}
@@ -129,7 +129,8 @@ function parse(raw) {
     : /存錢|存起來|(每|個)月.*存|^存\s*\d|儲蓄|基金|存多少/.test(q) ? 'save'
     : o.amt && /(可以|能不能|能|夠|買得起|該不該).*(嗎|\?|？|不)/.test(q) ? 'afford'
     : /餘額|剩多少|剩下|可花|可以花|還有多少|還能花/.test(q) ? 'balance'
-    : /去哪|花.*哪|最多|分析|花太多/.test(q) ? 'where'
+    : /財務|體檢|健檢|儲蓄率|分析/.test(q) ? 'insight'
+    : /去哪|花.*哪|最多|花太多/.test(q) ? 'where'
     : /多少|總共|統計/.test(q) ? 'sum'
     : o.amt ? 'log' : /你好|嗨|哈囉|hi|hello|早安|晚安/i.test(q) ? 'hi' : /謝/.test(q) ? 'thanks' : 'help';
   return o;
