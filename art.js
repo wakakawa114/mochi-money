@@ -22,8 +22,15 @@ const ITEMS = {
   gift:['other','送禮',/禮物|送禮/], hongout:['other','包紅包',/包.*紅包|給.*紅包|紅包給|禮金/], pet:['other','寵物',/寵物|貓|狗/], school:['other','學費',/學費|補習|課/], insure:['other','保險',/保險|保費/], tax:['other','稅金',/稅|罰單/], hair:['other','剪髮',/剪髮|剪頭髮|染髮|美髮/], other:['other','其他'],
   salary:['income','薪水',/薪/,'#1f9e8f'], bonus:['income','獎金',/獎/,'#e8aa47'], side:['income','兼職接案',/接案|稿費|兼職|打工/,'#8982ec'], hong:['income','紅包',/紅包/,'#ff715f'], invest:['income','股利利息',/利息|股利|股息|配息/,'#57a8ee'], refund:['income','退款',/退/,'#a9a5b8'], sell:['income','賣東西',/賣|二手/,'#ff985d'], subsidy:['income','補助',/補助|津貼/,'#ff8bb6'], pocket:['income','零用錢',/零用/,'#c99a6b'], income:['income','其他收入',undefined,'#7fb8c9'],
 };
-for (const k in ITEMS) { const [cat, n, re, c] = ITEMS[k]; ITEMS[k] = { k, cat, n, re, c: c || CATS[cat].c, m: k === 'plane' ? 'fly' : k === 'hong' || k === 'hongout' ? 'swing' : CATS[cat].m }; }
-const matchItem = (text, cat) => Object.values(ITEMS).find(i => i.cat === cat && i.re?.test(text))?.k;
+// 其他語言的認字規則在 lang-*.js；日文漢字意思不同，不和中文混用
+const alt = (zh, s) => { const L = [LANG === 'ja' ? '' : zh?.source, s].filter(Boolean); return L.length ? new RegExp(L.join('|'), 'i') : undefined; };
+if (LEX?.items) for (const k in CATS) CATS[k].k = alt(CATS[k].k, [...Object.keys(ITEMS).filter(i => ITEMS[i][0] === k && k !== 'other').map(i => LEX.items[i]), LEX.cats?.[k]].filter(Boolean).join('|')) || /$^/;
+for (const k in CATS) { const n = CATS[k].n; CATS[k].n = tr(n); CATS[k].s = DICT?.[n + '@@短'] || CATS[k].n; } // s：圖表下面放得下的短名
+const ZH_RE = Object.fromEntries(Object.entries(ITEMS).map(([k, v]) => [k, v[2]]));
+for (const k in ITEMS) { const [cat, n, re, c] = ITEMS[k]; ITEMS[k] = { k, cat, n: tr(n), zh: n, re: LEX?.items ? alt(re, LEX.items[k]) : re, c: c || CATS[cat].c, m: k === 'plane' ? 'fly' : k === 'hong' || k === 'hongout' ? 'swing' : CATS[cat].m }; }
+const norm = s => LEX?.norm ? LEX.norm(s) : s; // 換成規則認得的寫法，長度不變
+const matchItem = (text, cat) => (q => Object.values(ITEMS).find(i => i.cat === cat && i.re?.test(q))?.k)(norm(text));
+const ZH_ITEM = (text, cat) => Object.keys(ZH_RE).find(k => ITEMS[k].cat === cat && ZH_RE[k]?.test(text)); // 中文原文的規則，換語言時用
 // 舊的帳沒有存項目，就從備註認出來
 const itemOf = x => Object.hasOwn(ITEMS, x.item || '') && ITEMS[x.item].cat === x.cat ? ITEMS[x.item] : ITEMS[matchItem(x.note || '', x.cat) || x.cat];
 

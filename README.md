@@ -13,3 +13,14 @@ iPhone：用 Safari 打開 → 分享 → 加入主畫面。
 首頁天空跟著手機時間換（清晨 5–8、白天 8–16、黃昏 16–19、夜晚），在 `sky.js`；頂端顏色要和 `tools/sky.html` 一致。
 
 統計與財務分析在 `stats.js`，上半是純計算（包含某個月的訂閱扣款 `Stat.charges`，訂閱月曆用；今天能花多少 `Stat.plan`、未來 30 天 `Stat.coming`、跟平常比 `Stat.diff`、省錢試算 `Stat.cuts`、單項上限 `Stat.caps`）。分析頁分「重點」和「收支圖表」（`statView`），圖表是 `monthCharts` 和 `yearCharts`。想存的錢和上限存在 `goal`、`caps`。
+
+## 語言
+
+支援繁體中文（原文）、简体中文、English、日本語、한국어、Español。在「設定 → 語言」切換，選擇存在 `localStorage` 的 `mochi-lang`。
+
+- 程式裡直接寫繁體中文：句子用 `` $t`今天還能花 ${n}` ``，表格裡的字用 `tr('午餐')`。中文就是查翻譯用的鑰匙。
+- 翻譯放在 `tools/i18n/text.txt`，一行一句：`繁中¦English¦日本語¦한국어¦Español`。`{0}` 是變數，`{0#day|days}` 是單複數，`@@短` 只用來區分同一個字的不同用法，不會顯示。簡體由系統自動轉換，用詞不同的寫在 `hans.json`。
+- 聊天怎麼聽懂各語言：`tools/i18n/lex-*.js`。
+- `lang-*.js` 是產生出來的，不要手改。改完執行 `node --expose-internals tools/i18n/build.js`（`deploy.sh` 也會跑），漏翻會直接報錯。
+- 測聊天：`node tools/i18n/test.js`。
+- 記帳時自動填的名稱（午餐、薪水…）會跟著語言換，使用者自己打的字不會動。

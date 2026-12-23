@@ -33,6 +33,11 @@ const CUR = {
   MXN: ['MX$', '墨西哥披索', 2, 19.96431],
   BRL: ['R$', '巴西雷亞爾', 2, 5.6588],
 };
+for (const c in CUR) CUR[c][1] = tr(CUR[c][1]);
+if (LANG === 'en' || LANG === 'es') CUR.USD[0] = '$'; if (LANG === 'zh-Hans') { CUR.CNY[0] = '¥'; CUR.JPY[0] = 'JP¥'; }
+// 換算時拿來對照的另一種錢；第一次使用時的預設幣別
+const otherCur = c => c !== 'USD' ? 'USD' : ({ 'zh-Hant': 'TWD', 'zh-Hans': 'CNY', ja: 'JPY', ko: 'KRW' })[LANG] || 'EUR';
+const HOME = { 'zh-Hant': 'TWD', 'zh-Hans': 'CNY', ja: 'JPY', ko: 'KRW' }[LANG] || (r => ({ US: 'USD', GB: 'GBP', AU: 'AUD', NZ: 'NZD', CA: 'CAD', SG: 'SGD', IN: 'INR', PH: 'PHP', MY: 'MYR', HK: 'HKD', ZA: 'ZAR', IE: 'EUR', ES: 'EUR', MX: 'MXN' })[r] || (LANG === 'es' && !r ? 'EUR' : 'USD'))((navigator.language || '').split('-')[1]?.toUpperCase());
 const Rates = (() => { // 只下載公開匯率，不會送出任何帳目
   const KEY = 'mochi-rates', num = v => typeof v === 'number' && isFinite(v) && v > 0; let t = 0, r = {};
   const take = o => { if (!o || !num(o.t)) return; t = o.t; for (const k in CUR) if (num(o.r?.[k])) r[k] = o.r[k]; };
@@ -47,5 +52,5 @@ const Rates = (() => { // 只下載公開匯率，不會送出任何帳目
   return { of, refresh, get time() { return t; }, conv: (a, from, to) => from === to ? a : a / of(from) * of(to) };
 })();
 const fix = (n, c) => { const p = 10 ** CUR[c][2]; return Math.round((n + Number.EPSILON) * p) / p; };
-const curOptions = sel => { const k = Object.keys(CUR), o = c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${CUR[c][1]} ${c}</option>`; return `<optgroup label="常用">${k.slice(0, 8).map(o).join('')}</optgroup><optgroup label="其他">${k.slice(8).map(o).join('')}</optgroup>`; };
+const curOptions = sel => { const k = Object.keys(CUR), o = c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${CUR[c][1]} ${c}</option>`; return `<optgroup label="${tr('常用')}">${k.slice(0, 8).map(o).join('')}</optgroup><optgroup label="${tr('其他')}">${k.slice(8).map(o).join('')}</optgroup>`; };
 const CUR_WORDS = [['TWD', /新?[台臺]幣|TWD|NTD/i], ['USD', /美金|美元|USD/i], ['JPY', /日[圓元幣]|円|JPY/i], ['EUR', /歐元|EUR/i], ['CNY', /人民幣|RMB|CNY/i], ['HKD', /港幣|港元|HKD/i], ['KRW', /韓[元幣圜]|KRW/i], ['GBP', /英鎊|GBP/i], ['SGD', /新加坡幣|新幣|坡幣|SGD/i], ['MYR', /馬幣|令吉|MYR/i], ['THB', /泰[銖幣]|THB/i], ['VND', /越南盾|越盾|VND/i], ['IDR', /印尼盾|IDR/i], ['PHP', /菲律賓披索|披索|PHP/i], ['MOP', /澳門幣|MOP/i], ['AUD', /澳幣|澳元|AUD/i], ['NZD', /紐幣|NZD/i], ['CAD', /加幣|加元|CAD/i], ['CHF', /瑞士法郎|瑞郎|CHF/i]];

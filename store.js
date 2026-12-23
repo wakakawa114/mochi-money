@@ -13,7 +13,7 @@ const Store = (() => {
   const KEY = 'mochi-money-v1';
   const IDLE_DAYS = 45;
   let s;
-  const blank = () => ({ v:1, name:'', cur:'TWD', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], demo:false });
+  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], demo:false });
   function demo() {
     const d = Object.assign(blank(), { demo:true, name:'', opening:18000 });
     let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -35,7 +35,18 @@ const Store = (() => {
     const sub = (name, price, day, back, used, color) => d.subs.push({ id:uid(), name, price, day, start:addMonths(now, -back), next:addMonths(now, -Math.min(back, 11)), lastUsed:daysAgo(used), color, end:null, todo:false });
     sub('音樂串流', 149, 3, 14, 0, '#2bb3a3'); sub('雲端硬碟加大', 90, 18, 11, 168, '#19a7f5'); sub('AI 助理', 330, 21, 8, 1, '#30343c');
     sub('電影之夜', 390, 14, 6, 100, '#e0457b'); sub('居家健身', 490, 26, 3, 74, '#7c7df2');
+    const f = demoScale(d.cur); if (f !== 1) { d.opening *= f; for (const x of d.tx) x.amt = fix(x.amt * f, d.cur); for (const b of d.subs) b.price = fix(b.price * f, d.cur); } // 換成那種錢合理的數字
     return d;
+  }
+  const demoScale = c => { if (c === 'TWD') return 1; const v = Rates.conv(3.5, 'TWD', c), p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 5, 10].map(q => q * p).reduce((a, b) => Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a); };
+  // 自動填的名稱跟著語言走：換語言前先變回中文原文，載入時再翻成現在的語言。使用者自己打的字不動
+  const WORDS = ['薪水', '房租', '接案', '股利', '獎金', '賣二手書', '水電費', '午餐', '晚餐', '便當', '咖啡', '火鍋', '早餐', '捷運', '計程車', '加油', '公車', '衣服', '網購', '耳機線', '日用品', '電影', '展覽', '桌遊', '買書', '音樂串流', '雲端硬碟加大', 'AI 助理', '電影之夜', '居家健身', '存錢計畫', '旅遊基金', '訂閱'];
+  const autoNames = () => [...new Set([...Object.values(ITEMS).map(i => i.zh), ...SERVICES.map(q => q.id), ...WORDS])];
+  const rename = (o, M, mark) => { // own 記下使用者自己打的字，例如中文介面裡打的 Dinner，換回來時才不會變成晚餐
+    for (const [L, k] of [[o.tx, 'note'], [o.subs, 'name'], [o.plans, 'name']]) for (const x of L) if (x[k] && x.own !== x[k]) { if (M.has(x[k])) x[k] = M.get(x[k]); else if (mark) x.own = x[k]; } };
+  function localize(o) {
+    if (o.lang === 'zh-Hant' && LANG !== 'zh-Hant') { for (const x of o.tx) x.item ||= ITEMS[ZH_ITEM(x.note || '', x.cat) || x.cat].k; rename(o, new Map(autoNames().map(w => [w, tr(w)])), true); }
+    o.lang = LANG; return o;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
   function sync() { // 把已到扣款日的訂閱自動入帳
@@ -61,7 +72,7 @@ const Store = (() => {
     for (const x of o.tx) if (x.item != null && !Object.hasOwn(ITEMS, x.item)) delete x.item;
     for (const x of o.tx) if (x.sub != null) x.sub = safe(x.sub);
     for (const b of o.subs) { if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2'; if (b.icon != null && !GEN.some(q => q.k === b.icon)) delete b.icon; }
-    return o;
+    return localize(o);
   }
   let raw = null; try { raw = localStorage.getItem(KEY); s = JSON.parse(raw); } catch {}
   if (raw && !valid(s)) try { localStorage.setItem(KEY + '-unreadable', raw); } catch {} // 讀不懂也不要丟掉
@@ -70,7 +81,7 @@ const Store = (() => {
   const mon = b => b.trial ? 0 : toBase(b.price, b.cur) / b.every;
   const active = () => s.subs.filter(b => !b.end);
   const api = {
-    get s() { return s; }, save, sync, active,
+    get s() { return s; }, get words() { return autoNames(); }, save, sync, active,
     idle: () => active().filter(b => !b.trial && b.lastUsed && dayDiff(b.lastUsed, today()) >= IDLE_DAYS),
     toBase, mon, sumMon: L => fix(L.reduce((a, b) => a + mon(b), 0), s.cur),
     subMonth: m => fix(s.subs.reduce((a, b) => a + (b.start <= m && (!b.end || m < b.end) ? mon(b) : 0), 0), s.cur),
@@ -92,7 +103,8 @@ const Store = (() => {
     },
     delTx(id) { s.tx = s.tx.filter(x => x.id !== id); save(); },
     cancel(ids) { for (const b of s.subs) if (ids.includes(b.id)) { b.end = ym(new Date()); b.todo = true; } save(); },
-    reset(kind) { const keep = { cur:s.cur, name:s.name, rate:s.rate, fee:s.fee }; s = kind === 'demo' ? upgrade(demo()) : Object.assign(blank(), keep); sync(); save(); },
+    reset(kind) { const keep = { cur:s.cur, name:s.name, rate:s.rate, fee:s.fee, lang:LANG }; s = kind === 'demo' ? upgrade(demo()) : Object.assign(blank(), keep); sync(); save(); },
+    forLang() { if (LANG === 'zh-Hant') return; const M = new Map(autoNames().reverse().map(w => [tr(w), w])); for (const x of s.tx) { const i = itemOf(x); if (x.note === i.n && x.own !== x.note) x.note = i.zh; } rename(s, M); s.lang = 'zh-Hant'; save(); },
     load(o) { if (!valid(o)) return false; s = upgrade(o); sync(); save(); return true; },
   };
   return api;
@@ -101,41 +113,54 @@ const money = (n, c = Store.s.cur) => { const a = Math.abs(n), r = Math.round(a 
 const fv = (m, months, rate) => { const r = rate / 1200; return r ? m * ((1 + r) ** months - 1) / r * (1 + r) : m * months; };
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-// 聊天語意解析（規則式，不連網）
-const CN = { 一:1, 二:2, 兩:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9, 十:10 };
+// 聊天語意解析（規則式，不連網）。每種語言一組規則，格式都和 ZH_LEX 一樣，其他語言的在 lang-*.js
+const ZH_LEX = {
+  words: { 一:1, 二:2, 兩:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9, 十:10 }, people: /(\d+|[一二兩三四五六七八九十])\s*個?人/, cur: CUR_WORDS,
+  rel: [[/大前天/, 3], [/前天/, 2], [/昨天|昨晚/, 1], [/今天/, 0]], num: /(?<n>\d+(?:\.\d+)?)\s*(?<mul>萬|千|k(?![a-z]))?\s*(?<w>元|塊錢|塊|圓)?/gi,
+  strip: /NT\$|\$|花了|花費|支出|記一筆|記帳|幫我記|幫我|，|,|。/gi, splitWords: /分帳|平分|均分|分攤|怎麼分|個|分$|AA/gi, give: /包.*紅包|給.*(紅包|零用錢)|紅包給|付.*薪/,
+  conv: /多少|等於|換算|匯率|換成/, budget: /預算/, cancel: /取消|退訂|不用了/, sub: /訂閱|訂了|新增|加入|開通/, addsub: /(新增|加入|加)\S*訂閱/, split: /分帳|平分|均分|分攤|\bAA\b|怎麼分/i,
+  subs: /沒在用|檢查.*訂閱|取消.*訂閱|訂閱.*(哪|多少|取消|清|\?|？)|^我?的?訂閱$/, save: /存錢|存起來|(每|個)月.*存|^存\s*\d|儲蓄|基金|存多少/, afford: /(可以|能不能|能|夠|買得起|該不該).*(嗎|\?|？|不)/, cuts: /怎麼省|省錢|省下|少花|省比較/,
+  coming: /接下來|要付什麼|(會|要|快)扣|帳單/, balance: /餘額|剩多少|剩下|可花|可以花|還有多少|還能花/, insight: /財務|體檢|健檢|儲蓄率|分析/, where: /去哪|花.*哪|最多|花太多/, sum: /多少|總共|統計/, hi: /你好|嗨|哈囉|hi|hello|早安|晚安/i, thanks: /謝/,
+  last: /上個?月/, year: /今年/, week: /七天|這週|本週|這周|一週/, earn: /收入|賺|薪水/, trip: /旅/,
+};
+const ISO = Object.keys(CUR).filter(c => c !== 'TRY' && c !== 'MOP').map(c => [c, new RegExp(`(?<![a-z])${c}(?![a-z])`, 'i')]);
 function parse(raw) {
-  let t = raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/(\d),(?=\d{3})/g, '$1').trim();
-  const o = { raw, date: today() }; let m;
-  if (m = t.match(/(\d+|[一二兩三四五六七八九十])\s*個?人/)) { o.people = CN[m[1]] || +m[1]; t = t.replace(m[0], ' '); }
-  for (const [c, re] of CUR_WORDS) if (re.test(t)) { o.cur = c; t = t.replace(re, ' '); break; }
-  o.svc = findSvc(raw);
-  const rel = { 大前天:3, 前天:2, 昨天:1, 昨晚:1, 今天:0 };
-  for (const k in rel) if (t.includes(k)) { o.date = daysAgo(rel[k]); o.day = k; t = t.replace(k, ' '); break; }
-  // 有單位的數字優先，否則取最後一個（「iPhone 15 手機殼 300」記 300）
-  const nums = [...t.matchAll(/(\d+(?:\.\d+)?)\s*(萬|千|k(?![a-z]))?\s*(元|塊錢|塊|圓)?/gi)];
-  if (m = nums.find(x => x[2] || x[3]) || nums.at(-1)) { o.amt = +m[1] * ({ 萬:1e4, 千:1e3, k:1e3, K:1e3 }[m[2]] || 1); t = t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length); }
-  o.note = t.replace(/NT\$|\$|花了|花費|支出|記一筆|記帳|幫我記|幫我|，|,|。/gi, ' ').replace(/\s+/g, ' ').trim();
-  o.cat = Object.keys(CATS).reverse().find(k => CATS[k].k.test(raw)) || 'other';
+  const L = LEX?.people && !(LANG !== 'ja' && /[\u4e00-\u9fff]/.test(raw)) ? LEX : ZH_LEX; // 用別的語言時打中文也懂
+  let src = raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/(\d),(?=\d{3})/g, '$1').trim(); if (L.tidy) src = L.tidy(src);
+  src = src.replace(/(\d+(?:\.\d+)?)\s*[萬万만]\s*(\d+)\s*[千천]/g, (_, a, b) => a * 1e4 + b * 1e3);
+  let t = norm(src); const q = norm(raw), o = { raw, date: today() }; let m, near = -1;
+  const cut = (i, n) => { t = t.slice(0, i) + ' '.repeat(n) + t.slice(i + n); }; // 認過的字換成等長空白，最後照位置取回原文當備註
+  if (m = t.match(L.people)) { const w = m.slice(1).find(Boolean); o.people = L.words[w] || +w; cut(m.index, m[0].length); }
+  let gap = 0; for (const [c, re] of L === ZH_LEX ? L.cur : [...L.cur, ...ISO]) if (m = t.match(re)) { o.cur = !Array.isArray(c) ? c : c.includes(Store.s.cur) ? Store.s.cur : c[0]; near = m.index; gap = m[0].length; cut(near, gap); break; } // $ 這種好幾國共用的，先當成使用者的幣別
+  o.svc = findSvc(q) || findSvc(raw);
+  for (const [re, n] of L.rel) if (m = t.match(re)) { o.date = daysAgo(n); o.day = ZH ? src.substr(m.index, m[0].length) : [$t`今天`, $t`昨天`, $t`前天`][n] || md(daysAgo(n)); cut(m.index, m[0].length); break; }
+  // 有單位的數字優先，再來是緊貼著幣別的，否則取最後一個（「iPhone 15 手機殼 300」記 300）
+  const nums = [...t.matchAll(L.num)], by = near >= 0 && (nums.find(x => x.index === near + gap) || nums.find(x => (e => e <= near && !t.slice(e, near).trim())(x.index + x[0].trimEnd().length)) || nums.find(x => x.index > near && !t.slice(near, x.index).trim()));
+  if (m = nums.find(x => x.groups.mul || x.groups.w || x.groups.sym) || by || nums.at(-1)) { o.amt = +m.groups.n * ({ 萬:1e4, 万:1e4, 만:1e4, 千:1e3, 천:1e3, k:1e3, mil:1e3, thousand:1e3 }[m.groups.mul?.toLowerCase()] || 1); cut(m.index, m[0].length); }
+  t = t.replace(L.strip, x => ' '.repeat(x.length)); const note = () => { let n = [...src].length === src.length ? [...src].map((c, i) => t[i] === ' ' ? ' ' : c).join('') : t; n = n.replace(/\s+/g, ' ').trim(); return L.trim ? L.trim(n) : n; };
+  o.note = note();
+  o.cat = Object.keys(CATS).reverse().find(k => CATS[k].k.test(q)) || 'other';
   // 具體關鍵字優先於「買」
-  if (o.cat === 'shop') o.cat = ['food','move','home','fun','health'].find(k => CATS[k].k.test(raw)) || 'shop';
-  if (o.cat === 'income' && /包.*紅包|給.*(紅包|零用錢)|紅包給|付.*薪/.test(raw)) o.cat = 'other'; // 給出去的不是收入
+  if (o.cat === 'shop') o.cat = ['food','move','home','fun','health'].find(k => CATS[k].k.test(q)) || 'shop';
+  if (o.cat === 'income' && L.give.test(q)) o.cat = 'other'; // 給出去的不是收入
   if (o.cat === 'other') o.item = matchItem(raw, 'other');
   o.item ||= matchItem(raw, o.cat) || o.cat;
-  const q = raw;
-  o.intent = o.cur && o.amt && /多少|等於|換算|匯率|換成/.test(q) ? 'conv'
-    : /預算/.test(q) ? 'budget'
-    : o.svc && /取消|退訂|不用了/.test(q) ? 'cancelsub'
-    : (o.svc && /訂閱|訂了|新增|加入|開通/.test(q)) || /(新增|加入|加)\S*訂閱/.test(q) ? 'addsub'
-    : /分帳|平分|均分|分攤|\bAA\b|怎麼分/i.test(q) || (o.people && o.amt) ? 'split'
-    : /沒在用|檢查.*訂閱|取消.*訂閱|訂閱.*(哪|多少|取消|清|\?|？)|^我?的?訂閱$/.test(q) ? 'subs'
-    : /存錢|存起來|(每|個)月.*存|^存\s*\d|儲蓄|基金|存多少/.test(q) ? 'save'
-    : o.amt && /(可以|能不能|能|夠|買得起|該不該).*(嗎|\?|？|不)/.test(q) ? 'afford'
-    : /怎麼省|省錢|省下|少花|省比較/.test(q) ? 'cuts'
-    : /接下來|要付什麼|(會|要|快)扣|帳單/.test(q) ? 'coming'
-    : /餘額|剩多少|剩下|可花|可以花|還有多少|還能花/.test(q) ? 'balance'
-    : /財務|體檢|健檢|儲蓄率|分析/.test(q) ? 'insight'
-    : /去哪|花.*哪|最多|花太多/.test(q) ? 'where'
-    : /多少|總共|統計/.test(q) ? 'sum'
-    : o.amt ? 'log' : /你好|嗨|哈囉|hi|hello|早安|晚安/i.test(q) ? 'hi' : /謝/.test(q) ? 'thanks' : 'help';
+  o.span = L.last.test(q) ? 'last' : L.year.test(q) ? 'year' : L.week.test(q) ? 'week' : ''; o.earn = L.earn.test(q); o.trip = L.trip.test(q);
+  o.intent = o.cur && o.amt && L.conv.test(q) ? 'conv'
+    : L.budget.test(q) ? 'budget'
+    : o.svc && L.cancel.test(q) ? 'cancelsub'
+    : (o.svc && L.sub.test(q)) || L.addsub.test(q) ? 'addsub'
+    : L.split.test(q) || (o.people && o.amt) ? 'split'
+    : L.subs.test(q) ? 'subs'
+    : L.save.test(q) ? 'save'
+    : o.amt && L.afford.test(q) ? 'afford'
+    : L.cuts.test(q) ? 'cuts'
+    : L.coming.test(q) ? 'coming'
+    : L.balance.test(q) ? 'balance'
+    : L.insight.test(q) ? 'insight'
+    : L.where.test(q) ? 'where'
+    : L.sum.test(q) ? 'sum'
+    : o.amt ? 'log' : L.hi.test(q) ? 'hi' : L.thanks.test(q) ? 'thanks' : 'help';
+  if (o.intent === 'split') { t = t.replace(L.splitWords, x => ' '.repeat(x.length)); o.note = note(); }
   return o;
 }

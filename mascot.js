@@ -3,44 +3,7 @@ const Mascot = (() => {
   const SIZE = 320; // canvas 的 CSS 尺寸；身體寬約為 0.62 倍
   const cv = document.getElementById('mascot');
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-  const FS = `precision highp float;
-uniform float res,t,yaw,pitch,roll,d5,d8,happy,sad,blink; uniform vec2 sq; uniform vec3 shd;
-mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-float hs(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
-vec3 loc(vec3 p){p.xy=R(roll)*p.xy;p.xy/=sq;p.yz=R(pitch)*p.yz;p.xz=R(yaw)*p.xz;return p;}
-float f(vec3 w){vec3 p=loc(w);float r=length(p.xy),a=atan(p.x,p.y);
- float k=smoothstep(.05,.85,r);
- float rr=.9+k*(d5*cos(5.*a)+d8*cos(8.*a+t*1.6)+.012*sin(3.*a+t*1.3));
- return (length(vec3(p.xy/rr,p.z/.68))-1.)*.5;}
-void main(){
- vec2 u=(gl_FragCoord.xy/res*2.-1.)*1.62; float px=3.24/res;
- if(dot(u,u)>2.5){gl_FragColor=vec4(0);return;}
- vec3 p=vec3(u,1.35),best=p;float m=9.,d;
- for(int i=0;i<56;i++){d=f(p);if(d<m){m=d;best=p;}if(d<.0012||p.z<-1.35)break;p.z-=d;}
- float al=1.-smoothstep(.002,.002+px*.9,m);
- if(al<=0.){gl_FragColor=vec4(0);return;}
- p=best;vec2 e=vec2(.006,0);
- vec3 n=normalize(vec3(f(p+e.xyy)-f(p-e.xyy),f(p+e.yxy)-f(p-e.yxy),f(p+e.yyx)-f(p-e.yyx)));
- float l=dot(n,normalize(vec3(-.45,.75,.6)));
- // 暗面撒細顆粒，顏色跟著天空
- vec3 INK=vec3(.2,.251,.42),c=mix(vec3(1.,.988,.972),shd,.8*smoothstep(0.,.8,.36-l+(hs(gl_FragCoord.xy)-.5)*.55));
- vec3 q=loc(p);float w=px*1.3;
- if(q.z>0.){
-  float s=q.x<0.?-1.:1.;
-  vec2 ck=(vec2(abs(q.x),q.y)-vec2(.4,-.06))/vec2(.12,.07);c=mix(c,vec3(1.,.66,.62),.45*(1.-smoothstep(.2,1.2,dot(ck,ck))));
-  vec2 g=vec2(q.x-s*.2,q.y-.07);
-  vec2 ge=g/vec2(.058,.097*max(.12,1.-blink));
-  float open=1.-smoothstep(-w*14.,w*14.,length(ge)-1.);
-  float lid=.03-g.y-g.x*s*.75;
-  open*=mix(1.,smoothstep(-w,w,lid),sad);
-  float arc=abs(g.y+9.*g.x*g.x-.035)/sqrt(1.+324.*g.x*g.x);
-  float hp=(1.-smoothstep(.013-w,.013+w,arc))*(1.-smoothstep(.078-w,.078+w,abs(g.x)));
-  float ey=mix(open,hp,smoothstep(.35,.65,happy));
-  c=mix(c,INK,ey);
- }
- gl_FragColor=vec4(min(c,1.)*al,al);
-}`;
+  const FS = `precision highp float;\nuniform float res,t,yaw,pitch,roll,d5,d8,happy,sad,blink; uniform vec2 sq; uniform vec3 shd;\nmat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}\nfloat hs(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}\nvec3 loc(vec3 p){p.xy=R(roll)*p.xy;p.xy/=sq;p.yz=R(pitch)*p.yz;p.xz=R(yaw)*p.xz;return p;}\nfloat f(vec3 w){vec3 p=loc(w);float r=length(p.xy),a=atan(p.x,p.y);\n float k=smoothstep(.05,.85,r);\n float rr=.9+k*(d5*cos(5.*a)+d8*cos(8.*a+t*1.6)+.012*sin(3.*a+t*1.3));\n return (length(vec3(p.xy/rr,p.z/.68))-1.)*.5;}\nvoid main(){\n vec2 u=(gl_FragCoord.xy/res*2.-1.)*1.62; float px=3.24/res;\n if(dot(u,u)>2.5){gl_FragColor=vec4(0);return;}\n vec3 p=vec3(u,1.35),best=p;float m=9.,d;\n for(int i=0;i<56;i++){d=f(p);if(d<m){m=d;best=p;}if(d<.0012||p.z<-1.35)break;p.z-=d;}\n float al=1.-smoothstep(.002,.002+px*.9,m);\n if(al<=0.){gl_FragColor=vec4(0);return;}\n p=best;vec2 e=vec2(.006,0);\n vec3 n=normalize(vec3(f(p+e.xyy)-f(p-e.xyy),f(p+e.yxy)-f(p-e.yxy),f(p+e.yyx)-f(p-e.yyx)));\n float l=dot(n,normalize(vec3(-.45,.75,.6)));\n // 暗面撒細顆粒，顏色跟著天空\n vec3 INK=vec3(.2,.251,.42),c=mix(vec3(1.,.988,.972),shd,.8*smoothstep(0.,.8,.36-l+(hs(gl_FragCoord.xy)-.5)*.55));\n vec3 q=loc(p);float w=px*1.3;\n if(q.z>0.){\n  float s=q.x<0.?-1.:1.;\n  vec2 ck=(vec2(abs(q.x),q.y)-vec2(.4,-.06))/vec2(.12,.07);c=mix(c,vec3(1.,.66,.62),.45*(1.-smoothstep(.2,1.2,dot(ck,ck))));\n  vec2 g=vec2(q.x-s*.2,q.y-.07);\n  vec2 ge=g/vec2(.058,.097*max(.12,1.-blink));\n  float open=1.-smoothstep(-w*14.,w*14.,length(ge)-1.);\n  float lid=.03-g.y-g.x*s*.75;\n  open*=mix(1.,smoothstep(-w,w,lid),sad);\n  float arc=abs(g.y+9.*g.x*g.x-.035)/sqrt(1.+324.*g.x*g.x);\n  float hp=(1.-smoothstep(.013-w,.013+w,arc))*(1.-smoothstep(.078-w,.078+w,abs(g.x)));\n  float ey=mix(open,hp,smoothstep(.35,.65,happy));\n  c=mix(c,INK,ey);\n }\n gl_FragColor=vec4(min(c,1.)*al,al);\n}`;
   const U = {};
   if (gl) {
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);

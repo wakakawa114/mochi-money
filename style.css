@@ -254,8 +254,31 @@ body.full{display:block;background:var(--sky)}.full #chat::before,.full #stats::
 @media(max-height:700px){#ask{top:17%;font-size:22px}#asks{top:calc(17% + 76px)}#asks .fd{min-height:0;padding:9px 12px 11px}#asks .fd .art{width:40px;margin-bottom:3px}}
 /* 收支圖表 */
 .vw button{padding:9px 0;font-size:15px}.stk [data-bar]{cursor:pointer;transition:opacity .2s}.lnk{padding:0;color:var(--blue);font-weight:600}
-.hero.mc{background:linear-gradient(var(--sky),#fff6ee 46%,#fff 74%)}.hero.mc>div{background:none}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:16px 12px 6px!important}.tri small{display:block;font-size:13px;color:#4f587e}.tri i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--k);margin:0 5px 0 0!important}.tri strong{display:block;font-size:var(--f);line-height:26px;font-weight:680;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}.hero .yb{padding:6px 16px 16px;text-align:start}.yb .rd{min-height:42px}
+.hero.mc{background:linear-gradient(var(--sky),#fff6ee 46%,#fff 74%)}.hero.mc>div{background:none}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:16px 12px 6px!important}.tri small{display:block;font-size:13px;color:#4f587e}.tri i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--k);margin:0 5px 0 0!important}.tri strong{display:block;font-size:min(var(--f),var(--q));line-height:26px;font-weight:680;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}.hero .yb{padding:6px 16px 16px;text-align:start}.yb .rd{min-height:42px}
 .wf{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;margin-top:10px}.hero.mc>.wf{padding:4px 12px 8px;margin:0}.wf>*{display:grid;justify-items:center;padding:0;font-size:12px;text-align:center}.wa{position:relative;display:block;width:100%;height:170px;margin:18px 0 6px}.wa u{position:absolute;left:12%;right:12%;border-radius:6px;background:url(grain.webp?v=39baed) 0 0/128px,var(--k)}.wa em{position:absolute;left:-6px;right:-6px;font-style:normal;font-size:11.500px;line-height:17px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.wa s{position:absolute;left:88%;width:calc(24% + 2px);height:1px;background:#33406b66}.wa .z{left:0;width:calc(100% + 2px);background:#cf3f2a}.wf .art{width:30px}.wf b{font-weight:580}.anim .wa u{animation:rise .4s both;animation-delay:calc(var(--i)*50ms)}
 .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}.lk button{display:flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:12px;background:#fbf3ec;font-size:13px;font-weight:560}.lk i{width:11px;height:11px;border-radius:3px;background:var(--k)}.lk [aria-pressed=true]{background:var(--sel);box-shadow:inset 0 0 0 1.500px var(--btn)}.dash{font-size:12.500px;color:var(--mute)}.dash::before{content:"";display:inline-block;width:16px;border-top:1.500px dashed #33406b;margin-right:5px;vertical-align:4px}
 .ln{margin-top:10px}.ln button{display:grid;grid-template-columns:32px 1fr;gap:6px;align-items:center;width:100%;padding:1px 0}.ln .tile{width:32px}.ln svg{display:block;width:100%;overflow:visible}.lx{margin-left:38px}
 .sz{display:grid;grid-template-columns:auto 1fr 1fr;gap:9px 12px;align-items:center;margin-top:12px;font-size:13px}.sz b{font-weight:580;white-space:nowrap}.sz small{color:var(--mute);font-size:12.500px}.sz span{display:flex;align-items:center;gap:6px}.sz u{flex:none;height:14px;width:calc(var(--w)*.62);min-width:2px;border-radius:5px;background:url(grain.webp?v=39baed) 0 0/128px,var(--k)}.sz em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* ---------- 字比中文長的語言（i18n.js 的 data-wide） ---------- */
+#log .row b,[data-wide] .row b,[data-wide] .row small,[data-wide] .df small,[data-wide] .cu small{white-space:normal;overflow-wrap:break-word;line-height:1.3}
+#log .row:has(.pill){flex-wrap:wrap}#log .row:has(.pill)>div{min-width:84px}#log .row:has(.pill)>.pill{margin-left:auto}
+[data-wide] .tabs button{flex:auto;font-size:14.500px;padding-inline:2px}
+[data-wide] .tp span:not(.tile,.sv){white-space:normal;font-size:11.500px;letter-spacing:-.02em;line-height:1.25;min-height:2.5em}
+[data-wide] .lk button{font-size:12px;gap:5px;padding-inline:7px}
+[data-wide] .io{grid-template-columns:auto 1fr auto}[data-wide] .io span{min-width:62px}[data-wide] .io b{min-width:74px}
+[data-wide] .mon b{white-space:nowrap;font-size:17px}[data-wide] .mon .pk{margin-left:2px}[data-wide] .mon .pk button{padding-inline:12px}
+[data-wide] .hd .pk:has(button:nth-child(4)){width:100%}[data-wide] .hd .pk:has(button:nth-child(4)) button{padding-inline:2px}
+[data-wide] .wf b{font-size:min(11px,2.75vw);letter-spacing:-.03em;font-weight:560}
+[data-wide] #xg button{white-space:normal;font-size:11px;line-height:1.1}[data-wide] #xg button>span:last-child{max-width:100%;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+[data-wide] #pad .ok{font-size:16px;letter-spacing:-.02em}
+[data-wide] .sbar{gap:8px}[data-wide] .sbar .pk button{padding-inline:11px}[data-wide] .sbar .pill{padding-inline:9px;white-space:nowrap}
+.f.lang>span{display:flex;align-items:center;gap:6px}.f.lang svg{width:18px;height:18px}
+[data-wide] .rg b{font-size:min(13px,3.3vw);letter-spacing:-.03em}
+[data-wide] #mini{font-size:min(13.500px,3.45vw);white-space:nowrap}:lang(ko){word-break:keep-all}
+/* 同一個漢字各地寫法不同，字體跟著語言 */
+html:lang(zh-Hans) body{font-family:-apple-system,"SF Pro Text","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+html:lang(ja) body{font-family:-apple-system,"SF Pro Text","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif}
+html:lang(ko) body{font-family:-apple-system,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+[data-wide] .tri strong{font-size:calc(min(var(--f),var(--q))*.9)}[data-wide] #ics button,[data-wide] .ics button{white-space:nowrap}
+@media(max-width:340px){.row b,.row small,.df small{white-space:normal;line-height:1.3}}

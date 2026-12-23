@@ -1,0 +1,786 @@
+# 中文¦英文¦日文¦韓文¦西班牙文。⏎ 換行，␣ 句首或句尾的空格，{0:l} 開頭小寫，{0#day|days} 依數字選單複數，@@ 後面只是區別不會顯示
+{0}比平常多 {1}¦{0}: {1} more than usual¦{0}がいつもより{1}多め¦{0}: 평소보다 {1} 더 썼어요¦{0}: {1} más de lo normal
+前 {0} 個月同期平均 {1}，{2} {3}¦Avg. of last {0} {0#month|months} to this date {1}; {2} {3}¦過去{0}か月の同時期の平均{1}、{2}は{3}¦지난 {0}개월 같은 기간 평균 {1}, {2} {3}¦Media de los últimos {0} meses a estas alturas: {1}; {2}: {3}
+{0}比平常多¦{0}: above usual¦{0}がいつもより多め¦{0}: 평소보다 많아요¦{0}: más de lo normal
+平常¦Usual¦いつも¦평소¦Normal
+{0}比平常少 {1}¦{0}: {1} less than usual¦{0}がいつもより{1}少なめ¦{0}: 평소보다 {1} 덜 썼어요¦{0}: {1} menos de lo normal
+{0}比平常少¦{0}: below usual¦{0}がいつもより少なめ¦{0}: 평소보다 적어요¦{0}: menos de lo normal
+{0}買了 {1} 次，共 {2}¦{0}: {1} {1#time|times}, {2} total¦{0}を{1}回、合計{2}¦{0} {1}번, 모두 {2}¦{0}: {1} {1#vez|veces}, {2} en total
+平均一次 {0}¦{0} each on average¦1回平均{0}¦한 번에 평균 {0}¦{0} de media cada vez
+平均一次 {0}，照這樣一年約 {1}¦{0} each on average, about {1} a year at this pace¦1回平均{0}、このペースだと1年で約{1}¦한 번에 평균 {0}, 이대로면 1년에 약 {1}¦{0} de media cada vez; a este ritmo, unos {1} al año
+{0}買了 {1} 次¦{0}: {1} {1#time|times}¦{0}を{1}回¦{0} {1}번¦{0}: {1} {1#vez|veces}
+最大一筆是「{0}」{1}¦Biggest: “{0}” {1}¦最大の支出は「{0}」{1}¦가장 큰 지출: “{0}” {1}¦El mayor: «{0}» {1}
+{0}，占{1}支出 {2}%（不含固定支出）¦{0}, {2}% of spending. {1} (excluding fixed costs)¦{0}、{1}の支出の{2}%（固定費を除く）¦{0}, {1} 지출의 {2}% (고정비 제외)¦{0}, {2}% de los gastos. {1} (sin gastos fijos)
+最大一筆¦Biggest one¦最大の支出¦가장 큰 지출¦El mayor gasto
+週末一天花 {0}，平日 {1}¦{0} a day on weekends, {1} on weekdays¦週末は1日{0}、平日は{1}¦주말엔 하루 {0}, 평일엔 {1}¦{0} al día en fin de semana, {1} entre semana
+平日一天花 {0}，週末 {1}¦{0} a day on weekdays, {1} on weekends¦平日は1日{0}、週末は{1}¦평일엔 하루 {0}, 주말엔 {1}¦{0} al día entre semana, {1} en fin de semana
+週末多了 {0}%（不含固定支出）¦{0}% more on weekends (excluding fixed costs)¦週末のほうが{0}%多い（固定費を除く）¦주말에 {0}% 더 써요 (고정비 제외)¦{0}% más en fin de semana (sin gastos fijos)
+平日多了 {0}%（不含固定支出）¦{0}% more on weekdays (excluding fixed costs)¦平日のほうが{0}%多い（固定費を除く）¦평일에 {0}% 더 써요 (고정비 제외)¦{0}% más entre semana (sin gastos fijos)
+週末一天花¦A weekend day¦週末の1日¦주말 하루¦Un día de finde
+平日一天花¦A weekday¦平日の1日¦평일 하루¦Un día laborable
+平日¦Weekday¦平日¦평일¦Laborable
+週末¦Weekend¦週末¦주말¦Finde
+訂閱一年要 {0}¦Subscriptions cost {0} a year¦サブスクは1年で{0}¦구독료가 1년에 {0}¦Suscripciones: {0} al año
+現在有 {0} 個，平均每月 {1}¦{0} active, {1} a month on average¦いま{0}件、月平均{1}¦지금 {0}개, 한 달 평균 {1}¦{0} activas, {1} al mes de media
+訂閱一年要¦Subscriptions per year¦サブスクの年額¦1년 구독료¦Suscripciones al año
+{0} 個，平均每月 {1}¦{0} active, {1} a month¦{0}件、月平均{1}¦{0}개, 월평균 {1}¦{0} activas, {1} al mes
+{0}有 {1} 天沒花錢¦{0}: {1} no-spend {1#day|days}¦{0}はお金を使わない日が{1}日¦{0}: 돈 안 쓴 날 {1}일¦{0}: {1} {1#día|días} sin gastar
+{0} 天裡的 {1}%¦{1}% of {0} {0#day|days}¦{0}日のうち{1}%¦{0}일 중 {1}%¦{1}% de {0} {0#día|días}
+沒花錢的日子¦No-spend days¦使わなかった日¦돈 안 쓴 날¦Días sin gastar
+{0} 天¦{0} {0#day|days}¦{0}日¦{0}일¦{0} {0#día|días}
+這個月還沒有支出。¦No spending yet this month.¦今月はまだ支出がありません。¦이번 달 지출이 아직 없어요.¦Aún no hay gastos este mes.
+其他收入¦Other income¦その他の収入¦기타 수입¦Otros ingresos
+動用原有餘額¦From savings¦貯金から¦기존 잔액¦De ahorros
+留下來¦Kept¦残り¦남은 돈¦Te queda
+收入 {0} 流向各類支出 {1}¦Income of {0} flowing into spending of {1}¦収入{0}から支出{1}への流れ¦수입 {0} → 지출 {1} 흐름¦Ingresos de {0} repartidos en gastos de {1}
+每月收入與支出¦Monthly income and spending¦毎月の収入と支出¦월별 수입과 지출¦Ingresos y gastos por mes
+總覽¦Overview¦全体¦요약¦Resumen
+走勢¦Trends¦推移¦추세¦Evolución
+日曆¦Calendar¦カレンダー¦달력¦Calendario
+分析¦Insights¦分析¦분석¦Análisis
+今年¦This year¦今年¦올해¦Este año
+這個月¦This month¦今月¦이번 달¦Este mes
+上一年¦Previous year¦前の年¦이전 해¦Año anterior
+上個月¦Last month¦先月¦지난달¦El mes pasado
+下一年¦Next year¦次の年¦다음 해¦Año siguiente
+下個月¦Next month¦次の月¦다음 달¦Mes siguiente
+月¦Month¦月¦월¦Mes
+年¦Year¦年¦년¦Año
+{0}多花了 {1}¦{0}: {1} over¦{0}は{1}使いすぎ¦{0}: {1} 초과¦{0}: {1} de más
+{0}留下 {1}¦{0}: kept {1}¦{0}は{1}残った¦{0}: {1} 남았어요¦{0}: te quedan {1}
+記下收入，就能算出存了多少¦Add your income to see how much you saved¦収入を記録すると、貯めた割合がわかります¦수입을 적으면 얼마나 모았는지 알 수 있어요¦Añade tus ingresos para ver cuánto ahorras
+! 花的比賺的多¦! Spending more than you earn¦! 収入より使っています¦! 번 것보다 많이 썼어요¦! Gastas más de lo que ganas
+✓ 存得不錯¦✓ Saving well¦✓ よく貯められています¦✓ 잘 모으고 있어요¦✓ Buen ahorro
+! 存得偏少¦! Saving a bit low¦! 貯金は少なめ¦! 저축이 적은 편이에요¦! Ahorro algo bajo
+常見目標是 20% 以上¦A common goal is 20% or more¦よくある目標は20%以上¦흔히 20% 이상을 목표로 해요¦Una meta habitual es 20% o más
+支出跟{0}差不多¦About the same spending as {0:l}¦{0}とほぼ同じ支出¦{0} 지출과 비슷해요¦Gastos parecidos a {0:l}
+支出比{0}多 {1}%¦{1}% more spending than {0:l}¦{0}より支出が{1}%多い¦{0}보다 {1}% 더 썼어요¦{1}% más de gastos que {0:l}
+支出比{0}少 {1}%¦{1}% less spending than {0:l}¦{0}より支出が{1}%少ない¦{0}보다 {1}% 덜 썼어요¦{1}% menos de gastos que {0:l}
+前一年同期¦this time last year¦前年の同時期¦지난해 이맘때¦hace un año
+前一年¦the year before¦前の年¦전년¦el año anterior
+上個月同期¦this time last month¦先月の同時期¦지난달 이맘때¦hace un mes
+超出 {0}¦{0} over¦{0}オーバー¦{0} 초과¦{0} de más
+還剩 {0}¦{0} left¦残り{0}¦{0} 남음¦Quedan {0}
+預算 {0}¦Budget {0}¦予算{0}¦예산 {0}¦Presupuesto {0}
+流向¦Flow¦流れ¦흐름¦Flujo
+圓環¦Ring¦円¦원형¦Anillo
+方塊¦Blocks¦面積¦블록¦Bloques
+百元¦% dots¦100分¦100칸¦De 100
+{0}還沒有收入。¦{0}: no income yet.¦{0}はまだ収入がありません。¦{0}: 아직 수입이 없어요.¦{0}: aún sin ingresos.
+{0}還沒有支出。¦{0}: no spending yet.¦{0}はまだ支出がありません。¦{0}: 아직 지출이 없어요.¦{0}: aún sin gastos.
+{0}收入¦{0}: income¦{0}の収入¦{0} 수입¦{0}: ingresos
+{0}支出¦{0}: spending¦{0}の支出¦{0} 지출¦{0}: gastos
+{0} 種來源¦{0} {0#source|sources}¦{0}種類¦수입원 {0}개¦{0} {0#fuente|fuentes}
+{0} 個類別¦{0} {0#category|categories}¦{0}カテゴリ¦{0}개 항목¦{0} {0#categoría|categorías}
+看支出或收入¦Show spending or income¦支出か収入を見る¦지출 또는 수입 보기¦Ver gastos o ingresos
+支出¦Spending¦支出¦지출¦Gastos
+收入¦Income¦収入¦수입¦Ingresos
+收入來源¦Where income came from¦収入の内訳¦수입 내역¦De dónde vienen
+支出排行¦Top spending¦支出ランキング¦지출 순위¦En qué gastas más
+錢怎麼流動¦Where money goes¦お金の流れ¦돈의 흐름¦Tu dinero
+{0}還沒有紀錄。¦{0}: nothing recorded yet.¦{0}の記録はまだありません。¦{0}: 아직 기록이 없어요.¦{0}: aún no hay registros.
+每月 {0}，共 {1} 年¦{0} a month for {1} {1#year|years}¦毎月{0}、{1}年間¦매달 {0}, {1}년 동안¦{0} al mes durante {1} {1#año|años}
+停止¦Stop¦やめる¦중지¦Parar
+存錢計畫¦Savings plan¦貯金プラン¦저축 계획¦Plan de ahorro
+每個月¦Month by month¦月ごと¦월별¦Mes a mes
+{0}明細¦{0}: details¦{0}の明細¦{0} 내역¦{0}: detalle
+明細¦Details¦明細¦내역¦Detalle
+只列出最近 200 筆，其他請用搜尋。¦Showing the latest 200. Use search for the rest.¦最近の200件だけ表示しています。ほかは検索してください。¦최근 200건만 보여요. 나머지는 검색해 주세요.¦Solo se muestran los últimos 200. Busca para ver el resto.
+月份¦Month¦月¦월¦Mes
+結餘¦Net¦差額¦차액¦Neto
+已停止，預留的錢回到可花用¦Stopped. The money you set aside is available again.¦停止しました。取り分けたお金は使えるお金に戻りました¦중지했어요. 떼어 둔 돈은 다시 쓸 수 있어요¦Parado. El dinero apartado vuelve a estar disponible
+帳戶餘額¦Account balance¦口座残高¦계좌 잔액¦Saldo de la cuenta
+預算¦Budget¦予算¦예산¦Presupuesto
+{0} 日¦Day {0}¦{0}日¦{0}일¦Día {0}
+照目前的速度，月底大約花 <b>{0}</b>，會超出預算 {1}。¦At this pace, about <b>{0}</b> by month end, {1} over budget.¦このペースだと月末で約<b>{0}</b>、予算を{1}超えます。¦이대로면 월말에 약 <b>{0}</b>, 예산을 {1} 넘겨요.¦A este ritmo, unos <b>{0}</b> a fin de mes: {1} por encima del presupuesto.
+照目前的速度，月底大約花 <b>{0}</b>，在預算內。¦At this pace, about <b>{0}</b> by month end, within budget.¦このペースだと月末で約<b>{0}</b>、予算内です。¦이대로면 월말에 약 <b>{0}</b>, 예산 안이에요.¦A este ritmo, unos <b>{0}</b> a fin de mes, dentro del presupuesto.
+照目前的速度，月底大約花 <b>{0}</b>。¦At this pace, about <b>{0}</b> by month end.¦このペースだと月末で約<b>{0}</b>です。¦이대로면 월말에 약 <b>{0}</b> 써요.¦A este ritmo, unos <b>{0}</b> a fin de mes.
+平均 {0}¦Avg. {0}¦平均{0}¦평균 {0}¦Media {0}
+還沒有支出紀錄。¦No spending recorded yet.¦支出の記録はまだありません。¦아직 지출 기록이 없어요.¦Aún no hay gastos registrados.
+每月收支¦In and out each month¦毎月の収支¦월별 수입·지출¦Ingresos y gastos
+{0}累計支出¦{0}: running total¦{0}の累計支出¦{0} 누적 지출¦{0}: gasto acumulado
+各類別 12 個月¦Categories over 12 months¦カテゴリ別の12か月¦항목별 12개월¦Categorías en 12 meses
+看數字表¦Show the numbers¦数字の表を見る¦숫자 표 보기¦Ver la tabla
+收入 {0}¦Income {0}¦収入{0}¦수입 {0}¦Ingresos {0}
+支出 {0}¦Spending {0}¦支出{0}¦지출 {0}¦Gastos {0}
+結餘 {0}¦Net {0}¦差額{0}¦차액 {0}¦Neto {0}
+今天¦Today¦今日¦오늘¦Hoy
+{0}底¦End of {0}¦{0}末¦{0} 말¦Fin de {0:l}
+平均一天¦Daily average¦1日平均¦하루 평균¦Media al día
+有花錢的日子¦Days with spending¦お金を使った日¦돈 쓴 날¦Días con gastos
+花最多的一天¦Biggest day¦いちばん使った日¦가장 많이 쓴 날¦El día más caro
+還沒有支出¦No spending yet¦まだ支出なし¦아직 지출 없음¦Aún sin gastos
+一共 {0}¦{0} in total¦合計{0}¦모두 {0}¦{0} en total
+少¦Less¦少¦적음¦Menos
+多¦More¦多¦많음¦Más
+點一個月份，看那個月的日曆。¦Tap a month to open its calendar.¦月をタップすると、その月のカレンダーが見られます。¦달을 누르면 그달의 달력을 볼 수 있어요.¦Toca un mes para ver su calendario.
+含房租這些固定支出¦Including rent and other fixed costs¦家賃などの固定費を含む¦월세 같은 고정비 포함¦Con alquiler y otros gastos fijos
+{0} 花了 {1}¦{0}: {1} spent¦{0}に{1}使った¦{0} {1} 지출¦{0}: {1} gastados
+顏色越深，花越多¦Darker means more spent¦色が濃いほど支出が多い¦색이 진할수록 많이 쓴 날¦Más oscuro, más gasto
+有收入¦Income¦収入あり¦수입 있음¦Ingresos
+這天沒有紀錄。¦Nothing recorded this day.¦この日の記録はありません。¦이날은 기록이 없어요.¦No hay registros ese día.
+共 {0} 天¦{0} {0#day|days}¦全{0}日¦총 {0}일¦{0} {0#día|días}
+星期{0}最會花¦{0} is your big spending day¦{0}にいちばん使う¦{0}에 가장 많이 써요¦El {0:l} es cuando más gastas
+平均一天的花費，不含房租、水電和訂閱等固定支出。¦Average per day, excluding fixed costs like rent, utilities and subscriptions.¦1日平均の支出です。家賃・光熱費・サブスクなどの固定費は含みません。¦하루 평균 지출이에요. 월세, 공과금, 구독 같은 고정비는 뺐어요.¦Gasto medio al día, sin gastos fijos como alquiler, suministros y suscripciones.
+資料還不夠¦Not enough data yet¦データが足りません¦데이터가 부족해요¦Faltan datos
+每花 100 元，一個點是 1 元。花的比收入多，所以用支出來算。¦Out of every 100 you spend; one dot is 1. You spent more than you earned, so this uses spending.¦使った100のうち、1つの点が1です。収入より支出が多いので、支出をもとに計算しています。¦쓴 돈을 100으로 보면 점 하나가 1이에요. 수입보다 지출이 많아서 지출로 계산했어요.¦De cada 100 que gastas, un punto es 1. Gastaste más de lo que ganaste, así que se calcula sobre los gastos.
+每賺 100 元，一個點是 1 元。¦Out of every 100 you earn; one dot is 1.¦稼いだ100のうち、1つの点が1です。¦번 돈을 100으로 보면 점 하나가 1이에요.¦De cada 100 que ganas, un punto es 1.
+需要¦Needs¦必要¦필요¦Necesario
+想要¦Wants¦ほしい¦원함¦Caprichos
+吃飯、房租、交通、醫療¦Food, rent, transport, health¦食費、家賃、交通、医療¦식비, 월세, 교통, 의료¦Comida, alquiler, transporte, salud
+娛樂、購物、訂閱、點心¦Fun, shopping, subscriptions, snacks¦娯楽、買い物、サブスク、おやつ¦취미, 쇼핑, 구독, 간식¦Ocio, compras, suscripciones, antojos
+還沒花掉的收入¦Income not spent yet¦まだ使っていない収入¦아직 안 쓴 수입¦Ingresos sin gastar
+元¦%¦%¦%¦%
+常見 {0} 元¦Common: {0}%¦目安 {0}%¦보통 {0}%¦Habitual: {0}%
+{0} 次¦{0}×¦{0}回¦{0}번¦{0}×
+最常花在¦Most frequent¦よく使うもの¦자주 쓴 곳¦Lo más frecuente
+今天還能花¦Left for today¦今日使えるお金¦오늘 쓸 수 있는 돈¦Para gastar hoy
+今天還能花 {0}，可以自由花的錢用了 {1}%，這個月過了 {2}%¦You can spend {0} today. {1}% of your spending money is used and {2}% of the month has passed¦今日はあと{0}使えます。自由に使えるお金の{1}%を使い、今月は{2}%過ぎました¦오늘 {0} 더 쓸 수 있어요. 자유롭게 쓸 돈의 {1}%를 썼고 이번 달은 {2}% 지났어요¦Hoy puedes gastar {0}. Has usado el {1}% de tu dinero libre y ha pasado el {2}% del mes
+扣掉固定支出和想存的，沒有剩了¦Nothing left after fixed costs and savings¦固定費と貯金を引くと、残りがありません¦고정비와 저축을 빼면 남는 돈이 없어요¦No queda nada tras los gastos fijos y el ahorro
+想存這麼多，已經多花 {0}¦To save that much, you're already {0} over¦その額を貯めるには、もう{0}使いすぎです¦그만큼 모으기엔 이미 {0} 더 썼어요¦Para ahorrar eso, ya te pasaste {0}
+這個月已經多花 {0}¦Already {0} over this month¦今月はもう{0}使いすぎです¦이번 달은 이미 {0} 더 썼어요¦Este mes ya te pasaste {0}
+今天多花了 {0}¦{0} over for today¦今日は{0}使いすぎました¦오늘은 {0} 더 썼어요¦Hoy te pasaste {0}
+到月底，一天可以花 {0}¦{0} a day until month end¦月末まで1日{0}使えます¦월말까지 하루 {0} 쓸 수 있어요¦{0} al día hasta fin de mes
+把想存的調低一點，或先緩一緩。¦Lower your savings goal a little, or slow down for now.¦貯金の目標を少し下げるか、しばらく控えめにしましょう。¦저축 목표를 조금 낮추거나 잠시 아껴 보세요.¦Baja un poco tu meta de ahorro o frena unos días.
+✓ 花得比日子慢¦✓ Slower than the month¦✓ ゆっくりペース¦✓ 천천히 쓰고 있어요¦✓ Vas a buen ritmo
+! 花得比日子快¦! Faster than the month¦! 早いペース¦! 빨리 쓰고 있어요¦! Vas demasiado rápido
+能花的 {0} 已經用完，這個月過了 {1}%¦Your {0} is used up; {1}% of the month has passed¦使える{0}は使い切りました。今月は{1}%過ぎました¦쓸 수 있는 돈 {0} 다 썼고, 이번 달은 {1}% 지났어요¦Ya gastaste tus {0}; ha pasado el {1}% del mes
+能花的用了 {0}%，這個月過了 {1}%¦{0}% used; {1}% of the month has passed¦使えるお金の{0}%を使い、今月は{1}%過ぎました¦쓸 수 있는 돈의 {0}%를 썼고, 이번 달은 {1}% 지났어요¦Has usado el {0}%; ha pasado el {1}% del mes
+每月預算¦Monthly budget¦毎月の予算¦월 예산¦Presupuesto mensual
+收入（照前幾個月估）¦Income (estimated from past months)¦収入（過去の月から推定）¦수입 (지난달들로 추정)¦Ingresos (según meses anteriores)
+這個月收入¦Income this month¦今月の収入¦이번 달 수입¦Ingresos del mes
+想存下¦Want to save¦貯めたい額¦모으고 싶은 돈¦Quiero ahorrar
+已付的固定支出¦Fixed costs paid¦支払い済みの固定費¦낸 고정비¦Fijos pagados
+還沒付的固定支出¦Fixed costs to come¦これからの固定費¦낼 고정비¦Fijos pendientes
+其他已經花的¦Other spending so far¦そのほかに使った分¦그 밖에 쓴 돈¦Otros gastos hasta ahora
+還可以花（{0} 天）¦Left to spend ({0} {0#day|days})¦使える残り（{0}日）¦더 쓸 수 있는 돈 ({0}일)¦Te queda ({0} {0#día|días})
+今天能花多少？¦How much can I spend today?¦今日はいくら使える？¦오늘 얼마 쓸 수 있을까?¦¿Cuánto puedo gastar hoy?
+記下收入，或設一個每月預算，我就能算給你。¦Add your income or set a monthly budget and I'll work it out.¦収入を記録するか、毎月の予算を決めてくれたら計算します。¦수입을 적거나 월 예산을 정하면 계산해 드릴게요.¦Añade tus ingresos o pon un presupuesto mensual y lo calculo.
+設定預算¦Set a budget¦予算を決める¦예산 정하기¦Poner presupuesto
+你設的預算 {0} 比較少，先照預算算。¦Your budget of {0} is lower, so that comes first.¦決めた予算{0}のほうが少ないので、予算で計算します。¦정한 예산({0})이 더 적어서 예산으로 계산해요.¦Tu presupuesto de {0} es menor, así que manda ese.
+怎麼算的¦How it's worked out¦計算のしかた¦계산 방법¦Cómo se calcula
+還沒記到，應該就這幾天¦Not recorded yet; probably any day now¦まだ記録なし。そろそろのはずです¦아직 기록이 없어요. 곧 나갈 거예요¦Aún sin registrar; será estos días
+{0}，{1} 天後¦{0}, in {1} {1#day|days}¦{0}、{1}日後¦{0}, {1}일 뒤¦{0}, en {1} {1#día|días}
+在 {0}，付完{1}之後。¦On {0}, after {1}.¦{0}、{1}を払ったあとです。¦{0}, {1} 낸 다음이에요.¦El {0}, después de pagar {1}.
+在 {0}。¦On {0}.¦{0}です。¦{0} 기준이에요.¦El {0}.
+就是今天，之後會慢慢變多。¦That's today; it goes up from here.¦今日がいちばん少なく、これから増えていきます。¦오늘이 가장 적고 점점 늘어나요.¦Es hoy; a partir de aquí sube.
+到時候會不夠付，先留一點起來。¦You'd come up short, so set some aside now.¦そのとき足りなくなるので、今から少し取っておきましょう。¦그때 모자랄 수 있으니 미리 조금 남겨 두세요.¦No te alcanzaría; aparta algo desde ya.
+下一筆{0}會進來。¦{0} should arrive soon.¦もうすぐ{0}が入ります。¦곧 {0} 들어와요.¦Pronto entra: {0}.
+{0} {1}會進來。¦{1} comes in on {0}.¦{0}に{1}が入ります。¦{0}에 {1} 들어와요.¦El {0} entra: {1}.
+最低¦Lowest¦最低¦최저¦Mínimo
+其他 {0} 筆¦{0} more¦ほか{0}件¦{0}건 더 보기¦{0} más
+要付 {0}¦{0} to pay¦支払い{0}¦낼 돈 {0}¦Por pagar: {0}
+{0} 筆¦{0} {0#item|items}¦{0}件¦{0}건¦{0} {0#pago|pagos}
+接下來 30 天¦Next 30 days¦これから30日¦앞으로 30일¦Próximos 30 días
+最低剩 {0}¦Lowest balance {0}¦最低で{0}¦최저 잔액 {0}¦Saldo mínimo: {0}
+照每天平均花 {0}，加上已知的訂閱、房租、水電和薪水估的。¦Estimated from {0} of daily spending plus known subscriptions, rent, utilities and salary.¦1日平均{0}の支出に、わかっているサブスク・家賃・光熱費・給料を足した見積もりです。¦하루 평균 지출 {0}에 알려진 구독, 월세, 공과금, 월급을 더해 어림했어요.¦Estimado con {0} de gasto diario más suscripciones, alquiler, suministros y sueldo conocidos.
+多花 {0}¦{0} more¦{0}多く使った¦{0} 더 썼어요¦{0} más
+少花 {0}¦{0} less¦{0}少なめ¦{0} 덜 썼어요¦{0} menos
+跟平常一樣¦Same as usual¦いつもどおり¦평소와 같아요¦Como siempre
+跟前 {0} 個月同一天為止的平均比。¦Compared with the average of the last {0} {0#month|months} up to the same day.¦過去{0}か月の同じ日までの平均と比べています。¦지난 {0}개월의 같은 날까지 평균과 비교했어요.¦Comparado con la media de los últimos {0} meses hasta el mismo día.
+跟前 {0} 個月的平均比。¦Compared with the average of the previous {0} {0#month|months}.¦その前の{0}か月の平均と比べています。¦앞선 {0}개월 평균과 비교했어요.¦Comparado con la media de los {0} meses anteriores.
+多 {0}¦{0} more¦{0}多い¦{0} 많음¦{0} más
+少 {0}¦{0} less¦{0}少ない¦{0} 적음¦{0} menos
+最大一筆是{0} {1}¦Biggest: {0} {1}¦最大は{0} {1}¦가장 큰 지출: {0} {1}¦El mayor: {0} {1}
+平常 {0}，這次 {1}¦Usually {0}, now {1}¦いつもは{0}、今回は{1}¦평소 {0}, 이번 {1}¦Normal {0}, ahora {1}
+跟平常比¦Compared with usual¦いつもと比べて¦평소와 비교¦Frente a lo normal
+留著¦Keep¦残す¦유지¦Dejar
+停掉¦Drop¦やめる¦끊기¦Quitar
+{0} 個沒在用的訂閱¦{0} unused {0#subscription|subscriptions}¦使っていないサブスク{0}件¦안 쓰는 구독 {0}개¦{0} {0#suscripción|suscripciones} sin usar
+一個月 {0}¦{0} a month¦月{0}¦한 달 {0}¦{0} al mes
+不變¦Same¦そのまま¦그대로¦Igual
+少三成¦−30%¦3割減¦30%↓¦−30%
+少一半¦−50%¦半分¦절반¦−50%
+一個月約 {0} 次，{1}¦About {0}× a month, {1}¦月に約{0}回、{1}¦한 달 약 {0}번, {1}¦~{0} {0#vez|veces} al mes, {1}
+省錢試算¦What if I cut back?¦節約シミュレーション¦절약 계산기¦¿Y si gasto menos?
+一年多出¦Extra a year:¦1年で浮く額¦1년에 아끼는 돈¦Ahorro al año:
+選選看哪些可以少花，選好就設成上限，我幫你盯著。¦Pick what you could spend less on. I'll set it as a limit and keep an eye on it.¦減らせそうなものを選んでください。上限にして見守ります。¦줄일 수 있는 걸 골라 보세요. 한도로 정하고 지켜볼게요.¦Elige en qué podrías gastar menos. Lo pongo como límite y te aviso.
+照這樣做¦Do this¦これでやってみる¦이대로 하기¦Hacerlo así
+超過 {0}¦{0} over¦{0}オーバー¦{0} 초과¦{0} de más
+還有 {0}¦{0} left¦あと{0}¦{0} 남음¦Quedan {0}
+用了 {0}，一個月 {1}¦{0} used of {1} a month¦{0}使用、月{1}まで¦{0} 사용, 한 달 {1}¦{0} usados de {1} al mes
+取消{0}的上限¦Remove the limit for {0}¦{0}の上限をなくす¦{0} 한도 없애기¦Quitar el límite de {0}
+說好的上限¦Your limits¦決めた上限¦정한 한도¦Tus límites
+固定支出比一半多了 {0}¦Fixed costs are {0} above half your income¦固定費が収入の半分を{0}超えています¦고정비가 수입의 절반보다 {0} 많아요¦Los gastos fijos superan la mitad de tus ingresos en {0}
+房租、水電、保險、訂閱加起來。換方案或退訂一項，每個月都會省。¦Rent, utilities, insurance and subscriptions together. Switching a plan or cancelling one saves money every month.¦家賃・光熱費・保険・サブスクの合計です。プランを変えるか1つ解約すれば、毎月浮きます。¦월세, 공과금, 보험, 구독을 더한 금액이에요. 요금제를 바꾸거나 하나만 끊어도 매달 아껴요.¦Alquiler, suministros, seguros y suscripciones juntos. Cambiar de plan o cancelar uno ahorra cada mes.
+再存 {0}，就有三個月預備金¦Save {0} more for a 3-month cushion¦あと{0}で3か月分の備えに¦{0} 더 모으면 3개월 비상금¦Ahorra {0} más y tendrás un colchón de 3 meses
+你平常一個月花 {0}。¦You usually spend {0} a month.¦ふだんは月に{0}使っています。¦평소 한 달에 {0} 써요.¦Sueles gastar {0} al mes.
+訂閱每個月少 {0}，就回到一成以內¦{0} less a month brings subscriptions back under 10%¦サブスクを月{0}減らすと1割以内に戻ります¦구독을 한 달 {0} 줄이면 10% 안으로 들어와요¦Con {0} menos al mes, las suscripciones bajan del 10%
+先從最久沒用的開始。¦Start with the ones you haven't used for longest.¦いちばん長く使っていないものから始めましょう。¦가장 오래 안 쓴 것부터 시작해요.¦Empieza por las que llevas más tiempo sin usar.
+固定支出¦Fixed costs¦固定費¦고정비¦Gastos fijos
+上限 50%¦Max 50%¦50%まで¦50% 이하¦Máx. 50%
+預備金¦Cushion¦備え¦비상금¦Colchón
+個月¦mo¦か月¦개월¦m
+至少 3 個月¦At least 3 mo¦3か月以上¦3개월 이상¦Mín. 3 meses
+訂閱¦Subscriptions¦サブスク¦구독¦Suscripciones
+上限 10%¦Max 10%¦10%まで¦10% 이하¦Máx. 10%
+固定支出是占收入多少，預備金是餘額能撐幾個月，訂閱是占支出多少。¦Fixed costs are a share of income, the cushion is how many months your balance lasts, and subscriptions are a share of spending.¦固定費は収入に対する割合、備えは残高で何か月暮らせるか、サブスクは支出に対する割合です。¦고정비는 수입 대비, 비상금은 잔액으로 버틸 수 있는 달 수, 구독은 지출 대비 비율이에요.¦Los fijos son parte de los ingresos, el colchón son los meses que aguanta tu saldo y las suscripciones son parte de los gastos.
+體質檢查¦Money check-up¦お金の健康チェック¦재정 건강 검진¦Chequeo
+其他¦Other¦その他¦기타¦Otros
+平均{0} {1}¦Average {0} {1}¦平均{0}{1}¦평균 {0} {1}¦Media {0}: {1}
+看這個月¦See this month¦この月を見る¦이 달 보기¦Ver este mes
+只看{0}，再點一次看全部¦Only {0}. Tap again for all¦{0}だけ表示中。もう一度タップで全部¦{0}만 보는 중. 다시 누르면 전체¦Solo {0:l}. Toca otra vez para ver todo
+點柱子看那一段，點下面的類別單獨看¦Tap a bar for that period, or a category below¦棒か下のカテゴリをタップしてください¦막대나 아래 항목을 눌러 보세요¦Toca una barra o una categoría
+{0}，平均{1} {2}。{3}¦{0}, average {1} {2}. {3}¦{0}、平均{1}{2}。{3}¦{0}, 평균 {1} {2}. {3}¦{0}, media {1}: {2}. {3}
+平均¦Average¦平均¦평균¦Media
+不夠¦Short¦不足¦부족¦Falta
+留下¦Kept¦残り¦남음¦Queda
+收入一路扣到剩多少¦From income down to what's left¦収入から残りまで¦수입에서 남은 돈까지¦De los ingresos a lo que queda
+{0} 日 {1}¦Day {0}: {1}¦{0}日 {1}¦{0}일 {1}¦Día {0}: {1}
+1 日¦1¦1日¦1일¦1
+哪幾天花的¦Which days it went¦どの日に使ったか¦언제 썼을까¦Qué días gastaste
+這是{0}單日花最多的一類。圓越大花越多，不含房租這些固定支出。¦The biggest single-day category. {0}. Bigger circles mean more spent; fixed costs like rent are left out.¦{0}、1日でいちばん使ったカテゴリです。円が大きいほど支出が多く、家賃などの固定費は含みません。¦{0} 하루에 가장 많이 쓴 항목이에요. 원이 클수록 많이 쓴 날이고, 월세 같은 고정비는 뺐어요.¦La categoría con más gasto en un solo día. {0}. Círculo más grande, más gasto; sin gastos fijos como el alquiler.
+不到 {0}¦Under {0}¦{0}未満¦{0} 미만¦Menos de {0}
+{0} 以上¦{0}+¦{0}以上¦{0} 이상¦{0} o más
+小錢還是大錢¦Small change or big buys¦少額か高額か¦작은 돈, 큰돈¦Gastos pequeños o grandes
+最大 3 筆占 {0}¦Top 3 make up {0}¦上位3件で{0}¦상위 3건이 {0}¦Los 3 mayores: {0}
+把 {0} 筆支出照一筆的金額分組，看次數多的是不是也花得多。¦Your {0} {0#expense|expenses} grouped by size, to see whether the frequent ones add up too.¦支出{0}件を1回の金額で分けて、回数の多いものが金額も多いかを見ます。¦지출 {0}건을 금액대로 묶어, 자주 쓴 게 돈도 많이 드는지 봐요.¦Tus {0} gastos agrupados por importe, para ver si los frecuentes también suman más.
+次數¦Times¦回数¦횟수¦Veces
+金額¦Amount¦金額¦금액¦Importe
+{0}–{1} 日¦{0}–{1}¦{0}〜{1}日¦{0}~{1}일¦{0}–{1}
+從收入一路扣下來，每 100 元留下 {0} 元。¦Taking spending off your income: {0} of every 100 is kept.¦収入から順に引いていくと、100のうち{0}が残ります。¦수입에서 차례로 빼면 100 중 {0} 남아요.¦Restando los gastos a tus ingresos, quedan {0} de cada 100.
+花的比收入多，最後一根掉到線下面。¦You spent more than you earned, so the last bar drops below the line.¦収入より多く使ったので、最後の棒が線の下に出ています。¦수입보다 많이 써서 마지막 막대가 선 아래로 내려갔어요.¦Gastaste más de lo que ganaste, por eso la última barra baja de la línea.
+還沒有收入，所以從 0 開始往下扣。¦No income yet, so it starts from 0.¦まだ収入がないので、0から引いていきます。¦아직 수입이 없어서 0부터 시작해요.¦Aún no hay ingresos, así que empieza en 0.
+每週花多少¦Spending by week¦週ごとの支出¦주별 지출¦Gasto por semana
+一週¦per week¦1週間で¦한 주¦por semana
+不含房租、水電和訂閱這些固定支出。¦Excluding fixed costs like rent, utilities and subscriptions.¦家賃・光熱費・サブスクなどの固定費は含みません。¦월세, 공과금, 구독 같은 고정비는 뺐어요.¦Sin gastos fijos como alquiler, suministros y suscripciones.
+最後一段只有 {0} 天。¦␣The last part has only {0} {0#day|days}.¦最後の区間は{0}日だけです。¦␣마지막 구간은 {0}일뿐이에요.¦␣El último tramo solo tiene {0} {0#día|días}.
+{0}還沒過完，沒算進平均。¦␣{0} isn't over yet, so it's not in the average.¦{0}はまだ途中なので、平均に入れていません。¦␣{0}은 아직 안 끝나서 평균에서 뺐어요.¦␣{0} aún no termina, así que no entra en la media.
+點一個月份看數字¦Tap a month for its numbers¦月をタップすると数字が見られます¦달을 누르면 숫자가 보여요¦Toca un mes para ver sus números
+留下最多的月份¦Month you kept the most¦いちばん残った月¦가장 많이 남긴 달¦El mes que más guardaste
+留下最多¦Kept the most¦いちばん残った¦가장 많이 남김¦Más ahorro
+花最多¦Spent the most¦いちばん使った¦가장 많이 씀¦Más gasto
+每個月花在哪¦Where each month went¦毎月の支出の内訳¦매달 어디에 썼을까¦En qué se fue cada mes
+一個月¦per month¦1か月で¦한 달¦por mes
+每個月從哪裡賺¦Where income came from¦毎月の収入の内訳¦매달 어디서 벌었을까¦De dónde vino cada mes
+低於 −100% 的只畫到 −100%。¦␣Anything below −100% is drawn at −100%.¦−100%より下は−100%で表示しています。¦␣−100%보다 낮으면 −100%로 그렸어요.¦␣Por debajo de −100% se dibuja en −100%.
+每個月存下幾成¦Share saved each month¦毎月貯めた割合¦매달 모은 비율¦Porcentaje ahorrado al mes
+存下的錢占收入多少，橫線是常見目標 20%。{0}¦How much of your income you kept. The line marks the common 20% goal.{0}¦収入のうち貯めた割合です。横線はよくある目標の20%。{0}¦수입 중 모은 비율이에요. 가로선은 흔한 목표 20%예요.{0}¦Qué parte de tus ingresos guardaste. La línea es la meta habitual del 20%.{0}
+前一年沒有紀錄¦No records for the year before¦前の年の記録がありません¦전년 기록이 없어요¦No hay registros del año anterior
+跟前一年差不多¦About the same as the year before¦前の年とほぼ同じ¦전년과 비슷해요¦Parecido al año anterior
+比前一年多 {0}%¦{0}% more than the year before¦前の年より{0}%多い¦전년보다 {0}% 많아요¦{0}% más que el año anterior
+比前一年少 {0}%¦{0}% less than the year before¦前の年より{0}%少ない¦전년보다 {0}% 적어요¦{0}% menos que el año anterior
+只比到去年的同一天。¦Only compared up to the same day last year.¦昨年の同じ日までで比べています。¦작년 같은 날까지만 비교했어요.¦Solo se compara hasta el mismo día del año pasado.
+跟前一年比¦Versus the year before¦前の年と比べて¦전년과 비교¦Frente al año anterior
+一整年的錢怎麼變少¦How the year's money went¦1年のお金の減り方¦한 해 돈이 줄어든 과정¦Cómo se fue el dinero del año
+從全年收入開始，一類一類扣下來。¦Starts from the full year's income and takes off one category at a time.¦1年の収入から、カテゴリごとに引いていきます。¦한 해 수입에서 항목별로 하나씩 빼요.¦Parte de los ingresos del año y resta una categoría cada vez.
+{0}存下 {1}%¦{0}: saved {1}%¦{0}は{1}%貯めた¦{0}: {1}% 저축¦{0}: ahorraste el {1}%
+重點¦Highlights¦ポイント¦핵심¦Lo importante
+收支圖表¦Charts¦グラフ¦차트¦Gráficos
+值得看一眼¦Worth a look¦見ておきたいこと¦눈여겨볼 점¦Vale la pena ver
+都是照你記的帳算出來的。參考值是常見的理財經驗法則，每個人情況不同，不是投資建議。¦All worked out from what you recorded. Reference values are common rules of thumb; everyone's situation differs, and this is not investment advice.¦すべて記録をもとに計算しています。目安の数値は一般的な家計の経験則です。状況は人それぞれで、投資の助言ではありません。¦모두 기록한 내용으로 계산했어요. 참고 수치는 흔히 쓰는 경험칙이고 사람마다 상황이 달라요. 투자 조언이 아니에요.¦Todo se calcula con lo que registras. Los valores de referencia son reglas generales; cada situación es distinta y esto no es asesoramiento de inversión.
+約剩 {0}¦About {0} left¦残り約{0}¦약 {0} 남음¦Quedarán unos {0}
+有 {0}¦{0} available¦{0}あります¦{0} 있음¦Tienes {0}
+先選一項想少花的¦Pick something to cut back on first¦先に減らしたいものを選んでください¦먼저 줄일 항목을 골라 주세요¦Primero elige en qué gastar menos
+設好了：{0}¦Set: {0}¦設定しました：{0}¦설정했어요: {0}¦Listo: {0}
+已取消上限¦Limit removed¦上限をなくしました¦한도를 없앴어요¦Límite eliminado
+麻糬¦Mochi¦おもち¦모찌¦Mochi
+復原¦Undo¦元に戻す¦되돌리기¦Deshacer
+已復原¦Undone¦元に戻しました¦되돌렸어요¦Deshecho
+選單¦Menu¦メニュー¦메뉴¦Menú
+回首頁¦Home¦ホームへ¦홈으로¦Ir al inicio
+晚餐 1200 四個人分¦Dinner 120 split 4 ways¦夕食4800円を4人で割り勘¦저녁 48000원 4명이 나누기¦Cena 80 entre 4 personas
+午餐 120¦Lunch 12¦ランチ 900円¦점심 9000원¦Almuerzo 12
+100 美金是多少？¦How much is 100 euros?¦100ドルはいくら？¦100달러는 얼마야?¦¿Cuánto son 100 dólares?
+檢查訂閱¦Check subscriptions¦サブスクを確認¦구독 확인¦Revisar suscripciones
+今天還能花 <b>{0}</b>¦Today <b>{0}</b>¦今日あと<b>{0}</b>¦오늘 <b>{0}</b>¦Hoy <b>{0}</b>
+本月收入 <b>{0}</b>¦Income <b>{0}</b>¦今月収入<b>{0}</b>¦수입 <b>{0}</b>¦Ingresos <b>{0}</b>
+本月支出 <b>{0}</b>¦Spent this month <b>{0}</b>¦今月支出<b>{0}</b>¦이번 달 지출 <b>{0}</b>¦Gasto del mes <b>{0}</b>
+夜深了¦Still up¦夜ふかしですね¦늦은 밤이네요¦Buenas noches
+早安¦Good morning¦おはよう¦좋은 아침¦Buenos días
+午安¦Hello¦こんにちは¦안녕하세요¦Buenas
+下午好¦Good afternoon¦こんにちは¦안녕하세요¦Buenas tardes
+晚安¦Good evening¦こんばんは¦좋은 저녁이에요¦Buenas noches
+{0}，{1}！@@名字¦{0}, {1}!¦{1}さん、{0}！¦{1}님, {0}!¦¡{0}, {1}!
+{0}！@@招呼¦{0}!¦{0}！¦{0}!¦¡{0}!
+這個月已經超支了…¦You're over for this month…¦今月は使いすぎています…¦이번 달은 이미 초과했어요…¦Este mes ya te pasaste…
+每個月多付了 {0}。¦You're paying {0} a month for nothing.¦毎月{0}多く払っています。¦매달 {0} 더 내고 있어요.¦Pagas {0} al mes de más.
+「{0}」試用快到期了！¦Your {0} trial ends soon!¦「{0}」のお試しがもうすぐ終わります！¦‘{0}’ 체험이 곧 끝나요!¦¡La prueba de {0} acaba pronto!
+超出預算 {0} 了…¦{0} over budget…¦予算を{0}超えました…¦예산을 {0} 넘었어요…¦{0} por encima del presupuesto…
+這個月預算用掉 {0}% 了。¦{0}% of this month's budget is used.¦今月の予算の{0}%を使いました。¦이번 달 예산의 {0}%를 썼어요.¦Ya usaste el {0}% del presupuesto.
+{0}超過上限 {1} 了…¦{0}: {1} over the limit…¦{0}が上限を{1}超えました…¦{0}: 한도를 {1} 넘었어요…¦{0}: {1} sobre el límite…
+記下第一筆，我們就開始！¦Add your first entry and we're off!¦最初の1件を記録して、始めましょう！¦첫 기록을 남기고 시작해요!¦¡Añade tu primer registro y empezamos!
+{0}超過上限 {1} 了¦{0:l} is {1} over the limit¦{0}が上限を{1}超えました¦{0} 한도를 {1} 넘었어요¦{0:l}: {1} sobre el límite
+{0}這個月還有 {1}¦{1} left for {0:l} this month¦今月の{0}はあと{1}¦이번 달 {0} {1} 남았어요¦quedan {1} para {0:l} este mes
+幣別¦Currency¦通貨¦통화¦Moneda
+約 {0}（含 {1}% 手續費）¦About {0} (incl. {1}% fee)¦約{0}（手数料{1}%込み）¦약 {0} (수수료 {1}% 포함)¦Unos {0} (con {1}% de comisión)
+約 {0}¦About {0}¦約{0}¦약 {0}¦Unos {0}
+昨天¦Yesterday¦昨日¦어제¦Ayer
+前天¦2 days ago¦おととい¦그저께¦Anteayer
+修改這一筆¦Edit entry¦記録を直す¦기록 고치기¦Editar registro
+記一筆¦New entry¦記録する¦기록하기¦Nuevo registro
+儲存¦Save¦保存¦저장¦Guardar
+記好¦Done¦記録¦완료¦Listo
+刪除一個數字¦Delete a digit¦1文字消す¦숫자 하나 지우기¦Borrar un número
+加上另一筆金額¦Add another amount¦別の金額を足す¦다른 금액 더하기¦Sumar otro importe
+刪除這一筆¦Delete this entry¦この記録を削除¦이 기록 삭제¦Eliminar este registro
+支出或收入¦Spending or income¦支出か収入¦지출 또는 수입¦Gasto o ingreso
+日期¦Date¦日付¦날짜¦Fecha
+備註（可不填）¦Note (optional)¦メモ（なくてもOK）¦메모 (선택)¦Nota (opcional)
+備註¦Note¦メモ¦메모¦Nota
+跟上次一樣 {0}¦Same as last time: {0}¦前回と同じ {0}¦지난번처럼 {0}¦Igual que la última vez: {0}
+常用¦Frequent¦よく使う¦자주 쓰는¦Frecuentes
+先按金額¦Enter an amount first¦先に金額を入れてください¦먼저 금액을 눌러 주세요¦Primero pon el importe
+已更新¦Updated¦更新しました¦수정했어요¦Actualizado
+記好了：{0} {1}¦Saved: {0} {1}¦記録しました：{0} {1}¦기록했어요: {0} {1}¦Guardado: {0} {1}
+已刪除¦Deleted¦削除しました¦삭제했어요¦Eliminado
+總金額¦Total¦合計金額¦총금액¦Total
+這頓怎麼分？¦How do we split it?¦割り勘にする？¦어떻게 나눌까요?¦¿Cómo lo dividimos?
+少一人¦One fewer¦1人減らす¦한 명 줄이기¦Uno menos
+多一人¦One more¦1人増やす¦한 명 늘리기¦Uno más
+每人¦Each¦1人あたり¦한 사람당¦Cada uno
+記下我的那份¦Record my share¦自分の分を記録¦내 몫 기록하기¦Guardar mi parte
+複製分帳訊息¦Copy the split message¦割り勘メッセージをコピー¦정산 메시지 복사¦Copiar mensaje
+{0} 人¦{0} {0#person|people}¦{0}人¦{0}명¦{0} {0#persona|personas}
+（已進位）¦␣(rounded up)¦（端数切り上げ）¦␣(올림)¦␣(redondeado)
+向其他 {0} 人收 {1}{2}¦Collect {1} from the other {0}{2}¦ほかの{0}人から{1}集める{2}¦나머지 {0}명에게 {1} 받기{2}¦Cobra {1} a {0#la otra persona|las demás personas}{2}
+輸入總金額就會算好¦Enter the total and I'll work it out¦合計を入れると計算します¦총금액을 넣으면 바로 계산해요¦Pon el total y lo calculo
+先輸入總金額。¦Enter the total first.¦先に合計金額を入れてください。¦먼저 총금액을 넣어 주세요.¦Primero pon el total.
+分帳（{0} 人）¦Split bill ({0} people)¦割り勘（{0}人）¦더치페이 ({0}명)¦Cuenta dividida ({0} personas)
+已記下你的 {0}¦Saved your share: {0}¦自分の分{0}を記録しました¦내 몫 {0} 기록했어요¦Guardada tu parte: {0}
+這次一共 {0}，{1} 個人分，每人 {2}，謝謝！¦It came to {0} for {1} people, so {2} each. Thanks!¦合計{0}を{1}人で割って、1人{2}です。よろしくお願いします！¦모두 {0}, {1}명이라 한 사람당 {2}예요. 고마워요!¦En total son {0} entre {1} personas: {2} cada uno. ¡Gracias!
+已複製¦Copied¦コピーしました¦복사했어요¦Copiado
+無法複製，請手動選取¦Couldn't copy. Please select the text yourself¦コピーできません。手動で選択してください¦복사할 수 없어요. 직접 선택해 주세요¦No se pudo copiar. Selecciónalo a mano
+每月¦Monthly¦毎月¦매월¦Mensual
+每季¦Quarterly¦3か月ごと¦분기마다¦Trimestral
+每半年¦Every 6 months¦半年ごと¦6개월마다¦Semestral
+每年¦Yearly¦毎年¦매년¦Anual
+已停記，還沒確認退訂¦No longer recorded; cancellation not confirmed¦記録停止中。解約は未確認です¦기록 중지, 해지는 아직 확인 안 됨¦Ya no se registra; baja sin confirmar
+已取消¦Cancelled¦解約済み¦해지함¦Cancelada
+試用到 {0}，之後開始扣款¦Trial until {0}, then it charges¦{0}までお試し、その後課金¦{0}까지 체험, 이후 결제¦Prueba hasta el {0}; luego se cobra
+上次使用是 {0} 天前¦Last used {0} {0#day|days} ago¦最後に使ったのは{0}日前¦{0}일 전에 마지막 사용¦Último uso hace {0} {0#día|días}
+每月 {0} 號扣款¦Charged monthly on day {0}¦毎月{0}日に引き落とし¦매달 {0}일 결제¦Se cobra el día {0} de cada mes
+{0}繳，下次 {1}¦{0}, next on {1}¦{0}払い、次回{1}¦{0} 결제, 다음 {1}¦{0}, próximo cobro {1}
+約 {0}／月¦~{0}/mo¦約{0}／月¦약 {0}/월¦~{0}/mes
+已扣款¦Charged¦引き落とし済み¦결제됨¦Cobrado
+試用到期，開始扣款¦Trial ends, charging starts¦お試し終了、課金開始¦체험 종료, 결제 시작¦Acaba la prueba, empieza el cobro
+今天扣款¦Charges today¦今日引き落とし¦오늘 결제¦Se cobra hoy
+{0} 天後扣款¦Charges in {0} {0#day|days}¦{0}日後に引き落とし¦{0}일 뒤 결제¦Se cobra en {0} {0#día|días}
+還沒扣 {0}¦{0} still to charge¦残り{0}¦{0} 결제 예정¦Faltan {0}
+這個月都扣完了¦All charged this month¦今月分はすべて引き落とし済み¦이번 달 결제 끝¦Todo cobrado este mes
+這個月沒有訂閱要扣款。¦No subscriptions charge this month.¦この月に引き落とされるサブスクはありません。¦이달에 결제되는 구독이 없어요.¦Este mes no se cobra ninguna suscripción.
+{0}扣 {1}¦{0}: {1}¦{0}は{1}¦{0} {1}¦{0}: {1}
+選一個你在用的服務，扣款日我會自動記帳。¦Pick a service you use and I'll record each charge for you.¦使っているサービスを選ぶと、引き落とし日に自動で記録します。¦쓰는 서비스를 고르면 결제일마다 자동으로 기록할게요.¦Elige un servicio que uses y registraré cada cobro.
+檢查沒在用的 {0} 個¦Check {0} unused¦使っていない{0}件を確認¦안 쓰는 {0}개 확인¦Revisar {0} sin usar
+{0} 個訂閱，一年約 {1}¦{0} {0#subscription|subscriptions}, about {1} a year¦サブスク{0}件、年に約{1}¦구독 {0}개, 1년에 약 {1}¦{0} {0#suscripción|suscripciones}, unos {1} al año
+清單¦List¦リスト¦목록¦Lista
+月曆¦Calendar¦カレンダー¦달력¦Calendario
+平均每月訂閱¦Subscriptions per month¦サブスクの月平均¦월평균 구독료¦Suscripciones al mes
+＋ 新增訂閱¦+ Add¦＋ 追加¦+ 구독 추가¦+ Añadir
+搜尋 Netflix、Spotify…¦Search Netflix, Spotify…¦Netflix、Spotifyなどを検索…¦Netflix, Spotify 검색…¦Busca Netflix, Spotify…
+搜尋服務¦Search services¦サービスを検索¦서비스 검색¦Buscar servicios
+全部¦All¦すべて¦전체¦Todo
+你訂了哪個？¦Which one do you have?¦どれを使っていますか？¦어떤 걸 구독하나요?¦¿Cuál tienes?
+自訂「{0}」¦Add “{0}” yourself¦「{0}」を自分で追加¦‘{0}’ 직접 추가¦Añadir «{0}» a mano
+自訂訂閱¦Custom subscription¦自分で追加¦직접 추가¦Suscripción propia
+清單裡沒有的，自己填¦Not in the list? Fill it in yourself¦リストにないものはこちら¦목록에 없으면 직접 입력¦Si no está en la lista, rellénala tú
+已加入¦Added¦追加済み¦추가됨¦Añadida
+起／{0}¦+/{0}¦〜／{0}¦부터/{0}¦+/{0}
+每次扣款金額¦Amount per charge¦1回の引き落とし額¦1회 결제 금액¦Importe por cobro
+2026 年 12 月查到的參考價，請對照你的帳單。¦Reference prices from December 2026. Please check your own bill.¦2026年12月時点の参考価格です。請求書で確認してください。¦2026년 12월에 확인한 참고 가격이에요. 청구서와 비교해 주세요.¦Precios de referencia de diciembre de 2026. Compáralos con tu factura.
+這個服務沒有可靠的公開價，請照帳單填。¦Prices vary by country, so please copy the amount from your bill.¦料金は国によって違うので、請求書の金額を入れてください。¦나라마다 가격이 달라요. 청구서 금액을 넣어 주세요.¦El precio varía según el país; pon el importe de tu factura.
+名稱¦Name¦名前¦이름¦Nombre
+例如：影音平台¦e.g. streaming service¦例：動画サービス¦예: 영상 서비스¦p. ej. servicio de vídeo
+圖示¦Icon¦アイコン¦아이콘¦Icono
+下次扣款日¦Next charge¦次の引き落とし日¦다음 결제일¦Próximo cobro
+上次使用日期¦Last used¦最後に使った日¦마지막 사용일¦Último uso
+還在免費試用¦Still on a free trial¦無料お試し中¦아직 무료 체험 중¦Aún en prueba gratis
+到期前 3 天提醒你，要不要留¦I'll remind you 3 days before it ends¦終わる3日前にお知らせします¦끝나기 3일 전에 알려 드려요¦Te aviso 3 días antes de que acabe
+加入¦Add¦追加¦추가¦Añadir
+我已在平台退訂¦I've cancelled it with the service¦サービス側で解約しました¦서비스에서 해지했어요¦Ya me di de baja en el servicio
+恢復這個訂閱¦Bring it back¦このサブスクを戻す¦이 구독 되살리기¦Recuperar esta suscripción
+今天有用到¦Used it today¦今日使った¦오늘 썼어요¦La usé hoy
+標記為取消¦Mark as cancelled¦解約済みにする¦해지로 표시¦Marcar como cancelada
+加錯了，刪除¦Added by mistake, delete¦間違えたので削除¦잘못 추가함, 삭제¦Fue un error, eliminar
+多久扣一次¦How often¦支払いの間隔¦결제 주기¦Cada cuánto
+平均每月 {0}¦{0} a month on average¦月平均{0}¦월평균 {0}¦{0} al mes de media
+試用到期日¦Trial ends¦お試しの終了日¦체험 종료일¦Fin de la prueba
+請輸入每次扣款的金額。¦Enter the amount per charge.¦1回の引き落とし額を入れてください。¦1회 결제 금액을 넣어 주세요.¦Pon el importe de cada cobro.
+請選試用到期日。¦Pick the day the trial ends.¦お試しの終了日を選んでください。¦체험 종료일을 골라 주세요.¦Elige cuándo acaba la prueba.
+請選下次扣款日，看帳單或扣款通知就知道。¦Pick the next charge date. Your bill or payment alert shows it.¦次の引き落とし日を選んでください。請求書や決済通知に載っています。¦다음 결제일을 골라 주세요. 청구서나 결제 알림에 나와 있어요.¦Elige la fecha del próximo cobro. Aparece en tu factura.
+下次扣款日要選今天或之後。¦The next charge must be today or later.¦次の引き落とし日は今日以降にしてください。¦다음 결제일은 오늘이나 그 뒤여야 해요.¦El próximo cobro debe ser hoy o más adelante.
+已加入 {0}¦Added {0}¦{0}を追加しました¦{0} 추가했어요¦{0}: añadida
+已停止記帳，記得到平台退訂¦No longer recorded. Remember to cancel with the service¦記録を止めました。サービス側での解約も忘れずに¦기록을 멈췄어요. 서비스에서도 꼭 해지하세요¦Ya no se registra. Recuerda darte de baja en el servicio
+目前沒有閒置的訂閱¦No unused subscriptions right now¦使っていないサブスクはありません¦지금은 안 쓰는 구독이 없어요¦Ahora no tienes suscripciones sin usar
+上次使用：{0}¦Last used: {0}¦最後に使った日：{0}¦마지막 사용: {0}¦Último uso: {0}
+{0} 個全部取消¦Cancel all {0}¦{0}件すべて解約¦{0}개 모두 끊기¦Cancelar las {0}
+取消它¦Cancel it¦解約する¦끊기¦Cancelarla
+你早就沒在用了，¦You stopped using these,¦もう使っていないのに、¦안 쓴 지 오래인데,¦Ya no las usas,
+它們還在扣錢。¦but they still charge you.¦まだ引き落とされています。¦돈은 계속 나가요.¦pero te siguen cobrando.
+我會停止記帳並提醒你；實際退訂要到各平台完成。¦I'll stop recording them and remind you. The actual cancelling happens on each service.¦記録を止めてお知らせします。実際の解約は各サービスで行ってください。¦기록을 멈추고 알려 드릴게요. 실제 해지는 각 서비스에서 해야 해요.¦Dejo de registrarlas y te lo recuerdo. La baja se hace en cada servicio.
+已標記取消¦Marked as cancelled¦解約済みにしました¦해지로 표시함¦Marcada como cancelada
+✓ 都處理好了¦✓ All done¦✓ 完了しました¦✓ 다 처리했어요¦✓ Todo listo
+每個月省下¦Saved per month¦毎月浮く金額¦매달 아끼는 돈¦Ahorro al mes
+已取消 {0} 個訂閱¦{0} {0#subscription|subscriptions} cancelled¦サブスク{0}件を解約¦구독 {0}개 해지¦{0} {0#suscripción cancelada|suscripciones canceladas}
+一年省下¦Saved per year¦1年で浮く金額¦1년에 아끼는 돈¦Ahorro al año
+這樣每個月多出 {0}，想拿來做什麼？⏎記得到各平台按下退訂，我放在右上角的提醒裡了。¦That frees up {0} a month. What should it go to?⏎Remember to cancel with each service; I put it in your reminders, top right.¦これで毎月{0}浮きます。何に使いますか？⏎各サービスでの解約も忘れずに。右上のお知らせに入れておきました。¦이제 매달 {0} 남아요. 어디에 쓸까요?⏎각 서비스에서 꼭 해지하세요. 오른쪽 위 알림에 넣어 뒀어요.¦Te quedan {0} más al mes. ¿Para qué los quieres?⏎Recuerda darte de baja en cada servicio; lo dejé en los avisos, arriba a la derecha.
+存起來¦Save it¦貯金する¦저축하기¦Ahorrarlo
+旅遊基金¦Travel fund¦旅行資金¦여행 자금¦Fondo de viaje
+先留著花¦Keep it to spend¦そのまま使う¦그냥 쓸래요¦Dejarlo para gastar
+好，那就留在可花用裡。¦OK, it stays in your spending money.¦わかりました。使えるお金に残しておきます。¦좋아요, 쓸 수 있는 돈에 그대로 둘게요.¦Vale, se queda en tu dinero disponible.
+已取消 {0} 個¦{0} cancelled¦{0}件を解約¦{0}개 해지함¦{0} {0#cancelada|canceladas}
+{0} 個很久沒用¦{0} long unused¦{0}件ずっと未使用¦오래 안 쓴 {0}개¦{0} sin usar hace tiempo
+看看¦Look¦見る¦보기¦Ver
+今天還能花多少？¦How much can I still spend today?¦今日はあといくら使える？¦오늘 얼마 더 쓸 수 있어?¦¿Cuánto puedo gastar hoy?
+錢都花去哪了？¦Where did my money go?¦何にいちばん使ってる？¦돈을 어디에 가장 많이 썼어?¦¿En qué se me va el dinero?
+怎麼省比較有感？¦Where can I cut back?¦どこを節約できる？¦어디서 아낄 수 있어?¦¿En qué puedo gastar menos?
+接下來要付什麼？¦What do I have to pay next?¦これから何の支払いがある？¦앞으로 뭐 내야 해?¦¿Qué tengo que pagar pronto?
+今天 {0}:{1}¦Today {0}:{1}¦今日 {0}:{1}¦오늘 {0}:{1}¦Hoy {0}:{1}
+我卡住了，請換個說法再試一次。¦I got stuck. Please try saying it another way.¦うまく処理できませんでした。別の言い方で試してください。¦잠깐 막혔어요. 다르게 말해 주세요.¦Me atasqué. Prueba a decirlo de otra forma.
+匯率更新於 {0}¦Rates updated {0}¦レート更新：{0}¦환율 업데이트 {0}¦Tasas actualizadas el {0}
+用的是內建匯率，連上網會更新¦Built-in rates; they update when you're online¦内蔵レートです。オンラインになると更新します¦내장 환율이에요. 연결되면 업데이트돼요¦Tasas incluidas; se actualizan con conexión
+{0} 大約是 {1}。⏎{2}¦{0} is about {1}.⏎{2}¦{0}は約{1}です。⏎{2}¦{0}, 약 {1}이에요.⏎{2}¦{0} son unos {1}.⏎{2}
+還沒設定預算。跟我說「每月預算 20000」就可以。¦No budget set yet. Just tell me “Monthly budget 2000”.¦予算はまだありません。「毎月の予算 200000」のように言ってください。¦아직 예산이 없어요. ‘월 예산 2000000’처럼 말해 주세요.¦Aún no hay presupuesto. Dime «Presupuesto mensual 1500».
+設好了。¦All set.␣¦設定しました。¦설정했어요.␣¦Listo.␣
+{0}每月預算 {1}，這個月用了 {2}（{3}%），{4}。¦{0}Monthly budget {1}: {2} used this month ({3}%), {4}.¦{0}毎月の予算{1}のうち、今月は{2}（{3}%）使って、{4}です。¦{0}월 예산 {1}, 이번 달 {2} 썼고({3}%) {4}이에요.¦{0}Presupuesto mensual {1}: este mes llevas {2} ({3}%). {4}.
+{0} 已經在清單裡了。¦{0} is already in your list.¦{0}はもうリストにあります。¦{0}, 이미 목록에 있어요.¦{0} ya está en tu lista.
+好，來加 {0}。確認一下金額和扣款日。¦OK, adding {0}. Check the amount and the charge date.¦{0}を追加しますね。金額と引き落とし日を確認してください。¦{0} 추가할게요. 금액과 결제일을 확인해 주세요.¦Vale, añado {0}. Revisa el importe y la fecha de cobro.
+好，選一個服務。¦OK, pick a service.¦サービスを選んでください。¦좋아요, 서비스를 골라 주세요.¦Vale, elige un servicio.
+你的清單裡沒有 {0}。¦{0} isn't in your list.¦{0}はリストにありません。¦목록에 {0} 없어요.¦{0} no está en tu lista.
+試用到期（{0}）前退訂就不會被扣款¦cancel before the trial ends ({0}) and you won't be charged¦お試しが終わる{0}までに解約すれば料金はかかりません¦체험이 끝나는 {0} 전에 해지하면 결제되지 않아요¦si te das de baja antes de que acabe la prueba ({0}), no te cobran
+每月省下 {0}¦that saves {0} a month¦毎月{0}浮きます¦매달 {0} 아껴요¦ahorras {0} al mes
+已停止記 {0}，{1}。⏎實際退訂要到平台完成，我放進提醒了。¦Stopped recording {0}; {1}.⏎Cancel it with the service too. I put it in your reminders.¦{0}の記録を止めました。{1}。⏎実際の解約はサービス側で。お知らせに入れておきました。¦{0} 기록을 멈췄어요. {1}.⏎실제 해지는 서비스에서 해야 해요. 알림에 넣어 뒀어요.¦Dejé de registrar {0}; {1}.⏎La baja se hace en el servicio. Lo dejé en tus avisos.
+好，加回來了。¦OK, it's back.¦戻しました。¦좋아요, 되돌렸어요.¦Vale, ya está de vuelta.
+金額要大於 0 喔。¦The amount has to be more than 0.¦金額は0より大きくしてください。¦금액은 0보다 커야 해요.¦El importe debe ser mayor que 0.
+入帳！記好了。¦Money in! Saved.¦入金ですね！記録しました。¦돈이 들어왔네요! 기록했어요.¦¡Dinero dentro! Guardado.
+記好了，{0}。¦Saved: {0}.¦記録しました。{0}。¦기록했어요. {0}.¦Guardado: {0}.
+記好了。¦Saved.¦記録しました。¦기록했어요.¦Guardado.
+今天花了多少？¦How much did I spend today?¦今日はいくら使った？¦오늘 얼마 썼어?¦¿Cuánto gasté hoy?
+總共多少錢、幾個人？¦What's the total, and how many people?¦合計はいくらで、何人ですか？¦모두 얼마고, 몇 명인가요?¦¿Cuánto es en total y cuántos sois?
+{0} 個人分，算好了。¦Split {0} ways. Here you go.¦{0}人で割りました。¦{0}명으로 나눴어요.¦Dividido entre {0}. Aquí tienes.
+總共 {0}，向其他 {1} 人收 {2}¦{0} in total, collect {2} from the other {1}¦合計{0}、ほかの{1}人から{2}集める¦모두 {0}, 나머지 {1}명에게 {2} 받기¦{0} en total; cobra {2} a {1#la otra persona|las demás personas}
+分帳¦Split bill¦割り勘¦더치페이¦Dividir
+{0}（{1} 人分）¦{0} (split {1} ways)¦{0}（{1}人で割り勘）¦{0} ({1}명 더치페이)¦{0} (entre {1})
+✓ 已記下 {0}¦✓ Saved {0}¦✓ {0}を記録¦✓ {0} 기록함¦✓ Guardado: {0}
+這個月還沒有紀錄，記幾筆之後我就能分析。¦Nothing recorded this month yet. Add a few entries and I can take a look.¦今月の記録はまだありません。いくつか記録すれば分析できます。¦이번 달 기록이 아직 없어요. 몇 건 적으면 분석해 드릴게요.¦Este mes aún no hay registros. Añade unos cuantos y lo analizo.
+，儲蓄率 {0}%¦, savings rate {0}%¦、貯蓄率{0}%¦, 저축률 {0}%¦, ahorro del {0}%
+照平常的花法，餘額大約能撐 {0} 個月。¦␣At your usual pace, your balance would last about {0} months.¦いつものペースなら、残高は約{0}か月もちます。¦␣평소처럼 쓰면 잔액으로 약 {0}개월 버틸 수 있어요.¦␣A tu ritmo habitual, el saldo te dura unos {0} meses.
+這個月收入 {0}，支出 {1}{2}。{3}¦This month: income {0}, spending {1}{2}.{3}¦今月の収入は{0}、支出は{1}{2}です。{3}¦이번 달 수입 {0}, 지출 {1}{2}.{3}¦Este mes: ingresos {0}, gastos {1}{2}.{3}
+看完整分析¦Full insights¦分析をすべて見る¦전체 분석 보기¦Ver análisis completo
+看收支圖表¦See charts¦グラフを見る¦차트 보기¦Ver gráficos
+接下來 30 天要付 {0}。¦{0} to pay in the next 30 days.¦これから30日の支払いは{0}です。¦앞으로 30일 동안 낼 돈은 {0}이에요.¦En los próximos 30 días tienes que pagar {0}.
+接下來 30 天沒有已知要付的。¦Nothing known to pay in the next 30 days.¦これから30日、わかっている支払いはありません。¦앞으로 30일 동안 정해진 지출이 없어요.¦No hay pagos previstos en los próximos 30 días.
+，在 {0}¦␣on {0}¦（{0}）¦␣({0})¦␣el {0}
+{0}⏎餘額最低會剩 {1}{2}。¦{0}⏎Your balance gets as low as {1}{2}.¦{0}⏎残高は最低で{1}{2}になります。¦{0}⏎잔액은 최저 {1}{2}까지 내려가요.¦{0}⏎Tu saldo bajará hasta {1}{2}.
+看餘額變化¦See the balance curve¦残高の動きを見る¦잔액 변화 보기¦Ver evolución del saldo
+目前沒看到明顯可以省的，多記幾週我再幫你看。¦Nothing obvious to cut right now. Record a few more weeks and I'll look again.¦今のところ目立った節約ポイントはありません。もう数週間記録したらまた見ますね。¦지금은 뚜렷하게 줄일 게 없어요. 몇 주 더 기록하면 다시 볼게요.¦Ahora no veo nada claro que recortar. Registra unas semanas más y lo miro otra vez.
+這幾項最有感，後面是一年能多出來的錢。¦These make the biggest difference. On the right is what you'd gain in a year.¦効果が大きいのはこのあたりです。右は1年で浮く金額です。¦이 항목들이 효과가 가장 커요. 오른쪽은 1년에 아낄 수 있는 돈이에요.¦Esto es lo que más se nota. A la derecha, lo que ganarías en un año.
+停掉 {0} 個沒在用的訂閱¦Drop {0} unused {0#subscription|subscriptions}¦使っていないサブスク{0}件をやめる¦안 쓰는 구독 {0}개 끊기¦Quitar {0} {0#suscripción|suscripciones} sin usar
+{0}少三成¦{0}: 30% less¦{0}を3割減らす¦{0} 30% 줄이기¦{0}: 30% menos
+現在一個月約 {0}¦About {0} a month now¦今は月に約{0}¦지금 한 달 약 {0}¦Ahora unos {0} al mes
+設定上限¦Set limits¦上限を決める¦한도 정하기¦Poner límites
+看看是哪些¦See which ones¦どれか見る¦어떤 건지 보기¦Ver cuáles
+是訂閱。這一年它們悄悄變多了。¦Subscriptions. They crept up over the past year.¦サブスクです。この1年で少しずつ増えています。¦구독이에요. 지난 1년 동안 조금씩 늘었어요.¦En suscripciones. Han ido subiendo este último año.
+有幾個你很久沒用了。¦There are a few you haven't used in a while.¦しばらく使っていないものがあります。¦한동안 안 쓴 게 몇 개 있어요.¦Hay algunas que no usas hace tiempo.
+目前的訂閱都有在用，很好。¦You're using all your subscriptions. Nice.¦サブスクは全部ちゃんと使っています。いいですね。¦구독을 모두 잘 쓰고 있어요. 좋아요.¦Usas todas tus suscripciones. Muy bien.
+你還沒有加入訂閱，加進來我會幫你盯著。¦No subscriptions yet. Add them and I'll keep an eye on them.¦サブスクはまだありません。追加してくれたら見守ります。¦아직 구독이 없어요. 추가하면 제가 지켜볼게요.¦Aún no hay suscripciones. Añádelas y yo las vigilo.
+新增訂閱¦Add a subscription¦サブスクを追加¦구독 추가¦Añadir suscripción
+可花用是 {0}，已經超支了，先緩一緩。¦Your spending money is {0}. You're already over, so take it slow.¦使えるお金は{0}で、もう超えています。少し控えましょう。¦쓸 수 있는 돈이 {0}, 이미 초과했어요. 잠시 아껴 봐요.¦Tu dinero disponible es {0}. Ya te pasaste; frena un poco.
+今天還能花 {0}。¦You can still spend {0} today.¦今日はあと{0}使えます。¦오늘 {0} 더 쓸 수 있어요.¦Hoy puedes gastar {0}.
+，接下來一天 {0}¦, then {0} a day from tomorrow¦。明日からは1日{0}です¦. 내일부터는 하루 {0}¦; desde mañana, {0} al día
+今天的份已經用完了{0}。¦Today's share is used up{0}.¦今日の分は使い切りました{0}。¦오늘 몫은 다 썼어요{0}.¦Ya gastaste lo de hoy{0}.
+照每月預算 {0} 算的¦That's from your monthly budget of {0}¦毎月の予算{0}で計算しています¦월 예산 {0} 기준이에요¦Según tu presupuesto mensual de {0}
+這樣月底可以存下 {0}¦That way you save {0} by month end¦これで月末に{0}貯まります¦이러면 월말에 {0} 모을 수 있어요¦Así ahorras {0} a fin de mes
+{0}，帳戶裡可花用是 {1}。¦{0}. Spending money in your account: {1}.¦{0}。口座で使えるお金は{1}です。¦{0}. 계좌에서 쓸 수 있는 돈은 {1}이에요.¦{0}. Dinero disponible en tu cuenta: {1}.
+可花用還有 {0}，到月底還有 {1} 天。⏎記下收入或設定預算，我就能算出一天能花多少。¦You have {0} of spending money and {1} {1#day|days} left this month.⏎Add your income or set a budget and I can work out how much per day.¦使えるお金は{0}、月末まであと{1}日です。⏎収入を記録するか予算を決めると、1日に使える額を計算できます。¦쓸 수 있는 돈은 {0}, 월말까지 {1}일 남았어요.⏎수입을 적거나 예산을 정하면 하루에 얼마 쓸 수 있는지 계산할게요.¦Tienes {0} disponibles y quedan {1} {1#día|días} de mes.⏎Añade tus ingresos o pon un presupuesto y calculo cuánto al día.
+調整想存的錢¦Change savings goal¦貯めたい額を変える¦저축 목표 바꾸기¦Cambiar meta de ahorro
+這個月花了多少？¦How much did I spend this month?¦今月はいくら使った？¦이번 달 얼마 썼어?¦¿Cuánto gasté este mes?
+現在買會超出 {0}，建議再等等。¦Buying it now would put you {0} over. Better to wait.¦今買うと{0}オーバーします。もう少し待ちましょう。¦지금 사면 {0} 초과해요. 조금 기다리는 게 좋아요.¦Si lo compras ahora, te pasas {0}. Mejor espera.
+付得起。買完可花用剩 {0}，用掉現在的 {1}%。¦You can afford it. That leaves {0} and uses {1}% of what you have now.¦買えます。残りは{0}で、今使えるお金の{1}%を使います。¦살 수 있어요. 사고 나면 {0} 남고, 지금 쓸 수 있는 돈의 {1}%를 써요.¦Puedes. Te quedarían {0} y usas el {1}% de lo que tienes ahora.
+最近 7 天¦Last 7 days¦この7日間¦최근 7일¦Últimos 7 días
+{0}收入 {1}。¦{0}: {1} income.¦{0}の収入は{1}です。¦{0} 수입은 {1}이에요.¦{0}: {1} de ingresos.
+{0}在{1}上花了 {2}。¦{0}: {2} on {1:l}.¦{0}は{1}に{2}使いました。¦{0} {1}에 {2} 썼어요.¦{0}: {2} en {1:l}.
+{0}一共花了 {1}。¦{0}: {1} spent.¦{0}は合計{1}使いました。¦{0} 모두 {1} 썼어요.¦{0}: {1} gastados.
+今天想看什麼？¦What would you like to see today?¦今日は何を見ますか？¦오늘은 뭘 볼까요?¦¿Qué quieres ver hoy?
+不客氣，這是我的工作。¦You're welcome, that's my job.¦どういたしまして。これがお仕事です。¦천만에요, 제 일인걸요.¦De nada, es mi trabajo.
+這個我還不會。你可以這樣跟我說：⏎・午餐 120、昨天計程車 250⏎・晚餐 1200 四個人分⏎・可以買 3000 的鞋嗎？⏎・每個月存 3000⏎・拉麵 1200 日圓⏎・100 美金是多少？⏎・新增訂閱 Netflix⏎・每月預算 20000¦I can't do that yet. Try something like:⏎• Lunch 12, taxi yesterday 25⏎• Dinner 120 split 4 ways⏎• Can I buy shoes for 90?⏎• Save 100 every month⏎• Ramen 1200 yen⏎• How much is 100 euros?⏎• Add Netflix subscription⏎• Monthly budget 2000¦それはまだできません。こんなふうに話しかけてください：⏎・ランチ 900円、昨日のタクシー 2500円⏎・夕食4800円を4人で割り勘⏎・8000円の靴、買える？⏎・毎月10000円貯金する⏎・ラーメン 12ドル⏎・100ドルはいくら？⏎・Netflixのサブスクを追加⏎・毎月の予算 200000¦그건 아직 못 해요. 이렇게 말해 보세요:⏎• 점심 9000원, 어제 택시 12000원⏎• 저녁 48000원 4명이 나누기⏎• 80000원 신발 사도 돼?⏎• 매달 100000원 저축⏎• 라멘 1200엔⏎• 100달러는 얼마야?⏎• 넷플릭스 구독 추가⏎• 월 예산 2000000¦Eso aún no lo sé hacer. Prueba así:⏎• Almuerzo 12, taxi ayer 15⏎• Cena 80 entre 4 personas⏎• ¿Puedo comprar unos zapatos de 60?⏎• Ahorrar 100 cada mes⏎• Ramen 1200 yenes⏎• ¿Cuánto son 100 dólares?⏎• Añadir suscripción a Netflix⏎• Presupuesto mensual 1500
+其他花費呢，哪類最多？¦Which other category is biggest?¦ほかでいちばん多いのは？¦다른 지출은 뭐가 가장 많아?¦¿Y qué otra categoría es la mayor?
+看其他花費¦Other spending¦ほかの支出を見る¦다른 지출 보기¦Ver otros gastos
+這個月的錢，花在這些地方。¦Here's where this month's money went.¦今月のお金はここに使いました。¦이번 달 돈은 여기에 썼어요.¦En esto se fue el dinero de este mes.
+這個月支出¦Spending this month¦今月の支出¦이번 달 지출¦Gastos del mes
+每月，從現在起¦per month, from now on¦毎月、これから¦매달, 지금부터¦al mes, desde ahora
+每月，是 {0}的 {1} 倍¦per month, {1}× {0}¦毎月、{0}の{1}倍¦매달, {0}의 {1}배¦al mes, {1}× {0:l}
+每個月存 {0}，拖拖看會變多少。¦Saving {0} a month. Drag to see how it grows.¦毎月{0}貯めると？ドラッグして見てみましょう。¦매달 {0}씩 모으면? 끌어서 얼마나 되는지 보세요.¦Ahorrando {0} al mes. Arrastra para ver cuánto crece.
+{0}{1}假設年利率 {2}%¦{0}{1}assuming {2}% a year¦{0}{1}年利{2}%と仮定¦{0}{1}연 이율 {2}% 가정¦{0}{1}suponiendo un {2}% anual
+存幾年¦Years of saving¦貯める年数¦모으는 햇수¦Años de ahorro
+開始存¦Start saving¦貯金を始める¦저축 시작¦Empezar a ahorrar
+{0} 年後¦After {0} {0#year|years}¦{0}年後¦{0}년 뒤¦En {0} {0#año|años}
+✓ 交給我¦✓ Leave it to me¦✓ おまかせください¦✓ 맡겨 주세요¦✓ Yo me encargo
+每月先幫你留 {0}！¦I'll set aside {0} for you every month!¦毎月{0}を先に取っておきますね！¦매달 {0}씩 먼저 떼어 둘게요!¦¡Cada mes te aparto {0}!
+午餐、交通、120…¦Lunch, transport, 12…¦ランチ、交通、900…¦점심, 교통, 9000…¦Comida, transporte, 12…
+搜尋¦Search¦検索¦검색¦Buscar
+找一筆¦Find an entry¦記録を探す¦기록 찾기¦Buscar un registro
+{0} 筆，支出 {1}¦{0} {0#entry|entries}, {1} spent¦{0}件、支出{1}¦{0}건, 지출 {1}¦{0} {0#registro|registros}, {1} gastados
+找不到符合的紀錄。¦Nothing matches.¦見つかりませんでした。¦맞는 기록이 없어요.¦No hay resultados.
+只顯示最近 60 筆，再多打幾個字縮小範圍。¦Showing the latest 60. Type a bit more to narrow it down.¦最近の60件だけ表示しています。もう少し入力すると絞り込めます。¦최근 60건만 보여요. 더 입력하면 좁힐 수 있어요.¦Solo los últimos 60. Escribe un poco más para afinar.
+記得到平台退訂¦Remember to cancel with the service¦サービス側での解約を忘れずに¦서비스에서 꼭 해지하세요¦Recuerda darte de baja
+我已停止記帳¦I've stopped recording it¦記録は止めました¦기록은 멈췄어요¦Ya no lo registro
+已退訂¦Cancelled¦解約済み¦해지함¦Hecho
+快扣款了¦Charging soon¦もうすぐ引き落とし¦곧 결제돼요¦Se cobran pronto
+{0}試用到期，不留就先退訂¦{0}: trial ends. Cancel first if you're not keeping it¦{0}お試し終了。続けないなら先に解約を¦{0} 체험 종료. 안 쓸 거면 먼저 해지하세요¦{0}: acaba la prueba. Si no la quieres, date de baja antes
+{0}{1}{2}繳¦{0}{1}{2}¦{0}{1}{2}払い¦{0}{1}{2} 결제¦{0}{1}{2}
+{0} 天後¦In {0} {0#day|days}¦{0}日後¦{0}일 뒤¦En {0} {0#día|días}
+備份¦Back up¦バックアップ¦백업¦Copia
+該備份了¦Time for a backup¦そろそろバックアップを¦백업할 때예요¦Toca hacer una copia
+帳目只在這台裝置上¦Your records are only on this device¦記録はこの端末にしかありません¦기록은 이 기기에만 있어요¦Tus registros solo están en este dispositivo
+去備份¦Back up¦バックアップ¦백업하기¦Hacer copia
+沒有要處理的事。¦Nothing to take care of.¦対応することはありません。¦처리할 일이 없어요.¦No hay nada pendiente.
+提醒¦Reminders¦お知らせ¦알림¦Avisos
+現在看到的是示範資料。¦You're looking at sample data.¦表示中はサンプルデータです。¦지금 보이는 건 예시 데이터예요.¦Estás viendo datos de ejemplo.
+怎麼稱呼你¦Your name¦お名前¦이름¦Tu nombre
+起始餘額¦Starting balance¦最初の残高¦시작 잔액¦Saldo inicial
+試算年利率 %¦Yearly interest %¦試算の年利 %¦가정 연 이율 %¦Interés anual %
+不設定¦Not set¦なし¦없음¦Sin definir
+海外刷卡手續費 %¦Foreign card fee %¦海外カード手数料 %¦해외 결제 수수료 %¦Comisión en divisa %
+自動¦Auto¦自動¦자동¦Auto
+清空示範，開始記我的帳¦Clear the sample and start my own¦サンプルを消して自分の記録を始める¦예시를 지우고 내 기록 시작하기¦Borrar el ejemplo y empezar
+清空所有資料¦Erase all data¦すべてのデータを消す¦모든 데이터 지우기¦Borrar todos los datos
+設定¦Settings¦設定¦설정¦Ajustes
+語言¦Language¦言語¦언어¦Idioma
+主要貨幣¦Main currency¦メインの通貨¦기본 통화¦Moneda principal
+匯率¦Exchange rates¦為替レート¦환율¦Tipos de cambio
+更新¦Update¦更新¦업데이트¦Actualizar
+首頁天空¦Home sky¦ホームの空¦홈 하늘¦Cielo de inicio
+資料¦Data¦データ¦데이터¦Datos
+帳目只存在這個瀏覽器。清除瀏覽資料會一起刪掉，請定期備份。¦Your records are only in this browser. Clearing browsing data deletes them too, so back up regularly.¦記録はこのブラウザだけに保存されます。閲覧データを消すと一緒に消えるので、定期的にバックアップしてください。¦기록은 이 브라우저에만 저장돼요. 인터넷 사용 기록을 지우면 함께 지워지니 정기적으로 백업하세요.¦Tus registros solo están en este navegador. Si borras los datos de navegación, se pierden; haz copias a menudo.
+匯出 CSV¦Export CSV¦CSVを書き出す¦CSV 내보내기¦Exportar CSV
+還原備份¦Restore¦復元¦백업 복원¦Restaurar
+載入示範¦Load sample¦サンプルを読み込む¦예시 불러오기¦Cargar ejemplo
+已儲存¦Saved¦保存しました¦저장했어요¦Guardado
+更新中¦Updating¦更新中¦업데이트 중¦Actualizando
+匯率已更新¦Rates updated¦レートを更新しました¦환율을 업데이트했어요¦Tasas actualizadas
+連不上匯率服務，先用上次的¦Can't reach the rate service; using the last rates¦レートを取得できません。前回の値を使います¦환율 서비스에 연결할 수 없어 지난 환율을 써요¦Sin conexión al servicio; uso las últimas tasas
+再按一次：會覆蓋目前所有資料¦Tap again: this replaces all current data¦もう一度タップ：今のデータはすべて上書きされます¦한 번 더 누르면 지금 데이터를 모두 덮어써요¦Toca otra vez: se reemplazan todos los datos
+麻糬記帳備份-{0}.json¦mochi-money-backup-{0}.json¦おもち家計簿バックアップ-{0}.json¦모찌가계부-백업-{0}.json¦mochi-money-copia-{0}.json
+麻糬記帳-{0}.csv¦mochi-money-{0}.csv¦おもち家計簿-{0}.csv¦모찌가계부-{0}.csv¦mochi-money-{0}.csv
+日期,類別,項目,備註,金額,幣別,原幣金額,原幣¦Date,Category,Item,Note,Amount,Currency,Original amount,Original currency¦日付,カテゴリ,項目,メモ,金額,通貨,元の金額,元の通貨¦날짜,분류,항목,메모,금액,통화,원래 금액,원래 통화¦Fecha,Categoría,Concepto,Nota,Importe,Moneda,Importe original,Moneda original
+已載入示範資料¦Sample data loaded¦サンプルデータを読み込みました¦예시 데이터를 불러왔어요¦Ejemplo cargado
+已清空，從零開始¦Cleared. Starting fresh¦消去しました。ここから始めましょう¦지웠어요. 처음부터 시작해요¦Borrado. Empezamos de cero
+已還原備份¦Backup restored¦バックアップを復元しました¦백업을 복원했어요¦Copia restaurada
+這個檔案不是麻糬記帳的備份¦This isn't a Mochi Money backup file¦おもち家計簿のバックアップではありません¦모찌 가계부 백업 파일이 아니에요¦Este archivo no es una copia de Mochi Money
+改用{0}¦Switch to {0}¦{0}に変える¦{0}로 바꾸기¦Cambiar a {0}
+舊的帳怎麼處理？¦What about your old entries?¦これまでの記録はどうしますか？¦예전 기록은 어떻게 할까요?¦¿Qué hago con lo anterior?
+照匯率換算¦Convert at today's rate¦レートで換算する¦환율로 바꾸기¦Convertir con el tipo actual
+可花用會從 {0} 變成約 {1}，每筆都保留原本的金額。¦Your spending money goes from {0} to about {1}. Every entry keeps its original amount.¦使えるお金は{0}から約{1}になります。どの記録も元の金額を残します。¦쓸 수 있는 돈이 {0}에서 약 {1}로 바뀌어요. 모든 기록은 원래 금액을 남겨 둬요.¦Tu dinero disponible pasa de {0} a unos {1}. Cada registro conserva su importe original.
+數字不變，只換幣別¦Keep the numbers, change the currency¦数字はそのまま、通貨だけ変える¦숫자는 그대로, 통화만 바꾸기¦Mantener los números y cambiar la moneda
+適合一開始就選錯幣別的時候。¦Use this if you picked the wrong currency at the start.¦最初に通貨を間違えて選んだときに。¦처음에 통화를 잘못 골랐을 때 쓰세요.¦Para cuando elegiste mal la moneda al empezar.
+先不換¦Not now¦今はやめておく¦지금은 안 바꾸기¦Ahora no
+已改用{0}¦Now using {0}¦{0}に変えました¦{0}로 바꿨어요¦Ahora usas {0}
+起始餘額加上所有收支¦Starting balance plus everything recorded¦最初の残高にすべての収支を足した額¦시작 잔액에 모든 수입·지출을 더한 값¦Saldo inicial más todo lo registrado
+這個月還沒扣的訂閱¦Subscriptions still to charge¦今月これから引かれるサブスク¦이번 달 남은 구독 결제¦Suscripciones por cobrar
+先幫你扣起來¦Set aside for this month¦先に引いてあります¦미리 빼 뒀어요¦Ya descontadas
+已經預留的部分¦Money you've put aside¦取り分けてある分¦미리 떼어 둔 돈¦Lo que ya apartaste
+今天還能花 {0}，看怎麼算¦{0} left for today, see how¦今日はあと{0}、計算を見る¦오늘 {0}, 계산 보기¦Hoy te quedan {0}, ver cómo
+可花用¦Spending money¦使えるお金¦쓸 수 있는 돈¦Disponible
+先把我放到主畫面，¦Put me on your Home Screen first,¦先にホーム画面に追加して、¦먼저 저를 홈 화면에 추가하고,¦Ponme primero en tu pantalla de inicio
+再開始記帳。¦then start recording.¦それから記録を始めましょう。¦그다음 기록을 시작해요.¦y luego empieza a registrar.
+點 Safari 的「分享」¦Tap “Share” in Safari¦Safariの「共有」をタップ¦Safari에서 ‘공유’ 누르기¦Toca «Compartir» en Safari
+看不到的話，先點「⋯」或網址列左邊的圖示¦Can't see it? Tap “⋯” or the icon left of the address first¦見つからないときは「⋯」かアドレス欄の左のアイコンを先にタップ¦안 보이면 ‘⋯’나 주소창 왼쪽 아이콘을 먼저 누르세요¦¿No aparece? Toca antes «⋯» o el icono a la izquierda de la dirección
+選「加入主畫面」¦Choose “Add to Home Screen”¦「ホーム画面に追加」を選ぶ¦‘홈 화면에 추가’ 고르기¦Elige «Añadir a pantalla de inicio»
+在清單下面，或點「顯示更多」¦It's further down the list, or under “View More”¦リストの下のほう、または「もっと見る」の中¦목록 아래쪽이나 ‘더 보기’ 안에 있어요¦Está más abajo en la lista o en «Ver más»
+從主畫面的圖示打開¦Open me from the Home Screen icon¦ホーム画面のアイコンから開く¦홈 화면 아이콘으로 열기¦Ábreme desde el icono
+Safari 和主畫面的帳目是分開的，從圖示開始記才不會分兩邊。¦Safari and the Home Screen app keep separate records, so start from the icon to keep everything in one place.¦Safariとホーム画面では記録が別々になります。アイコンから始めれば分かれません。¦Safari와 홈 화면 앱은 기록이 따로예요. 아이콘에서 시작해야 나뉘지 않아요.¦Safari y la pantalla de inicio guardan los registros por separado; empieza desde el icono para no dividirlos.
+知道了¦Got it¦わかりました¦알겠어요¦Entendido
+首頁¦Home¦ホーム¦홈¦Inicio
+和麻糬聊天¦Chat with Mochi¦おもちとチャット¦모찌와 채팅¦Hablar con Mochi
+統計¦Stats¦統計¦통계¦Estadísticas
+呵呵，好癢！¦Hee hee, that tickles!¦ふふっ、くすぐったい！¦히히, 간지러워요!¦¡Ji, ji, qué cosquillas!
+今天花了 {0}。¦You spent {0} today.¦今日は{0}使いました。¦오늘 {0} 썼어요.¦Hoy gastaste {0}.
+今天還沒花錢，厲害！¦Nothing spent today. Impressive!¦今日はまだ使っていません。すごい！¦오늘은 아직 안 썼네요. 대단해요!¦Hoy no has gastado nada. ¡Genial!
+要不要記一筆？¦Want to add an entry?¦何か記録しますか？¦하나 기록할까요?¦¿Registramos algo?
+戳我也不會變有錢喔。¦Poking me won't make you rich.¦つついてもお金持ちにはなれませんよ。¦저를 찔러도 부자가 되진 않아요.¦Tocarme no te hará rico.
+送出¦Send¦送信¦보내기¦Enviar
+語音輸入¦Voice input¦音声入力¦음성 입력¦Entrada por voz
+這個瀏覽器不支援語音輸入¦This browser doesn't support voice input¦このブラウザは音声入力に対応していません¦이 브라우저는 음성 입력을 지원하지 않아요¦Este navegador no admite la entrada por voz
+這裡不能用語音，改按鍵盤上的麥克風¦Voice isn't available here. Use the mic on your keyboard¦ここでは音声が使えません。キーボードのマイクを使ってください¦여기서는 음성을 쓸 수 없어요. 키보드의 마이크를 눌러 주세요¦Aquí no se puede usar la voz. Usa el micrófono del teclado
+需要允許麥克風才能語音輸入¦Allow the microphone to use voice input¦音声入力にはマイクの許可が必要です¦음성 입력을 쓰려면 마이크를 허용해 주세요¦Permite el micrófono para usar la voz
+沒聽清楚，再試一次¦Didn't catch that, try again¦聞き取れませんでした。もう一度どうぞ¦잘 못 들었어요. 다시 말해 주세요¦No te oí bien, prueba otra vez
+清晨¦Dawn¦朝焼け¦새벽¦Alba
+白天¦Day¦昼¦낮¦Día
+黃昏¦Dusk¦夕暮れ¦노을¦Ocaso
+夜晚¦Night¦夜¦밤¦Noche
+存下¦Saved¦貯めた¦저축¦Ahorrado
+還沒有收入¦No income yet¦まだ収入なし¦아직 수입 없음¦Aún sin ingresos
+存下 {0}%，常見目標 {1}%¦Saved {0}%, common goal {1}%¦{0}%貯めた、よくある目標は{1}%¦{0}% 저축, 흔한 목표 {1}%¦Ahorrado el {0}%, meta habitual {1}%
+月@@每¦mo¦月¦월¦mes
+季@@每¦quarter¦3か月¦분기¦trim.
+半年@@每¦6 mo¦半年¦6개월¦6 meses
+年@@每¦yr¦年¦년¦año
+新台幣¦New Taiwan dollar¦台湾ドル¦대만 달러¦Dólar taiwanés
+美元¦US dollar¦米ドル¦미국 달러¦Dólar estadounidense
+日圓¦Japanese yen¦日本円¦일본 엔¦Yen japonés
+歐元¦Euro¦ユーロ¦유로¦Euro
+人民幣¦Chinese yuan¦人民元¦중국 위안¦Yuan chino
+港幣¦Hong Kong dollar¦香港ドル¦홍콩 달러¦Dólar de Hong Kong
+韓元¦South Korean won¦韓国ウォン¦대한민국 원¦Won surcoreano
+英鎊¦British pound¦英ポンド¦영국 파운드¦Libra esterlina
+新加坡幣¦Singapore dollar¦シンガポールドル¦싱가포르 달러¦Dólar de Singapur
+馬來西亞令吉¦Malaysian ringgit¦マレーシアリンギット¦말레이시아 링깃¦Ringgit malasio
+泰銖¦Thai baht¦タイバーツ¦태국 바트¦Baht tailandés
+越南盾¦Vietnamese dong¦ベトナムドン¦베트남 동¦Dong vietnamita
+印尼盾¦Indonesian rupiah¦インドネシアルピア¦인도네시아 루피아¦Rupia indonesia
+菲律賓披索¦Philippine peso¦フィリピンペソ¦필리핀 페소¦Peso filipino
+印度盧比¦Indian rupee¦インドルピー¦인도 루피¦Rupia india
+澳門幣¦Macanese pataca¦マカオパタカ¦마카오 파타카¦Pataca de Macao
+澳幣¦Australian dollar¦豪ドル¦호주 달러¦Dólar australiano
+紐西蘭幣¦New Zealand dollar¦ニュージーランドドル¦뉴질랜드 달러¦Dólar neozelandés
+加幣¦Canadian dollar¦カナダドル¦캐나다 달러¦Dólar canadiense
+瑞士法郎¦Swiss franc¦スイスフラン¦스위스 프랑¦Franco suizo
+瑞典克朗¦Swedish krona¦スウェーデンクローナ¦스웨덴 크로나¦Corona sueca
+挪威克朗¦Norwegian krone¦ノルウェークローネ¦노르웨이 크로네¦Corona noruega
+丹麥克朗¦Danish krone¦デンマーククローネ¦덴마크 크로네¦Corona danesa
+波蘭茲羅提¦Polish zloty¦ポーランドズウォティ¦폴란드 즈워티¦Esloti polaco
+捷克克朗¦Czech koruna¦チェココルナ¦체코 코루나¦Corona checa
+土耳其里拉¦Turkish lira¦トルコリラ¦튀르키예 리라¦Lira turca
+阿聯迪拉姆¦UAE dirham¦UAEディルハム¦아랍에미리트 디르함¦Dírham de los EAU
+沙烏地里亞爾¦Saudi riyal¦サウジリヤル¦사우디 리얄¦Riyal saudí
+以色列謝克爾¦Israeli shekel¦イスラエルシェケル¦이스라엘 셰켈¦Séquel israelí
+南非蘭特¦South African rand¦南アフリカランド¦남아프리카 랜드¦Rand sudafricano
+墨西哥披索¦Mexican peso¦メキシコペソ¦멕시코 페소¦Peso mexicano
+巴西雷亞爾¦Brazilian real¦ブラジルレアル¦브라질 헤알¦Real brasileño
+影音¦Video¦動画¦영상¦Vídeo
+音樂¦Music¦音楽¦음악¦Música
+雲端¦Cloud¦クラウド¦클라우드¦Nube
+工作¦Work¦仕事¦업무¦Trabajo
+遊戲¦Games¦ゲーム¦게임¦Juegos
+學習¦Learning¦学習¦학습¦Aprender
+生活¦Lifestyle¦暮らし¦생활¦Vida
+巴哈姆特動畫瘋¦Bahamut Anime¦バハムート動画瘋¦바하무트 애니¦Bahamut Anime
+friDay影音¦friDay Video¦friDay Video¦friDay Video¦friDay Video
+愛奇藝¦iQIYI¦iQIYI¦아이치이¦iQIYI
+Readmoo 讀墨¦Readmoo¦Readmoo¦Readmoo¦Readmoo
+健身房¦Gym¦ジム¦헬스장¦Gimnasio
+基本¦Basic¦ベーシック¦베이직¦Básico
+標準¦Standard¦スタンダード¦스탠다드¦Estándar
+高級¦Premium¦プレミアム¦프리미엄¦Premium
+個人¦Individual¦個人¦개인¦Individual
+雙人¦Duo¦2人¦듀오¦Dúo
+家庭¦Family¦ファミリー¦가족¦Familiar
+學生¦Student¦学生¦학생¦Estudiante
+標準年繳¦Standard, yearly¦スタンダード年払い¦스탠다드 연간¦Estándar anual
+高級年繳¦Premium, yearly¦プレミアム年払い¦프리미엄 연간¦Premium anual
+月費¦Monthly¦月額¦월간¦Mensual
+月租¦Monthly¦月額¦월정액¦Mensual
+家庭 3 人¦Family of 3¦ファミリー3人¦가족 3명¦Familiar 3
+家庭 6 人¦Family of 6¦ファミリー6人¦가족 6명¦Familiar 6
+Pro（高用量）¦Pro (higher usage)¦Pro（大容量）¦Pro (고용량)¦Pro (más uso)
+Pro 年繳¦Pro, yearly¦Pro年払い¦Pro 연간¦Pro anual
+個人年繳¦Individual, yearly¦個人年払い¦개인 연간¦Individual anual
+家用月繳¦Family, monthly¦ファミリー月払い¦가족 월간¦Familiar mensual
+家用年繳¦Family, yearly¦ファミリー年払い¦가족 연간¦Familiar anual
+家庭年繳¦Family, yearly¦ファミリー年払い¦가족 연간¦Familiar anual
+擴充包個人¦Expansion, individual¦追加パック個人¦추가 팩 개인¦Expansión individual
+擴充包家庭¦Expansion, family¦追加パックファミリー¦추가 팩 가족¦Expansión familiar
+升級¦Extra¦エクストラ¦스페셜¦Extra
+基本年繳¦Essential, yearly¦エッセンシャル年払い¦에센셜 연간¦Essential anual
+升級年繳¦Extra, yearly¦エクストラ年払い¦스페셜 연간¦Extra anual
+月繳¦Monthly¦月払い¦월간¦Mensual
+年繳¦Yearly¦年払い¦연간¦Anual
+會員¦Membership¦会員¦멤버십¦Socio
+健身¦Gym¦ジム¦헬스¦Gimnasio
+新聞¦News¦ニュース¦뉴스¦Noticias
+電信¦Phone¦通信¦통신¦Telefonía
+工具¦Tools¦ツール¦도구¦Herramientas
+餐飲¦Food¦食費¦식비¦Comida
+交通¦Transport¦交通¦교통¦Transporte
+購物¦Shopping¦買い物¦쇼핑¦Compras
+居家¦Home¦住まい¦주거¦Hogar
+娛樂¦Fun¦娯楽¦취미¦Ocio
+健康¦Health¦健康¦건강¦Salud
+餐飲@@短¦Food¦食費¦식비¦Comida
+交通@@短¦Travel¦交通¦교통¦Transp
+購物@@短¦Shop¦買い物¦쇼핑¦Tienda
+居家@@短¦Home¦住まい¦주거¦Hogar
+娛樂@@短¦Fun¦娯楽¦취미¦Ocio
+健康@@短¦Health¦健康¦건강¦Salud
+訂閱@@短¦Subs¦定額¦구독¦Suscr
+其他@@短¦Other¦その他¦기타¦Otros
+收入@@短¦Income¦収入¦수입¦Ingresos
+早餐¦Breakfast¦朝食¦아침¦Desayuno
+午餐¦Lunch¦ランチ¦점심¦Almuerzo
+晚餐¦Dinner¦夕食¦저녁¦Cena
+咖啡¦Coffee¦コーヒー¦커피¦Café
+飲料¦Drinks¦飲み物¦음료¦Bebidas
+點心¦Snacks¦おやつ¦간식¦Antojos
+買菜¦Groceries¦食料品¦장보기¦Súper
+其他餐飲¦Other food¦その他食費¦기타 식비¦Otra comida
+捷運¦Metro¦地下鉄¦지하철¦Metro
+公車¦Bus¦バス¦버스¦Autobús
+計程車¦Taxi¦タクシー¦택시¦Taxi
+加油¦Gas¦ガソリン¦주유¦Gasolina
+停車¦Parking¦駐車場¦주차¦Parking
+高鐵火車¦Train¦電車¦기차¦Tren
+機票¦Flights¦飛行機¦항공권¦Vuelos
+其他交通¦Other travel¦その他交通¦기타 교통¦Otro transp.
+衣服¦Clothes¦服¦옷¦Ropa
+鞋子¦Shoes¦靴¦신발¦Zapatos
+網購¦Online¦ネット通販¦온라인 쇼핑¦Online
+美妝¦Beauty¦コスメ¦화장품¦Belleza
+其他購物¦Other shop¦その他買い物¦기타 쇼핑¦Otras compras
+房租¦Rent¦家賃¦월세¦Alquiler
+水費¦Water¦水道¦수도 요금¦Agua
+電費¦Electricity¦電気¦전기 요금¦Luz
+瓦斯¦Gas bill¦ガス¦가스¦Gas
+網路¦Internet¦ネット¦인터넷¦Internet
+電話費¦Phone bill¦携帯料金¦통신비¦Teléfono
+日用品¦Household¦日用品¦생활용품¦Limpieza
+家具¦Furniture¦家具¦가구¦Muebles
+其他居家¦Other home¦その他住まい¦기타 주거¦Otro hogar
+電影¦Movies¦映画¦영화¦Cine
+唱歌¦Karaoke¦カラオケ¦노래방¦Karaoke
+旅行¦Trips¦旅行¦여행¦Viajes
+書¦Books¦本¦책¦Libros
+展覽門票¦Tickets¦チケット¦전시·티켓¦Entradas
+聚會¦Parties¦飲み会¦모임¦Salidas
+其他娛樂¦Other fun¦その他娯楽¦기타 취미¦Otro ocio
+看醫生¦Doctor¦病院¦병원¦Médico
+藥品¦Medicine¦薬¦약¦Farmacia
+看牙¦Dentist¦歯医者¦치과¦Dentista
+其他健康¦Other health¦その他健康¦기타 건강¦Otra salud
+送禮¦Gifts¦プレゼント¦선물¦Regalos
+包紅包¦Cash gift¦ご祝儀¦축의금¦Dinero regalo
+寵物¦Pets¦ペット¦반려동물¦Mascotas
+學費¦Tuition¦学費¦교육비¦Estudios
+保險¦Insurance¦保険¦보험¦Seguro
+稅金¦Taxes¦税金¦세금¦Impuestos
+剪髮¦Haircut¦美容院¦미용실¦Peluquería
+薪水¦Salary¦給料¦월급¦Sueldo
+獎金¦Bonus¦ボーナス¦보너스¦Paga extra
+兼職接案¦Freelance¦副業¦부업¦Freelance
+紅包¦Gift money¦お祝い金¦받은 용돈¦Regalo
+股利利息¦Dividends¦配当・利息¦배당·이자¦Dividendos
+退款¦Refund¦返金¦환불¦Reembolso
+賣東西¦Sold items¦売却¦중고 판매¦Ventas
+補助¦Benefits¦給付金¦지원금¦Ayudas
+零用錢¦Allowance¦お小遣い¦용돈¦Paga
+接案¦Freelance job¦副業の仕事¦외주¦Trabajo freelance
+股利¦Dividend¦配当¦배당금¦Dividendo
+賣二手書¦Sold old books¦古本を売った¦중고책 판매¦Venta de libros
+水電費¦Utilities¦光熱費¦공과금¦Luz y agua
+便當¦Packed lunch¦お弁当¦도시락¦Táper
+火鍋¦Hot pot¦鍋¦전골¦Cena con amigos
+耳機線¦Earphones¦イヤホン¦이어폰¦Auriculares
+展覽¦Exhibition¦展覧会¦전시회¦Exposición
+桌遊¦Board game¦ボードゲーム¦보드게임¦Juego de mesa
+買書¦New book¦本を買った¦책 구입¦Libro nuevo
+音樂串流¦Music streaming¦音楽配信¦음악 스트리밍¦Música en streaming
+雲端硬碟加大¦Extra cloud storage¦クラウド容量追加¦클라우드 추가 용량¦Más espacio en la nube
+AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
+電影之夜¦Movie night¦映画ナイト¦영화의 밤¦Noche de cine
+居家健身¦Home workout¦おうちフィットネス¦홈트¦Ejercicio en casa
+麻糬記帳¦Mochi Money¦おもち家計簿¦모찌 가계부¦Mochi Money
+戳戳麻糬¦Poke Mochi¦おもちをつつく¦모찌 찌르기¦Tocar a Mochi
+看可花用怎麼算¦See how spending money is worked out¦使えるお金の計算を見る¦쓸 수 있는 돈 계산 보기¦Ver cómo se calcula lo disponible
+看今天能花多少和本月支出¦See what's left for today and this month's spending¦今日使える額と今月の支出を見る¦오늘 쓸 수 있는 돈과 이번 달 지출 보기¦Ver lo de hoy y los gastos del mes
+關於你的錢，¦About your money,¦お金のこと、¦돈에 관한 건¦Sobre tu dinero,
+什麼都可以問我。¦ask me anything.¦何でも聞いてください。¦뭐든 물어보세요.¦pregúntame lo que quieras.
+回到首頁¦Back to home¦ホームに戻る¦홈으로 돌아가기¦Volver al inicio
+跟麻糬說…¦Tell Mochi…¦おもちに話す…¦모찌에게 말하기…¦Dile a Mochi…
+訊息¦Message¦メッセージ¦메시지¦Mensaje
+訂閱@@按鈕¦Subs¦サブスク¦구독¦Suscr.
+這 {0} 個月少了 <b class="no">{1}</b>¦Down <b class="no">{1}</b> over these {0} months¦この{0}か月で<b class="no">{1}</b>減った¦지난 {0}개월 동안 <b class="no">{1}</b> 줄었어요¦En estos {0} meses, <b class="no">{1}</b> menos
+這 {0} 個月多了 <b class="ok">{1}</b>¦Up <b class="ok">{1}</b> over these {0} months¦この{0}か月で<b class="ok">{1}</b>増えた¦지난 {0}개월 동안 <b class="ok">{1}</b> 늘었어요¦En estos {0} meses, <b class="ok">{1}</b> más
+這個月想存下 <b id="tgv">{0}</b>¦Save <b id="tgv">{0}</b> this month¦今月貯めたい額 <b id="tgv">{0}</b>¦이번 달 모을 돈 <b id="tgv">{0}</b>¦Ahorrar este mes: <b id="tgv">{0}</b>
+到官網管理訂閱¦Manage on the website¦公式サイトで管理¦공식 사이트에서 관리¦Gestionar en la web oficial
+到官網退訂¦Cancel on the website¦公式サイトで解約¦공식 사이트에서 해지¦Darse de baja en la web
+3C¦Gadgets¦ガジェット¦전자기기¦Tecno
