@@ -307,7 +307,7 @@ function balSheet() { const p = Store.pending().reduce((a, b) => a + b.price, 0)
 
 /* ---------- iPhone 安裝提示 ---------- */
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-function installSheet() { sheet(`<h2 style="--c:var(--blue)">先把我放到主畫面，<em>再開始記帳。</em></h2><div style="margin-top:12px"><div class="row"><span class="ic" style="--k:#19a7f5">1</span><div><b>點 Safari 的「分享」</b><small>看不到的話，先點「⋯」或網址列左邊的圖示</small></div></div><div class="row"><span class="ic" style="--k:#19a7f5">2</span><div><b>選「加入主畫面」</b></div></div><div class="row"><span class="ic" style="--k:#19a7f5">3</span><div><b>從主畫面的圖示打開</b></div></div></div><p class="sub">Safari 和主畫面的帳目是分開的，從圖示開始記才不會分兩邊。</p><button class="cta">知道了</button>`, { face: 'happy', init: b => b.querySelector('.cta').onclick = shut }); }
+function installSheet() { sheet(`<h2 style="--c:var(--blue)">先把我放到主畫面，<em>再開始記帳。</em></h2><div style="margin-top:12px"><div class="row"><span class="ic" style="--k:#19a7f5">1</span><div><b>點 Safari 的「分享」</b><small>看不到的話，先點「⋯」或網址列左邊的圖示</small></div></div><div class="row"><span class="ic" style="--k:#19a7f5">2</span><div><b>選「加入主畫面」</b><small>在清單下面，或點「顯示更多」</small></div></div><div class="row"><span class="ic" style="--k:#19a7f5">3</span><div><b>從主畫面的圖示打開</b></div></div></div><p class="sub">Safari 和主畫面的帳目是分開的，從圖示開始記才不會分兩邊。</p><button class="cta">知道了</button>`, { face: 'happy', init: b => b.querySelector('.cta').onclick = shut }); }
 if (IOS && !APP) setTimeout(() => !stage && installSheet(), 2600);
 if (APP) navigator.storage?.persist?.().catch(() => {});
 
