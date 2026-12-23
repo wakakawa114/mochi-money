@@ -1,15 +1,4 @@
 // 資料層：全部存在這台裝置的 localStorage
-const CATS = {
-  food:{n:'餐飲',c:'#ff8a3d',k:/早餐|午餐|晚餐|宵夜|餐|飯|麵|吃|咖啡|飲料|奶茶|便當|火鍋|零食|水果|超商|全聯|菜/},
-  move:{n:'交通',c:'#7c7df2',k:/捷運|公車|計程車|uber|高鐵|台鐵|火車|加油|停車|油錢|機票|悠遊|騎/i},
-  shop:{n:'購物',c:'#e0457b',k:/買|衣|鞋|褲|包包|蝦皮|momo|網購|3c|手機|耳機/i},
-  home:{n:'居家',c:'#2bb3a3',k:/房租|水費|電費|瓦斯|網路|電話費|家具|清潔|日用|衛生紙|管理費/},
-  fun:{n:'娛樂',c:'#f0b429',k:/電影|遊戲|ktv|唱歌|展覽|門票|旅|書|演唱會|酒/i},
-  health:{n:'健康',c:'#4aa8ff',k:/看醫生|診所|藥|牙|掛號|健身|保健|醫/},
-  sub:{n:'訂閱',c:'#c93a6f',k:/訂閱|會員|月費/},
-  other:{n:'其他',c:'#9aa1ad',k:/$^/},
-  income:{n:'收入',c:'#0a94ea',k:/薪水|薪資|收入|獎金|紅包|退款|利息|入帳|接案|稿費/},
-};
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const ym = d => ymd(d).slice(0, 7);
@@ -34,6 +23,7 @@ const Store = (() => {
     for (let i = 11; i >= 0; i--) {
       const m = addMonths(now, -i);
       put(dueDate(m, 5), 36000, 'income', '薪水'); put(dueDate(m, 6), -14500, 'home', '房租');
+      if (i % 3 === 0) put(dueDate(m, 15), 4200, 'income', '接案'); if (i % 4 === 0) put(dueDate(m, 20), 1350, 'income', '股利'); if (i % 5 === 0) put(dueDate(m, 10), 2600, 'income', '獎金'); if (i % 2 === 0) put(dueDate(m, 18), 480, 'income', '賣二手書');
       put(dueDate(m, 12), -(900 + Math.round(rnd() * 500)), 'home', '水電費');
       for (let day = 1; day <= 28; day++) {
         put(dueDate(m, day), -(90 + Math.round(rnd() * 26) * 10), 'food', pick(['午餐','晚餐','便當','咖啡','火鍋','早餐']));
@@ -66,6 +56,7 @@ const Store = (() => {
     if (!Array.isArray(o.plans)) o.plans = [];
     const safe = v => String(v ?? '').replace(/[^\w-]/g, '') || uid(); // 備份檔可能被改過，這些值會放進畫面
     for (const x of [...o.tx, ...o.subs, ...o.plans]) x.id = safe(x.id);
+    for (const x of o.tx) if (x.item != null && !Object.hasOwn(ITEMS, x.item)) delete x.item;
     for (const x of o.tx) if (x.sub != null) x.sub = safe(x.sub);
     for (const b of o.subs) if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2';
     return o;
@@ -125,6 +116,9 @@ function parse(raw) {
   o.cat = Object.keys(CATS).reverse().find(k => CATS[k].k.test(raw)) || 'other';
   // 具體關鍵字優先於「買」
   if (o.cat === 'shop') o.cat = ['food','move','home','fun','health'].find(k => CATS[k].k.test(raw)) || 'shop';
+  if (o.cat === 'income' && /包.*紅包|給.*(紅包|零用錢)|紅包給|付.*薪/.test(raw)) o.cat = 'other'; // 給出去的不是收入
+  if (o.cat === 'other') o.item = matchItem(raw, 'other');
+  o.item ||= matchItem(raw, o.cat) || o.cat;
   const q = raw;
   o.intent = o.cur && o.amt && /多少|等於|換算|匯率|換成/.test(q) ? 'conv'
     : /預算/.test(q) ? 'budget'

@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0"><!-- 首頁的蠟筆天空，頂端是純色 #8fd0f5，跟手機狀態列接得起來 -->
+<svg width="900" height="1500" viewBox="0 0 900 1500" style="display:block"><defs>
+<linearGradient id="g" x2="0" y2="1"><stop stop-color="#8fd0f5"/><stop offset=".3" stop-color="#a5dbf6"/><stop offset=".55" stop-color="#cfeaf6"/><stop offset=".74" stop-color="#fffdf7"/></linearGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop offset=".02" stop-color="#000"/><stop offset=".14" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset=".76" stop-color="#000"/></linearGradient><mask id="m"><rect width="900" height="1500" fill="url(#fade)"/></mask>
+<filter id="cr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".012 .11" numOctaves="4" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 .98  5 0 0 0 -2.35"/></filter>
+<filter id="cr2" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".014 .13" numOctaves="4" seed="21"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .69  0 0 0 0 .9  5 0 0 0 -2.75"/></filter>
+<filter id="w"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="11" xChannelSelector="R" yChannelSelector="G"/></filter>
+<path id="c" d="M20 90c-34-4-28-52 8-48C36 2 92-6 108 28c30-18 62 4 52 34 26 4 22 34-6 32H26z"/></defs>
+<rect width="900" height="1500" fill="url(#g)"/><g mask="url(#m)"><g transform="rotate(-14 450 700)"><rect x="-300" y="-300" width="1500" height="2000" filter="url(#cr)" opacity=".55"/><rect x="-300" y="-300" width="1500" height="2000" filter="url(#cr2)" opacity=".45"/></g></g>
+<g filter="url(#w)" fill="#fffdf7" stroke="#3b3236" stroke-width="5.500" stroke-linejoin="round" stroke-linecap="round"><use href="#c" transform="translate(70 330) scale(1.05)"/><use href="#c" transform="translate(660 250) scale(.95)"/><use href="#c" transform="translate(735 560) scale(.7)" stroke-width="7"/><use href="#c" transform="translate(30 600) scale(.6)" stroke-width="8.500"/>
+<g fill="none"><path d="M300 180q14-18 28 0 14-18 28 0M372 214q10-13 20 0 10-13 20 0"/></g></g></svg>

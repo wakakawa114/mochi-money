@@ -6,30 +6,36 @@ const Mascot = (() => {
   const FS = `precision highp float;
 uniform float res,t,yaw,pitch,roll,d5,d8,happy,sad,blink; uniform vec2 sq;
 mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float hs(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 vec3 loc(vec3 p){p.xy=R(roll)*p.xy;p.xy/=sq;p.yz=R(pitch)*p.yz;p.xz=R(yaw)*p.xz;return p;}
 float f(vec3 w){vec3 p=loc(w);float r=length(p.xy),a=atan(p.x,p.y);
  float k=smoothstep(.05,.85,r);
  float rr=.9+k*(d5*cos(5.*a)+d8*cos(8.*a+t*1.6)+.012*sin(3.*a+t*1.3));
  return (length(vec3(p.xy/rr,p.z/.68))-1.)*.5;}
 void main(){
- vec2 u=(gl_FragCoord.xy/res*2.-1.)*1.62; float px=3.24/res;
+ // 手繪感：每秒換 5 次「格」，線條跟著微微抖動
+ float ft=floor(t*5.);vec2 u=(gl_FragCoord.xy/res*2.-1.)*1.62; float px=3.24/res;
  if(dot(u,u)>2.5){gl_FragColor=vec4(0);return;}
+ u+=.016*(vec2(vn(u*3.2+ft*7.3),vn(u*3.2+ft*3.1+40.))-.5);
+ float an=atan(u.x,u.y),th=.021+.009*vn(vec2(an*2.6+ft*3.7,ft*5.)); // 墨線粗細不均
  vec3 p=vec3(u,1.35),best=p;float m=9.,d;
  for(int i=0;i<56;i++){d=f(p);if(d<m){m=d;best=p;}if(d<.0012||p.z<-1.35)break;p.z-=d;}
- float al=1.-smoothstep(.0012,.0012+px*.9,m);
+ float al=1.-smoothstep(th,th+px*.7,m);
  if(al<=0.){gl_FragColor=vec4(0);return;}
+ float body=1.-smoothstep(.002,.002+px*.9,m);
  p=best;vec2 e=vec2(.006,0);
  vec3 n=normalize(vec3(f(p+e.xyy)-f(p-e.xyy),f(p+e.yxy)-f(p-e.yxy),f(p+e.yyx)-f(p-e.yyx)));
  float l=dot(n,normalize(vec3(-.45,.75,.6)));
- vec3 c=mix(vec3(.74,.77,.92),vec3(.93,.94,.99),smoothstep(-.75,.35,l));
- c=mix(c,vec3(1.),smoothstep(.15,.8,l));
- c+=vec3(.05,.02,.03)*pow(max(0.,dot(n,normalize(vec3(.3,-.9,.1)))),2.);
- c+=.06*pow(1.-max(n.z,0.),3.);
+ // 斜斜的蠟筆筆觸
+ vec2 hz=vec2(u.x*.8+u.y*.6,u.y*.8-u.x*.6);float cr=vn(hz*vec2(5.,34.)+ft*2.)*.65+vn(hz*vec2(16.,80.)+ft)*.35;
+ vec3 INK=vec3(.231,.196,.212),c=vec3(1.,.992,.965);
+ c=mix(c,vec3(.74,.75,.95),.85*smoothstep(-.08,.1,(.36-l)*.75-cr*.62));
  vec3 q=loc(p);float w=px*1.3;
  if(q.z>0.){
   float s=q.x<0.?-1.:1.;
-  vec2 ck=(vec2(abs(q.x),q.y)-vec2(.47,-.1))/vec2(.15,.1);
-  c=mix(c,vec3(1.,.62,.70),.42*exp(-dot(ck,ck)));
+  vec2 ck=(vec2(abs(q.x),q.y)-vec2(.47,-.1))/vec2(.17,.105);
+  c=mix(c,vec3(.98,.53,.62),.85*smoothstep(-.12,.12,1.05-dot(ck,ck)-cr*.95));
   vec2 g=vec2(q.x-s*.235,q.y-.09);
   vec2 ge=g/vec2(.1,.168*max(.07,1.-blink));
   float open=1.-smoothstep(-w*8.,w*8.,length(ge)-1.);
@@ -40,11 +46,11 @@ void main(){
   h=g-vec2(.0,mix(.07,.02,sad)); 
   float arc=abs(g.y+6.5*g.x*g.x-.07)/sqrt(1.+169.*g.x*g.x);
   float hp=(1.-smoothstep(.03-w,.03+w,arc))*(1.-smoothstep(.125-w,.125+w,abs(g.x)));
-  vec3 ink=mix(vec3(.03,.03,.05),vec3(.17,.17,.21),smoothstep(-.1,.2,g.y));
   float ey=mix(open,hp,smoothstep(.35,.65,happy));
-  c=mix(c,ink,ey);
+  c=mix(c,INK,ey);
   c=mix(c,vec3(1.),hl*open*(1.-smoothstep(.2,.5,happy)));
  }
+ c=mix(INK,c,body);
  gl_FragColor=vec4(min(c,1.)*al,al);
 }`;
   const U = {};

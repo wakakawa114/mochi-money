@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" style="background:#17aefc"><head><meta charset="utf-8">
+<html lang="zh-Hant" style="background:#8fd0f5"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>麻糬記帳</title>
-<meta name="theme-color" content="#19b0fb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#8fd0f5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="麻糬記帳"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-512.png">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="icon-512.png">
+<link rel="preload" as="image" href="art.webp"><link rel="stylesheet" href="style.css"></head>
 <body data-view="home">
 <script>if(innerWidth<=500||innerHeight<=480)document.body.classList.add('full')</script>
 <div id="glow"></div>
@@ -37,9 +37,9 @@
   </footer>
   <div id="dim"></div>
   <canvas id="mascot" aria-hidden="true"></canvas>
-  <section id="sheet" role="dialog" aria-modal="true" tabindex="-1"><i id="grab"></i><div id="sheetBody"></div></section>
+  <section id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div id="held" aria-hidden="true"></div><i id="grab"></i><div id="sheetBody"></div></section>
   <div id="island" role="status"><div><small></small><strong></strong><p></p></div></div>
   <div id="toast" role="status"></div>
 </div></div>
-<script src="currency.js"></script><script src="catalog.js"></script><script src="store.js"></script><script src="mascot.js"></script><script src="app.js"></script>
+<script src="currency.js"></script><script src="catalog.js"></script><script src="art.js"></script><script src="store.js"></script><script src="mascot.js"></script><script src="app.js"></script>
 </body></html>
