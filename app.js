@@ -13,8 +13,8 @@ const I = {
   stats: svg(`<g ${fill}><rect x="3" y="11" width="5" height="9" rx="1.700"/><rect x="9.500" y="8" width="5" height="12" rx="1.700"/><rect x="16" y="4.500" width="5" height="15.500" rx="1.700"/></g>`),
   find: svg('<circle cx="10.500" cy="10.500" r="6.300"/><path d="M15.300 15.300L20 20"/>'), mic: svg(`<rect ${fill} x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11.500a6 6 0 0 0 12 0M12 17.500V21"/>`),
 };
-// iPhone 狀態列的顏色取自頁面底色（不同 iOS 版本看的層不一樣，所以幾層一起換）
-const tint = () => { const sh = document.body.classList.contains('sh'), home = document.body.dataset.view === 'home', c = home ? (sh ? '#a8cadc' : '#8fd0f5') : sh ? '#d5dcdd' : '#fffdf7'; document.documentElement.style.background = document.body.style.background = document.querySelector('#phone').style.background = c; if (!document.body.classList.contains('full')) document.body.style.background = document.querySelector('#phone').style.background = ''; document.querySelector('#screen').style.background = home ? c : ''; document.querySelector('meta[name=theme-color]').content = c; };
+// iPhone 狀態列的顏色取自 body 的底色（在 style.css 依畫面設定）。html 不能設底色，否則會被蓋住
+const tint = () => { const sh = document.body.classList.contains('sh'), home = document.body.dataset.view === 'home'; document.querySelector('meta[name=theme-color]').content = home ? (sh ? '#a8cadc' : '#8fd0f5') : sh ? '#d5dcdd' : '#fffdf7'; };
 const st = () => Store.s, NAME = '麻糬';
 const ic = (name, color, off) => `<span class="ic ${off ? 'off' : ''}" style="--k:${color}">${esc([...name][0] || '?')}</span>`;
 const plural = n => n === 1 ? '這個' : n + ' 個';
