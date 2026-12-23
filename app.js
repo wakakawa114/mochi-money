@@ -358,8 +358,8 @@ function dotCard() {
   const rest = () => { roll(big, money(vals[11])); const k = vals[0] ? vals[11] / vals[0] : 0; s.textContent = cut ? '每月，從現在起' : k >= 1.3 ? `每月，是 ${+months[0].slice(5)} 月的 ${k.toFixed(1).replace('.0', '')} 倍` : '每月'; };
   c.update = done => { cut = done; vals = months.map(m => Store.subMonth(m)); max = Math.max(max, ...vals, 1); c.style.setProperty('--c', cut ? 'var(--blue)' : 'var(--pink)');
     cols.forEach((col, x) => { const m = x >> 1, n = vals[m] ? Math.max(1, Math.round(vals[m] / max * R)) : 0; [...col.children].forEach((b, y) => { b.classList.toggle('on', y < n); b.style.setProperty('--k', y >= n ? '#f3e3d9' : cut && m === 11 ? '#37bba2' : `color-mix(in srgb,#f0653f ${45 + m * 5}%,#ffe3d6)`); }); }); rest(); };
-  const at = e => { const r = D.getBoundingClientRect(), m = Math.max(0, Math.min(11, Math.floor((e.clientX - r.left) / r.width * 12))); D.classList.add('scrub'); D.querySelector('.lens').style.left = m / 12 * 100 + '%'; cols.forEach((q, x) => q.classList.toggle('cur', x >> 1 === m)); roll(big, money(vals[m])); s.textContent = `${months[m].slice(0, 4)} 年 ${+months[m].slice(5)} 月`; };
-  const off = () => { D.classList.remove('scrub'); rest(); };
+  const at = e => { const r = D.getBoundingClientRect(), m = Math.max(0, Math.min(11, Math.floor((e.clientX - r.left) / r.width * 12))); D.classList.add('scrub'); D.querySelector('.lens').style.left = m / 12 * 100 + '%'; cols.forEach((q, x) => q.classList.toggle('dot-on', x >> 1 === m)); roll(big, money(vals[m])); s.textContent = `${months[m].slice(0, 4)} 年 ${+months[m].slice(5)} 月`; };
+  const off = () => { D.classList.remove('scrub'); cols.forEach(q => q.classList.remove('dot-on')); rest(); };
   D.onpointerdown = e => { D.setPointerCapture(e.pointerId); at(e); }; D.onpointermove = e => (e.pointerType === 'mouse' || e.buttons) && at(e); D.onpointerup = e => e.pointerType !== 'mouse' && off(); D.onpointerleave = D.onpointercancel = off;
   vals = months.map(() => 0); roll(big, money(0)); setTimeout(() => c.update(false), 250); return c;
 }
