@@ -143,9 +143,9 @@ function monthBars(M, sel) {
   <path d="M28 ${y0}H320" stroke="#33406b" stroke-width="1"/><path d="M${D.map((d, i) => `${X(i) + w / 2} ${y0 - (d.i - d.o) * k}`).join('L')}" fill="none" stroke="#33406b" stroke-width="1.200"/>${D.map((d, i) => `<circle cx="${X(i) + w / 2}" cy="${y0 - (d.i - d.o) * k}" r="${d.m === sel ? 4 : 2.6}" fill="${d.m === sel ? '#33406b' : '#fff'}" stroke="#33406b" stroke-width="1.200"/>`).join('')}</svg>`;
 }
 // 折線：這一期（磚紅）對上一期（灰），可以拖著看
-function lines(A, B, { max, ref, refName, xs, c = OUT, min = 0 }) {
+function lines(A, B, { max, ref, refName, xs, c = OUT, min = 0, unit = '' }) {
   const n = Math.max(A.length, B?.length || 0, xs.at(-1)[0] + 1), hi = niceMax(Math.max(1, max ?? 0, ref || 0, ...A, ...(B || []))), lo = min < 0 ? -niceMax(-min) : 0, X = i => 32 + i * 284 / Math.max(1, n - 1), Y = v => 14 + (hi - v) / (hi - lo) * 132, P = L => L.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L'), e = A.length - 1;
-  return `<svg class="ch" viewBox="0 0 320 168" data-n="${n}" aria-hidden="true">${[hi, (hi + lo) / 2, lo].map(v => `<path class="gr" d="M32 ${Y(v)}H316"/>${T(28, Y(v) + 4, short(v), 'end')}`).join('')}
+  return `<svg class="ch" viewBox="0 0 320 168" data-n="${n}" aria-hidden="true">${[hi, (hi + lo) / 2, lo].map(v => `<path class="gr" d="M32 ${Y(v)}H316"/>${T(28, Y(v) + 4, short(v) + unit, 'end')}`).join('')}
   ${A.length ? `<path d="M${X(0)} ${Y(Math.max(lo, 0))}L${P(A)}L${X(e)} ${Y(Math.max(lo, 0))}Z" fill="${c}" opacity=".18"/><path d="M${X(0)} ${Y(Math.max(lo, 0))}L${P(A)}L${X(e)} ${Y(Math.max(lo, 0))}Z" fill="url(#grain)"/>` : ''}
   ${ref ? `<path d="M32 ${Y(ref)}H316" stroke="#33406b" stroke-width="1"/>${T(314, Y(ref) - 5, refName, 'end')}` : ''}${B?.length ? `<path d="M${P(B)}" fill="none" stroke="${REST}" stroke-width="1.800" stroke-linejoin="round"/>` : ''}${A.length ? `<path d="M${P(A)}" fill="none" stroke="${c}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(e)}" cy="${Y(A[e])}" r="4" fill="${c}" stroke="#fff" stroke-width="2"/>` : ''}
   <g class="xh"><path stroke="#33406b" stroke-width="1" d="M0 8V148"/></g>${xs.map(([i, t]) => T(X(i), 163, t, i === 0 ? 'start' : i >= n - 1 ? 'end' : 'middle')).join('')}</svg>`;
@@ -168,9 +168,9 @@ function renderStats(anim) {
   r.innerHTML = `<div class="mon"><button class="round" aria-label="${statP === 'y' ? '上一年' : '上個月'}">${I.prev}</button><b>${p.slice(0, 4)} 年${statP === 'y' ? '' : ` ${+p.slice(5)} 月`}</b><button class="round" aria-label="${statP === 'y' ? '下一年' : '下個月'}" ${end ? 'disabled' : ''}>${I.next}</button>${pickRow('p', statP, [['m', '月'], ['y', '年']])}</div>
   <div class="tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${statTab === k}">${n}</button>`).join('')}</div><div class="pane ${anim ? 'anim' : ''}">${({ sum: paneSum, trend: paneTrend, cal: paneCal, health: paneHealth })[statTab](p)}</div>`;
   r.scrollTop = anim === 2 ? 0 : top;
-  const [a, b] = r.querySelectorAll('.mon .round'), step = n => { statM = addMonths(statM, statP === 'y' ? n * 12 : n); if (statM > now) statM = now; statDay = statPick = ''; renderStats(true); }; a.onclick = () => step(-1); b.onclick = () => step(1);
+  const [a, b] = r.querySelectorAll('.mon .round'), step = n => { statM = addMonths(statM, statP === 'y' ? n * 12 : n); if (statM > now) statM = now; pickC = {}; statDay = statPick = ''; renderStats(true); }; a.onclick = () => step(-1); b.onclick = () => step(1);
   const set = (q, f) => r.querySelectorAll(`[data-${q}]`).forEach(e => e.onclick = () => f(e.dataset[q], e));
-  set('p', v => { if (v === statP) return; statP = v; statDay = statPick = statSel = ''; renderStats(true); }); set('t', v => { if (v === statTab) return; statTab = v; Mascot.poke(); renderStats(2); });
+  set('p', v => { if (v === statP) return; statP = v; statDay = statPick = statSel = ''; pickC = {}; if (v === 'y') statView = 'chart'; renderStats(true); }); set('t', v => { if (v === statTab) return; statTab = v; Mascot.poke(); renderStats(2); });
   set('way', v => { statWay = v; statSel = ''; renderStats(true); }); set('go', v => { statM = v; statP = 'm'; statTab = 'sum'; statSel = ''; renderStats(2); });
   ({ sum: wireSum, trend: wireTrend, cal: wireCal, health: wireHealth })[statTab](r, p, anim); wireTx(r);
 }
@@ -330,15 +330,100 @@ function healthCards(p, h) {
   return `<h3 class="st">體質檢查</h3><div class="rgs">${ring3('home', '固定支出', h.fixed, '%', 100, 50, '上限 50%', h.fixed <= 50, '#37bba2')}${ring3('insure', '預備金', h.fund, '個月', 6, 3, '至少 3 個月', h.fund >= 3, NEED)}${ring3('sub', '訂閱', h.sub, '%', 30, 10, '上限 10%', h.sub <= 10, '#ff715f')}</div>
   ${L.length ? `<div class="card">${L.map(([k, t, s]) => `<div class="row">${tile(k)}<div><b class="wrap">${t}</b><small>${s}</small></div></div>`).join('')}</div>` : '<p class="nt ex">固定支出是占收入多少，預備金是餘額能撐幾個月，訂閱是占支出多少。</p>'}`;
 }
+/* ---------- 收支圖表 ---------- */
+let statView = 'do', pickK = {}, pickC = {}, yoy = 'out'; // pickK：圖例選了哪一類，pickC：點了第幾根
+const ORDER = ['home', 'food', 'move', 'shop', 'fun', 'health', 'sub', 'salary', 'invest', 'bonus', 'side', 'sell', 'hong', 'refund', 'subsidy', 'pocket'], sumOf = o => Object.values(o).reduce((a, b) => a + b, 0);
+// 一整組柱子共用的類別：總額最大的幾類照固定順序疊，其他併成一類
+function folded(C, max = 5) {
+  const N = {}; for (const c of C) for (const k in c.v) N[k] = (N[k] || 0) + c.v[k];
+  const named = Object.keys(N).filter(k => ORDER.includes(k)).sort((a, b) => N[b] - N[a]).slice(0, max), K = ORDER.filter(k => named.includes(k)), rest = Object.keys(N).some(k => !K.includes(k));
+  const out = C.map(c => { const v = {}; for (const k in c.v) { const q = K.includes(k) ? k : '_'; v[q] = fix((v[q] || 0) + c.v[k], st().cur); } return { ...c, v }; }); return { K: rest ? [...K, '_'] : K, C: out };
+}
+const partOf = k => k === '_' ? { n: '其他', c: REST } : CATS[k] && k !== 'income' ? CATS[k] : ITEMS[k];
+const byKey = (p, income) => Object.fromEntries(groups(p, income).map(g => [g.k, g.v]));
+// 疊起來的柱子；選了一類就只畫那一類，重新從 0 開始比
+function stackSvg(id, K, C, avg, say) {
+  const k0 = pickK[id], on = pickC[id], hi = niceMax(Math.max(1, ...C.map(c => k0 ? c.v[k0] || 0 : sumOf(c.v)))), w = 286 / C.length, b = Math.min(34, w * .7), Y = v => 128 - v / hi * 116;
+  return `<svg class="ch stk" viewBox="0 0 320 148" role="img" aria-label="${say}">${[0, .5, 1].map(q => `<path class="gr" d="M34 ${Y(hi * q)}H320"/>${T(30, Y(hi * q) + 4, short(hi * q), 'end')}`).join('')}
+  ${C.map((c, i) => { let at = 0; const x = 34 + i * w + (w - b) / 2, dim = on != null && on !== i ? .4 : 1; return `<g data-bar="${id}:${i}" opacity="${dim}"><rect x="${34 + i * w}" y="8" width="${w}" height="140" fill="#fff" fill-opacity="0"/>${(k0 ? [k0] : K).filter(k => c.v[k] > 0).map(k => { const y1 = Y(at), y2 = Y(at += c.v[k]); return slab(x, y2, b, Math.max(1, y1 - y2 - 1.5), partOf(k).c); }).join('')}${T(x + b / 2, 144, c.t, 'middle', on === i || c.on ? 'class="on"' : '')}</g>`; }).join('')}
+  ${avg > 0 ? `<path d="M34 ${Y(avg)}H320" stroke="#33406b" stroke-width="1.200" stroke-dasharray="4 3" pointer-events="none"/>` : ''}</svg>`;
+}
+function stackCard(id, title, C0, { unit, live, note = '', go }) {
+  const { K, C } = folded(C0); if (!K.length) return ''; if (!K.includes(pickK[id])) delete pickK[id]; if (!(C[pickC[id]] && sumOf(C[pickC[id]].v))) delete pickC[id];
+  const k = pickK[id], val = c => k ? c.v[k] || 0 : sumOf(c.v), done = C.filter(c => c.full), L = done.length ? done : C.filter(c => sumOf(c.v)), avg = L.reduce((a, c) => a + val(c), 0) / (L.length || 1), c = C[pickC[id]], cur = st().cur;
+  const parts = c && !k ? K.filter(q => c.v[q]).sort((a, b) => c.v[b] - c.v[a]).slice(0, 3).map(q => `<span>${partOf(q).n} ${money(c.v[q])}</span>`).join('') : '';
+  return `<div class="card"><h3>${title}</h3><div class="big">${c ? `${c.name} ${money(fix(val(c), cur))}` : `平均${unit} ${money(whole(avg))}`}</div><div class="rd">${c ? parts + (k ? `<span>${partOf(k).n}</span>` : '') + (go ? `<button type="button" class="lnk" data-go="${c.m}">看這個月</button>` : '') : `<span>${k ? `只看${partOf(k).n}，再點一次看全部` : '點柱子看那一段，點下面的類別單獨看'}</span>`}</div>
+  ${stackSvg(id, K, C, avg, `${title}，平均${unit} ${money(whole(avg))}。${C.map(q => `${q.name} ${money(fix(val(q), cur))}`).join('，')}`)}
+  <div class="lk">${K.map(q => `<button type="button" data-key="${id}:${q}" aria-pressed="${k === q}" style="--k:${partOf(q).c}"><i></i>${partOf(q).n}</button>`).join('')}<span class="dash">平均</span></div>${note || live ? `<p class="nt">${note}${live || ''}</p>` : ''}</div>`;
+}
+// 瀑布：從收入開始，一類一類扣，最後剩多少
+function falls(p) {
+  const inc = Stat.in(p), out = Stat.out(p), left = fix(inc - out, st().cur), G = groups(p, false), top = G.length > 6 ? G.filter(g => g.k !== 'other').slice(0, 5) : G, more = G.filter(g => !top.includes(g)).reduce((a, g) => a + g.v, 0), W = [{ n: '收入', k: 'income', a: 0, b: inc, c: IN, v: inc }]; let at = inc;
+  for (const g of [...top, ...(more ? [{ k: 'other', n: '其他', v: more, c: REST }] : [])]) { W.push({ n: g.n, k: g.k, a: at - g.v, b: at, c: g.c, v: -g.v, go: g.k !== 'other' || !more }); at -= g.v; }
+  W.push({ n: left < 0 ? '不夠' : '留下', k: 'pocket', a: Math.min(0, left), b: Math.max(0, left), c: left < 0 ? '#cf3f2a' : IN, v: left }); return W;
+}
+function fallChart(p) {
+  const W = falls(p), hi = Math.max(1, ...W.map(q => q.b)), lo = Math.min(0, ...W.map(q => q.a)), P = v => (v - lo) / (hi - lo) * 100;
+  return `<div class="wf" style="--n:${W.length}" role="group" aria-label="收入一路扣到剩多少">${W.map((q, i) => `<${q.go ? `button type="button" data-c="${q.k}"` : 'div'} style="--k:${q.c};--i:${i}" aria-label="${q.n} ${money(fix(q.v, st().cur))}"><span class="wa"><em style="bottom:${P(q.b)}%">${short(Math.abs(q.v))}</em><u style="bottom:${P(q.a)}%;height:${Math.max(1.2, P(q.b) - P(q.a))}%"></u>${i < W.length - 1 ? `<s style="bottom:${P(i ? q.a : q.b)}%"></s>` : ''}${lo < 0 ? `<s class="z" style="bottom:${P(0)}%"></s>` : ''}</span>${art(q.k)}<b>${q.n}</b></${q.go ? 'button' : 'div'}>`).join('')}</div>`;
+}
+const trio = (a, b) => `<div class="tri" style="--f:${Math.min(18, 168 / Math.max(money(a).length, money(b).length, money(Math.abs(a - b)).length))}px">${[['收入', a, IN], ['支出', b, OUT], [a < b ? '不夠' : '留下', Math.abs(fix(a - b, st().cur)), '#ffb648']].map(([n, v, c]) => `<div style="--k:${c}"><small><i></i>${n}</small><strong class="${n === '不夠' ? 'neg' : ''}">${money(v)}</strong></div>`).join('')}</div>`;
+// 每一類在哪幾天花的，圓越大花越多
+function lanes(p) {
+  const L = Stat.tx(p, x => x.amt < 0 && !Stat.fixed(x)), { n, past } = Stat.days(p), D = {}; for (const x of L) (D[x.cat] ||= {})[+x.date.slice(8)] = (D[x.cat][+x.date.slice(8)] || 0) - x.amt; const K = Object.keys(D).sort((a, b) => sumOf(D[b]) - sumOf(D[a])); if (!K.length) return '';
+  const mx = Math.max(...K.flatMap(k => Object.values(D[k]))), X = d => 12 + (d - 1) * 256 / (n - 1), [k, d] = K.flatMap(k => Object.keys(D[k]).map(d => [k, d])).sort((a, b) => D[b[0]][b[1]] - D[a[0]][a[1]])[0];
+  return `<div class="card"><h3>哪幾天花的</h3><div class="big">${+p.slice(5)}/${d} ${CATS[k].n} ${money(fix(D[k][d], st().cur))}</div><p class="nt">這是${pname()}單日花最多的一類。圓越大花越多，不含房租這些固定支出。</p><div class="ln">${K.map(k => `<button type="button" data-c="${k}">${tile(k)}<svg viewBox="0 0 280 34" role="img" aria-label="${CATS[k].n}：${Object.entries(D[k]).map(([d, v]) => `${d} 日 ${money(fix(v, st().cur))}`).join('，')}"><path class="gr" d="M0 17H280"/>${past < n ? `<path d="M${X(past)} 0V34" stroke="#33406b" stroke-width="1" stroke-dasharray="2 3"/>` : ''}${Object.entries(D[k]).map(([d, v]) => { const r = Math.max(2.2, Math.sqrt(v / mx) * 14); return `<circle cx="${X(d)}" cy="17" r="${r}" fill="${CATS[k].c}" fill-opacity=".85" stroke="#fff"/><circle cx="${X(d)}" cy="17" r="${r}" fill="url(#grain)"/>`; }).join('')}</svg></button>`).join('')}<div class="lx"><svg viewBox="0 0 280 14" class="ch" aria-hidden="true">${[1, 8, 15, 22, n].map((d, i) => T(X(d), 11, d === 1 ? '1 日' : d, 'middle')).join('')}</svg></div></div></div>`;
+}
+// 小錢還是大錢：照一筆的金額分成幾段，比次數和金額
+function sizes(p) {
+  const c = st().cur, E = [...new Set([100, 300, 1000, 3000].map(v => { const q = c === 'TWD' ? v : Rates.conv(v, 'TWD', c), d = 10 ** Math.floor(Math.log10(q)); return +(Math.round(q / d) * d).toPrecision(6); }))], X = Stat.tx(p, x => x.amt < 0), tot = Stat.add(X) || 1;
+  const R = [0, ...E].map((a, i) => { const b = E[i] ?? Infinity, L = X.filter(x => -x.amt >= a && -x.amt < b); return { t: !a ? `不到 ${short(b)}` : b === Infinity ? `${short(a)} 以上` : `${short(a)}–${short(b)}`, n: L.length, v: Stat.add(L), pn: L.length / (X.length || 1) * 100, pv: Stat.add(L) / tot * 100 }; });
+  const top = X.map(x => -x.amt).sort((a, b) => b - a).slice(0, 3).reduce((a, b) => a + b, 0) / tot * 100; return { R, n: X.length, top };
+}
+function sizeCard(p) {
+  const { R, n, top } = sizes(p); if (n < 5) return ''; const pct = v => v > 0 && v < 1 ? '<1%' : Math.round(v) + '%';
+  return `<div class="card"><h3>小錢還是大錢</h3><div class="big">最大 3 筆占 ${pct(top)}</div><p class="nt">把 ${n} 筆支出照一筆的金額分組，看次數多的是不是也花得多。</p><div class="sz"><span></span><small>次數</small><small>金額</small>${R.map(q => `<b>${q.t}</b><span style="--k:${NEED};--w:${q.pn}%"><u></u><em>${q.n} 次</em></span><span style="--k:${OUT};--w:${q.pv}%"><u></u><em>${pct(q.pv)}</em></span>`).join('')}</div></div>`;
+}
+function monthCharts(p) {
+  const inc = Stat.in(p), out = Stat.out(p), { n, past } = Stat.days(p), W = Array.from({ length: Math.ceil(n / 7) }, (_, i) => { const a = i * 7 + 1, b = Math.min(n, a + 6), v = {}; for (const x of Stat.tx(p, x => x.amt < 0 && !Stat.fixed(x))) { const d = +x.date.slice(8); if (d >= a && d <= b) v[x.cat] = (v[x.cat] || 0) - x.amt; } return { t: `${a}–${b}`, name: `${a}–${b} 日`, v, full: b <= past && b - a === 6 }; });
+  return `<div class="card hero mc">${trio(inc, out)}${fallChart(p)}<p class="mf">${inc ? (inc >= out ? `從收入一路扣下來，每 100 元留下 ${Math.round((inc - out) / inc * 100)} 元。` : '花的比收入多，最後一根掉到線下面。') : '還沒有收入，所以從 0 開始往下扣。'}</p></div>
+  ${stackCard('wk', '每週花多少', W, { unit: '一週', note: '不含房租、水電和訂閱這些固定支出。', live: n > 28 ? `最後一段只有 ${n - 28} 天。` : '' })}${lanes(p)}${sizeCard(p)}`;
+}
+// 每個月收入對支出，太陽標出留下最多的月份
+function pairs(M, A, B, { ca, cb, on, best = -1, id }) {
+  const hi = niceMax(Math.max(1, ...A, ...B)), w = 286 / M.length, b = w * .36, Y = v => 128 - v / hi * 104;
+  return `<svg class="ch stk" viewBox="0 0 320 148" aria-hidden="true">${[0, .5, 1].map(q => `<path class="gr" d="M34 ${Y(hi * q)}H320"/>${T(30, Y(hi * q) + 4, short(hi * q), 'end')}`).join('')}${M.map((m, i) => { const x = 34 + i * w; return `<g data-bar="${id}:${i}" opacity="${on != null && on !== i ? .4 : 1}"><rect x="${x}" y="8" width="${w}" height="140" fill="#fff" fill-opacity="0"/>${A[i] ? slab(x + w * .12, Y(A[i]), b, 128 - Y(A[i]), ca) : ''}${B[i] ? slab(x + w * .52, Y(B[i]), b, 128 - Y(B[i]), cb) : ''}${i === best ? `<circle cx="${x + w / 2}" cy="${Math.max(9, Y(Math.max(A[i], B[i])) - 11)}" r="6.500" fill="#ffb648" stroke="#fff" stroke-width="1.500"/>` : ''}${T(x + w / 2, 144, +m.slice(5), 'middle', on === i ? 'class="on"' : '')}</g>`; }).join('')}</svg>`;
+}
+const yearMonths = p => Array.from({ length: 12 }, (_, i) => `${p}-${pad(i + 1)}`);
+function saveRates(p) { const now = ym(new Date()); return yearMonths(p).filter(m => m <= now).map(m => ({ m, i: Stat.in(m), o: Stat.out(m) })).filter(q => q.i > 0).map(q => { const real = Math.round((q.i - q.o) / q.i * 100); return { m: q.m, real, v: Math.max(-100, real) }; }); }
+function yearCharts(p) {
+  const M = yearMonths(p), now = ym(new Date()), c = st().cur, inc = Stat.in(p), out = Stat.out(p), A = M.map(Stat.in), B = M.map(Stat.out), full = M.map((m, i) => m < now && m >= Stat.first() && !!(A[i] || B[i])), net = M.map((m, i) => full[i] ? A[i] - B[i] : -Infinity), best = Math.max(...net) > 0 ? net.indexOf(Math.max(...net)) : -1, high = out ? B.indexOf(Math.max(...B)) : -1;
+  if (!(A[pickC.yr] || B[pickC.yr])) delete pickC.yr; const i = pickC.yr, R = saveRates(p), last = String(p - 1), old = Stat.out(last) || Stat.in(last), name = m => +m.slice(5) + ' 月', live = Stat.now(p) ? `${name(now)}還沒過完，沒算進平均。` : '';
+  const cols = income => M.map((m, i) => ({ t: +m.slice(5), name: name(m), m, v: byKey(m, income), full: full[i] })), C = yearMonths(last).map(yoy === 'in' ? Stat.in : Stat.out), N = yoy === 'in' ? A : B, cut = today().slice(5), same = yoy === 'in' ? Stat.add(st().tx.filter(x => x.amt > 0 && x.date.startsWith(last) && (!Stat.now(p) || x.date.slice(5) <= cut))) : Stat.prevOut(p), d = same ? Math.round(((yoy === 'in' ? inc : out) / same - 1) * 100) : null;
+  return `<div class="card hero mc">${trio(inc, out)}<div class="yb"><div class="rd">${i == null ? '<span>點一個月份看數字</span>' : `<b>${name(M[i])}</b><span>收入 ${money(A[i])}</span><span>支出 ${money(B[i])}</span><span>${A[i] < B[i] ? '不夠' : '留下'} ${money(Math.abs(fix(A[i] - B[i], c)))}</span><button type="button" class="lnk" data-go="${M[i]}">看這個月</button>`}</div>${pairs(M, A, B, { ca: IN, cb: OUT, on: i, best, id: 'yr' })}${legend([[IN, '收入'], [OUT, '支出'], ...(best >= 0 ? [['#ffb648', '留下最多的月份']] : [])])}</div></div>
+  ${high >= 0 ? facts([...(best >= 0 ? [[name(M[best]), '留下最多', money(fix(net[best], c)), 'pocket', IN]] : []), [name(M[high]), '花最多', money(B[high]), 'pay', OUT]]) : ''}
+  <div class="card"><h3>一整年的錢怎麼變少</h3><p class="nt">從全年收入開始，一類一類扣下來。</p>${fallChart(p)}</div>
+  ${stackCard('yo', '每個月花在哪', cols(false), { unit: '一個月', live, go: 1 })}${stackCard('yi', '每個月從哪裡賺', cols(true), { unit: '一個月', live, go: 1 })}
+  ${R.length > 1 ? `<div class="card" id="rt"><h3>每個月存下幾成</h3><div class="big"></div><p class="nt">存下的錢占收入多少，橫線是常見目標 20%。${R.some(q => q.real < -100) ? '低於 −100% 的只畫到 −100%。' : ''}</p>${lines(R.map(q => q.v), null, { ref: 20, refName: '', c: IN, min: Math.min(0, ...R.map(q => q.v)), xs: [[0, name(R[0].m)], [R.length - 1, name(R.at(-1).m)]], unit: '%' })}</div>` : ''}
+  ${old ? `<div class="card"><div class="hd"><h3>跟前一年比</h3>${pickRow('yoy', yoy, [['out', '支出'], ['in', '收入']])}</div><div class="big">${d === null ? '前一年沒有紀錄' : d === 0 ? '跟前一年差不多' : `比前一年${d > 0 ? '多' : '少'} ${Math.abs(d)}%`}</div><p class="nt">${Stat.now(p) ? '只比到去年的同一天。' : ''}</p>${pairs(M, C, N, { ca: REST, cb: yoy === 'in' ? IN : OUT, id: '' })}${legend([[REST, last + ' 年'], [yoy === 'in' ? IN : OUT, p + ' 年']])}</div>` : ''}`;
+}
+function wireCharts(r, p) {
+  const all = (q, f) => r.querySelectorAll(q).forEach(b => b.onclick = () => f(b));
+  all('[data-bar]', b => { const [id, i] = b.dataset.bar.split(':'); if (!id) return; pickC[id] = pickC[id] === +i ? null : +i; renderStats(); }); all('[data-key]', b => { const [id, k] = b.dataset.key.split(':'); pickK[id] = pickK[id] === k ? '' : k; renderStats(); }); all('[data-yoy]', b => { yoy = b.dataset.yoy; renderStats(); });
+  if ($('#rt')) { const R = saveRates(p), show = i => $('#rt .big').textContent = `${+R[i].m.slice(5)} 月 ${R[i].real}%`; i = Stat.in(p), all12 = () => $('#rt .big').textContent = `${pname()}存下 ${Math.round((i - Stat.out(p)) / i * 100)}%`; all12(); scrub($('#rt'), R.length, 32, 316, show, all12); }
+}
+
+const viewBar = () => pickRow('view', statView, [['do', '重點'], ['chart', '收支圖表']]).replace('class="pk"', 'class="pk vw"');
 function paneHealth(p) {
-  const h = Stat.health(p), now = Stat.now(p), F = now ? [] : Stat.finds(p); if (!h.inc && !h.out && !now) return `<div class="card none">${art('invest')}<p class="sub">${pname()}還沒有紀錄。</p></div>`;
+  if (statView === 'chart') return viewBar() + (Stat.in(p) || Stat.out(p) ? (statP === 'y' ? yearCharts(p) : monthCharts(p)) : `<div class="card none">${art('invest')}<p class="sub">${pname()}還沒有紀錄。</p></div>`);
+  const h = Stat.health(p), now = Stat.now(p), F = now ? [] : Stat.finds(p); if (!h.inc && !h.out && !now) return `${viewBar()}<div class="card none">${art('invest')}<p class="sub">${pname()}還沒有紀錄。</p></div>`;
   const live = now && statP === 'm';
-  return `${live ? todayCard(Stat.plan()) + capCard(Stat.caps(p)) + comingCard(Stat.coming()) : ''}${statP === 'm' ? diffCard(p, Stat.diff(p)) : ''}${now ? cutCard(Stat.cuts()) : ''}${h.inc || h.out ? healthCards(p, h) : ''}
+  return `${viewBar()}${live ? todayCard(Stat.plan()) + capCard(Stat.caps(p)) + comingCard(Stat.coming()) : ''}${statP === 'm' ? diffCard(p, Stat.diff(p)) : ''}${now ? cutCard(Stat.cuts()) : ''}${h.inc || h.out ? healthCards(p, h) : ''}
   ${F.length ? `<h3 class="st">值得看一眼</h3><div class="fds">${F.map(findCard).join('')}</div>` : ''}
   <p class="sub">都是照你記的帳算出來的。參考值是常見的理財經驗法則，每個人情況不同，不是投資建議。</p>`;
 }
 function wireHealth(r, p) {
   const F = Stat.finds(p), cat = k => { statTab = 'sum'; statIn = false; statSel = k; statWay = 'ring'; renderStats(2); }, all = (q, f) => r.querySelectorAll(q).forEach(b => b.onclick = () => f(b));
+  all('[data-view]', b => { if (b.dataset.view === statView) return; statView = b.dataset.view; renderStats(2); }); if (statView === 'chart') { all('[data-c]', b => cat(b.dataset.c)); return wireCharts(r, p); }
   all('[data-f]', b => { const q = F[b.dataset.f]; if (q.tx) return txSheet(st().tx.find(x => x.id === q.tx)); if (q.subs) return subsSheet(); if (q.cat) return cat(q.cat); statTab = 'cal'; renderStats(2); }); all('[data-c]', b => cat(b.dataset.c)); if ($('#tset')) $('#tset').onclick = menuSheet;
   const g = $('#tg'); if (g) { g.oninput = () => { st().goal = +g.value; const q = Stat.plan(); g.style.setProperty('--p', g.value / g.max * 100 + '%'); $('#tgv').textContent = money(q.goal); $('#tt').innerHTML = todayTop(q); $('#th').innerHTML = todaySum(q); r.querySelector('.pane').classList.remove('anim'); }; g.onchange = () => { Store.save(); renderStats(); }; }
   if ($('#cm')) { const q = Stat.coming(), rd = $('#cm .rd'), show = i => rd.innerHTML = `<b>${i ? md(dayAdd(today(), i)) : '今天'}</b><span>${i ? '約剩' : '有'} ${money(q.line[i])}</span>${q.E.filter(e => dayDiff(today(), e.date) === i).map(e => `<span>${esc(e.name)}</span>`).join('')}`; show(0); scrub($('#cm'), 31, 14, 306, show, () => show(0)); all('[data-e]', b => { const e = q.E[b.dataset.e]; e.b ? subEdit(e.b) : txSheet(e.x); }); }
