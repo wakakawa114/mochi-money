@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>麻糬記帳</title>
+<meta name="theme-color" content="#19b0fb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="麻糬記帳"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="style.css"></head>
+<body data-view="home">
+<script>if(innerWidth<=500||innerHeight<=480)document.body.classList.add('full')</script>
+<div id="glow"></div>
+<div id="phone"><div id="screen">
+  <div id="sky"></div>
+  <div id="status" aria-hidden="true"><b id="clock">9:41</b><span>
+    <svg width="19" height="12" viewBox="0 0 19 12"><rect y="8" width="3.4" height="4" rx="1"/><rect x="5" y="5.5" width="3.4" height="6.5" rx="1"/><rect x="10" y="3" width="3.4" height="9" rx="1"/><rect x="15" width="3.4" height="12" rx="1"/></svg>
+    <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.2 4.2a10.500 10.500 0 0 1 14.600 0M4 7.200a6.500 6.500 0 0 1 9 0"/><circle cx="8.500" cy="10.300" r=".8" fill="currentColor"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.800" height="11.800" rx="3.800" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.300" y="2.300" width="19.400" height="8.400" rx="2.300"/><path d="M25 4.500v4c1.300-.5 1.300-3.500 0-4z" opacity=".6"/></svg></span></div>
+
+  <main id="home" class="view">
+    <button id="aHome" class="anchor" aria-label="戳戳麻糬"></button>
+    <div id="shadow" class="b"></div>
+    <button id="balance" class="b" style="--i:1" aria-label="看可花用怎麼算"><span>可花用</span><strong id="bal"></strong></button>
+    <div id="acts"></div>
+  </main>
+
+  <main id="chat" class="view"><div id="log" aria-live="polite"><time id="stamp"></time>
+    <h1 id="ask" class="b"><span>關於你的錢，</span><em>什麼都可以問我。</em></h1></div></main>
+
+  <main id="stats" class="view"><div id="statBody"></div></main>
+
+  <header><button class="round" id="menu" aria-label="選單"></button><button id="aTop" aria-label="回到首頁"><span>麻糬</span></button><button class="round" id="bell" aria-label="提醒"></button></header>
+  <div id="bubble" role="status"></div>
+
+  <footer>
+    <div id="nav"><nav><i id="thumb"></i></nav><button class="round big" id="find" aria-label="搜尋"></button></div>
+    <div id="compose"><div id="chips"></div><form id="form"><input id="msg" placeholder="跟麻糬說…" autocomplete="off" enterkeyhint="send" aria-label="訊息"><button class="round big" id="send" aria-label="語音輸入"></button></form></div>
+  </footer>
+  <div id="dim"></div>
+  <canvas id="mascot" aria-hidden="true"></canvas>
+  <section id="sheet" role="dialog" aria-modal="true" tabindex="-1"><i id="grab"></i><div id="sheetBody"></div></section>
+  <div id="island" role="status"><div><small></small><strong></strong><p></p></div></div>
+  <div id="toast" role="status"></div>
+</div></div>
+<script src="store.js"></script><script src="mascot.js"></script><script src="app.js"></script>
+</body></html>
