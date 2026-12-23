@@ -109,6 +109,13 @@ h2{font-size:23px;line-height:1.35;letter-spacing:-.02em;text-align:center;font-
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.picks button{padding:9px 14px;border-radius:19px;background:#f0f1f5;font-weight:600;font-size:14.500px}.picks .on{background:var(--ink);color:#fff}
 .err{color:#c12258;text-align:center;font-size:14px;margin-top:8px;min-height:1px}
 .step{display:flex;align-items:center;gap:14px;justify-content:center;font-size:20px;font-weight:660}
+.cur{position:relative;display:inline-flex;align-items:center;padding:4px 8px;border-radius:12px;background:#f0f1f5;font-size:21px}.cur::after{content:"";margin-left:6px;border:5px solid transparent;border-top-color:#777d87;translate:0 2px}.cur select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer}.cur:focus-within{outline:2.500px solid var(--blue)}
+.amt{align-items:center;gap:8px}.hint{margin:0;min-height:20px}.row>strong{text-align:right}.row>strong small{font-weight:500}.row a,.links a{color:var(--blue)}
+.picks.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-22px;padding:2px 22px}.picks.one button{flex:none}
+.chk{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:600}.chk input{width:24px;height:24px;flex:none;accent-color:var(--blue)}.chk small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.links{display:flex;justify-content:center;gap:24px;margin-top:16px;font-size:14.500px}.links a{padding:8px 0;font-weight:600;text-decoration:none}.links button{color:#c12258;padding:8px 0}
+.bud{margin-top:10px;padding-bottom:14px;border-bottom:1px solid #edeef2}
+#toast button{color:#5cc4ff;font-weight:650;padding:4px 0 4px 14px}#toast.act.on{pointer-events:auto}
 /* 動態島、提示 */
 #island{position:absolute;z-index:40;left:50%;top:11px;width:120px;height:36px;translate:-50% 0;border-radius:30px;background:#000;color:#fff;overflow:hidden;transition:width .55s var(--ease),height .55s var(--ease),border-radius .5s,opacity .3s}
 #island>div{position:absolute;inset:auto 0 22px;text-align:center;opacity:0;filter:blur(8px);transition:.25s}#island small{font-size:15px;color:#a9b0bc}#island strong{display:flex;justify-content:center;font-size:42px;line-height:1.2;letter-spacing:-.03em}#island p{font-size:14px;font-weight:600}#island p::before{content:"✓ ";color:#33b0ff}

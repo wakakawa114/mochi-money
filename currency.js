@@ -1,0 +1,51 @@
+// 貨幣：代碼 → [符號, 名稱, 小數位, 內建匯率（1 美元，2026-12-23，連不上網時使用）]
+const CUR = {
+  TWD: ['NT$', '新台幣', 0, 33.10317],
+  USD: ['US$', '美元', 2, 1],
+  JPY: ['¥', '日圓', 0, 161.64195],
+  EUR: ['€', '歐元', 2, 0.93437],
+  CNY: ['CN¥', '人民幣', 2, 6.7124],
+  HKD: ['HK$', '港幣', 2, 7.8337],
+  KRW: ['₩', '韓元', 0, 1337.54444],
+  GBP: ['£', '英鎊', 2, 0.78184],
+  SGD: ['S$', '新加坡幣', 2, 1.30075],
+  MYR: ['RM', '馬來西亞令吉', 2, 4.17575],
+  THB: ['฿', '泰銖', 2, 34.0712],
+  VND: ['₫', '越南盾', 0, 26071.8766],
+  IDR: ['Rp', '印尼盾', 0, 18424.27489],
+  PHP: ['₱', '菲律賓披索', 2, 64.27281],
+  INR: ['₹', '印度盧比', 2, 92.8193],
+  MOP: ['MOP$', '澳門幣', 2, 8.06866],
+  AUD: ['A$', '澳幣', 2, 1.53822],
+  NZD: ['NZ$', '紐西蘭幣', 2, 1.8567],
+  CAD: ['C$', '加幣', 2, 1.43475],
+  CHF: ['CHF ', '瑞士法郎', 2, 0.86493],
+  SEK: ['SEK ', '瑞典克朗', 2, 10.51202],
+  NOK: ['NOK ', '挪威克朗', 2, 9.9248],
+  DKK: ['DKK ', '丹麥克朗', 2, 6.98914],
+  PLN: ['zł', '波蘭茲羅提', 2, 4.14714],
+  CZK: ['Kč', '捷克克朗', 2, 22.85176],
+  TRY: ['₺', '土耳其里拉', 2, 51.48397],
+  AED: ['AED ', '阿聯迪拉姆', 2, 3.6725],
+  SAR: ['SAR ', '沙烏地里亞爾', 2, 3.75],
+  ILS: ['₪', '以色列謝克爾', 2, 3.3359],
+  ZAR: ['R', '南非蘭特', 2, 17.81302],
+  MXN: ['MX$', '墨西哥披索', 2, 19.96431],
+  BRL: ['R$', '巴西雷亞爾', 2, 5.6588],
+};
+const Rates = (() => { // 只下載公開匯率，不會送出任何帳目
+  const KEY = 'mochi-rates', num = v => typeof v === 'number' && isFinite(v) && v > 0; let t = 0, r = {};
+  const take = o => { if (!o || !num(o.t)) return; t = o.t; for (const k in CUR) if (num(o.r?.[k])) r[k] = o.r[k]; };
+  try { take(JSON.parse(localStorage.getItem(KEY))); } catch {}
+  const of = c => r[c] || CUR[c][3];
+  async function refresh(force) {
+    if (!force && Date.now() - t < 12 * 36e5) return false;
+    const q = await fetch('https://open.er-api.com/v6/latest/USD', { credentials: 'omit', referrerPolicy: 'no-referrer' }), j = await q.json();
+    if (j.result !== 'success' || !num(j.rates?.TWD)) throw new Error('rates'); take({ t: Date.now(), r: j.rates });
+    try { localStorage.setItem(KEY, JSON.stringify({ t, r })); } catch {} return true;
+  }
+  return { of, refresh, get time() { return t; }, conv: (a, from, to) => from === to ? a : a / of(from) * of(to) };
+})();
+const fix = (n, c) => { const p = 10 ** CUR[c][2]; return Math.round((n + Number.EPSILON) * p) / p; };
+const curOptions = sel => { const k = Object.keys(CUR), o = c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${CUR[c][1]} ${c}</option>`; return `<optgroup label="常用">${k.slice(0, 8).map(o).join('')}</optgroup><optgroup label="其他">${k.slice(8).map(o).join('')}</optgroup>`; };
+const CUR_WORDS = [['TWD', /新?[台臺]幣|TWD|NTD/i], ['USD', /美金|美元|USD/i], ['JPY', /日[圓元幣]|円|JPY/i], ['EUR', /歐元|EUR/i], ['CNY', /人民幣|RMB|CNY/i], ['HKD', /港幣|港元|HKD/i], ['KRW', /韓[元幣圜]|KRW/i], ['GBP', /英鎊|GBP/i], ['SGD', /新加坡幣|新幣|坡幣|SGD/i], ['MYR', /馬幣|令吉|MYR/i], ['THB', /泰[銖幣]|THB/i], ['VND', /越南盾|越盾|VND/i], ['IDR', /印尼盾|IDR/i], ['PHP', /菲律賓披索|披索|PHP/i], ['MOP', /澳門幣|MOP/i], ['AUD', /澳幣|澳元|AUD/i], ['NZD', /紐幣|NZD/i], ['CAD', /加幣|加元|CAD/i], ['CHF', /瑞士法郎|瑞郎|CHF/i]];

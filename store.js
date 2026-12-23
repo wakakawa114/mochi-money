@@ -24,7 +24,7 @@ const Store = (() => {
   const KEY = 'mochi-money-v1';
   const IDLE_DAYS = 45;
   let s;
-  const blank = () => ({ v:1, name:'', cur:'NT$', rate:2, opening:0, tx:[], subs:[], plans:[], demo:false });
+  const blank = () => ({ v:1, name:'', cur:'TWD', rate:2, fee:0, budget:0, backup:'', opening:0, tx:[], subs:[], plans:[], demo:false });
   function demo() {
     const d = Object.assign(blank(), { demo:true, name:'', opening:18000 });
     let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -51,34 +51,55 @@ const Store = (() => {
   function sync() { // 把已到扣款日的訂閱自動入帳
     const t = today();
     for (const b of s.subs) while (!b.end && dueDate(b.next, b.day) <= t) {
-      s.tx.push({ id:uid(), date:dueDate(b.next, b.day), amt:-b.price, cat:'sub', note:b.name, sub:b.id }); b.next = addMonths(b.next, 1); }
+      s.tx.push({ id:uid(), date:dueDate(b.next, b.day), amt:-toBase(b.price, b.cur), cat:'sub', note:b.name, sub:b.id, ...(b.cur !== s.cur && { org:{ cur:b.cur, amt:b.price } }) });
+      b.next = addMonths(b.next, b.every); b.trial = false; }
   }
   const valid = o => o && Array.isArray(o.tx) && Array.isArray(o.subs) && o.tx.every(x => typeof x.amt === 'number' && isFinite(x.amt) && /^\d{4}-\d\d-\d\d$/.test(x.date) && CATS[x.cat])
     && o.subs.every(b => typeof b.price === 'number' && b.price >= 0 && b.day >= 1 && b.day <= 31 && /^\d{4}-\d\d$/.test(b.next) && /^\d{4}-\d\d$/.test(b.start) && /^#[0-9a-f]{6}$/i.test(b.color));
-  try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
-  s = valid(s) ? Object.assign(blank(), s) : demo();
+  const toBase = (a, c) => c === s.cur ? a : fix(Rates.conv(a, c, s.cur) * (1 + (s.fee || 0) / 100), s.cur);
+  const OLD = { 'NT$':'TWD', '$':'USD', '¥':'JPY', '€':'EUR', 'HK$':'HKD' };
+  function upgrade(o) { // 補齊舊版資料沒有的欄位
+    o = Object.assign(blank(), o); if (!CUR[o.cur]) o.cur = OLD[o.cur] || 'TWD';
+    for (const b of o.subs) { if (!CUR[b.cur]) b.cur = o.cur; if (![1, 3, 6, 12].includes(b.every)) b.every = 1; b.trial = !!b.trial; }
+    for (const x of o.tx) if (x.org && !(CUR[x.org.cur] && x.org.amt > 0)) delete x.org;
+    for (const k of ['fee', 'budget', 'rate', 'opening']) if (typeof o[k] !== 'number' || !isFinite(o[k])) o[k] = blank()[k];
+    if (!Array.isArray(o.plans)) o.plans = []; return o;
+  }
+  let raw = null; try { raw = localStorage.getItem(KEY); s = JSON.parse(raw); } catch {}
+  if (raw && !valid(s)) try { localStorage.setItem(KEY + '-unreadable', raw); } catch {} // 讀不懂也不要丟掉
+  s = upgrade(valid(s) ? s : demo());
   sync(); save();
+  const mon = b => b.trial ? 0 : toBase(b.price, b.cur) / b.every;
   const active = () => s.subs.filter(b => !b.end);
   const api = {
     get s() { return s; }, save, sync, active,
-    idle: () => active().filter(b => b.lastUsed && dayDiff(b.lastUsed, today()) >= IDLE_DAYS),
-    subMonth: m => s.subs.reduce((a, b) => a + (b.start <= m && (!b.end || m < b.end) ? b.price : 0), 0),
-    subNow: () => active().reduce((a, b) => a + b.price, 0),
+    idle: () => active().filter(b => !b.trial && b.lastUsed && dayDiff(b.lastUsed, today()) >= IDLE_DAYS),
+    toBase, mon, sumMon: L => fix(L.reduce((a, b) => a + mon(b), 0), s.cur),
+    subMonth: m => fix(s.subs.reduce((a, b) => a + (b.start <= m && (!b.end || m < b.end) ? mon(b) : 0), 0), s.cur),
+    subNow: () => fix(active().reduce((a, b) => a + mon(b), 0), s.cur),
     balance: () => s.opening + s.tx.reduce((a, x) => a + (x.date <= today() ? x.amt : 0), 0),
     pending: () => active().filter(b => b.next === ym(new Date())),
     reserved: () => s.plans.reduce((a, p) => { let n = 0, m = p.start; const now = ym(new Date()); while (m <= now && n < p.months) { n++; m = addMonths(m, 1); } return a + n * p.monthly; }, 0),
-    spendable() { return this.balance() - this.pending().reduce((a, b) => a + b.price, 0) - this.reserved(); },
+    pendingSum() { return this.pending().reduce((a, b) => a + toBase(b.price, b.cur), 0); },
+    spendable() { return fix(this.balance() - this.pendingSum() - this.reserved(), s.cur); },
     spent: (from, to, cat) => s.tx.reduce((a, x) => a + (x.amt < 0 && x.date >= from && x.date <= to && (!cat || x.cat === cat) ? -x.amt : 0), 0),
     income: m => s.tx.reduce((a, x) => a + (x.amt > 0 && x.date.startsWith(m) ? x.amt : 0), 0),
     addTx(x) { x = { id:uid(), date:today(), ...x }; s.tx.push(x); save(); return x; },
+    setCur(c, convert) {
+      const old = s.cur, v = n => fix(Rates.conv(n, old, c), c);
+      if (convert) { for (const x of s.tx) { if (x.org?.cur === c) { x.amt = Math.sign(x.amt) * x.org.amt; delete x.org; } else { x.org ||= { cur:old, amt:Math.abs(x.amt) }; x.amt = v(x.amt); } }
+        s.opening = v(s.opening); s.budget = v(s.budget); for (const p of s.plans) p.monthly = v(p.monthly); }
+      else for (const b of s.subs) if (b.cur === old) b.cur = c;
+      s.cur = c; save();
+    },
     delTx(id) { s.tx = s.tx.filter(x => x.id !== id); save(); },
     cancel(ids) { for (const b of s.subs) if (ids.includes(b.id)) { b.end = ym(new Date()); b.todo = true; } save(); },
-    reset(kind) { s = kind === 'demo' ? demo() : blank(); sync(); save(); },
-    load(o) { if (!valid(o)) return false; s = Object.assign(blank(), o); sync(); save(); return true; },
+    reset(kind) { const keep = { cur:s.cur, name:s.name, rate:s.rate, fee:s.fee }; s = kind === 'demo' ? upgrade(demo()) : Object.assign(blank(), keep); sync(); save(); },
+    load(o) { if (!valid(o)) return false; s = upgrade(o); sync(); save(); return true; },
   };
   return api;
 })();
-const money = n => { const a = Math.abs(n), r = Math.round(a * 100) / 100; return (n < -.004 ? '−' : '') + Store.s.cur + r.toLocaleString('en-US', { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+const money = (n, c = Store.s.cur) => { const a = Math.abs(n), r = Math.round(a * 100) / 100; return (n < -.004 ? '−' : '') + CUR[c][0] + r.toLocaleString('en-US', { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 const fv = (m, months, rate) => { const r = rate / 1200; return r ? m * ((1 + r) ** months - 1) / r * (1 + r) : m * months; };
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
@@ -88,6 +109,8 @@ function parse(raw) {
   let t = raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/(\d),(?=\d{3})/g, '$1').trim();
   const o = { raw, date: today() }; let m;
   if (m = t.match(/(\d+|[一二兩三四五六七八九十])\s*個?人/)) { o.people = CN[m[1]] || +m[1]; t = t.replace(m[0], ' '); }
+  for (const [c, re] of CUR_WORDS) if (re.test(t)) { o.cur = c; t = t.replace(re, ' '); break; }
+  o.svc = findSvc(raw);
   const rel = { 大前天:3, 前天:2, 昨天:1, 昨晚:1, 今天:0 };
   for (const k in rel) if (t.includes(k)) { o.date = daysAgo(rel[k]); o.day = k; t = t.replace(k, ' '); break; }
   // 有單位的數字優先，否則取最後一個（「iPhone 15 手機殼 300」記 300）
@@ -98,7 +121,11 @@ function parse(raw) {
   // 具體關鍵字優先於「買」
   if (o.cat === 'shop') o.cat = ['food','move','home','fun','health'].find(k => CATS[k].k.test(raw)) || 'shop';
   const q = raw;
-  o.intent = /分帳|平分|均分|分攤|\bAA\b|怎麼分/i.test(q) || (o.people && o.amt) ? 'split'
+  o.intent = o.cur && o.amt && /多少|等於|換算|匯率|換成/.test(q) ? 'conv'
+    : /預算/.test(q) ? 'budget'
+    : o.svc && /取消|退訂|不用了/.test(q) ? 'cancelsub'
+    : (o.svc && /訂閱|訂了|新增|加入|開通/.test(q)) || /(新增|加入|加)\S*訂閱/.test(q) ? 'addsub'
+    : /分帳|平分|均分|分攤|\bAA\b|怎麼分/i.test(q) || (o.people && o.amt) ? 'split'
     : /沒在用|檢查.*訂閱|取消.*訂閱|訂閱.*(哪|多少|取消|清|\?|？)|^我?的?訂閱$/.test(q) ? 'subs'
     : /存錢|存起來|(每|個)月.*存|^存\s*\d|儲蓄|基金|存多少/.test(q) ? 'save'
     : o.amt && /(可以|能不能|能|夠|買得起|該不該).*(嗎|\?|？|不)/.test(q) ? 'afford'
