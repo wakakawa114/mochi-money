@@ -19,10 +19,12 @@ const plural = n => n === 1 ? '這個' : n + ' 個';
 
 /* ---------- 尺寸 ---------- */
 const phone = $('#phone'), screen_ = $('#screen'), body = document.body;
+let maxH = 0, lastW = 0;
 function fit() {
   const vv = window.visualViewport, full = innerWidth <= 500 || (body.classList.contains('full') && document.activeElement?.matches('input')) || innerHeight <= 480; body.classList.toggle('full', full);
-  // iPhone 的鍵盤不會改變版面高度，改用可視範圍決定 App 高度
-  const kb = full && vv && document.activeElement?.matches('input,select') && vv.scale < 1.05 && document.documentElement.clientHeight - vv.height > 120; body.classList.toggle('kb', !!kb);
+  // 鍵盤打開時（不論 iOS 有沒有縮小版面）用可視範圍決定 App 高度
+  const vh = vv ? vv.height : innerHeight; if (innerWidth !== lastW) { lastW = innerWidth; maxH = 0; } maxH = Math.max(maxH, vh);
+  const kb = full && vv && document.activeElement?.matches('input,select') && vv.scale < 1.05 && maxH - vh > 120; body.classList.toggle('kb', !!kb);
   phone.style.height = kb ? vv.height + 'px' : ''; phone.style.top = kb ? vv.offsetTop + 'px' : '';
   window.PHONE_SCALE = full ? 1 : Math.min(1.15, (innerHeight - 24) / 868);
   phone.style.transform = full ? '' : `scale(${PHONE_SCALE})`; reposition(true);
