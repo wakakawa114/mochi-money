@@ -22,12 +22,15 @@
     <button id="balance" class="b" style="--i:1" aria-label="看可花用怎麼算"><span>可花用</span><strong id="bal"></strong></button>
     <button id="mini" class="b" style="--i:2" aria-label="看今天能花多少和本月支出"></button>
     <div id="acts"></div>
+    <button id="due" class="b" style="--i:4" hidden></button>
   </main>
 
   <main id="chat" class="view"><div id="log" aria-live="polite"><time id="stamp"></time>
     <h1 id="ask" class="b"><span>關於你的錢，</span><em>什麼都可以問我。</em></h1><div id="asks"></div></div></main>
 
   <main id="stats" class="view"><div id="statBody"></div></main>
+
+  <main id="debt" class="view"><div id="debtBody"></div></main>
 
   <header><button class="round" id="menu" aria-label="選單"></button><button id="aTop" aria-label="回到首頁"><span>麻糬</span></button><button class="round" id="bell" aria-label="提醒"></button></header>
   <div id="bubble" role="status"></div>
@@ -42,5 +45,5 @@
   <div id="island" role="status"><div><small></small><strong></strong><p></p></div></div>
   <div id="toast" role="status"></div>
 </div></div>
-<script src="currency.js"></script><script src="catalog.js"></script><script src="art.js"></script><script src="store.js"></script><script src="stats.js"></script><script src="brain.js"></script><script src="mascot.js"></script><script src="app.js"></script>
+<script src="currency.js"></script><script src="catalog.js"></script><script src="art.js"></script><script src="debt.js"></script><script src="store.js"></script><script src="stats.js"></script><script src="brain.js"></script><script src="debtui.js"></script><script src="mascot.js"></script><script src="app.js"></script>
 </body></html>

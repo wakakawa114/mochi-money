@@ -11,7 +11,7 @@ const T = {
 const lang = process.argv[2]; if (!lang) { let bad = 0; for (const l in T) { const r = require('child_process').spawnSync(process.execPath, [__filename, l], { encoding: 'utf8' }); process.stdout.write(r.stdout + r.stderr); bad += r.status; } process.exit(bad ? 1 : 0); }
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), mem = { 'mochi-lang': lang };
 const c = vm.createContext({ document: { documentElement: { dataset: {} }, write() {} }, navigator: { language: lang }, localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => mem[k] = v }, Intl, URL, console, T: T[lang], fs, root });
-vm.runInContext(read('i18n.js') + read(`lang-${lang}.js`) + ['currency', 'catalog', 'art', 'store'].map(f => read(f + '.js')).join('\n') + `
+vm.runInContext(read('i18n.js') + read(`lang-${lang}.js`) + ['currency', 'catalog', 'art', 'debt', 'store'].map(f => read(f + '.js')).join('\n') + `
 let bad = 0; for (const [q, i, a, cur, item, x = {}] of T) { const o = parse(q), miss = []; if (o.intent !== i) miss.push('意圖 ' + o.intent + ' ≠ ' + i); if (a !== undefined && o.amt !== a) miss.push('金額 ' + o.amt); if (cur && (o.cur || Store.s.cur) !== cur) miss.push('幣別 ' + o.cur); if (!cur && o.cur && o.cur !== Store.s.cur) miss.push('多了幣別 ' + o.cur);
   if (item && o.item !== item) miss.push('項目 ' + o.item); if (x.d !== undefined && o.date !== daysAgo(x.d)) miss.push('日期 ' + o.date); if (x.p && o.people !== x.p) miss.push('人數 ' + o.people); if (x.n && o.note !== x.n) miss.push('備註「' + o.note + '」'); if (x.s && o.span !== x.s) miss.push('期間 ' + o.span); if (miss.length) { bad++; console.log('  ✗', q, '→', miss.join('，')); } }
 // 畫面上給人點的例句，都要認得

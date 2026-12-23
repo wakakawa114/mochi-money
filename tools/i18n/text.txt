@@ -173,7 +173,7 @@
 {0} 筆¦{0} {0#item|items}¦{0}件¦{0}건¦{0} {0#pago|pagos}
 接下來 30 天¦Next 30 days¦これから30日¦앞으로 30일¦Próximos 30 días
 最低剩 {0}¦Lowest balance {0}¦最低で{0}¦최저 잔액 {0}¦Saldo mínimo: {0}
-照每天平均花 {0}，加上已知的訂閱、房租、水電和薪水估的。¦Estimated from {0} of daily spending plus known subscriptions, rent, utilities and salary.¦1日平均{0}の支出に、わかっているサブスク・家賃・光熱費・給料を足した見積もりです。¦하루 평균 지출 {0}에 알려진 구독, 월세, 공과금, 월급을 더해 어림했어요.¦Estimado con {0} de gasto diario más suscripciones, alquiler, suministros y sueldo conocidos.
+照每天平均花 {0}，加上已知的訂閱、還款、房租、水電和薪水估的。¦Estimated from {0} of daily spending plus known subscriptions, repayments, rent, utilities and salary.¦1日平均{0}の支出に、わかっているサブスク・返済・家賃・光熱費・給料を足した見積もりです。¦하루 평균 지출 {0}에 알려진 구독, 상환, 월세, 공과금, 월급을 더해 어림했어요.¦Estimado con {0} de gasto diario más suscripciones, deudas, alquiler, suministros y sueldo conocidos.
 多花 {0}¦{0} more¦{0}多く使った¦{0} 더 썼어요¦{0} más
 少花 {0}¦{0} less¦{0}少なめ¦{0} 덜 썼어요¦{0} menos
 跟平常一樣¦Same as usual¦いつもどおり¦평소와 같아요¦Como siempre
@@ -887,3 +887,151 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 花在哪¦On what¦使い道¦어디에¦En qué
 收支¦In and out¦収支¦수입·지출¦Flujo
 特別大的金額只畫到最高，點日期看數字。¦Very large amounts stop at full height. Tap a date for the numbers.¦とても大きい金額は上限までの表示です。日付をタップすると金額が見られます。¦아주 큰 금액은 최대 높이까지만 그려요. 날짜를 누르면 금액이 보여요.¦Los importes muy grandes llegan solo al tope. Toca una fecha para ver las cifras.
+房貸¦Mortgage¦住宅ローン¦주택 대출¦Hipoteca
+車貸¦Car loan¦自動車ローン¦자동차 대출¦Préstamo del coche
+學貸¦Student loan¦奨学金¦학자금 대출¦Préstamo de estudios
+信貸¦Personal loan¦カードローン¦신용 대출¦Préstamo personal
+貸款¦Loan¦ローン¦대출¦Préstamo
+已經過了 {0} 天¦{0} {0#day|days} ago¦{0}日過ぎました¦{0}일 지났어요¦hace {0} {0#día|días}
+{0}，{1}要繳¦Due {0}, {1:l}¦{0}、{1}に支払い¦{0}, {1} 납부¦Vence el {0}, {1:l}
+{0}，{1}扣款¦Paid out {0}, {1:l}¦{0}、{1}に引き落とし¦{0}, {1} 출금¦Se cobra el {0}, {1:l}
+每月要還的會越來越少¦What you repay each month will shrink¦毎月の返済はだんだん減ります¦매달 갚을 돈이 점점 줄어요¦Cada mes pagarás menos
+{0}哪幾天要扣錢¦Payments in {0}¦{0}の支払い日¦{0} 출금일¦Pagos de {0:l}
+已繳清¦Paid¦支払い済み¦납부 완료¦Pagada
+繳卡費¦Card bill¦カードの支払い¦카드값¦Pago de tarjeta
+還有 {0} 筆沒扣，共 {1}。¦{0} {0#payment|payments} still to come, {1} in total.¦残り{0}件、合計{1}です。¦{0}건 남았고, 모두 {1}이에요.¦{0#Queda|Quedan} {0} {0#pago|pagos}, {1} en total.
+這個月沒有要扣的。¦Nothing to pay this month.¦今月の支払いはありません。¦이번 달은 나갈 돈이 없어요.¦Este mes no hay pagos.
+訂閱也一起算。¦Subscriptions included.¦サブスクも含みます。¦구독도 포함했어요.¦Incluye las suscripciones.
+分期¦Instalments¦分割払い¦할부¦A plazos
+信用卡¦Credit card¦クレジットカード¦신용카드¦Tarjeta de crédito
+要還的錢¦What you owe¦返すお金¦갚을 돈¦Lo que debes
+把貸款、分期和信用卡放進來，扣款日我會自動記帳，也會提醒你哪天要繳。¦Add your loans, instalments and credit cards. I'll log each payment on its due date and remind you before it's due.¦ローン・分割払い・クレジットカードを登録すると、支払日に自動で記録し、いつ払うかもお知らせします。¦대출, 할부, 신용카드를 넣어 두면 출금일에 자동으로 기록하고 언제 내야 하는지 알려 드려요.¦Añade tus préstamos, compras a plazos y tarjetas. Anotaré cada pago en su fecha y te avisaré antes.
+＋ 新增¦+ Add¦＋ 追加¦+ 추가¦+ Añadir
+貸款和分期還要還¦Left on loans and instalments¦ローンと分割払いの残り¦대출과 할부 남은 금액¦Pendiente de préstamos y plazos
+預計 {0}全部還清¦All paid off by {0}¦{0}にすべて完済予定¦{0}에 모두 완납 예정¦Todo pagado en {0:l}
+刷卡還沒繳¦Card spending not paid yet¦カードの未払い分¦아직 안 낸 카드값¦Tarjeta sin pagar
+繳款日前會提醒你¦I'll remind you before it's due¦支払日の前にお知らせします¦납부일 전에 알려 드릴게요¦Te avisaré antes de que venza
+每月要還¦Each month¦毎月の返済¦매달 상환¦Cada mes
+已經還了¦Repaid¦返済済み¦갚은 비율¦Pagado
+{0} 張¦{0} {0#card|cards}¦{0}枚¦{0}장¦{0} {0#tarjeta|tarjetas}
+下一筆¦Next¦次の支払い¦다음 납부¦Próximo
+{0} 扣第 {1} 期¦{0}, payment {1}¦{0} {1}回目¦{0} {1}회차¦{0}, cuota {1}
+還有 {0} 期¦{0} left¦残り{0}回¦{0}회 남음¦{0#Queda|Quedan} {0}
+{0} 前要繳¦Due by {0}¦{0}までに支払い¦{0}까지 납부¦Vence el {0}
+{0} 結帳¦Closes {0}¦{0}締め¦{0} 마감¦Cierra el {0}
+這期刷的¦This cycle¦今期の利用¦이번 이용분¦Este ciclo
+已經還清¦Paid off¦完済¦완납¦Ya pagado
+一共還了 {0}¦{0} repaid in total¦合計{0}返済¦모두 {0} 갚음¦{0} pagados en total
+收起¦Close¦閉じる¦접기¦Cerrar
+已經走了 {0}%¦{0}% of the way there¦{0}%まで来ました¦{0}% 왔어요¦{0} % del camino hecho
+{0}還清了！¦{0}: paid off!¦{0}を完済しました！¦{0} 완납!¦{0}: ¡todo pagado!
+{0}還要還¦{0}: left to pay¦{0}の残り¦{0} 남은 금액¦{0}: pendiente
+走到第 {0} 期，共 {1} 期¦{0} of {1} payments done¦全{1}回のうち{0}回まで¦전체 {1}회 중 {0}회차까지¦{0} de {1} cuotas pagadas
+{0} 格都集滿了！¦All {0} stamps collected!¦{0}個すべて集まりました！¦{0}칸을 다 채웠어요!¦¡Los {0} sellos completos!
+集滿 {0} 格就還清¦{0} stamps and it's paid off¦{0}個集めたら完済¦{0}칸을 채우면 완납¦{0} sellos y queda pagado
+到扣款日會自動記帳，蓋上新的一格。¦Each payment is logged on its date and adds a stamp.¦支払日に自動で記録し、スタンプが1つ増えます。¦출금일에 자동으로 기록하고 도장을 하나 찍어요.¦Cada pago se anota en su fecha y suma un sello.
+每一期的錢去了哪¦Where each payment goes¦毎回の支払いの内訳¦매회 낸 돈의 쓰임¦En qué se va cada cuota
+現在¦Now¦いま¦지금¦Hoy
+第 {0} 期¦No. {0}¦{0}回目¦{0}회차¦Cuota {0}
+還本金¦Principal¦元金¦원금¦Capital
+利息¦Interest¦利息¦이자¦Intereses
+下一期 {0} 裡，利息 <b>{1}</b>。¦Of the next {0}, <b>{1}</b> is interest.¦次回{0}のうち、利息は<b>{1}</b>です。¦다음 {0} 중 이자는 <b>{1}</b>이에요.¦De los próximos {0}, <b>{1}</b> son intereses.
+整筆的利息共 <b>{0}</b>。¦Interest over the whole loan: <b>{0}</b>.¦利息は全部で<b>{0}</b>です。¦전체 이자는 <b>{0}</b>이에요.¦Intereses en total: <b>{0}</b>.
+照現在¦As now¦今のまま¦지금대로¦Como ahora
+{0} 個月¦{0} {0#month|months}¦{0}か月¦{0}개월¦{0} {0#mes|meses}
+多還¦Extra¦増額¦더 갚기¦Con extra
+早 <b>{0} 個月</b>還清，少付 <b>{1}</b> 利息。¦Paid off <b>{0} {0#month|months}</b> sooner, with <b>{1}</b> less interest.¦<b>{0}か月</b>早く完済、利息は<b>{1}</b>減ります。¦<b>{0}개월</b> 일찍 갚고 이자를 <b>{1}</b> 덜 내요.¦Terminas <b>{0} {0#mes|meses}</b> antes y pagas <b>{1}</b> menos de intereses.
+少付 <b>{0}</b> 利息。¦<b>{0}</b> less interest.¦利息は<b>{0}</b>減ります。¦이자를 <b>{0}</b> 덜 내요.¦Pagas <b>{0}</b> menos de intereses.
+提前還款可能有手續費，請先問銀行。¦Early repayment may carry a fee, so ask your bank first.¦繰上返済は手数料がかかることがあるので、先に銀行に確認してください。¦중도 상환 수수료가 있을 수 있으니 먼저 은행에 물어보세요.¦Adelantar pagos puede tener comisión; pregunta antes a tu banco.
+每月多還 <span id="dmv">{0}</span> 會怎樣¦If you pay <span id="dmv">{0}</span> more a month¦毎月<span id="dmv">{0}</span>多く返すと¦매달 <span id="dmv">{0}</span> 더 갚으면¦Si pagas <span id="dmv">{0}</span> más al mes
+每月多還多少¦Extra per month¦毎月いくら多く返すか¦매달 더 갚을 금액¦Cuánto más al mes
+每期¦Each payment¦毎回¦매회¦Cada cuota
+還清¦Paid off¦完済¦완납¦Fin
+總共¦Total¦合計¦합계¦Total
+下次扣款¦Next payment¦次回¦다음 출금¦Próximo pago
+{0}還清¦Paid off in {0}¦{0}に完済¦{0} 완납¦Terminas en {0:l}
+從「{0}」扣¦Charged to “{0}”¦「{0}」から支払い¦‘{0}'에서 결제¦Se cobra en «{0}»
+修改¦Edit¦編集¦수정¦Editar
+提前還清了¦Paid it off early¦繰上完済した¦미리 다 갚았어요¦Ya lo pagué todo
+刪除¦Delete¦削除¦삭제¦Eliminar
+提前還清了？¦Paid it off early?¦繰上完済しましたか？¦미리 다 갚았나요?¦¿Ya lo has pagado todo?
+我會記一筆還款，之後就不再扣。金額不同可以直接改。¦I'll log one last payment and stop there. Change the amount if it was different.¦返済を1件記録して、以後は引き落としません。金額が違えば直してください。¦상환 한 건을 기록하고 이후에는 빠지지 않아요. 금액이 다르면 고쳐 주세요.¦Anotaré un último pago y no habrá más. Cambia el importe si fue otro.
+還了多少¦How much did you pay¦返済した金額¦갚은 금액¦Cuánto has pagado
+請輸入金額。¦Enter an amount.¦金額を入力してください。¦금액을 입력해 주세요.¦Escribe un importe.
+已刪除，記過的帳還在¦Deleted. Past entries are kept¦削除しました。記録は残っています¦삭제했어요. 기록은 남아 있어요¦Eliminado. Lo anotado se conserva
+{0} 起算¦From {0}¦{0}から¦{0}부터¦Desde el {0}
+結帳¦closes¦締め¦마감¦cierre
+繳款¦due¦支払い¦납부¦pago
+過了繳款日，還沒標記已繳¦Past due and not marked as paid¦支払日を過ぎましたが、まだ未払いです¦납부일이 지났는데 아직 미납이에요¦Ha vencido y no consta como pagada
+到時自動扣¦Paid automatically¦自動引き落とし¦자동 이체¦Pago automático
+已經繳了¦I've paid it¦支払った¦냈어요¦Ya la pagué
+這期刷了 {0}¦{0} spent this cycle¦今期の利用 {0}¦이번 이용 금액 {0}¦{0} gastados este ciclo
+記帳時選這張卡，刷的錢就會算進來。¦Pick this card when you log spending and it will show up here.¦記録するときにこのカードを選ぶと、ここに集計されます。¦기록할 때 이 카드를 고르면 여기에 모여요.¦Elige esta tarjeta al anotar un gasto y aparecerá aquí.
+看這期的 {0} 筆¦See {0} {0#entry|entries} this cycle¦今期の{0}件を見る¦이번 {0}건 보기¦Ver {0} {0#gasto|gastos} de este ciclo
+過去幾期帳單¦Recent bills¦最近の請求¦지난 청구 금액¦Últimos recibos
+上一期的帳單已經繳清。¦Your last bill is paid.¦前回の請求は支払い済みです。¦지난 청구는 다 냈어요.¦El último recibo está pagado.
+刷卡那天就算支出，繳卡費時不會再算一次。¦Spending counts on the day you use the card, so paying the bill isn't counted again.¦使った日に支出として数えるので、カード代の支払いは二重に数えません。¦쓴 날 지출로 잡기 때문에 카드값을 낼 때 다시 잡지 않아요.¦El gasto cuenta el día que usas la tarjeta; pagar el recibo no se cuenta otra vez.
+{0} 繳清了¦{0} paid¦{0}を支払いました¦{0} 냈어요¦{0} pagados
+修改「{0}」¦Edit “{0}”¦「{0}」を編集¦‘{0}' 수정¦Editar «{0}»
+新增要還的錢¦Add something you owe¦返すお金を追加¦갚을 돈 추가¦Añadir algo que debes
+卡面¦Card design¦カードのデザイン¦카드 디자인¦Diseño de la tarjeta
+卡面 {0}¦Design {0}¦デザイン{0}¦디자인 {0}¦Diseño {0}
+每月幾號結帳¦Statement closes on day¦毎月の締め日¦매달 마감일¦Día de cierre
+每月幾號繳款¦Payment due on day¦毎月の支払日¦매달 납부일¦Día de pago
+銀行會自動扣繳¦My bank pays it automatically¦銀行から自動引き落とし¦은행에서 자동 이체¦Mi banco la paga sola
+沒勾的話，繳完要回來按「已經繳了」¦If not, tap “I've paid it” after you pay¦チェックしない場合は、払ったあとに「支払った」を押してください¦체크하지 않으면 낸 뒤에 ‘냈어요'를 눌러 주세요¦Si no, pulsa «Ya la pagué» cuando pagues
+借了多少¦Amount borrowed¦借りた金額¦빌린 금액¦Importe prestado
+分幾期¦Number of payments¦回数¦횟수¦Número de cuotas
+年利率 %¦Yearly rate %¦年利 %¦연이율 %¦Interés anual %
+已經繳了幾期¦Payments made¦支払った回数¦낸 횟수¦Cuotas ya pagadas
+每期多少¦Each payment¦毎回の金額¦매회 금액¦Importe por cuota
+自動算¦Automatic¦自動計算¦자동 계산¦Automático
+從哪裡扣¦Paid from¦支払い方法¦결제 수단¦Se paga con
+存款¦Account¦口座¦계좌¦Cuenta
+{0}分期¦{0} instalments¦{0}の分割払い¦{0} 할부¦{0} a plazos
+請填結帳日，1 到 31。¦Enter the closing day, 1 to 31.¦締め日を1〜31で入力してください。¦마감일을 1~31로 입력해 주세요.¦Escribe el día de cierre, del 1 al 31.
+請填繳款日，1 到 31。¦Enter the due day, 1 to 31.¦支払日を1〜31で入力してください。¦납부일을 1~31로 입력해 주세요.¦Escribe el día de pago, del 1 al 31.
+結帳日和繳款日不能是同一天。¦The closing day and due day can't be the same.¦締め日と支払日は同じ日にできません。¦마감일과 납부일은 같을 수 없어요.¦El cierre y el pago no pueden ser el mismo día.
+請填借了多少。¦Enter how much you borrowed.¦借りた金額を入力してください。¦빌린 금액을 입력해 주세요.¦Escribe cuánto te prestaron.
+請填總金額，或每期多少。¦Enter the total or the amount per payment.¦合計か毎回の金額を入力してください。¦총금액이나 매회 금액을 입력해 주세요.¦Escribe el total o el importe por cuota.
+請填分幾期，1 到 600。¦Enter the number of payments, 1 to 600.¦回数を1〜600で入力してください。¦횟수를 1~600으로 입력해 주세요.¦Escribe el número de cuotas, de 1 a 600.
+年利率請填 0 到 100。¦The yearly rate must be 0 to 100.¦年利は0〜100で入力してください。¦연이율은 0~100으로 입력해 주세요.¦El interés anual debe estar entre 0 y 100.
+已經繳的期數要比總期數少。¦Payments made must be fewer than the total.¦支払った回数は全体より少なくしてください。¦낸 횟수는 전체보다 적어야 해요.¦Las cuotas pagadas deben ser menos que el total.
+請選下次扣款日。¦Pick the next payment date.¦次回の支払日を選んでください。¦다음 출금일을 골라 주세요.¦Elige la fecha del próximo pago.
+下次扣款日要選明天或之後。¦The next payment must be tomorrow or later.¦次回の支払日は明日以降にしてください。¦다음 출금일은 내일 이후로 골라 주세요.¦El próximo pago debe ser mañana o después.
+每期的錢比利息還少，這樣還不完。¦That's less than the interest, so it would never be paid off.¦毎回の金額が利息より少なく、完済できません。¦매회 금액이 이자보다 적어서 다 갚을 수 없어요.¦La cuota no cubre los intereses; nunca acabarías de pagar.
+照這個金額早就還清了，請再看一下期數。¦At that amount it would already be paid off. Check the number of payments.¦この金額ならすでに完済しています。回数を確認してください。¦이 금액이면 이미 다 갚았어요. 횟수를 확인해 주세요.¦Con ese importe ya estaría pagado. Revisa el número de cuotas.
+還要還¦Left to pay¦残り¦남은 금액¦Pendiente
+還有幾期¦To go¦残り回数¦남은 횟수¦Quedan
+{0} 期¦{0} {0#payment|payments}¦{0}回¦{0}회¦{0} {0#cuota|cuotas}
+利息一共¦Total interest¦利息の合計¦총이자¦Intereses
+最後一期是 {0}¦The last payment is {0}¦最終回は{0}です¦마지막 회차는 {0}이에요¦La última cuota es de {0}
+過了繳款日，繳了嗎？¦Past due. Have you paid?¦支払日を過ぎました。支払いましたか？¦납부일이 지났어요. 냈나요?¦Ya ha vencido. ¿La has pagado?
+收入有多少要先拿去還¦How much income goes to repayments¦収入のうち返済に回る分¦수입에서 먼저 갚는 돈¦Cuánto de tus ingresos va a deudas
+剩 {0} 可以安排¦{0} left to plan with¦残り{0}を使えます¦{0} 남아요¦Te quedan {0}
+比收入還多¦More than your income¦収入を上回っています¦수입보다 많아요¦Supera tus ingresos
+好，{0} 期。確認一下金額和扣款日。¦OK, {0} payments. Check the amount and date.¦{0}回ですね。金額と支払日を確認してください。¦네, {0}회예요. 금액과 출금일을 확인해 주세요.¦Vale, {0} cuotas. Revisa el importe y la fecha.
+{0}還有 {1} 期，共 {2}，{3}還清。¦{0}: {1} {1#payment|payments} left, {2} in total. Paid off in {3}.¦{0}は残り{1}回、合計{2}です。{3}に完済します。¦{0}: {1}회 남았고 모두 {2}이에요. {3}에 완납해요.¦{0}: {1#queda|quedan} {1} {1#cuota|cuotas}, {2} en total. Terminas en {3:l}.
+還有 {0} 筆在還，共 {1}，{2}全部還清。¦You're repaying {0}, {1} in total. All paid off by {2}.¦返済中は{0}件、合計{1}です。{2}にすべて完済します。¦갚는 중인 건 {0}건, 모두 {1}이에요. {2}에 다 갚아요.¦Estás pagando {0}, {1} en total. Todo pagado en {2:l}.
+看全部要還的¦See all¦すべて見る¦모두 보기¦Ver todo
+{0}要繳 {1}，{2} 前繳。這期又刷了 {3}。¦{0}: {1} due by {2}. {3} more spent this cycle.¦{0}の支払いは{1}、{2}までです。今期はさらに{3}使っています。¦{0}: {1}, {2}까지 납부예요. 이번에 {3} 더 썼어요.¦{0}: debes {1} antes del {2}. Este ciclo llevas {3} más.
+{0}這期刷了 {1}，{2} 結帳，{3} 繳款。¦{0}: {1} this cycle. Closes {2}, due {3}.¦{0}の今期の利用は{1}、締めは{2}、支払いは{3}です。¦{0}: 이번에 {1} 썼어요. {2} 마감, {3} 납부예요.¦{0}: {1} este ciclo. Cierra el {2} y se paga el {3}.
+看這張卡¦See this card¦このカードを見る¦이 카드 보기¦Ver la tarjeta
+{0}現在沒有要繳的帳單。刷卡那天就算支出了，繳卡費不用再記。¦{0} has no bill to pay right now. Spending already counted on the day you used the card, so there's no need to log the bill.¦{0}に今払う請求はありません。使った日に支出として数えているので、カード代は記録しなくて大丈夫です。¦{0}: 지금 낼 청구가 없어요. 쓴 날 이미 지출로 잡았으니 카드값은 기록하지 않아도 돼요.¦{0} no tiene recibos pendientes. El gasto ya contó el día que usaste la tarjeta; no hace falta anotar el pago.
+還是記一筆¦Log it anyway¦それでも記録¦그래도 기록¦Anotar igual
+{0} 標記為繳清。刷卡那天就算支出了，所以不會再記一筆。¦Marked {0} as paid. It already counted when you used the card, so I won't log it again.¦{0}を支払い済みにしました。使った日に数えているので、もう一度は記録しません。¦{0}을 낸 걸로 표시했어요. 쓴 날 이미 잡았으니 다시 기록하지 않아요.¦He marcado {0} como pagado. Ya contó al usar la tarjeta, así que no lo anoto otra vez.
+{0}每月 {1} 號會自動記，不用再記一次。¦{0} is logged automatically on day {1} of each month. No need to log it again.¦{0}は毎月{1}日に自動で記録するので、もう一度記録しなくて大丈夫です。¦{0}: 매달 {1}일에 자동으로 기록하니 다시 기록하지 않아도 돼요.¦{0} se anota solo el día {1} de cada mes. No hace falta anotarlo otra vez.
+看{0}¦See {0}¦{0}を見る¦{0} 보기¦Ver {0}
+用什麼付¦Paid with¦支払い方法¦결제 수단¦Pagado con
+還要繳卡費，刷的那天已經算過支出¦Card bills to pay, already counted as spending¦カードの支払い（支出には計上済み）¦낼 카드값, 지출에는 이미 포함¦Recibos de tarjeta, ya contados como gasto
+起始餘額加上所有收支，卡費還沒扣¦Starting balance plus everything logged, before card bills¦最初の残高＋すべての記録（カード代の支払い前）¦시작 잔액과 모든 기록, 카드값 내기 전¦Saldo inicial más lo anotado, sin pagar la tarjeta
+已經算進支出¦Already counted as spending¦支出に計上済み¦지출에 이미 포함¦Ya contado como gasto
+這個月還沒扣的還款¦Repayments left this month¦今月これからの返済¦이번 달 남은 상환¦Cuotas que faltan este mes
+貸款和分期¦Loans and instalments¦ローンと分割払い¦대출과 할부¦Préstamos y plazos
+還款@@按鈕¦Debts¦返済¦상환¦Deudas
+還款¦Repayments¦返済¦상환¦Deudas
+還款@@短¦Debts¦返済¦상환¦Deudas
+手機分期¦Phone instalments¦スマホの分割払い¦휴대폰 할부¦Móvil a plazos
+沙發分期¦Sofa instalments¦ソファの分割払い¦소파 할부¦Sofá a plazos
+日常刷的卡¦Everyday card¦普段使いのカード¦평소 쓰는 카드¦Tarjeta diaria
+返回¦Back¦戻る¦뒤로¦Volver
