@@ -204,13 +204,27 @@ const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, svcOf = b => SERVICES.find(s
 const subNote = b => { const due = dueDate(b.next, b.day);
   return b.end ? (b.todo ? '已停記，還沒確認退訂' : '已取消') : b.trial ? `試用到 ${md(due)}，之後開始扣款` : Store.idle().includes(b) ? `上次使用是 ${dayDiff(b.lastUsed, today())} 天前` : b.every === 1 ? `每月 ${b.day} 號扣款` : `${EVERY[b.every]}繳，下次 ${due.slice(0, 4)}/${md(due)}`; };
 const subPrice = b => `<strong>${money(b.price, b.cur)}<small>${b.cur !== st().cur || b.every > 1 ? `約 ${money(fix(Store.toBase(b.price, b.cur) / b.every, st().cur))}／月` : ''}</small></strong>`;
+let subWay = 'list', subM = '', subDay = '';
+const subMove = (v, m = subM) => { const n = addMonths(m, v), now = ym(new Date()); return n < Stat.first() || n > addMonths(now, 12) ? '' : n; };
+function subCal() {
+  const m = subM, L = Stat.charges(m), n = Stat.days(m).n, lead = new Date(m + '-01T12:00').getDay(), D = {}; for (const q of L) (D[q.date] ||= []).push(q);
+  const icon = q => q.b ? ic(q.b) : txIcon(q.x), S = subDay ? D[subDay] || [] : L, sum = Q => fix(Q.reduce((a, q) => a + q.v, 0), st().cur), left = L.filter(q => !q.paid), yr = +m.slice(0, 4) === new Date().getFullYear() ? '' : m.slice(0, 4) + ' 年 ';
+  const note = q => q.paid ? '已扣款' : q.trial ? '試用到期，開始扣款' : q.date === today() ? '今天扣款' : `${dayDiff(today(), q.date)} 天後扣款`;
+  return `<div class="mon"><button class="round" data-mv="-1" aria-label="上個月" ${subMove(-1) ? '' : 'disabled'}>${I.prev}</button><b>${yr}${+m.slice(5)} 月扣 ${money(sum(L))}</b><button class="round" data-mv="1" aria-label="下個月" ${subMove(1) ? '' : 'disabled'}>${I.next}</button></div>
+  <div class="cal sc">${[...'日一二三四五六'].map(w => `<b>${w}</b>`).join('')}${'<s></s>'.repeat(lead)}${Array.from({ length: n }, (_, i) => { const d = `${m}-${pad(i + 1)}`, Q = D[d] || []; return `<button type="button" data-d="${d}" class="${d === today() ? 'now' : ''} ${Q.length ? Q.every(q => q.paid) ? 'has old' : 'has' : ''}" aria-pressed="${d === subDay}" aria-label="${md(d)}${Q.length ? ' ' + Q.map(q => esc(q.name)).join('、') : ''}" ${Q.length ? '' : 'disabled'}><em>${i + 1}</em>${Q.length ? `<span class="q${Math.min(Q.length, 2)}">${Q.slice(0, 2).map(icon).join('')}</span>${Q.length > 2 ? `<small>＋${Q.length - 2}</small>` : ''}` : ''}</button>`; }).join('')}</div>
+  ${L.length ? `<div class="day"><b>${subDay ? md(subDay) : left.length ? `還沒扣 ${money(sum(left))}` : '這個月都扣完了'}</b><span>${subDay ? money(sum(S)) : `${L.length} 筆`}</span></div>${S.map(q => `<button class="row" ${q.b ? `data-id="${q.b.id}"` : `data-x="${q.x.id}"`}>${icon(q)}<div><b>${esc(q.name)}</b><small class="${q.paid ? 'ok' : ''}">${subDay ? '' : md(q.date) + '，'}${note(q)}</small></div><strong>${money(fix(q.v, st().cur))}${q.b && !q.paid && q.b.cur !== st().cur ? `<small>${money(q.b.price, q.b.cur)}</small>` : ''}</strong></button>`).join('')}` : '<p class="sub" style="padding:10px 0 6px">這個月沒有訂閱要扣款。</p>'}`;
+}
 function subsSheet() {
-  const a = Store.active().sort((x, y) => Store.mon(y) - Store.mon(x)), ended = st().subs.filter(b => b.end), idle = Store.idle();
+  const a = Store.active().sort((x, y) => Store.mon(y) - Store.mon(x)), ended = st().subs.filter(b => b.end), idle = Store.idle(); subM ||= ym(new Date());
   const row = b => `<button class="row" data-id="${b.id}">${ic(b, b.end)}<div><b>${esc(b.name)}</b><small>${subNote(b)}</small></div>${subPrice(b)}</button>`;
+  const list = () => `${a.map(row).join('') || '<p class="sub">選一個你在用的服務，扣款日我會自動記帳。</p>'}
+  ${idle.length ? `<button class="cta lite" id="sr">檢查沒在用的 ${idle.length} 個</button>` : ''}${ended.length ? '<h3>已取消</h3>' + ended.map(row).join('') : ''}`;
   sheet(`<h2 style="--c:var(--blue)">平均每月訂閱<em>${money(Store.subNow())}</em></h2>${a.length ? `<p class="sub">${a.length} 個訂閱，一年約 ${money(fix(Store.subNow() * 12, st().cur))}</p>` : ''}
-  <button class="cta" id="sa" style="margin-bottom:8px">新增訂閱</button>${a.map(row).join('') || '<p class="sub">選一個你在用的服務，扣款日我會自動記帳。</p>'}
-  ${idle.length ? `<button class="cta lite" id="sr">檢查沒在用的 ${idle.length} 個</button>` : ''}${ended.length ? '<h3>已取消</h3>' + ended.map(row).join('') : ''}`, { face: idle.length ? 'sad' : 'normal', init(b) {
-    b.querySelectorAll('.row').forEach(r => r.onclick = () => subEdit(st().subs.find(q => q.id === r.dataset.id))); $('#sa').onclick = pickSheet; if ($('#sr')) $('#sr').onclick = review; } });
+  <div class="sbar">${a.length + ended.length ? pickRow('sw', subWay, [['list', '清單'], ['cal', '月曆']]) : ''}<button class="pill" id="sa">＋ 新增訂閱</button></div><div id="sbody"></div>`, { face: idle.length ? 'sad' : 'normal', init(b) {
+    const box = $('#sbody'), draw = () => { box.innerHTML = subWay === 'cal' && a.length + ended.length ? subCal() : list();
+      box.querySelectorAll('[data-id]').forEach(r => r.onclick = () => subEdit(st().subs.find(q => q.id === r.dataset.id))); box.querySelectorAll('[data-x]').forEach(r => r.onclick = () => txSheet(st().tx.find(q => q.id === r.dataset.x)));
+      box.querySelectorAll('[data-mv]').forEach(r => r.onclick = () => { subM = subMove(+r.dataset.mv) || subM; subDay = ''; draw(); }); box.querySelectorAll('[data-d]').forEach(r => r.onclick = () => { subDay = subDay === r.dataset.d ? '' : r.dataset.d; draw(); if (subDay) box.lastElementChild.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }); if ($('#sr')) $('#sr').onclick = review; };
+    b.querySelectorAll('[data-sw]').forEach(q => q.onclick = () => { subWay = q.dataset.sw; subM = ym(new Date()); subDay = ''; b.querySelectorAll('[data-sw]').forEach(z => z.ariaPressed = z === q); draw(); }); $('#sa').onclick = pickSheet; draw(); } });
 }
 function pickSheet() {
   let cat = ''; const have = new Set(Store.active().map(b => svcOf(b)?.name));

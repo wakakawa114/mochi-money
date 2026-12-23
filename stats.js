@@ -29,19 +29,25 @@ const Stat = {
   },
   split(p) { const o = Stat.tx(p, x => x.amt < 0), want = Stat.add(o.filter(Stat.want)), need = fix(Stat.add(o) - want, st().cur), inc = Stat.in(p), base = Math.max(inc, need + want) || 1; return { need, want, save: Math.max(0, fix(inc - need - want, st().cur)), base, inc }; },
   top(p, n = 5) { const N = {}; for (const x of Stat.tx(p, x => x.amt < 0)) { const q = N[x.note] ||= { note: x.note, n: 0, v: 0, x }; q.n++; q.v -= x.amt; } return Object.values(N).filter(q => q.n > 1).sort((a, b) => b.n - a.n || b.v - a.v).slice(0, n); },
-  // 從紀錄裡挑出值得看的事，每一條都是算出來的事實
+  // 某個月的訂閱扣款：已經扣的看紀錄，還沒扣的照週期往後推
+  charges(m) {
+    const L = st().tx.filter(x => x.cat === 'sub' && x.amt < 0 && x.date.startsWith(m)).map(x => ({ date: x.date, name: x.note, v: -x.amt, b: st().subs.find(b => b.id === x.sub), x, paid: true }));
+    for (const b of Store.active()) { let k = b.next, first = true; while (k < m) { k = addMonths(k, b.every); first = false; } if (k === m) L.push({ date: dueDate(m, b.day), name: b.name, v: Store.toBase(b.price, b.cur), b, trial: b.trial && first }); }
+    return L.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : b.v - a.v);
+  },
+  // 從紀錄裡挑出值得看的事，每一條都是算出來的事實。t、s 給聊天用；h 標題、b 大字、n 補充、c 兩條比較，給分析頁的小卡用
   finds(p) {
     const F = [], year = p.length === 4, c = st().cur, r = v => money(fix(v, c)), w = year ? (Stat.now(p) ? "今年" : p + " 年") : Stat.now(p) ? '這個月' : +p.slice(5) + ' 月', out = Stat.tx(p, x => x.amt < 0), total = Stat.add(out); if (!out.length) return F;
     if (!year) { // 跟前三個月的平均比；還在進行中的月份只比到同一天
       const L = Stat.past(p, 3), day = Stat.now(p) ? today().slice(8) : '31', D = L.length < 2 ? [] : Object.keys(CATS).filter(k => k !== 'income').map(k => { const a = L.reduce((s, q) => s + Stat.add(Stat.tx(q, x => x.amt < 0 && x.cat === k && x.date.slice(8) <= day)), 0) / L.length, v = Stat.add(out.filter(x => x.cat === k)); return { k, a, v, d: v - a }; }).sort((a, b) => b.d - a.d);
-      const up = D[0], dn = D.at(-1), big = total * .04; if (up && up.d > big && up.a) F.push({ k: up.k, t: `${CATS[up.k].n}比平常多 ${r(up.d)}`, s: `前 ${L.length} 個月同期平均 ${r(up.a)}，${w} ${r(up.v)}`, cat: up.k }); if (dn && -dn.d > big) F.push({ k: dn.k, t: `${CATS[dn.k].n}比平常少 ${r(-dn.d)}`, s: `前 ${L.length} 個月同期平均 ${r(dn.a)}，${w} ${r(dn.v)}`, cat: dn.k }); }
+      const up = D[0], dn = D.at(-1), big = total * .04; if (up && up.d > big && up.a) F.push({ k: up.k, t: `${CATS[up.k].n}比平常多 ${r(up.d)}`, s: `前 ${L.length} 個月同期平均 ${r(up.a)}，${w} ${r(up.v)}`, cat: up.k, h: CATS[up.k].n + '比平常多', b: r(up.d), c: [['平常', up.a], [w, up.v, 1]] }); if (dn && -dn.d > big) F.push({ k: dn.k, t: `${CATS[dn.k].n}比平常少 ${r(-dn.d)}`, s: `前 ${L.length} 個月同期平均 ${r(dn.a)}，${w} ${r(dn.v)}`, cat: dn.k, h: CATS[dn.k].n + '比平常少', b: r(-dn.d), c: [['平常', dn.a], [w, dn.v, 1]] }); }
     const N = {}; for (const x of out) if (!Stat.fixed(x)) { const k = itemOf(x).k, q = N[k] ||= { k, n: 0, v: 0 }; q.n++; q.v -= x.amt; }
-    const small = Object.values(N).filter(q => q.n >= 5 && ITEMS[q.k].n && WANT.includes(q.k)).sort((a, b) => b.v - a.v)[0]; if (small) F.push({ k: small.k, t: `${ITEMS[small.k].n}買了 ${small.n} 次，共 ${r(small.v)}`, s: `平均一次 ${r(small.v / small.n)}${year ? '' : `，照這樣一年約 ${r(small.v / Stat.days(p).past * 365)}`}`, cat: ITEMS[small.k].cat });
-    const one = out.filter(x => !Stat.fixed(x)).sort((a, b) => a.amt - b.amt)[0]; if (one && out.length > 3) F.push({ k: itemOf(one).k, t: `最大一筆是「${esc(one.note)}」${r(-one.amt)}`, s: `${md(one.date)}，占${w}支出 ${Math.max(1, Math.round(-one.amt / total * 100))}%（不含固定支出）`, tx: one.id });
+    const small = Object.values(N).filter(q => q.n >= 5 && ITEMS[q.k].n && WANT.includes(q.k)).sort((a, b) => b.v - a.v)[0]; if (small) F.push({ k: small.k, t: `${ITEMS[small.k].n}買了 ${small.n} 次，共 ${r(small.v)}`, s: `平均一次 ${r(small.v / small.n)}${year ? '' : `，照這樣一年約 ${r(small.v / Stat.days(p).past * 365)}`}`, cat: ITEMS[small.k].cat, h: `${ITEMS[small.k].n}買了 ${small.n} 次`, b: r(small.v), n: `平均一次 ${r(small.v / small.n)}` });
+    const one = out.filter(x => !Stat.fixed(x)).sort((a, b) => a.amt - b.amt)[0]; if (one && out.length > 3) F.push({ k: itemOf(one).k, t: `最大一筆是「${esc(one.note)}」${r(-one.amt)}`, s: `${md(one.date)}，占${w}支出 ${Math.max(1, Math.round(-one.amt / total * 100))}%（不含固定支出）`, tx: one.id, h: '最大一筆', b: r(-one.amt), n: `${esc(one.note)}，${md(one.date)}` });
     const day = Stat.daily(p), wk = [[0, new Set()], [0, new Set()]]; { const f = Stat.first() + '-01', a = new Date((year ? p + '-01-01' : p + '-01') + 'T12:00'); for (let d = a; ymd(d).startsWith(p) && ymd(d) <= today(); d.setDate(d.getDate() + 1)) if (ymd(d) >= f) wk[d.getDay() % 6 ? 0 : 1][1].add(ymd(d)); }
-    for (const x of out) if (!Stat.fixed(x)) wk[new Date(x.date + 'T12:00').getDay() % 6 ? 0 : 1][0] -= x.amt; const [a, b] = wk.map(q => q[1].size ? q[0] / q[1].size : 0); if (wk[1][1].size > 1 && a && b && Math.max(a, b) / Math.min(a, b) > 1.25) F.push({ k: b > a ? 'party' : 'lunch', t: b > a ? `週末一天花 ${r(b)}，平日 ${r(a)}` : `平日一天花 ${r(a)}，週末 ${r(b)}`, s: `${b > a ? '週末' : '平日'}多了 ${Math.round((Math.max(a, b) / Math.min(a, b) - 1) * 100)}%（不含固定支出）` });
-    if (Store.subNow() > 0) F.push({ k: 'sub', t: `訂閱一年要 ${r(Store.subNow() * 12)}`, s: `現在有 ${Store.active().length} 個，平均每月 ${r(Store.subNow())}`, subs: 1 });
-    if (!year) { const { past } = Stat.days(p), no = past - Object.keys(day).length; if (no > 0) F.push({ k: 'pocket', t: `${w}有 ${no} 天沒花錢`, s: `${past} 天裡的 ${Math.round(no / past * 100)}%` }); }
+    for (const x of out) if (!Stat.fixed(x)) wk[new Date(x.date + 'T12:00').getDay() % 6 ? 0 : 1][0] -= x.amt; const [a, b] = wk.map(q => q[1].size ? q[0] / q[1].size : 0); if (wk[1][1].size > 1 && a && b && Math.max(a, b) / Math.min(a, b) > 1.25) F.push({ k: b > a ? 'party' : 'lunch', t: b > a ? `週末一天花 ${r(b)}，平日 ${r(a)}` : `平日一天花 ${r(a)}，週末 ${r(b)}`, s: `${b > a ? '週末' : '平日'}多了 ${Math.round((Math.max(a, b) / Math.min(a, b) - 1) * 100)}%（不含固定支出）`, h: b > a ? '週末一天花' : '平日一天花', b: r(Math.max(a, b)), c: [['平日', a, a > b], ['週末', b, b > a]] });
+    if (Store.subNow() > 0) F.push({ k: 'sub', t: `訂閱一年要 ${r(Store.subNow() * 12)}`, s: `現在有 ${Store.active().length} 個，平均每月 ${r(Store.subNow())}`, subs: 1, h: '訂閱一年要', b: r(Store.subNow() * 12), n: `${Store.active().length} 個，平均每月 ${r(Store.subNow())}` });
+    if (!year) { const { past } = Stat.days(p), no = past - Object.keys(day).length; if (no > 0) F.push({ k: 'pocket', t: `${w}有 ${no} 天沒花錢`, s: `${past} 天裡的 ${Math.round(no / past * 100)}%`, h: '沒花錢的日子', b: no + ' 天', n: `${past} 天裡的 ${Math.round(no / past * 100)}%` }); }
     return F;
   },
 };
@@ -196,21 +202,48 @@ function weekCard(p) { // 星期幾的平均，不含房租這類固定支出
 }
 function wireCal(r) { r.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { statDay = statDay === b.dataset.d ? '' : b.dataset.d; renderStats(); }); if (statP === 'y') r.querySelectorAll('.yr [data-go]').forEach(b => b.onclick = () => { statM = b.dataset.go; statP = 'm'; renderStats(2); }); }
 
-// 每一項：數值、長條、常見的參考線、一句話
+/* ---------- 分析 ---------- */
+const NEED = '#57a8ee';
+// 日出儀表：太陽沿著弧線走，位置就是存下的比例；山丘是 0
+function sunrise(v, ref) {
+  const q = v === null ? 0 : Math.max(0, Math.min(100, v)), a = ref * 1.8 * Math.PI / 180, at = r => `${(160 - r * Math.cos(a)).toFixed(1)} ${(164 - r * Math.sin(a)).toFixed(1)}`, arc = 'M42 164a118 118 0 0 1 236 0';
+  return `<svg class="sun" viewBox="0 0 320 196" role="img" aria-label="${v === null ? '還沒有收入' : `存下 ${Math.round(v)}%`}，常見目標 ${ref}%"><defs><linearGradient id="sg"><stop stop-color="#ffd35e"/><stop offset="1" stop-color="#ff7f57"/></linearGradient></defs>
+  <path d="${arc}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="13" stroke-linecap="round"/><path class="go" d="${arc}" pathLength="100" fill="none" stroke="url(#sg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="${q} 200" ${q ? '' : 'opacity="0"'}/>
+  <path d="M${at(109)}L${at(127)}" stroke="#33406b" stroke-width="2.500" stroke-linecap="round"/><text x="${160 - 136 * Math.cos(a)}" y="${164 - 136 * Math.sin(a)}" text-anchor="end">${ref}%</text>
+  <g class="orb" style="--a:${q * 1.8}deg"><circle cx="42" cy="164" r="19" fill="#fff" opacity=".45"/><circle cx="42" cy="164" r="14.500" fill="#ffb648"/><circle cx="42" cy="164" r="14.500" fill="url(#grain)"/></g>
+  <text class="pc" x="160" y="132" text-anchor="middle">${v === null ? '—' : Math.round(v) + '%'}</text><text class="cp" x="160" y="82" text-anchor="middle">存下</text>
+  <path d="M0 166C50 144 104 148 160 164S268 176 320 150V196H0z" style="fill:var(--h1)"/><path d="M0 184C70 162 130 172 190 182S282 182 320 170V196H0z" style="fill:var(--h2)"/><path d="M0 184C70 162 130 172 190 182S282 182 320 170V196H0z" fill="url(#grain)"/></svg>`;
+}
+// 圓環：中間放圖示，深色短線是常見的參考值
+function ring3(k, name, v, unit, max, ref, refT, good, c) {
+  const q = v === null ? 0 : Math.max(0, Math.min(100, v / max * 100)), a = ref / max * 2 * Math.PI, P = r => `${(40 + r * Math.sin(a)).toFixed(1)} ${(40 - r * Math.cos(a)).toFixed(1)}`;
+  return `<div class="card rg"><span class="rr"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" fill="none" stroke="#f7ebe2" stroke-width="8"/>${q ? `<circle class="go" cx="40" cy="40" r="33" pathLength="100" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${q} 200" transform="rotate(-90 40 40)"/>` : ''}<path d="M${P(27.5)}L${P(38.5)}" stroke="#33406b" stroke-width="2.200" stroke-linecap="round"/></svg>${art(k)}</span>
+  <b>${name}</b><strong>${v === null ? '—' : unit === '%' ? Math.round(v) + '%' : `${v > 99 ? '99+' : v.toFixed(1)}<em>${unit}</em>`}</strong>${v === null ? '<small>資料還不夠</small>' : `<i class="${good ? 'ok' : 'no'}">${good ? '✓' : '!'} ${refT}</i>`}</div>`;
+}
+// 一百個點，一點是 1 元；從左邊一欄一欄排
+function dots100(L) {
+  let i = 0; return `<svg class="ch" viewBox="0 0 320 80" role="img" aria-label="${L.map(([n, v]) => `${n} ${v}%`).join('，')}">${L.map(([, v, c]) => { let d = ''; for (let k = 0; k < v; k++, i++) d += `M${Math.floor(i / 5) * 16 + 1.5} ${i % 5 * 16 + 8}a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0-13 0`; return d ? `<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#grain)"/>` : ''; }).join('')}</svg>`;
+}
+function findCard(q, i) {
+  const c = CATS[q.cat || ITEMS[q.k].cat]?.c || REST, mx = q.c && Math.max(...q.c.map(z => z[1]), 1);
+  return `<button type="button" class="fd" data-f="${i}" style="--k:${c}">${art(q.k)}<small>${q.h}</small><strong>${q.b}</strong>${q.c ? `<span class="vs">${q.c.map(([n, v, on]) => `<span>${n}</span><u ${on ? 'class="on"' : ''} style="--w:${Math.max(2, v / mx * 100)}%"></u>`).join('')}</span>` : `<span class="n">${q.n}</span>`}</button>`;
+}
 function paneHealth(p) {
-  const h = Stat.health(p), s = Stat.split(p), f = statP === 'm' && Stat.forecast(p), F = Stat.finds(p), top = Stat.top(p), c = st().cur; if (!h.inc && !h.out) return `<div class="card none">${art('invest')}<p class="sub">${pname()}還沒有紀錄，記幾筆之後就能分析。</p></div>`;
-  const row = (n, v, unit, max, ref, refT, good, say, tip) => `<div class="hr"><b>${n}</b><strong>${v === null ? '—' : (unit === '%' ? Math.round(v) : v.toFixed(1)) + (unit === '%' ? '%' : ' ' + unit)}</strong><u style="--w:${v === null ? 0 : Math.max(0, Math.min(100, v / max * 100))}%;--r:${ref / max * 100}%"></u><small>${v === null ? tip : `<i class="${good ? 'ok' : 'no'}">${good ? '✓ ' + say[0] : '! ' + say[1]}</i>${refT}`}</small></div>`;
-  const pc = v => Math.round(v / s.base * 100), a = pc(s.need), b = pc(s.want), d = Math.max(0, 100 - a - b);
-  return `<div class="card"><h3>財務體檢</h3>${Stat.now(p) ? `<p class="nt">算到今天為止，${statP === 'y' ? '今年' : '這個月'}還沒過完。</p>` : ''}
-   ${row('儲蓄率', h.save, '%', 60, 20, '常見目標是 20% 以上', h.save >= 20, ['存得不錯', h.save < 0 ? '花的比賺的多' : '存得偏少'], '記下收入就能算')}
-   ${row('固定支出占收入', h.fixed, '%', 100, 50, '房租、水電、訂閱、保險，常見上限是 50%', h.fixed <= 50, ['在範圍內', '壓力偏大'], '記下收入就能算')}
-   ${row('緊急預備金', h.fund, '個月', 12, 3, `餘額能撐多久，常見建議是 3 到 6 個月`, h.fund >= 3, ['有準備', '還不太夠'], '有支出紀錄就能算')}
-   ${row('訂閱占支出', h.sub, '%', 30, 10, '超過 10% 值得檢查一次', h.sub <= 10, ['不多', '偏高'], '有支出紀錄就能算')}</div>
-  <div class="card"><h3>需要、想要、留下來</h3><div class="sp" role="img" aria-label="需要 ${a}%，想要 ${b}%，留下來 ${d}%">${[[a, '#4a5685'], [b, OUT], [d, IN]].map(([w, k]) => w ? `<i style="flex:${w};--k:${k}">${w >= 9 ? w + '%' : ''}</i>` : '').join('')}</div>
-   ${[['#4a5685', '需要', s.need, '吃飯、房租、交通、醫療', 50], [OUT, '想要', s.want, '娛樂、購物、訂閱、咖啡點心', 30], [IN, '留下來', s.save, '還沒花掉的收入', 20]].map(([k, n, v, t, z]) => `<div class="row sw"><i style="--k:${k}"></i><div><b>${n}</b><small>${t}</small></div><strong>${money(v)}<small>參考 ${z}%</small></strong></div>`).join('')}${s.inc < s.need + s.want ? '<p class="nt">花的比收入多，所以比例是用支出來算。</p>' : ''}</div>
-  ${f && f.left ? `<div class="card"><h3>月底預估</h3><div class="big">${money(f.out)}</div><p class="nt">還有 ${f.left} 天。固定支出以外，目前平均一天花 ${money(f.day)}。${st().budget > 0 ? (f.out > st().budget ? `想守住預算，接下來一天要在 ${money(Math.max(0, Math.floor((st().budget - Stat.out(p) - Store.pendingSum()) / f.left)))} 以內。` : '照這樣會在預算內。') : ''}</p></div>` : ''}
-  ${F.length ? `<div class="card"><h3>值得看一眼</h3>${F.map((q, i) => `<button type="button" class="row" data-f="${i}">${tile(q.k)}<div><b class="wrap">${q.t}</b><small>${q.s}</small></div></button>`).join('')}</div>` : ''}
-  ${top.length ? `<div class="card"><h3>最常花在</h3>${top.map(q => `<div class="row">${txIcon(q.x)}<div><b>${esc(q.note)}</b><small>${q.n} 次，平均 ${money(fix(q.v / q.n, c))}</small></div><strong>${money(fix(q.v, c))}</strong></div>`).join('')}</div>` : ''}
+  const h = Stat.health(p), s = Stat.split(p), f = statP === 'm' && Stat.forecast(p), F = Stat.finds(p), top = Stat.top(p), c = st().cur, g = st().budget; if (!h.inc && !h.out) return `<div class="card none">${art('invest')}<p class="sub">${pname()}還沒有紀錄，記幾筆之後就能分析。</p></div>`;
+  const pc = v => Math.round(v / s.base * 100), a = pc(s.need), b = Math.min(100 - a, pc(s.want)), d = 100 - a - b, over = s.inc < s.need + s.want, k = h.save === null ? 0 : Math.round(h.save);
+  const say = h.save === null ? ['', '記下收入，就能算出存了多少'] : k < 0 ? ['no', `每賺 100 元，花了 ${100 - k} 元`] : [k >= 20 ? 'ok' : 'no', `每賺 100 元，留下 ${k} 元`];
+  const mx = f && Math.max(f.out, h.inc, g, 1), nTop = top[0]?.n;
+  return `<div class="card hero">${sunrise(h.save, 20)}<div><h3>${say[1]}</h3><p>${h.save === null ? '' : `<i class="${say[0]}">${k < 0 ? '! 花的比賺的多' : k >= 20 ? '✓ 存得不錯' : '! 存得偏少'}</i>`}常見目標是 20% 以上${Stat.now(p) ? `<br>算到今天為止，${statP === 'y' ? '今年' : '這個月'}還沒過完` : ''}</p></div></div>
+  <div class="rgs">${ring3('home', '固定支出', h.fixed, '%', 100, 50, '上限 50%', h.fixed <= 50, '#37bba2')}${ring3('insure', '預備金', h.fund, '個月', 6, 3, '至少 3 個月', h.fund >= 3, NEED)}${ring3('sub', '訂閱', h.sub, '%', 30, 10, '上限 10%', h.sub <= 10, '#ff715f')}</div>
+  <p class="nt ex">固定支出是房租、水電、保險這些占收入多少；預備金是餘額能撐幾個月；訂閱是占支出多少。</p>
+  <div class="card"><h3>每${over ? '花' : '賺'} 100 元怎麼用</h3><p class="nt">一個點是 1 元。${over ? `${pname()}花的比收入多，所以用支出來算。` : ''}</p><div class="dt">${dots100([['需要', a, NEED], ['想要', b, OUT], ['留下來', d, IN]])}</div>
+   <div class="nw">${[[NEED, '需要', a, s.need, '吃飯、房租、交通、醫療', 50], [OUT, '想要', b, s.want, '娛樂、購物、訂閱、點心', 30], [IN, '留下來', d, s.save, '還沒花掉的收入', 20]].map(([q, n, v, m, t, z]) => `<div style="--k:${q}"><b>${n}</b><strong>${v}<em>元</em></strong><span>${money(m)}</span><small>${t}</small><small>常見 ${z} 元</small></div>`).join('')}</div></div>
+  ${f && f.left ? `<div class="card"><div class="hd fch"><div><h3>月底大約花</h3><div class="big">${money(f.out)}</div></div><span class="lf"><b>${f.left}</b>天後</span></div>
+   <div class="fb" role="img" aria-label="已花 ${money(h.out)}，月底約 ${money(f.out)}"><u style="--w:${f.out / mx * 100}%"></u><u class="a" style="--w:${h.out / mx * 100}%"></u>${g > 0 ? `<s style="--r:${g / mx * 100}%"></s>` : ''}</div>
+   ${legend([[OUT, `已花 ${money(h.out)}`], ['#f9b7a2', '預估還會花'], ...(g > 0 ? [['#33406b', `預算 ${money(g)}`]] : [])])}
+   <p class="nt">固定支出以外，目前平均一天花 <b>${money(f.day)}</b>。${g > 0 ? (h.out >= g ? `已經超出預算 ${money(fix(h.out - g, c))}。` : f.out > g ? `想守住預算，接下來一天要在 ${money(Math.max(0, Math.floor((g - h.out - Store.pendingSum()) / f.left)))} 以內。` : '照這樣會在預算內。') : h.inc ? `照這樣，收入會${f.out <= h.inc ? `剩下 ${money(fix(h.inc - f.out, c))}` : `不夠 ${money(fix(f.out - h.inc, c))}`}。` : ''}</p></div>` : ''}
+  ${F.length ? `<h3 class="st">值得看一眼</h3><div class="fds">${F.map(findCard).join('')}</div>` : ''}
+  ${top.length ? `<div class="card"><h3>最常花在</h3><div class="tp">${top.map(q => `<div style="--k:${CATS[q.x.cat].c};--w:${q.n / nTop * 100}%"><b>${q.n} 次</b><u></u>${txIcon(q.x)}<span>${esc(q.note)}</span><small>${money(fix(q.v, c))}</small></div>`).join('')}</div></div>` : ''}
   <p class="sub">都是照你記的帳算出來的。參考值是常見的理財經驗法則，每個人情況不同，不是投資建議。</p>`;
 }
 function wireHealth(r, p) { const F = Stat.finds(p); r.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const q = F[b.dataset.f]; if (q.tx) return txSheet(st().tx.find(x => x.id === q.tx)); if (q.subs) return subsSheet(); if (q.cat) { statTab = 'sum'; statIn = false; statSel = q.cat; statWay = 'ring'; } else statTab = 'cal'; renderStats(2); }); }
