@@ -63,7 +63,12 @@ const Store = (() => {
     for (const b of o.subs) { if (!CUR[b.cur]) b.cur = o.cur; if (![1, 3, 6, 12].includes(b.every)) b.every = 1; b.trial = !!b.trial; }
     for (const x of o.tx) if (x.org && !(CUR[x.org.cur] && x.org.amt > 0)) delete x.org;
     for (const k of ['fee', 'budget', 'rate', 'opening']) if (typeof o[k] !== 'number' || !isFinite(o[k])) o[k] = blank()[k];
-    if (!Array.isArray(o.plans)) o.plans = []; return o;
+    if (!Array.isArray(o.plans)) o.plans = [];
+    const safe = v => String(v ?? '').replace(/[^\w-]/g, '') || uid(); // 備份檔可能被改過，這些值會放進畫面
+    for (const x of [...o.tx, ...o.subs, ...o.plans]) x.id = safe(x.id);
+    for (const x of o.tx) if (x.sub != null) x.sub = safe(x.sub);
+    for (const b of o.subs) if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2';
+    return o;
   }
   let raw = null; try { raw = localStorage.getItem(KEY); s = JSON.parse(raw); } catch {}
   if (raw && !valid(s)) try { localStorage.setItem(KEY + '-unreadable', raw); } catch {} // 讀不懂也不要丟掉
