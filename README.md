@@ -12,4 +12,4 @@ iPhone：用 Safari 打開 → 分享 → 加入主畫面。
 
 首頁天空跟著手機時間換（清晨 5–8、白天 8–16、黃昏 16–19、夜晚），在 `sky.js`；頂端顏色要和 `tools/sky.html` 一致。
 
-統計與財務分析在 `stats.js`，上半是純計算（包含某個月的訂閱扣款 `Stat.charges`，訂閱月曆用）。
+統計與財務分析在 `stats.js`，上半是純計算（包含某個月的訂閱扣款 `Stat.charges`，訂閱月曆用；今天能花多少 `Stat.plan`、未來 30 天 `Stat.coming`、跟平常比 `Stat.diff`、省錢試算 `Stat.cuts`、單項上限 `Stat.caps`）。想存的錢和上限存在 `goal`、`caps`。

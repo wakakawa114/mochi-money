@@ -13,7 +13,7 @@ const Store = (() => {
   const KEY = 'mochi-money-v1';
   const IDLE_DAYS = 45;
   let s;
-  const blank = () => ({ v:1, name:'', cur:'TWD', rate:2, fee:0, budget:0, backup:'', opening:0, tx:[], subs:[], plans:[], demo:false });
+  const blank = () => ({ v:1, name:'', cur:'TWD', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], demo:false });
   function demo() {
     const d = Object.assign(blank(), { demo:true, name:'', opening:18000 });
     let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -53,6 +53,8 @@ const Store = (() => {
     for (const b of o.subs) { if (!CUR[b.cur]) b.cur = o.cur; if (![1, 3, 6, 12].includes(b.every)) b.every = 1; b.trial = !!b.trial; }
     for (const x of o.tx) if (x.org && !(CUR[x.org.cur] && x.org.amt > 0)) delete x.org;
     for (const k of ['fee', 'budget', 'rate', 'opening']) if (typeof o[k] !== 'number' || !isFinite(o[k])) o[k] = blank()[k];
+    if (!(typeof o.goal === 'number' && isFinite(o.goal) && o.goal >= 0)) o.goal = null;
+    o.caps = Object.fromEntries(Object.entries(o.caps && typeof o.caps === 'object' ? o.caps : {}).filter(([k, v]) => Object.hasOwn(ITEMS, k) && typeof v === 'number' && isFinite(v) && v > 0));
     if (!Array.isArray(o.plans)) o.plans = [];
     const safe = v => String(v ?? '').replace(/[^\w-]/g, '') || uid(); // 備份檔可能被改過，這些值會放進畫面
     for (const x of [...o.tx, ...o.subs, ...o.plans]) x.id = safe(x.id);
@@ -84,7 +86,7 @@ const Store = (() => {
     setCur(c, convert) {
       const old = s.cur, v = n => fix(Rates.conv(n, old, c), c);
       if (convert) { for (const x of s.tx) { if (x.org?.cur === c) { x.amt = Math.sign(x.amt) * x.org.amt; delete x.org; } else { x.org ||= { cur:old, amt:Math.abs(x.amt) }; x.amt = v(x.amt); } }
-        s.opening = v(s.opening); s.budget = v(s.budget); for (const p of s.plans) p.monthly = v(p.monthly); }
+        s.opening = v(s.opening); s.budget = v(s.budget); if (s.goal !== null) s.goal = v(s.goal); for (const k in s.caps) s.caps[k] = v(s.caps[k]); for (const p of s.plans) p.monthly = v(p.monthly); }
       else for (const b of s.subs) if (b.cur === old) b.cur = c;
       s.cur = c; save();
     },
@@ -128,6 +130,8 @@ function parse(raw) {
     : /沒在用|檢查.*訂閱|取消.*訂閱|訂閱.*(哪|多少|取消|清|\?|？)|^我?的?訂閱$/.test(q) ? 'subs'
     : /存錢|存起來|(每|個)月.*存|^存\s*\d|儲蓄|基金|存多少/.test(q) ? 'save'
     : o.amt && /(可以|能不能|能|夠|買得起|該不該).*(嗎|\?|？|不)/.test(q) ? 'afford'
+    : /怎麼省|省錢|省下|少花|省比較/.test(q) ? 'cuts'
+    : /接下來|要付什麼|(會|要|快)扣|帳單/.test(q) ? 'coming'
     : /餘額|剩多少|剩下|可花|可以花|還有多少|還能花/.test(q) ? 'balance'
     : /財務|體檢|健檢|儲蓄率|分析/.test(q) ? 'insight'
     : /去哪|花.*哪|最多|花太多/.test(q) ? 'where'
