@@ -177,8 +177,8 @@ input[type=range]::-webkit-slider-runnable-track{height:7px;border:1.500px solid
 .day{display:flex;justify-content:space-between;margin-top:14px;padding-bottom:4px;border-bottom:1.500px dashed #3b323645;font-size:13px;color:var(--mute)}.day b{font-weight:620}
 @media(max-height:760px){.full #xg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:61px;grid-auto-rows:none;min-height:82px;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:14px}.full #pad{grid-auto-rows:44px}}
 /* 真手機：滿版 */
-/* iPhone 主畫面 App 只在打開時取一次狀態列顏色，所以每一頁頂端都從同一個天空藍漸層下來 */
-body.full{display:block;background:#8fd0f5}.full #chat::before,.full #stats::before{background:linear-gradient(#8fd0f5,#fffdf7 62%,#fffdf7 80%,#fffdf700)}.full #dim{background:linear-gradient(#8fd0f5,#b9c6cb99 90px)}.full #phone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none}.full #screen{border-radius:0}.full #status,.full #glow{display:none}.full #island:not(.on){opacity:0}
+/* iPhone 主畫面 App 只在打開時取一次狀態列顏色，而且取的是 #screen 的底色，所以它固定用天空藍，每一頁頂端都從這個顏色漸層下來 */
+body.full{display:block;background:#8fd0f5}.full #chat::before,.full #stats::before{background:linear-gradient(#8fd0f5,#fffdf7 62%,#fffdf7 80%,#fffdf700)}.full #dim{background:linear-gradient(#8fd0f5,#b9c6cb99 90px)}.full #phone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none}.full #screen{border-radius:0;background:#8fd0f5}.full #screen::before{content:"";position:absolute;inset:0;background:linear-gradient(#8fd0f5,#fffdf7 110px)}.full #status,.full #glow{display:none}.full #island:not(.on){opacity:0}
 .full{--top:calc(env(safe-area-inset-top) + 14px);--bot:calc(env(safe-area-inset-bottom) + 14px)}
 .full #phone{position:fixed;left:0;top:0}.kb #sheet .picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kb #sheet .picks button{flex:none}.kb{--bot:10px!important}.kb #sheet{max-height:calc(100% - 64px)}
 @media(max-height:700px){.full #acts{margin-top:16px}.full #balance strong{font-size:42px}}
