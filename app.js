@@ -13,8 +13,6 @@ const I = {
   stats: svg(`<g ${fill}><rect x="3" y="11" width="5" height="9" rx="1.700"/><rect x="9.500" y="8" width="5" height="12" rx="1.700"/><rect x="16" y="4.500" width="5" height="15.500" rx="1.700"/></g>`),
   find: svg('<circle cx="10.500" cy="10.500" r="6.300"/><path d="M15.300 15.300L20 20"/>'), mic: svg(`<rect ${fill} x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11.500a6 6 0 0 0 12 0M12 17.500V21"/>`),
 };
-// iPhone 狀態列的顏色取自 body 的底色（在 style.css 依畫面設定）。html 不能設底色，否則會被蓋住
-const tint = () => { const sh = document.body.classList.contains('sh'), home = document.body.dataset.view === 'home'; document.querySelector('meta[name=theme-color]').content = home ? (sh ? '#a8cadc' : '#8fd0f5') : sh ? '#d5dcdd' : '#fffdf7'; };
 const st = () => Store.s, NAME = '麻糬';
 const ic = (name, color, off) => `<span class="ic ${off ? 'off' : ''}" style="--k:${color}">${esc([...name][0] || '?')}</span>`;
 const plural = n => n === 1 ? '這個' : n + ' 個';
@@ -74,7 +72,7 @@ const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.lo
 
 /* ---------- 切換畫面 ---------- */
 function go(v) {
-  if (v === view) return; const was = view; view = v; body.dataset.view = v; bubble(''); tint();
+  if (v === view) return; const was = view; view = v; body.dataset.view = v; bubble('');
   $('#menu').innerHTML = v === 'home' ? I.menu : I.back; $('#menu').ariaLabel = v === 'home' ? '選單' : '回首頁';
   document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   stage = null; reposition(); if (was === 'home' || v === 'home') Mascot.place(...(({ x, y, s }) => [x, y, s])(target()), v === 'home' ? -1 : 1);
@@ -102,7 +100,7 @@ let moodT; function mood(first) {
 let sheetEnd;
 function sheet(html, { face = 'normal', init } = {}) {
   clearTimeout(moodT); bubble(''); hold(''); $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall'); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; init && init(sheetBody);
-  stage = 'sheet'; body.classList.add('sh'); tint(); reposition(); Mascot.setFace(face); if (!was) { sheetEnd = document.activeElement; $('#sheet').focus({ preventScroll: true }); }
+  stage = 'sheet'; body.classList.add('sh'); reposition(); Mascot.setFace(face); if (!was) { sheetEnd = document.activeElement; $('#sheet').focus({ preventScroll: true }); }
 }
 const sheetBody = $('#sheetBody'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 麻糬旁邊舉著的大圖，換項目時用那一類的動作登場
@@ -116,7 +114,7 @@ function fly(k, amt, from) {
   if (amt > 0) for (let i = 0; i < 6; i++) one(art('income'), 'flyer small boil', 90 + i * 75, 60 + (i * 97) % 270, i % 2 ? 16 : -16).then(() => Mascot.poke());
   one(art(k), 'flyer boil', 0, from.x, 14).then(hit);
 }
-function shut() { if (!body.classList.contains('sh')) return; body.classList.remove('sh'); tint(); document.activeElement?.blur?.(); stage = null; hold(''); reposition(); Mascot.setFace('normal'); sheetEnd?.focus?.({ preventScroll: true }); refresh(); }
+function shut() { if (!body.classList.contains('sh')) return; body.classList.remove('sh'); document.activeElement?.blur?.(); stage = null; hold(''); reposition(); Mascot.setFace('normal'); sheetEnd?.focus?.({ preventScroll: true }); refresh(); }
 new ResizeObserver(() => stage === 'sheet' && reposition()).observe($('#sheet'));
 $('#dim').onclick = shut; addEventListener('keydown', e => e.key === 'Escape' && shut());
 { let y0 = null, dy = 0; const g = $('#grab'), s = $('#sheet');
@@ -258,7 +256,7 @@ function review() {
       Store.cancel(L.map(q => q.id));
       for (const r of b.querySelectorAll('.row')) { const p = box(r); r.querySelector('.ic').classList.add('off'); const s = r.querySelector('small'); s.className = 'ok'; s.textContent = '已標記取消'; roll(r.querySelector('strong'), money(0)); coin({ x: p.x + p.w - 30, y: p.y }); await wait(300); }
       await wait(350); c.classList.add('done'); c.textContent = '✓ 都處理好了'; burst(); Mascot.setFace('happy'); await wait(1100);
-      $('#dim').onclick = shut; if (view !== 'chat') go('chat'); body.classList.remove('sh'); tint(); sheetEnd?.focus?.({ preventScroll: true }); await island(sum, L.length); refresh(); await afterCancel(L, sum);
+      $('#dim').onclick = shut; if (view !== 'chat') go('chat'); body.classList.remove('sh'); sheetEnd?.focus?.({ preventScroll: true }); await island(sum, L.length); refresh(); await afterCancel(L, sum);
     }; } });
 }
 async function island(sum, n) {
@@ -451,7 +449,7 @@ let rec; $('#form').onsubmit = e => { e.preventDefault(); const v = $('#msg').va
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = screen_.getBoundingClientRect(), p = Mascot.pos(), x = (e.clientX - b.left) / PHONE_SCALE - p.x, y = (e.clientY - b.top) / PHONE_SCALE - p.y; Mascot.look(Math.max(-.5, Math.min(.5, -x / 420)), Math.max(-.35, Math.min(.35, y / 700))); });
 const tick = () => { const d = new Date(); $('#clock').textContent = d.getHours() + ':' + pad(d.getMinutes()); }; tick(); setInterval(tick, 10000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshRates(); Store.sync(); Store.save(); refresh(); } });
-addEventListener('resize', fit); visualViewport?.addEventListener('resize', fit); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); fit(); tint(); stamp(); refresh(); setTimeout(() => mood(true), 500);
+addEventListener('resize', fit); visualViewport?.addEventListener('resize', fit); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
 const freshRates = () => Rates.refresh().then(ok => { if (ok) refresh(); }).catch(() => {}); freshRates();
 if ('serviceWorker' in navigator) {
   if (location.protocol === 'https:') { // 有新版就在首頁閒著時換上，不打斷正在做的事
