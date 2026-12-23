@@ -22,11 +22,13 @@ const ic = (b, off) => { const s = b.icon ? -1 : SERVICES.indexOf(b.plans ? b : 
 /* ---------- 尺寸 ---------- */
 const phone = $('#phone'), screen_ = $('#screen'), body = document.body;
 let maxH = 0, lastW = 0;
+// 還款表單很長，鍵盤打開後把正在填的那格捲到看得到的地方
+function showField() { const e = document.activeElement; if (body.classList.contains('kb') && e?.matches('#df input,#df select')) { const b = $('#debtBody'), r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); b.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } }
 function fit() {
   const vv = window.visualViewport, full = innerWidth <= 500 || (body.classList.contains('full') && document.activeElement?.matches('input')) || innerHeight <= 480; body.classList.toggle('full', full);
   // 鍵盤打開時（不論 iOS 有沒有縮小版面）用可視範圍決定 App 高度
   const vh = vv ? vv.height : innerHeight; if (innerWidth !== lastW) { lastW = innerWidth; maxH = 0; } maxH = Math.max(maxH, vh);
-  const kb = full && vv && document.activeElement?.matches('input,select') && vv.scale < 1.05 && maxH - vh > 120; body.classList.toggle('kb', !!kb);
+  const kb = full && vv && document.activeElement?.matches('input,select') && vv.scale < 1.05 && maxH - vh > 120; body.classList.toggle('kb', !!kb); if (kb && view === 'debt') requestAnimationFrame(showField);
   phone.style.height = kb ? vv.height + 'px' : ''; phone.style.top = kb ? vv.offsetTop + 'px' : '';
   window.PHONE_SCALE = full ? 1 : Math.min(1.15, (innerHeight - 24) / 868);
   phone.style.transform = full ? '' : `scale(${PHONE_SCALE})`; reposition(true);
@@ -434,7 +436,7 @@ addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; co
 const reSky = () => { if (skyNow() === document.documentElement.dataset.sky || stage || view !== 'home') return; APP ? location.reload() : setSky(); };
 const tick = () => { const d = new Date(); $('#clock').textContent = d.getHours() + ':' + pad(d.getMinutes()); reSky(); }; setSky(); tick(); setInterval(tick, 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshRates(); Store.sync(); Store.save(); refresh(); reSky(); } });
-addEventListener('resize', fit); visualViewport?.addEventListener('resize', fit); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
+addEventListener('resize', fit); visualViewport?.addEventListener('resize', fit); addEventListener('focusin', e => { if (view === 'debt' && e.target.matches('#df input,#df select')) setTimeout(showField, 80); }); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
 const freshRates = () => Rates.refresh().then(ok => { if (ok) refresh(); }).catch(() => {}); freshRates();
 if ('serviceWorker' in navigator) {
   if (location.protocol === 'https:') { // 有新版就在首頁閒著時換上，不打斷正在做的事
