@@ -13,6 +13,7 @@ const I = {
   stats: svg(`<g ${fill}><rect x="3" y="11" width="5" height="9" rx="1.700"/><rect x="9.500" y="8" width="5" height="12" rx="1.700"/><rect x="16" y="4.500" width="5" height="15.500" rx="1.700"/></g>`),
   find: svg('<circle cx="10.500" cy="10.500" r="6.300"/><path d="M15.300 15.300L20 20"/>'), mic: svg(`<rect ${fill} x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11.500a6 6 0 0 0 12 0M12 17.500V21"/>`),
 };
+document.documentElement.style.background = ''; // 載入完就讓 body 的顏色決定狀態列
 const st = () => Store.s, NAME = '麻糬';
 const ic = (name, color, off) => `<span class="ic ${off ? 'off' : ''}" style="--k:${color}">${esc([...name][0] || '?')}</span>`;
 const plural = n => n === 1 ? '這個' : n + ' 個';
@@ -104,7 +105,7 @@ function sheet(html, { face = 'normal', init } = {}) {
 }
 const sheetBody = $('#sheetBody'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 麻糬旁邊舉著的大圖，換項目時用那一類的動作登場
-function hold(k) { const h = $('#held'); h.innerHTML = k ? `<span class="boil m-${ITEMS[k].m}">${art(k)}</span>` : ''; }
+let holdT; function hold(k) { const h = $('#held'), f = () => h.innerHTML = k ? `<span class="boil m-${ITEMS[k].m}">${art(k)}</span>` : ''; clearTimeout(holdT); if (k && stage !== 'sheet') { h.innerHTML = ''; holdT = setTimeout(f, 260); } else f(); }
 // 記好之後：支出的圖飛給麻糬、收入的圖帶著一串金幣，最後金額從可花用飄起來
 function fly(k, amt, from) {
   if (view !== 'home') return; const up = () => { const e = el('div', 'delta', (amt > 0 ? '+' : '') + money(amt)), b = box($('#balance')); e.style.cssText = `left:${b.x + b.w / 2}px;top:${b.y}px;color:${amt > 0 ? '#2b8a57' : '#c12258'}`; screen_.append(e); setTimeout(() => e.remove(), 1500); };
