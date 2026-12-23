@@ -384,4 +384,10 @@ const tick = () => { const d = new Date(); $('#clock').textContent = d.getHours(
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshRates(); Store.sync(); Store.save(); refresh(); } });
 addEventListener('resize', fit); visualViewport?.addEventListener('resize', fit); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
 const freshRates = () => Rates.refresh().then(ok => { if (ok) refresh(); }).catch(() => {}); freshRates();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  if (location.protocol === 'https:') { // 有新版就在首頁閒著時換上，不打斷正在做的事
+    const had = !!navigator.serviceWorker.controller; let fresh = false; const swap = () => { if (fresh && !stage && view === 'home') location.reload(); };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !fresh) { fresh = true; swap(); setInterval(swap, 3000); } });
+    navigator.serviceWorker.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+  } else navigator.serviceWorker.getRegistrations().then(L => L.forEach(r => r.unregister())).catch(() => {}); // 本機開發不快取
+}

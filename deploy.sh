@@ -1,0 +1,13 @@
+#!/bin/sh
+# 用法：./deploy.sh "這次改了什麼"
+set -e
+cd "$(dirname "$0")"
+for f in *.js; do node --check "$f"; done
+V=$(cat index.html style.css currency.js catalog.js store.js mascot.js app.js manifest.webmanifest | shasum | cut -c1-8)
+sed -i '' "s/const C = 'mochi-v[^']*'/const C = 'mochi-v$V'/" sw.js
+git add -A
+git commit -qm "$1
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+git push -q
+echo "pushed $V"
