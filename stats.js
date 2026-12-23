@@ -161,7 +161,9 @@ let statM = ym(new Date()), statP = 'm', statTab = 'sum', statIn = false, statSe
 const TABS = [['sum', '總覽'], ['trend', '走勢'], ['cal', '日曆'], ['health', '分析']];
 const pkey = () => statP === 'y' ? statM.slice(0, 4) : statM;
 const pname = () => { const p = pkey(); return statP === 'y' ? (Stat.now(p) ? '今年' : p + ' 年') : Stat.now(p) ? '這個月' : +p.slice(5) + ' 月'; };
-const pickRow = (name, v, L) => `<div class="pk" role="group">${L.map(([k, n]) => `<button type="button" data-${name}="${k}" aria-pressed="${v === k}">${n}</button>`).join('')}</div>`;
+const slid = {}; // 每組切換按鈕上次停在第幾格，重畫時從那裡滑過來
+const slideFrom = (name, i) => { const a = slid[name] ?? i; slid[name] = i; return a === i ? '' : ` style="--a:${a}"`; };
+const pickRow = (name, v, L) => `<div class="pk" role="group"${slideFrom(name, L.findIndex(q => q[0] === v))}>${L.map(([k, n]) => `<button type="button" data-${name}="${k}" aria-pressed="${v === k}">${n}</button>`).join('')}</div>`;
 const signed = v => (v > 0 ? '+' : '') + money(v);
 function renderStats(anim) {
   const r = $('#statBody'), top = r.scrollTop, now = ym(new Date()), p = pkey(), end = statP === 'y' ? p >= now.slice(0, 4) : p >= now;
@@ -320,7 +322,7 @@ function diffCard(p, q) {
 const cutSum = L => { const idle = Store.idle(), S = cutPick.sub && idle.length ? Store.sumMon(idle) : 0; return fix((S + L.reduce((a, q) => a + q.v * (cutPick[q.k] || 0), 0)) * 12, st().cur); };
 function cutCard(L) {
   const idle = Store.idle(); if (!L.length && !idle.length) return ''; cutPick ||= { sub: 1, ...(L[0] && { [L[0].k]: .3 }) };
-  const seg = (k, O) => `<div class="pk">${O.map(([v, n]) => `<button type="button" data-cut="${k}" data-v="${v}" aria-pressed="${(cutPick[k] || 0) === v}">${n}</button>`).join('')}</div>`;
+  const seg = (k, O) => `<div class="pk" role="group"${slideFrom('cut' + k, O.findIndex(q => q[0] === (cutPick[k] || 0)))}>${O.map(([v, n]) => `<button type="button" data-cut="${k}" data-v="${v}" aria-pressed="${(cutPick[k] || 0) === v}">${n}</button>`).join('')}</div>`;
   return `<div class="card" id="ct"><h3>省錢試算</h3><div class="big">一年多出 <span id="cs">${money(cutSum(L))}</span></div><p class="nt">選選看哪些可以少花，選好就設成上限，我幫你盯著。</p>
   <div class="cu">${idle.length ? `<div><span class="tile">${art('sub')}</span><span><b>${idle.length} 個沒在用的訂閱</b><small>一個月 ${money(Store.sumMon(idle))}</small></span>${seg('sub', [[0, '留著'], [1, '停掉']])}</div>` : ''}${L.map(q => `<div>${tile(q.k)}<span><b>${ITEMS[q.k].n}</b><small>一個月約 ${Math.max(1, Math.round(q.n))} 次，${money(whole(q.v))}</small></span>${seg(q.k, [[0, '不變'], [.3, '少三成'], [.5, '少一半']])}</div>`).join('')}</div><button class="cta" id="cgo">照這樣做</button></div>`;
 }
