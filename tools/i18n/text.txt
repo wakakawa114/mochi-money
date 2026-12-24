@@ -1114,3 +1114,4 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 我有備份，要還原¦I have a backup to restore¦バックアップから復元¦백업이 있어요¦Tengo una copia que restaurar
 準備好了！¦All set!¦準備できました！¦준비됐어요!¦¡Todo listo!
 還沒扣的固定支出¦Bills to come¦これからの固定費¦남은 고정비¦Fijos por pagar
+往左滑可以刪除¦Swipe left to delete¦左にスワイプで削除¦왼쪽으로 밀어서 삭제¦Desliza a la izquierda para eliminar
