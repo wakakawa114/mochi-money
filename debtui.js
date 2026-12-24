@@ -34,11 +34,12 @@ function stairs(Q) {
   return `<div class="card"><h3>${$t`每月要還的會越來越少`}</h3><svg class="ch d-st" viewBox="0 10 320 150" role="img" aria-label="${D.map(q => `${esc(q.d.name)} ${ymShort(q.last)}`).join(LIST)}">${o}${F.join('')}${ax.map(([i, t, a]) => T(X(i).toFixed(1), 155, t, a)).join('')}</svg>${legend(D.map(q => [q.d.c, esc(q.d.name)]))}</div>`;
 }
 const debtMove = v => { const n = addMonths(debtM, v), now = ym(new Date()); return n < addMonths(now, -12) || n > addMonths(now, 12) ? '' : n; };
-// 某個月哪幾天要扣錢：貸款、分期、卡費，加上訂閱
+// 某個月哪幾天要扣錢：貸款、分期、卡費，加上訂閱和固定支出
 function debtMonth(m) {
   const L = st().tx.filter(x => x.debt && x.date.startsWith(m)).map(x => ({ date: x.date, name: x.note, v: -x.amt, d: findDebt(x.debt), x, paid: true }));
   for (const q of Debt.due(st(), today() + '~', m + '-31')) if (!q.card && q.date.startsWith(m)) L.push({ date: q.date, name: q.d.name, v: q.v, d: q.d });
   for (const c of Debt.cards(st())) { const k = c.day > c.close ? m : addMonths(m, -1), to = dueDate(k, c.close), v = Debt.spent(st(), c, Debt.add(dueDate(addMonths(k, -1), c.close), 1), to); if (v > 0) L.push({ date: dueDate(m, c.day), name: c.name, v, d: c, card: true, paid: to <= c.paidTo }); }
+  for (const x of st().tx) if (x.inc && x.amt < 0 && x.date.startsWith(m)) L.push({ date: x.date, name: x.note, v: -x.amt, x, paid: true, fix: true }); for (const e of Store.bills(m + '-31')) if (e.date.startsWith(m)) L.push({ date: e.date, name: e.q.name, v: e.v, x: { cat: ITEMS[e.q.item].cat, item: e.q.item }, fix: true });
   return [...L, ...Stat.charges(m).map(q => ({ ...q, sub: true }))].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : b.v - a.v);
 }
 function debtCal() {
@@ -46,7 +47,7 @@ function debtCal() {
   const icon = q => q.d ? evIcon({ d: q.d }) : q.b ? ic(q.b) : txIcon(q.x), left = L.filter(q => !q.paid), S = debtDay ? D[debtDay] || [] : [];
   return `<div class="card" id="dcal"><div class="mon"><button class="round" data-mv="-1" aria-label="${$t`上個月`}" ${debtMove(-1) ? '' : 'disabled'}>${I.prev}</button><b>${$t`${+m.slice(0, 4) === new Date().getFullYear() ? moName(+m.slice(5)) : ymName(m)}哪幾天要扣錢`}</b><button class="round" data-mv="1" aria-label="${$t`下個月`}" ${debtMove(1) ? '' : 'disabled'}>${I.next}</button></div>
   <div class="cal sc">${WEEK.map(w => `<b>${w}</b>`).join('')}${'<s></s>'.repeat(lead)}${Array.from({ length: n }, (_, i) => { const d = `${m}-${pad(i + 1)}`, Q = D[d] || []; return `<button type="button" data-d="${d}" class="${d === today() ? 'now' : ''} ${Q.length ? Q.every(q => q.paid) ? 'has old' : 'has' : ''}" aria-pressed="${d === debtDay}" aria-label="${md(d)}${Q.length ? ' ' + Q.map(q => esc(q.name)).join(LIST) : ''}" ${Q.length ? '' : 'disabled'}><em>${i + 1}</em>${Q.length ? `<span class="q${Math.min(Q.length, 2)}">${Q.slice(0, 2).map(icon).join('')}</span>${Q.length > 2 ? `<small>+${Q.length - 2}</small>` : ''}` : ''}</button>`; }).join('')}</div>
-  ${S.length ? S.map(q => `<div class="row">${icon(q)}<div><b>${esc(q.name)}</b><small class="${q.paid ? 'ok' : ''}">${q.card ? q.paid ? $t`已繳清` : $t`繳卡費` : q.paid ? $t`已扣款` : inDays(q.date)}</small></div><strong>${money(fix(q.v, st().cur))}</strong></div>`).join('') : `<p class="nt">${left.length ? $t`還有 ${left.length} 筆沒扣，共 ${money(fix(left.reduce((a, q) => a + q.v, 0), st().cur))}。` : L.length ? $t`這個月都扣完了` : $t`這個月沒有要扣的。`}${L.some(q => q.sub) ? GAP + $t`訂閱也一起算。` : ''}</p>`}</div>`;
+  ${S.length ? S.map(q => `<div class="row">${icon(q)}<div><b>${esc(q.name)}</b><small class="${q.paid ? 'ok' : ''}">${q.card ? q.paid ? $t`已繳清` : $t`繳卡費` : q.paid ? $t`已扣款` : inDays(q.date)}</small></div><strong>${money(fix(q.v, st().cur))}</strong></div>`).join('') : `<p class="nt">${left.length ? $t`還有 ${left.length} 筆沒扣，共 ${money(fix(left.reduce((a, q) => a + q.v, 0), st().cur))}。` : L.length ? $t`這個月都扣完了` : $t`這個月沒有要扣的。`}${L.some(q => q.fix) ? GAP + $t`訂閱和固定支出也一起算。` : L.some(q => q.sub) ? GAP + $t`訂閱也一起算。` : ''}</p>`}</div>`;
 }
 function allPage() {
   const s = st(), Q = Debt.loans(s).map(seeDebt), on = Q.filter(q => !q.done).sort((a, b) => a.date < b.date ? -1 : 1), off = Q.filter(q => q.done), C = Debt.cards(s).map(c => Debt.card(s, c)), ty = `<div class="d-ty">${[['loan', 'home', $t`貸款`], ['inst', 'gadget', $t`分期`], ['card', 'card', $t`信用卡`]].map(([k, i, n]) => `<button type="button" data-new="${k}">${art(i)}${n}</button>`).join('')}</div>`; debtM ||= ym(new Date());
@@ -162,8 +163,10 @@ function wireEdit(b) {
 
 /* ---------- 首頁、分析 ---------- */
 const nextDue = (n = 7) => Debt.due(st(), today(), dayAdd(today(), n)).find(q => !(q.card && (q.open || q.d.auto && q.late))) || null;
-function duePill() { // 首頁提醒 7 天內的下一筆
-  const e = $('#due'), late = Debt.cards(st()).map(c => Debt.card(st(), c)).find(q => q.late && !q.c.auto), q = late ? { d: late.c, v: late.bill, date: late.last.due, card: true } : nextDue(); e.hidden = !q; if (!q) return;
+function duePill() { // 首頁提醒：示範資料 > 快到期或過期的 > 該備份了 > 7 天內的下一筆
+  const e = $('#due'), tip = (k, a, b, f) => { e.hidden = false; e.className = 'b tip'; e.innerHTML = `${art(k)}<span><b>${a}</b><small>${b}</small></span>${I.next}`; e.onclick = f; }; e.className = 'b';
+  if (st().demo) return tip('pay', $t`現在看到的是示範資料`, $t`點這裡，開始記你自己的帳`, startSheet);
+  const late = Debt.cards(st()).map(c => Debt.card(st(), c)).find(q => q.late && !q.c.auto), q = late ? { d: late.c, v: late.bill, date: late.last.due, card: true } : nextDue(); if (needBackup() && !(q && dayDiff(today(), q.date) <= 2)) return tip('insure', st().backup ? $t`${dayDiff(st().backup, today())} 天沒備份了` : $t`還沒備份過`, $t`點一下存一份，換手機也能還原`, backup); e.hidden = !q; if (!q) return;
   e.innerHTML = `${art(dKey(q.d))}<span><b>${esc(q.d.name)}</b><small>${late ? $t`過了繳款日，繳了嗎？` : dueSay(q)}</small></span><strong>${money(q.v)}</strong>`; e.onclick = () => openDebt(q.d.id);
 }
 function loadCard() { // 收入有多少要先拿去還

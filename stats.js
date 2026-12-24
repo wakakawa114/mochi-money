@@ -1,6 +1,7 @@
 // 統計頁：上半是純計算（Stat，可以單獨測試），下半是四個分頁的畫面。期間用日期開頭表示：'2026-12' 是一個月，'2026' 是一年。
 const FIXED = ['rent', 'water', 'power', 'stove', 'net', 'phone', 'insure', 'school', 'tax'];
 const WANT = ['coffee', 'drink', 'snack', 'plane', 'sofa', 'gym', 'beauty', 'gift', 'hongout'];
+const repList = out => out ? st().outs : st().incs; // 固定支出、固定收入
 const dayAdd = (d, n) => { const q = new Date(d + 'T12:00'); q.setDate(q.getDate() + n); return ymd(q); };
 const Stat = {
   tx: (p, f) => st().tx.filter(x => x.date.startsWith(p) && x.date <= today() && (!f || f(x))),
@@ -14,7 +15,7 @@ const Stat = {
   // 之前最多 n 個完整月份（有開始記帳的）
   past(m, n) { const a = [], f = Stat.first(); for (let i = 1; i <= n; i++) { const q = addMonths(m, -i); if (q >= f) a.push(q); } return a; },
   avgOut(m, n = 3, f) { const L = Stat.past(m, n); return L.length ? L.reduce((a, q) => a + Stat.add(Stat.tx(q, x => x.amt < 0 && (!f || f(x)))), 0) / L.length : 0; },
-  fixed: x => x.amt < 0 && (x.cat === 'sub' || x.cat === 'debt' || FIXED.includes(itemOf(x).k)),
+  fixed: x => x.amt < 0 && (x.inc || x.cat === 'sub' || x.cat === 'debt' || FIXED.includes(itemOf(x).k)),
   want: x => x.amt < 0 && (['fun', 'shop', 'sub'].includes(x.cat) && !['book', 'daily'].includes(itemOf(x).k) || WANT.includes(itemOf(x).k) || x.cat === 'other' && !['pet', 'school', 'insure', 'tax', 'hair'].includes(itemOf(x).k)),
   balanceAt: d => fix(st().opening + st().tx.reduce((a, x) => a + (x.date <= d ? x.amt : 0), 0), st().cur),
   days(p) { const n = new Date(+p.slice(0, 4), +p.slice(5), 0).getDate(); return { n, past: Stat.now(p) ? +today().slice(8) : p > today() ? 0 : n }; },
@@ -46,14 +47,14 @@ const Stat = {
   },
   // 每個月固定出現一次的帳（房租、水電、薪水）：最近連續兩個月都有才算
   regular() {
-    const m = today().slice(0, 7), Q = [m, ...Stat.past(m, 2)], N = {}, own = x => x.inc || st().incs.some(q => q.item === itemOf(x).k && q.name === x.note); // 固定收入有自己的日期，不用猜
+    const m = today().slice(0, 7), Q = [m, ...Stat.past(m, 2)], N = {}, own = x => x.inc || repList(x.amt < 0).some(q => q.item === itemOf(x).k && (q.name === x.note || q.amt === (x.org?.amt || Math.abs(x.amt)))); // 固定收支有自己的日期，不用猜
     for (const x of st().tx) { const i = Q.indexOf(x.date.slice(0, 7)); if (i < 0 || x.date > today() || x.sub || x.debt || own(x) || x.cat === 'sub' || !(x.amt > 0 ? itemOf(x).k === 'salary' : Stat.fixed(x))) continue; const q = N[(x.amt > 0 ? '+' : '-') + itemOf(x).k + x.note] ||= []; (q[i] ||= []).push(x); }
     return Object.values(N).filter(q => (q[1]?.length === 1) && (q[0]?.length === 1 || q[2]?.length === 1)).map(q => ({ x: (q[0] || q[1])[0], paid: !!q[0], day: +(q[1] || q[0])[0].date.slice(8) }));
   },
   // 接下來 n 天：會扣的、會進來的，加上平常每天的花費，算出每一天的餘額
   coming(n = 30) {
     const t = today(), m = t.slice(0, 7), end = dayAdd(t, n), E = [], c = st().cur;
-    for (const q of Debt.due(st(), dayAdd(t, 1), end)) if (!q.card) E.push({ date: q.date, name: q.d.name, v: -q.v, d: q.d }); for (const e of Store.paydays(end)) if (e.date > t) E.push({ date: e.date, name: e.q.name, v: e.v, q: e.q });
+    for (const q of Debt.due(st(), dayAdd(t, 1), end)) if (!q.card) E.push({ date: q.date, name: q.d.name, v: -q.v, d: q.d }); for (const e of Store.paydays(end)) if (e.date > t) E.push({ date: e.date, name: e.q.name, v: e.v, q: e.q }); for (const e of Store.bills(end)) if (e.date > t) E.push({ date: e.date, name: e.q.name, v: -e.v, q: e.q });
     for (let i = 0; i < 3; i++) { const q = addMonths(m, i); for (const b of Stat.charges(q)) if (!b.paid && b.date > t && b.date <= end) E.push({ date: b.date, name: b.name, v: -b.v, b: b.b });
       for (const r of Stat.regular()) { let d = dueDate(q, r.day), late = false; if (!i) { if (r.paid || dayDiff(d, t) > 10) continue; if (d <= t) { d = dayAdd(t, 1); late = true; } } if (d <= end) E.push({ date: d, name: r.x.note, v: r.x.amt, x: r.x, late }); } }
     E.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : b.v - a.v);

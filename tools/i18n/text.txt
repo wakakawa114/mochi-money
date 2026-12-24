@@ -518,7 +518,6 @@
 備份¦Back up¦バックアップ¦백업¦Copia
 該備份了¦Time for a backup¦そろそろバックアップを¦백업할 때예요¦Toca hacer una copia
 帳目只在這台裝置上¦Your records are only on this device¦記録はこの端末にしかありません¦기록은 이 기기에만 있어요¦Tus registros solo están en este dispositivo
-去備份¦Back up¦バックアップ¦백업하기¦Hacer copia
 沒有要處理的事。¦Nothing to take care of.¦対応することはありません。¦처리할 일이 없어요.¦No hay nada pendiente.
 提醒¦Reminders¦お知らせ¦알림¦Avisos
 現在看到的是示範資料。¦You're looking at sample data.¦表示中はサンプルデータです。¦지금 보이는 건 예시 데이터예요.¦Estás viendo datos de ejemplo.
@@ -528,7 +527,6 @@
 不設定¦Not set¦なし¦없음¦Sin definir
 海外刷卡手續費 %¦Foreign card fee %¦海外カード手数料 %¦해외 결제 수수료 %¦Comisión en divisa %
 自動¦Auto¦自動¦자동¦Auto
-清空示範，開始記我的帳¦Clear the sample and start my own¦サンプルを消して自分の記録を始める¦예시를 지우고 내 기록 시작하기¦Borrar el ejemplo y empezar
 清空所有資料¦Erase all data¦すべてのデータを消す¦모든 데이터 지우기¦Borrar todos los datos
 設定¦Settings¦設定¦설정¦Ajustes
 語言¦Language¦言語¦언어¦Idioma
@@ -1085,3 +1083,34 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 退休金¦Pension¦年金¦연금¦Pensión
 中獎¦Winnings¦当選金¦당첨금¦Premios
 選日期¦Pick a date¦日付を選ぶ¦날짜 선택¦Elegir fecha
+訂閱和固定支出也一起算。¦Subscriptions and fixed costs are included.¦サブスクと固定費も含みます。¦구독과 고정비도 함께 계산해요.¦Incluye suscripciones y gastos fijos.
+現在看到的是示範資料¦This is sample data¦表示中はサンプルです¦지금은 예시 데이터예요¦Estás viendo un ejemplo
+點這裡，開始記你自己的帳¦Tap here to start your own¦ここから自分の記録を始められます¦눌러서 내 기록 시작하기¦Toca para empezar con lo tuyo
+{0} 天沒備份了¦No backup for {0} days¦{0}日間バックアップなし¦{0}일째 백업 안 했어요¦{0} días sin copia
+還沒備份過¦No backup yet¦まだバックアップなし¦아직 백업이 없어요¦Aún no hay copia
+點一下存一份，換手機也能還原¦Tap to save a copy you can restore later¦タップして保存、あとで復元できます¦눌러서 저장하면 새 폰에서도 복원돼요¦Toca y guarda una para otro móvil
+接下來 12 個月要付的¦To pay over the next 12 months¦これから12か月の支払い¦앞으로 12개월 동안 낼 돈¦Pagos de los próximos 12 meses
+房租、電話費、保險這類固定要付的，設一次就會自動記。¦Rent, phone bill, insurance and the like: set it once and I add it every time.¦家賃や携帯代、保険など、決まって払うお金は一度設定すれば自動で記録します。¦월세, 통신비, 보험처럼 정해진 지출은 한 번만 설정하면 자동으로 기록해요.¦Alquiler, teléfono, seguros y similares: configúralo una vez y lo apunto siempre.
+這幾筆每個月都有，要自動記嗎？¦These come up every month. Add them automatically?¦毎月ある支出です。自動で記録しますか？¦매달 있는 지출이에요. 자동으로 기록할까요?¦Esto se repite cada mes. ¿Lo apunto solo?
+上次 {0}¦Last on {0}¦前回 {0}¦지난번 {0}¦Último: {0}
+設成自動¦Automate¦自動にする¦자동으로¦Automatizar
+＋ 新增固定支出¦＋ Add a fixed cost¦＋ 固定費を追加¦＋ 고정비 추가¦＋ Añadir gasto fijo
+新增固定支出¦Add a fixed cost¦固定費を追加¦고정비 추가¦Añadir gasto fijo
+是什麼支出¦Type of expense¦支出の種類¦지출 종류¦Tipo de gasto
+每次金額不一樣的，先填平常的數字，記了再改。¦If the amount varies, enter the usual one and edit it after it's added.¦金額が変わるものは、いつもの金額を入れておき、記録後に直してください。¦금액이 매번 다르면 평소 금액을 넣고, 기록된 뒤에 고치세요.¦Si el importe varía, pon el habitual y corrígelo cuando se apunte.
+你有 {0} 筆固定支出，平均每月 {1}。¦You have {0} fixed {0#cost|costs}, averaging {1} a month.¦固定費は{0}件、平均で月{1}です。¦고정비가 {0}건 있고, 한 달 평균 {1}이에요.¦Tienes {0} {0#gasto fijo|gastos fijos}, una media de {1} al mes.
+還沒有固定支出，來加一筆。¦No fixed costs yet. Let's add one.¦固定費はまだありません。追加しましょう。¦아직 고정비가 없어요. 하나 추가해 볼까요.¦Aún no hay gastos fijos. Vamos a añadir uno.
+看固定支出¦See fixed costs¦固定費を見る¦고정비 보기¦Ver gastos fijos
+改固定支出¦Edit fixed cost¦固定費を変更¦고정비 수정¦Editar gasto fijo
+備份好了¦Backed up¦バックアップしました¦백업했어요¦Copia guardada
+這次沒有存，7 天後再提醒你¦Not saved. I'll remind you in 7 days¦保存していません。7日後にまたお知らせします¦저장하지 않았어요. 7일 뒤에 다시 알려 드릴게요¦No se guardó. Te lo recuerdo en 7 días
+嗨，我是麻糬！¦Hi, I'm Mochi!¦こんにちは、おもちです！¦안녕, 난 모찌예요!¦¡Hola, soy Mochi!
+你現在手上有多少錢？¦How much money do you have now?¦いま手元にいくらありますか？¦지금 가진 돈이 얼마예요?¦¿Cuánto dinero tienes ahora?
+現金加存款，大概就好，之後也能改。¦Cash plus accounts, roughly.¦現金と預金の合計、だいたいで大丈夫です。¦현금과 예금을 합쳐 대략이면 돼요. 나중에 바꿀 수 있어요.¦Efectivo y cuentas, más o menos.
+留下我自己記的 {0} 筆¦Keep the {0} {0#entry|entries} I added¦自分で記録した{0}件を残す¦내가 기록한 {0}건 남기기¦Conservar {0#mi|mis} {0} {0#registro|registros}
+示範的帳會清掉¦Sample entries will be cleared¦サンプルの記録は消えます¦예시 기록은 지워져요¦Los del ejemplo se borran
+開始記我的帳¦Start my own¦自分の記録を始める¦내 기록 시작하기¦Empezar con lo mío
+先看看示範¦Look around first¦まずサンプルを見る¦예시 먼저 볼게요¦Ver el ejemplo primero
+我有備份，要還原¦I have a backup to restore¦バックアップから復元¦백업이 있어요¦Tengo una copia que restaurar
+準備好了！¦All set!¦準備できました！¦준비됐어요!¦¡Todo listo!
+還沒扣的固定支出¦Bills to come¦これからの固定費¦남은 고정비¦Fijos por pagar

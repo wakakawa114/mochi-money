@@ -13,7 +13,7 @@ const Store = (() => {
   const KEY = 'mochi-money-v1';
   const IDLE_DAYS = 45;
   let s;
-  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], demo:false });
+  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], later:'', demo:false });
   function demo() {
     const d = Object.assign(blank(), { demo:true, name:'', opening:18000 });
     let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -21,9 +21,10 @@ const Store = (() => {
     const put = (date, amt, cat, note, more) => { if (date <= t) d.tx.push({ id:uid(), date, amt, cat, note, ...more }); };
     const pick = a => a[Math.floor(rnd() * a.length)];
     const pay = { id:uid(), item:'salary', name:'薪水', amt:39500, cur:d.cur, day:5, every:1, next:dueDate(now, 5) <= t ? addMonths(now, 1) : now }; d.incs.push(pay); // 薪水每個月自動加
+    const rent = { id:uid(), item:'rent', name:'房租', amt:14500, cur:d.cur, day:6, every:1, next:dueDate(now, 6) <= t ? addMonths(now, 1) : now }; d.outs.push(rent);
     for (let i = 11; i >= 0; i--) {
       const m = addMonths(now, -i);
-      put(dueDate(m, 5), 39500, 'income', '薪水', { item:'salary', inc:pay.id }); put(dueDate(m, 6), -14500, 'home', '房租');
+      put(dueDate(m, 5), 39500, 'income', '薪水', { item:'salary', inc:pay.id }); put(dueDate(m, 6), -14500, 'home', '房租', { item:'rent', inc:rent.id });
       if (i % 3 === 0) put(dueDate(m, 15), 4200, 'income', '接案'); if (i % 4 === 0) put(dueDate(m, 20), 1350, 'income', '股利'); if (i % 5 === 0) put(dueDate(m, 10), 2600, 'income', '獎金'); if (i % 2 === 0) put(dueDate(m, 18), 480, 'income', '賣二手書');
       put(dueDate(m, 12), -(900 + Math.round(rnd() * 500)), 'home', '水電費');
       for (let day = 1; day <= 28; day++) {
@@ -40,7 +41,7 @@ const Store = (() => {
     const debt = (kind, icon, name, c, total, n, rate, first, day) => { const q = { id:uid(), kind, t:icon, name, total, n, rate, pay:Debt.calc(total, n, rate, 'TWD'), first, day, paid:0, c, end:null }; for (const r of Debt.rows(q, 'TWD')) { const date = dueDate(r.m, day); if (date > t) break; if (r.m >= addMonths(now, -11)) d.tx.push({ id:uid(), date, amt:-r.v, cat:'debt', item:'debt', note:name, debt:q.id }); q.paid++; } d.debts.push(q); };
     debt('loan', 'school', '學貸', '#e8aa47', 160000, 96, 1.775, addMonths(now, -28), 28); debt('inst', 'gadget', '手機分期', '#ff8bb6', 24000, 24, 0, addMonths(now, -10), 15); debt('inst', 'sofa', '沙發分期', '#37bba2', 9000, 12, 0, addMonths(now, -5), 3);
     const card = { id:uid(), kind:'card', name:'日常刷的卡', close:5, day:22, auto:false, look:0, end:null }, cy = Debt.cyc(card, t); for (const x of d.tx) if (['shop', 'fun', 'move'].includes(x.cat) || x.cat === 'food' && ['晚餐', '火鍋'].includes(x.note)) x.card = card.id; card.paidTo = Debt.add(cy.from, -1); d.debts.push(card);
-    const f = demoScale(d.cur); if (f !== 1) { d.opening *= f; for (const x of d.tx) x.amt = fix(x.amt * f, d.cur); for (const b of d.subs) b.price = fix(b.price * f, d.cur); pay.amt = fix(pay.amt * f, d.cur); for (const q of Debt.loans(d)) { q.total = fix(q.total * f, d.cur); q.pay = Debt.calc(q.total, q.n, q.rate, d.cur); const R = Debt.rows(q, d.cur); for (const x of d.tx) if (x.debt === q.id) x.amt = -(R.find(r => r.m === x.date.slice(0, 7)) || R[0]).v; } } // 換成那種錢合理的數字
+    const f = demoScale(d.cur); if (f !== 1) { d.opening *= f; for (const x of d.tx) x.amt = fix(x.amt * f, d.cur); for (const b of d.subs) b.price = fix(b.price * f, d.cur); for (const q of [pay, rent]) q.amt = fix(q.amt * f, d.cur); for (const q of Debt.loans(d)) { q.total = fix(q.total * f, d.cur); q.pay = Debt.calc(q.total, q.n, q.rate, d.cur); const R = Debt.rows(q, d.cur); for (const x of d.tx) if (x.debt === q.id) x.amt = -(R.find(r => r.m === x.date.slice(0, 7)) || R[0]).v; } } // 換成那種錢合理的數字
     return d;
   }
   const demoScale = c => { if (c === 'TWD') return 1; const v = Rates.conv(3.5, 'TWD', c), p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 5, 10].map(q => q * p).reduce((a, b) => Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a); };
@@ -48,17 +49,18 @@ const Store = (() => {
   const WORDS = ['薪水', '房租', '接案', '股利', '獎金', '賣二手書', '水電費', '午餐', '晚餐', '便當', '咖啡', '火鍋', '早餐', '捷運', '計程車', '加油', '公車', '衣服', '網購', '耳機線', '日用品', '電影', '展覽', '桌遊', '買書', '音樂串流', '雲端硬碟加大', 'AI 助理', '電影之夜', '居家健身', '存錢計畫', '旅遊基金', '訂閱', '房貸', '車貸', '學貸', '信貸', '貸款', '手機分期', '沙發分期', '日常刷的卡', '信用卡'];
   const autoNames = () => [...new Set([...Object.values(ITEMS).map(i => i.zh), ...SERVICES.map(q => q.id), ...WORDS])];
   const rename = (o, M, mark) => { // own 記下使用者自己打的字，例如中文介面裡打的 Dinner，換回來時才不會變成晚餐
-    for (const [L, k] of [[o.tx, 'note'], [o.subs, 'name'], [o.plans, 'name'], [o.debts, 'name'], [o.incs, 'name']]) for (const x of L) if (x[k] && x.own !== x[k]) { if (M.has(x[k])) x[k] = M.get(x[k]); else if (mark) x.own = x[k]; } };
+    for (const [L, k] of [[o.tx, 'note'], [o.subs, 'name'], [o.plans, 'name'], [o.debts, 'name'], [o.incs, 'name'], [o.outs, 'name']]) for (const x of L) if (x[k] && x.own !== x[k]) { if (M.has(x[k])) x[k] = M.get(x[k]); else if (mark) x.own = x[k]; } };
   function localize(o) {
     if (o.lang === 'zh-Hant' && LANG !== 'zh-Hant') { for (const x of o.tx) x.item ||= ITEMS[ZH_ITEM(x.note || '', x.cat) || x.cat].k; rename(o, new Map(autoNames().map(w => [w, tr(w)])), true); }
     o.lang = LANG; return o;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
-  // 固定收入到日子就記一筆；外幣照當天的匯率換
-  const incTx = (q, date) => ({ id:uid(), date, amt:fix(Rates.conv(q.amt, q.cur, s.cur), s.cur), cat:'income', item:q.item, note:q.name, inc:q.id, ...(q.cur !== s.cur && { org:{ cur:q.cur, amt:q.amt } }) });
-  function sync() { // 把已到日子的訂閱、貸款、分期和固定收入自動入帳
-    const t = today(); for (const q of s.incs) while (dueDate(q.next, q.day) <= t) { s.tx.push(incTx(q, dueDate(q.next, q.day))); q.next = addMonths(q.next, q.every); }
-    const card = b => b.card && Debt.cards(s).some(c => c.id === b.card) && { card:b.card };
+  // 固定收入（incs）和固定支出（outs）到日子就記一筆；外幣照當天的匯率換
+  const isOut = q => ITEMS[q.item].cat !== 'income', worth = q => isOut(q) ? toBase(q.amt, q.cur) : fix(Rates.conv(q.amt, q.cur, s.cur), s.cur);
+  const card = b => b.card && Debt.cards(s).some(c => c.id === b.card) && { card:b.card };
+  const incTx = (q, date) => ({ id:uid(), date, amt:isOut(q) ? -worth(q) : worth(q), cat:ITEMS[q.item].cat, item:q.item, note:q.name, inc:q.id, ...card(q), ...(q.cur !== s.cur && { org:{ cur:q.cur, amt:q.amt } }) });
+  function sync() { // 把已到日子的訂閱、貸款、分期和固定收支自動入帳
+    const t = today(); for (const q of [...s.incs, ...s.outs]) while (dueDate(q.next, q.day) <= t) { s.tx.push(incTx(q, dueDate(q.next, q.day))); q.next = addMonths(q.next, q.every); }
     for (const b of s.subs) while (!b.end && dueDate(b.next, b.day) <= t) {
       s.tx.push({ id:uid(), date:dueDate(b.next, b.day), amt:-toBase(b.price, b.cur), cat:'sub', note:b.name, sub:b.id, ...card(b), ...(b.cur !== s.cur && { org:{ cur:b.cur, amt:b.price } }) });
       b.next = addMonths(b.next, b.every); b.trial = false; }
@@ -77,12 +79,13 @@ const Store = (() => {
     o.caps = Object.fromEntries(Object.entries(o.caps && typeof o.caps === 'object' ? o.caps : {}).filter(([k, v]) => Object.hasOwn(ITEMS, k) && typeof v === 'number' && isFinite(v) && v > 0));
     if (!Array.isArray(o.plans)) o.plans = [];
     o.debts = Debt.clean(o.debts);
-    o.incs = (Array.isArray(o.incs) ? o.incs : []).filter(q => q && typeof q.amt === 'number' && isFinite(q.amt) && q.amt > 0 && Number.isInteger(q.day) && q.day >= 1 && q.day <= 31 && /^\d{4}-(0[1-9]|1[0-2])$/.test(q.next)).map(q => { const item = Object.hasOwn(ITEMS, q.item || '') && ITEMS[q.item].cat === 'income' ? q.item : 'income'; return { ...q, item, name:String(q.name || ITEMS[item].n).slice(0, 40), cur:CUR[q.cur] ? q.cur : o.cur, every:[1, 3, 6, 12].includes(q.every) ? q.every : 1 }; });
+    const fixed = (L, ok, other) => (Array.isArray(L) ? L : []).filter(q => q && typeof q.amt === 'number' && isFinite(q.amt) && q.amt > 0 && Number.isInteger(q.day) && q.day >= 1 && q.day <= 31 && /^\d{4}-(0[1-9]|1[0-2])$/.test(q.next)).map(q => { const item = Object.hasOwn(ITEMS, q.item || '') && ok(ITEMS[q.item].cat) ? q.item : other; return { ...q, item, name:String(q.name || ITEMS[item].n).slice(0, 40), cur:CUR[q.cur] ? q.cur : o.cur, every:[1, 3, 6, 12].includes(q.every) ? q.every : 1 }; });
+    o.incs = fixed(o.incs, c => c === 'income', 'income'); o.outs = fixed(o.outs, c => !['income', 'sub', 'debt'].includes(c), 'other'); if (typeof o.later !== 'string') o.later = '';
     const safe = v => String(v ?? '').replace(/[^\w-]/g, '') || uid(); // 備份檔可能被改過，這些值會放進畫面
-    for (const x of [...o.tx, ...o.subs, ...o.plans, ...o.incs]) x.id = safe(x.id);
+    for (const x of [...o.tx, ...o.subs, ...o.plans, ...o.incs, ...o.outs]) x.id = safe(x.id);
     for (const x of o.tx) if (x.item != null && !Object.hasOwn(ITEMS, x.item)) delete x.item;
     for (const x of o.tx) for (const k of ['sub', 'debt', 'card', 'inc']) if (x[k] != null) x[k] = safe(x[k]);
-    for (const b of o.subs) if (b.card != null) b.card = safe(b.card);
+    for (const b of [...o.subs, ...o.outs]) if (b.card != null) b.card = safe(b.card);
     for (const b of o.subs) { if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2'; if (b.icon != null && !GEN.some(q => q.k === b.icon)) delete b.icon; }
     return localize(o);
   }
@@ -95,9 +98,9 @@ const Store = (() => {
   const api = {
     get s() { return s; }, get words() { return autoNames(); }, save, sync, active,
     idle: () => active().filter(b => !b.trial && b.lastUsed && dayDiff(b.lastUsed, today()) >= IDLE_DAYS),
-    // 固定收入：某段日子裡會進來的（還沒記的），和平均一個月有多少
-    paydays(to) { const L = []; for (const q of s.incs) for (let m = q.next; dueDate(m, q.day) <= to; m = addMonths(m, q.every)) L.push({ date:dueDate(m, q.day), q, v:fix(Rates.conv(q.amt, q.cur, s.cur), s.cur) }); return L.sort((a, b) => a.date < b.date ? -1 : 1); },
-    incMonth: () => fix(s.incs.reduce((a, q) => a + Rates.conv(q.amt, q.cur, s.cur) / q.every, 0), s.cur),
+    // 固定收支：某段日子裡會進來（paydays）、會付出去（bills）的，還沒記的才算；和平均一個月有多少。金額都是正的
+    paydays(to, Q = s.incs) { const L = []; for (const q of Q) for (let m = q.next; dueDate(m, q.day) <= to; m = addMonths(m, q.every)) L.push({ date:dueDate(m, q.day), q, v:worth(q) }); return L.sort((a, b) => a.date < b.date ? -1 : 1); },
+    bills: to => api.paydays(to, s.outs), incMonth: (Q = s.incs) => fix(Q.reduce((a, q) => a + worth(q) / q.every, 0), s.cur),
     toBase, mon, sumMon: L => fix(L.reduce((a, b) => a + mon(b), 0), s.cur),
     subMonth: m => fix(s.subs.reduce((a, b) => a + (b.start <= m && (!b.end || m < b.end) ? mon(b) : 0), 0), s.cur),
     subNow: () => fix(active().reduce((a, b) => a + mon(b), 0), s.cur),
@@ -105,7 +108,8 @@ const Store = (() => {
     pending: () => active().filter(b => b.next === ym(new Date())),
     reserved: () => s.plans.reduce((a, p) => { let n = 0, m = p.start; const now = ym(new Date()); while (m <= now && n < p.months) { n++; m = addMonths(m, 1); } return a + n * p.monthly; }, 0),
     pendingSubs() { return this.pending().reduce((a, b) => a + toBase(b.price, b.cur), 0); }, pendingDebts: () => fix(Debt.pending(s).reduce((a, q) => a + q.v, 0), s.cur),
-    pendingSum() { return this.pendingSubs() + this.pendingDebts(); },
+    pendingOuts: () => fix(api.bills(ym(new Date()) + '-31').reduce((a, e) => a + e.v, 0), s.cur),
+    pendingSum() { return this.pendingSubs() + this.pendingDebts() + this.pendingOuts(); },
     spendable() { return fix(this.balance() - this.pendingSum() - this.reserved(), s.cur); },
     spent: (from, to, cat) => s.tx.reduce((a, x) => a + (x.amt < 0 && x.date >= from && x.date <= to && (!cat || x.cat === cat) ? -x.amt : 0), 0),
     income: m => s.tx.reduce((a, x) => a + (x.amt > 0 && x.date.startsWith(m) ? x.amt : 0), 0),
@@ -114,12 +118,26 @@ const Store = (() => {
       const old = s.cur, v = n => fix(Rates.conv(n, old, c), c);
       if (convert) { for (const x of s.tx) { if (x.org?.cur === c) { x.amt = Math.sign(x.amt) * x.org.amt; delete x.org; } else { x.org ||= { cur:old, amt:Math.abs(x.amt) }; x.amt = v(x.amt); } }
         s.opening = v(s.opening); s.budget = v(s.budget); if (s.goal !== null) s.goal = v(s.goal); for (const k in s.caps) s.caps[k] = v(s.caps[k]); for (const p of s.plans) p.monthly = v(p.monthly); for (const d of Debt.loans(s)) { d.total = v(d.total); d.pay = v(d.pay); } }
-      else for (const b of [...s.subs, ...s.incs]) if (b.cur === old) b.cur = c;
+      else for (const b of [...s.subs, ...s.incs, ...s.outs]) if (b.cur === old) b.cur = c;
       s.cur = c; save();
     },
-    dropCard(id) { for (const L of [s.tx, s.subs, s.debts]) for (const x of L) if (x.card === id) delete x.card; s.debts = s.debts.filter(d => d.id !== id); save(); },
+    dropCard(id) { for (const L of [s.tx, s.subs, s.debts, s.outs]) for (const x of L) if (x.card === id) delete x.card; s.debts = s.debts.filter(d => d.id !== id); save(); },
     delTx(id) { s.tx = s.tx.filter(x => x.id !== id); save(); },
     cancel(ids) { for (const b of s.subs) if (ids.includes(b.id)) { b.end = ym(new Date()); b.todo = true; } save(); },
+    // 示範資料裡自己加的東西：示範的帳都在第一筆訂閱扣款之前，或是示範的訂閱、還款、固定收支自動記的
+    mine() {
+      if (!s.demo) return null; const has = (n, w) => n === w || n === tr(w), was = (q, a) => Object.keys(CUR).some(c => fix(a * demoScale(c), c) === q.amt), i = s.tx.findIndex(x => x.sub);
+      const subs = s.subs.filter(b => b.svc || !['3#2bb3a3', '18#19a7f5', '21#30343c', '14#e0457b', '26#7c7df2'].includes(b.day + b.color) || !['音樂串流', '雲端硬碟加大', 'AI 助理', '電影之夜', '居家健身'].some(w => has(b.name, w)));
+      const debts = s.debts.filter(d => !(d.kind === 'card' ? has(d.name, '日常刷的卡') && d.close === 5 && d.day === 22 : [['學貸', 96, 28], ['手機分期', 24, 15], ['沙發分期', 12, 3]].some(([w, n, day]) => has(d.name, w) && d.n === n && d.day === day)));
+      const incs = s.incs.filter(q => !(q.item === 'salary' && q.day === 5 && was(q, 39500))), outs = s.outs.filter(q => !(q.item === 'rent' && q.day === 6 && was(q, 14500))), in_ = (L, id) => L.some(q => q.id === id);
+      return { subs, debts, incs, outs, tx: i < 0 ? [] : s.tx.filter((x, k) => k > i && (x.sub ? in_(subs, x.sub) : x.debt ? in_(debts, x.debt) : x.inc ? in_([...incs, ...outs], x.inc) : true)) };
+    },
+    // 離開示範，開始記自己的帳。have 是現在手上有多少錢（NaN 就是沒填），keep 留下自己加的
+    start({ have, cur, keep }) {
+      const old = s, M = keep && api.mine(); s = Object.assign(blank(), { cur:old.cur, name:old.name, rate:old.rate, fee:old.fee, lang:LANG });
+      if (M) { Object.assign(s, M, { budget:old.budget, goal:old.goal, caps:old.caps, plans:old.plans }); for (const x of [...s.tx, ...s.subs, ...s.outs, ...s.debts]) if (x.card && !s.debts.some(d => d.id === x.card)) delete x.card; }
+      if (cur !== s.cur) api.setCur(cur, true); sync(); if (isFinite(have)) s.opening = fix(have - api.balance(), s.cur); save();
+    },
     reset(kind) { const keep = { cur:s.cur, name:s.name, rate:s.rate, fee:s.fee, lang:LANG }; s = kind === 'demo' ? upgrade(demo()) : Object.assign(blank(), keep); sync(); save(); },
     forLang() { if (LANG === 'zh-Hant') return; const M = new Map(autoNames().reverse().map(w => [tr(w), w])); for (const x of s.tx) { const i = itemOf(x); if (x.note === i.n && x.own !== x.note) x.note = i.zh; } rename(s, M); s.lang = 'zh-Hant'; save(); },
     load(o) { if (!valid(o)) return false; s = upgrade(o); sync(); save(); return true; },
