@@ -24,7 +24,7 @@ const ic = (b, off) => { const s = b.icon ? -1 : SERVICES.indexOf(b.plans ? b : 
 const phone = $('#phone'), screen_ = $('#screen'), body = document.body;
 let maxH = 0, lastW = 0;
 // 還款表單很長，鍵盤打開後把正在填的那格捲到看得到的地方
-function showField() { const e = document.activeElement; if (!body.classList.contains('kb') || !e?.matches('#df input,#df select,#sheetBody input,#sheetBody select')) return; const s = $('#sheetBody'); if (s.contains(e)) { const r = e.getBoundingClientRect(), q = s.getBoundingClientRect(); if (r.bottom > q.bottom - 12 || r.top < q.top + 24) s.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } else { const b = $('#debtBody'), r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); b.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } }
+function showField() { const e = document.activeElement; if (!body.classList.contains('kb') || !e?.matches('#df input,#df select,#sheetBody input,#sheetBody select')) return; const s = $('#sheetBody'); if (s.contains(e)) { const r = e.getBoundingClientRect(), q = s.getBoundingClientRect(); if (e.closest('.hdtop')) return; if (r.bottom > q.bottom - 12 || r.top < q.top + pinH() + 24) s.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } else { const b = $('#debtBody'), r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); b.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } }
 function fit() {
   const vv = window.visualViewport, full = innerWidth <= 500 || (body.classList.contains('full') && document.activeElement?.matches('input')) || innerHeight <= 480; body.classList.toggle('full', full);
   // 鍵盤打開時（不論 iOS 有沒有縮小版面）用可視範圍決定 App 高度
@@ -109,10 +109,18 @@ const capNote = k => { const q = k && Stat.caps(ym(new Date())).find(z => z.k ==
 let sheetEnd, sheetAgain = null; // sheetAgain：滑動刪除之後重畫目前這一頁
 // 刪除：每張表單都固定在右上角，不跟著內容捲走。寫在表單裡就好，sheet() 會把它搬上去
 const delBtn = (id, say) => `<button type="button" class="del" id="${id}" aria-label="${say}">${I.bin}<span>${$t`刪除`}</span></button>`;
+// 標題固定在表單頂端，內容從下面捲過去。預設只固定標題；標題下面的列也要固定時，在那後面放 PIN
+const PIN = '<hr class="pin">';
+function pinTop() {
+  const cut = sheetBody.querySelector(':scope>hr.pin'), first = sheetBody.firstElementChild, L = cut ? [...sheetBody.children].slice(0, [...sheetBody.children].indexOf(cut)) : first?.matches('h2:not(.vh)') ? [first] : []; cut?.remove();
+  if (L.length) { const t = el('div', 'hdtop'); sheetBody.prepend(t); t.append(...L); } sheetBody.classList.remove('tight');
+}
+const pinH = () => sheetBody.querySelector('.hdtop')?.offsetHeight || 0;
 function sheet(html, { face = 'normal', init } = {}) {
-  clearTimeout(moodT); bubble(''); hold(''); sheetAgain = null; $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall'); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; $('#sheet>.del')?.remove(); { const d = sheetBody.querySelector('.del'); if (d) $('#sheet').append(d); } init && init(sheetBody);
+  clearTimeout(moodT); bubble(''); hold(''); sheetAgain = null; $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall'); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; $('#sheet>.del')?.remove(); { const d = sheetBody.querySelector('.del'); if (d) $('#sheet').append(d); } pinTop(); init && init(sheetBody); sheetBody.style.scrollPaddingTop = pinH() + 8 + 'px';
   stage = 'sheet'; body.classList.add('sh'); reposition(); Mascot.setFace(face); if (!was) { sheetEnd = document.activeElement; $('#sheet').focus({ preventScroll: true }); }
 }
+for (const b of [$('#sheetBody'), $('#statBody'), $('#debtBody')]) b.addEventListener('scroll', () => b.classList.toggle('tight', b.scrollTop > 18), { passive: true });
 const sheetBody = $('#sheetBody'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 麻糬旁邊舉著的大圖，換項目時用那一類的動作登場
 let holdT; function hold(k) { const h = $('#held'), f = () => h.innerHTML = k ? `<span class="m-${ITEMS[k]?.m || 'hop'}">${art(k)}</span>` : ''; clearTimeout(holdT); if (k && stage !== 'sheet') { h.innerHTML = ''; holdT = setTimeout(f, 260); } else f(); }
@@ -242,20 +250,20 @@ function subsSheet() {
   const a = Store.active().sort((x, y) => Store.mon(y) - Store.mon(x)), ended = st().subs.filter(b => b.end), idle = Store.idle(); subM ||= ym(new Date());
   const row = b => `<button class="row" data-id="${b.id}">${ic(b, b.end)}<div><b>${esc(b.name)}</b><small>${subNote(b)}</small>${usedDots(b)}</div>${subPrice(b)}</button>`;
   const list = () => `${(a.map(row).join('') && a.map(row).join('') + (a.some(b => usedDots(b)) ? `<p class="dtk"><i class="dot-u"></i>${$t`有在用的月份`}<i class="dot-w"></i>${$t`沒用還在扣`}</p>` : '')) || `<p class="sub">${$t`選一個你在用的服務，扣款日我會自動記帳。`}</p>`}\n  ${idle.length ? `<button class="cta lite" id="sr">${$t`檢查沒在用的 ${idle.length} 個`}</button>` : ''}${ended.length ? `<h3>${$t`已取消`}</h3>` + ended.map(row).join('') : ''}`;
-  sheet(`<h2 style="--c:var(--blue)">${$t`平均每月訂閱`}<em>${money(Store.subNow())}</em></h2>${a.length ? `<p class="sub">${$t`${a.length} 個訂閱，一年約 ${money(fix(Store.subNow() * 12, st().cur))}`}</p>` : ''}\n  <div class="sbar">${a.length + ended.length ? pickRow('sw', subWay, [['list', $t`清單`], ['cal', $t`月曆`]]) : ''}<button class="pill" id="sa">${$t`＋ 新增訂閱`}</button></div><div id="sbody"></div>`, { face: idle.length ? 'sad' : 'normal', init(b) {
+  sheet(`<h2 style="--c:var(--blue)">${$t`平均每月訂閱`}<em>${money(Store.subNow())}</em></h2>${a.length ? `<p class="sub">${$t`${a.length} 個訂閱，一年約 ${money(fix(Store.subNow() * 12, st().cur))}`}</p>` : ''}\n  <div class="sbar">${a.length + ended.length ? pickRow('sw', subWay, [['list', $t`清單`], ['cal', $t`月曆`]]) : ''}<button class="pill" id="sa">${$t`＋ 新增訂閱`}</button></div>${PIN}<div id="sbody"></div>`, { face: idle.length ? 'sad' : 'normal', init(b) {
     const box = $('#sbody'), draw = () => { box.innerHTML = subWay === 'cal' && a.length + ended.length ? subCal() : list();
       box.querySelectorAll('[data-id]').forEach(r => r.onclick = () => subEdit(st().subs.find(q => q.id === r.dataset.id))); box.querySelectorAll('[data-x]').forEach(r => r.onclick = () => txSheet(st().tx.find(q => q.id === r.dataset.x)));
       box.querySelectorAll('[data-mv]').forEach(r => r.onclick = () => { subM = subMove(+r.dataset.mv) || subM; subDay = ''; draw(); }); box.querySelectorAll('[data-d]').forEach(r => r.onclick = () => { subDay = subDay === r.dataset.d ? '' : r.dataset.d; draw(); if (subDay) box.lastElementChild.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }); if ($('#sr')) $('#sr').onclick = review; };
-    b.querySelectorAll('[data-sw]').forEach(q => q.onclick = () => { subWay = q.dataset.sw; subM = ym(new Date()); subDay = ''; b.querySelectorAll('[data-sw]').forEach(z => z.ariaPressed = z === q); draw(); }); $('#sa').onclick = pickSheet; draw(); } });
+    b.querySelectorAll('[data-sw]').forEach(q => q.onclick = () => { subWay = q.dataset.sw; subM = ym(new Date()); subDay = ''; b.querySelectorAll('[data-sw]').forEach(z => z.ariaPressed = z === q); draw(); b.scrollTop = 0; }); $('#sa').onclick = pickSheet; draw(); } });
 }
 function pickSheet() {
   let cat = ''; const have = new Set(Store.active().map(b => svcOf(b)));
-  sheet(`<h2>${$t`你訂了哪個？`}</h2>${field('kq', '', `type="search" placeholder="${$t`搜尋 Netflix、Spotify…`}" aria-label="${$t`搜尋服務`}" autocomplete="off"`)}<div class="picks one">${['', ...SVC_CATS].map(c => `<button data-c="${c}" class="${c ? '' : 'on'}">${c ? tr(c) : $t`全部`}</button>`).join('')}</div><div id="kl" style="min-height:300px;margin-top:6px"></div>`, { init(b) {
+  sheet(`<h2>${$t`你訂了哪個？`}</h2>${field('kq', '', `type="search" placeholder="${$t`搜尋 Netflix、Spotify…`}" aria-label="${$t`搜尋服務`}" autocomplete="off"`)}<div class="picks one">${['', ...SVC_CATS].map(c => `<button data-c="${c}" class="${c ? '' : 'on'}">${c ? tr(c) : $t`全部`}</button>`).join('')}</div>${PIN}<div id="kl" style="min-height:300px;margin-top:6px"></div>`, { init(b) {
     const up = () => { const q = $('#kq').value.trim(), l = q.toLowerCase(), L = SERVICES.map((s, i) => [s, i]).filter(([s]) => (LANG === 'zh-Hant' || !s.tw) && (!cat || s.cat === cat) && (!l || s.name.toLowerCase().includes(l) || s.re?.test(q)));
       $('#kl').innerHTML = `<button class="row" data-n="-1"><span class="ic">＋</span><div><b>${q ? $t`自訂「${esc(q)}」` : $t`自訂訂閱`}</b><small>${$t`清單裡沒有的，自己填`}</small></div></button>` + L.map(([s, i]) => { const p = s.plans.filter(p => p.price), lo = p.length && p.reduce((a, b) => a.every < b.every || (a.every === b.every && a.price <= b.price) ? a : b);
         return `<button class="row" data-n="${i}">${ic(s)}<div><b>${esc(s.name)}</b><small class="${have.has(s) ? 'ok' : ''}">${have.has(s) ? $t`已加入` : tr(s.cat)}</small></div>${lo ? `<strong>${money(lo.price, lo.cur)}<small>${p.length > 1 ? $t`起／${per[lo.every]}` : SLASH + per[lo.every]}</small></strong>` : ''}</button>`; }).join('');
       $('#kl').querySelectorAll('.row').forEach(r => r.onclick = () => +r.dataset.n < 0 ? subEdit(null, null, { name: q }) : subEdit(null, SERVICES[r.dataset.n])); };
-    $('#kq').oninput = up; b.querySelectorAll('[data-c]').forEach(p => p.onclick = () => { cat = p.dataset.c; b.querySelectorAll('[data-c]').forEach(q => q.classList.toggle('on', q === p)); up(); }); up(); } });
+    $('#kq').oninput = () => { up(); b.scrollTop = 0; }; b.querySelectorAll('[data-c]').forEach(p => p.onclick = () => { cat = p.dataset.c; b.querySelectorAll('[data-c]').forEach(q => q.classList.toggle('on', q === p)); up(); b.scrollTop = 0; }); up(); } });
 }
 const COLORS = ['#e0457b', '#7c7df2', '#19a7f5', '#2bb3a3', '#ff8a3d', '#30343c'];
 // 訂閱：先問是退訂了還是加錯了，兩個都可以復原
@@ -432,9 +440,10 @@ const byDate = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
 // 明細照日期分組，每天一個小計
 const byDay = L => { const D = new Map(); for (const x of L) D.set(x.date, [...(D.get(x.date) || []), x]); return [...D].map(([d, X]) => `<div class="day"><b>${dayName(d) === md(d) ? '' : dayName(d) + (ZH || LANG === 'ja' ? '　' : ' ')}${md(d)}${(w => ZH || LANG === 'ja' ? `（${w}）` : ` (${w})`)(WEEKSHORT[new Date(d + 'T12:00').getDay()])}</b><span>${money(fix(X.reduce((a, x) => a + x.amt, 0), st().cur))}</span></div>` + X.map(x => txRow(x, false)).join('')).join(''); };
 function findSheet() {
-  sheet(`<h2>${$t`找一筆`}</h2>${field('fq', '', `type="search" placeholder="${$t`午餐、交通、120…`}" aria-label="${$t`搜尋`}" autocomplete="off"`)}<div id="fr" style="min-height:300px;margin-top:8px"></div>`, { init(b) {
+  sheet(`<h2>${$t`找一筆`}</h2>${field('fq', '', `type="search" placeholder="${$t`午餐、交通、120…`}" aria-label="${$t`搜尋`}" autocomplete="off"`)}${PIN}<div id="fr" style="min-height:300px;margin-top:8px"></div>`, { init(b) {
     const up = () => { const q = $('#fq').value.trim().toLowerCase(), L = st().tx.filter(x => !q || x.note.toLowerCase().includes(q) || CATS[x.cat].n.includes(q) || itemOf(x).n.toLowerCase().includes(q) || String(Math.abs(x.amt)).includes(q) || (x.org && (String(x.org.amt).includes(q) || CUR[x.org.cur][1].includes(q) || x.org.cur.toLowerCase() === q)) || x.date.includes(q) || payName(x).toLowerCase().includes(q)), M = st().moves.filter(m => !q || [walName(m.from), walName(m.to), $t`轉帳`, moveKind(m), String(m.amt), m.date].some(z => z.toLowerCase().includes(q))), A = [...M, ...L].sort(byDate); $('#fr').innerHTML = (q && L.length ? `<div class="fsm"><span>${$t`${L.length} 筆，支出 ${money(L.reduce((a, x) => a + (x.amt < 0 ? -x.amt : 0), 0))}`}</span>${L.length > 2 ? spark(half(x => x.amt < 0 && L.includes(x), 12), OUT, $t`最近 12 個月`) : ''}</div>` : '') + (A.length && !localStorage.getItem('mochi-sw') ? `<p class="sub">${$t`往左滑可以刪除`}</p>` : '') + (A.slice(0, 60).map(x => anyRow(x)).join('') || `<p class="sub">${$t`找不到符合的紀錄。`}</p>`) + (A.length > 60 ? `<p class="sub">${$t`只顯示最近 60 筆，再多打幾個字縮小範圍。`}</p>` : ''); wireTx($('#fr')); };
-    $('#fq').oninput = up; up(); setTimeout(() => $('#fq')?.focus({ preventScroll: true }), 350); } });
+    $('#fq').oninput = e => { up(); if (e.isTrusted) b.scrollTop = 0; }; up(); // 刪除後重畫也走這裡，那時留在原位
+    setTimeout(() => $('#fq')?.focus({ preventScroll: true }), 350); } });
 }
 // 20 筆以上、30 天沒備份就提醒。按了又沒存的話，紅點和首頁提醒先收起來 7 天，鈴鐺裡還是看得到
 const needBackup = all => { const s = st(); return !s.demo && s.tx.length >= 20 && (!s.backup || dayDiff(s.backup, today()) >= 30) && (all || !(s.later > today())); };

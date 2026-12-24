@@ -13,7 +13,7 @@ const three = L => `<div class="d-3">${L.map(([a, b]) => `<span><small>${a}</sma
 
 function renderDebt(anim) {
   const b = $('#debtBody'), d = findDebt(debtPage); if (!['all', 'edit'].includes(debtPage) && !d) debtPage = 'all';
-  b.innerHTML = `<div class="pane ${anim ? 'anim' : ''}">${debtPage === 'edit' ? editPage() : d ? d.kind === 'card' ? cardPage(d) : loanPage(d) : allPage()}</div>`; if (anim) b.scrollTop = 0;
+  b.innerHTML = `<div class="pane ${anim ? 'anim' : ''}">${debtPage === 'edit' ? editPage() : d ? d.kind === 'card' ? cardPage(d) : loanPage(d) : allPage()}</div>`; const h = b.querySelector('.pane>.ttl'); if (h) b.prepend(h); if (anim) b.scrollTop = 0;
   const all = (q, f) => b.querySelectorAll(q).forEach(z => z.onclick = () => f(z));
   all('[data-open]', z => { debtPage = z.dataset.open; debtMore = 0; renderDebt(true); }); all('[data-new]', z => newDebt({ kind: z.dataset.new }));
   if (debtPage === 'edit') return wireEdit(b); if (!d) return wireAll(b, all); return d.kind === 'card' ? wireCard(b, d, all) : wireLoan(b, d, all, anim);

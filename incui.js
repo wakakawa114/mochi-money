@@ -22,7 +22,7 @@ function incBars(out) {
 }
 function incSheet(out = false) {
   const L = [...repList(out)].sort((a, b) => dueDate(a.next, a.day) < dueDate(b.next, b.day) ? -1 : 1), v = Store.incMonth(L), G = out ? Stat.regular().filter(r => r.x.amt < 0) : []; // G：每個月都有、還沒設自動的
-  sheet(`<h2 style="--c:var(--blue)">${out ? $t`固定支出` : $t`固定收入`}${L.length ? `<em>${$t`平均每月 ${money(v)}`}</em>` : ''}</h2><div class="seg" role="group" aria-label="${$t`支出或收入`}"><button type="button" data-o="1" aria-pressed="${out}">${$t`支出`}</button><button type="button" data-o="" aria-pressed="${!out}">${$t`收入`}</button></div>
+  sheet(`<h2 style="--c:var(--blue)">${out ? $t`固定支出` : $t`固定收入`}${L.length ? `<em>${$t`平均每月 ${money(v)}`}</em>` : ''}</h2><div class="seg" role="group" aria-label="${$t`支出或收入`}"><button type="button" data-o="1" aria-pressed="${out}">${$t`支出`}</button><button type="button" data-o="" aria-pressed="${!out}">${$t`收入`}</button></div>${PIN}
   ${L.length ? `<p class="sub">${$t`到了日子我會自動記一筆，記過的可以再改。`}</p>${incBars(out)}` : `<p class="sub">${out ? $t`房租、電話費、保險這類固定要付的，設一次就會自動記。` : $t`薪水、房租收入這類固定會進來的，設一次就會自動記。`}</p>`}
   <div style="margin-top:12px">${L.map(q => `<button class="row" data-q="${q.id}">${tile(q.item)}<div><b>${esc(q.name)}</b><small>${incNote(q)}</small></div><strong class="${out ? '' : 'ok'}">${out ? '' : '+'}${money(q.amt, q.cur)}</strong></button>`).join('')}</div>
   ${G.length ? `<h3>${$t`這幾筆每個月都有，要自動記嗎？`}</h3>${G.map((r, i) => `<div class="row">${txIcon(r.x)}<div><b>${esc(r.x.note)}</b><small>${$t`上次 ${md(r.x.date)}`}${DOT}${money(-r.x.amt)}</small></div><button type="button" class="pill lite" data-g="${i}">${$t`設成自動`}</button></div>`).join('')}` : ''}

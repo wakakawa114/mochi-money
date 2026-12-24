@@ -229,7 +229,7 @@ body.full{display:block;background:var(--sky)}.full #chat::before,.full #stats::
 #skp{flex-wrap:nowrap;gap:6px}#skp button{flex:1;padding:8px 0;white-space:nowrap}
 .tm button{container-type:size}@container (max-height:80px){.tm .art{display:none}}
 /* 訂閱月曆 */
-.sbar{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}.sbar .pill{margin-left:auto}.sbar+div .mon{margin-top:12px}
+.sbar{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}.sbar .pill{margin-left:auto}.hdtop+#sbody .mon{margin-top:8px}
 .sc button{aspect-ratio:auto;height:56px;border-color:#33406b14;border-radius:12px;background:#fff}.sc button:disabled{opacity:1;background:none;border-color:#0000;color:#8d93ad}.sc .now,.sc .now:disabled{border-color:var(--btn);color:var(--ink)}.sc .has{background:var(--sel);border-color:#0000}.sc .has.now{border-color:var(--btn)}.sc .old{background:#fff;border-color:#33406b1f}.sc .old .sv{opacity:.55}.sc [aria-pressed=true]{outline-color:var(--btn)}
 .sc button span.q1,.sc button span.q2{display:flex;justify-content:center}.sc .sv{width:32px}.sc .q2 .sv{width:25px;margin-inline:-3px}.sc small{position:absolute;right:3px;top:2px;color:var(--pink);font-weight:700}
 /* 統一成日出風格 */
@@ -370,9 +370,20 @@ a.cta{display:grid;place-items:center;text-decoration:none}.cbye{margin-top:12px
 
 /* ---------- 刪除：固定在右上角，不用捲就看得到 ---------- */
 .del{position:absolute;z-index:3;top:23px;right:16px;display:flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:44px;padding:0 14px 0 11px;border-radius:99px;background:#fde6df;color:#b93421;font-size:15px;font-weight:620;white-space:nowrap}.del:active{background:#f9d2c7}
-#sheet:has(>.del) #sheetBody>h2{position:sticky;top:-4px;z-index:2;min-height:50px;margin:0 -22px;padding:6px 112px 6px 22px;text-align:start;background:var(--paper);overflow-wrap:anywhere}
+#sheet:has(>.del) .hdtop>h2{min-height:50px;padding:6px 90px 6px 0;text-align:start;overflow-wrap:anywhere}
 #sheet:has(>.del) #tf>.seg{margin:0 auto 0 0}#sheet:has(>.del) #tf.mv>h3{margin:0;min-height:44px;line-height:44px;font-size:20px}
 .dbar{display:flex;gap:8px}.dbar button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:0 10px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-size:15px;font-weight:600}.dbar .no{flex-grow:0;min-width:100px;background:#fde6df;color:#b93421;box-shadow:none}
 .links button,.links a{min-height:44px;display:inline-flex;align-items:center}
-[data-wide] .del span{display:none}[data-wide] .del{padding:0}[data-wide] #sheet:has(>.del) #sheetBody>h2{padding-right:76px}[data-wide] .dbar button{font-size:14px;line-height:1.2}[data-wide] .dbar .no svg{display:none}
+[data-wide] .del span{display:none}[data-wide] .del{padding:0}[data-wide] #sheet:has(>.del) .hdtop>h2{padding-right:54px}[data-wide] .dbar button{font-size:14px;line-height:1.2}[data-wide] .dbar .no svg{display:none}
 #sf .links{margin-top:8px}
+/* 頂端固定：標題、總額、切換鈕留在原位，內容從下面捲過去。.tight 是已經往下捲的狀態 */
+#sheetBody:has(>.hdtop){padding-top:0}.hdtop{position:sticky;top:0;z-index:2;display:flow-root;margin:0 -22px;padding:4px 22px 0;background:var(--paper)}.hdtop .sbar{margin:12px 0 4px}.hdtop .picks.one{margin-bottom:4px}
+.hdtop::after,.tabs::after,#debtBody>.ttl::after{content:"";position:absolute;inset:100% 0 auto;height:14px;background:linear-gradient(var(--paper),#fffaf500);opacity:0;transition:opacity .2s;pointer-events:none}.tight :is(.hdtop,.tabs)::after,.tight>.ttl::after{opacity:1}
+#statBody,#debtBody{--pt:calc(var(--top) + 92px);padding-top:0;display:flex;flex-direction:column;scroll-padding-top:calc(var(--pt) + 96px)}#statBody>*,#debtBody>*{flex:none}:is(#statBody,#debtBody)::before{content:"";flex:none;height:calc(var(--pt) - 12px)}.kb #debtBody::before{height:0}
+#statBody>.mon,#debtBody>.ttl{position:sticky;top:var(--pt);z-index:4;margin:0 -20px -12px;padding:0 20px 12px;background:var(--paper);box-shadow:0 -30px var(--paper)}#debtBody>.ttl{z-index:3;margin-bottom:-6px;padding:0 22px 6px}
+#statBody>.tabs{position:sticky;top:calc(var(--pt) + 14px);z-index:3;background:var(--paper);box-shadow:-20px 0 var(--paper),20px 0 var(--paper)}.tabs::after{inset-inline:-20px}
+.tabs::before{transition:transform .32s cubic-bezier(.3,1.15,.5,1),top .2s,border-radius .2s}.tight .tabs::before{top:41px;border-radius:18px}.tight .tabs svg{opacity:0!important}
+.kb #debtBody>.ttl{position:static;box-shadow:none}.kb #debtBody::before{margin-bottom:-12px}
+[data-wide] .hdtop .pmid{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-inline:-22px;padding:2px 22px}[data-wide] .hdtop .pmid button{flex:none;white-space:nowrap}[data-wide] .hdtop .pmid button:first-child{margin-left:auto}[data-wide] .hdtop .pmid button:last-child{margin-right:auto}
+@media(max-width:350px){[data-wide] .sbar .pk button{padding-inline:5px;font-size:13.500px}}
+.hdtop:has(>label:last-child){padding-bottom:5px}[data-wide] .hdtop .pmid{gap:6px}[data-wide] .hdtop .pmid button{padding-inline:11px;font-size:13.500px}
