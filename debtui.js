@@ -194,7 +194,7 @@ function debtThink(raw) {
   return null;
 }
 // 說「刷卡」就記在卡上，備註裡不留這幾個字
-function swiped(o) { const C = Debt.cards(st()), L = debtRe(o.raw || ''), t = debtText(o.raw || ''), c = C.find(c => t.includes(debtText(c.name))) || (L.swipe.test(t) ? C.find(c => c.id === st().tx.filter(x => x.card).at(-1)?.card) || C[0] : null); if (!c || o.cat === 'income') return {}; if (o.note) o.note = o.note.replace(new RegExp(L.swipe.source, 'i'), ' ').replace(c.name, ' ').replace(/(?:カード|クレカ)$/, ' ').replace(/\s+/g, ' ').trim(); return { card: c.id }; }
+function swiped(o) { const C = Debt.cards(st()), L = debtRe(o.raw || ''), t = debtText(o.raw || ''), c = C.find(c => t.includes(debtText(c.name))) || (L.swipe.test(t) ? C.find(c => c.id === st().tx.filter(x => x.card).at(-1)?.card) || C[0] : null); if (!c || o.cat === 'income') return paidBy(o); if (o.note) o.note = o.note.replace(new RegExp(L.swipe.source, 'i'), ' ').replace(c.name, ' ').replace(/(?:カード|クレカ)$/, ' ').replace(/\s+/g, ' ').trim(); return { card: c.id }; }
 async function debtTalk(g) {
   if (g.do === 'new') { await bot($t`好，${g.o.n} 期。確認一下金額和扣款日。`); return newDebt(g.o); }
   if (g.do === 'left') { const Q = (g.d ? [g.d] : Debt.loans(st())).map(seeDebt).filter(q => !q.done), left = fix(Q.reduce((a, q) => a + q.left, 0), st().cur), end = Q.reduce((a, q) => q.last > a ? q.last : a, ''); await bot(g.d ? $t`${g.d.name}還有 ${Q[0].L.length} 期，共 ${money(left)}，${ymName(end)}還清。` : $t`還有 ${Q.length} 筆在還，共 ${money(left)}，${ymName(end)}全部還清。`);

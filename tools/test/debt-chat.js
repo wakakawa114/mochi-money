@@ -10,7 +10,7 @@ es:[['móvil en 24 cuotas de 50','new',{kind:'inst',n:24,total:1200}],['préstam
 const SW={'zh-Hant':['刷卡買鞋 2400','買鞋'],'zh-Hans':['刷卡买鞋 2400','买鞋'],en:['Lunch 12 by credit card','Lunch'],ja:['ランチ 900円 カードで','ランチ'],ko:['점심 9000원 카드로','점심'],es:['Cena 30 con tarjeta','Cena']};
 Object.assign(globalThis,{localStorage:{getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v},A,lang,TT:T[lang],SW:SW[lang]});Object.defineProperty(globalThis,'navigator',{value:{language:lang},configurable:true});globalThis.document={documentElement:{dataset:{}},write(){},body:{}};
 const R=f=>fs.existsSync(f)?fs.readFileSync(f,'utf8'):'';
-vm.runInThisContext([R('i18n.js'),R(`lang-${lang}.js`),...['currency','catalog','art','debt','store','stats','brain','debtui','incui'].map(f=>R(f+'.js'))].join('\n')+`
+vm.runInThisContext([R('i18n.js'),R(`lang-${lang}.js`),...['currency','catalog','art','debt','store','stats','brain','debtui','incui','walui','calui'].map(f=>R(f+'.js'))].join('\n')+`
 ;var st=()=>Store.s;let bad=0;for(const [q,w,x,cat] of TT){const g=debtThink(q),m=[];if((g?.do||null)!==w)m.push('判成 '+(g?.do||null)+'，要 '+w);else if(w==='new'){for(const k in x)if(g.o[k]!==x[k])m.push(k+'='+g.o[k]+'，要 '+x[k])}else if(w==='left'&&x!==undefined&&(g.d?.name??null)!==x)m.push('對到 '+g.d?.name);if(cat&&parse(q).cat!==cat)m.push('類別 '+parse(q).cat);if(m.length){bad++;console.log('  ✗',q,m.join('；'))}}
 {const o=parse(SW[0]),c=swiped(o);if(!c.card||o.note!==SW[1]){bad++;console.log('  ✗ 刷卡',SW[0],c.card,'「'+o.note+'」')}}
 const L=Debt.loans(st()).map(seeDebt);A.ok(L.length===3&&L.every(q=>!q.done&&q.d.paid>0),'示範資料要走到一半');A.ok(st().tx.every(x=>x.date<=today()),'不能有未來的帳');A.ok(st().tx.some(x=>x.card));

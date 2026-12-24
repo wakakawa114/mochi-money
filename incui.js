@@ -11,7 +11,7 @@ function incFavs() { // 常記的收入排前面，不足的用一般人常有�
 // 從某一天開始固定加。那天已經到了就先記這一筆（同一天已經記過一樣的就沿用），之後的到日子才記，中間不補
 function addInc(o, date) {
   const undo = snapshot(), s = st(), out = isOut(o), sign = out ? -1 : 1, past = date <= today(), q = { id: uid(), ...o, day: +date.slice(8), next: (past ? incNext(date, o.every) : date).slice(0, 7) };
-  if (past) { const same = s.tx.find(x => x.amt * sign > 0 && !x.inc && x.date === date && itemOf(x).k === o.item && (x.org?.cur || s.cur) === o.cur && (x.org?.amt || Math.abs(x.amt)) === o.amt); if (same) same.inc = q.id; else s.tx.push({ id: uid(), date, amt: sign * inBase(o.amt, o.cur, !out), cat: ITEMS[o.item].cat, item: o.item, note: o.name, inc: q.id, ...(o.card && { card: o.card }), ...(o.cur !== s.cur && { org: { cur: o.cur, amt: o.amt } }) }); }
+  if (past) { const same = s.tx.find(x => x.amt * sign > 0 && !x.inc && x.date === date && itemOf(x).k === o.item && (x.org?.cur || s.cur) === o.cur && (x.org?.amt || Math.abs(x.amt)) === o.amt); if (same) same.inc = q.id; else s.tx.push({ id: uid(), date, amt: sign * inBase(o.amt, o.cur, !out), cat: ITEMS[o.item].cat, item: o.item, note: o.name, inc: q.id, ...payPick(o), ...(o.cur !== s.cur && { org: { cur: o.cur, amt: o.amt } }) }); }
   repList(out).push(q); Store.save(); return [undo, q];
 }
 const incNote = q => { const d = dueDate(q.next, q.day); return q.every === 1 ? $t`每月 ${q.day} 號，下次 ${md(d)}` : $t`${EVERY[q.every]}，下次 ${fullDate(d)}`; };
@@ -28,20 +28,20 @@ function incSheet(out = false) {
   ${G.length ? `<h3>${$t`這幾筆每個月都有，要自動記嗎？`}</h3>${G.map((r, i) => `<div class="row">${txIcon(r.x)}<div><b>${esc(r.x.note)}</b><small>${$t`上次 ${md(r.x.date)}`}${DOT}${money(-r.x.amt)}</small></div><button type="button" class="pill lite" data-g="${i}">${$t`設成自動`}</button></div>`).join('')}` : ''}
   <button class="cta" id="iadd">${out ? $t`＋ 新增固定支出` : $t`＋ 新增固定收入`}</button>`, { face: 'happy', init(b) {
     b.querySelectorAll('[data-o]').forEach(r => r.onclick = () => !!r.dataset.o !== out && incSheet(!out)); b.querySelectorAll('[data-q]').forEach(r => r.onclick = () => incEdit(repOf(r.dataset.q))); $('#iadd').onclick = () => incEdit(null, {}, out);
-    b.querySelectorAll('[data-g]').forEach(r => r.onclick = () => { const { x, day } = G[r.dataset.g], now = ym(new Date()), d = dueDate(now, day); incEdit(null, { item: itemOf(x).k, name: x.note, amt: x.org?.amt || -x.amt, cur: x.org?.cur || st().cur, card: x.card, date: G[r.dataset.g].paid || d < today() ? dueDate(addMonths(now, 1), day) : d }, true); }); } });
+    b.querySelectorAll('[data-g]').forEach(r => r.onclick = () => { const { x, day } = G[r.dataset.g], now = ym(new Date()), d = dueDate(now, day); incEdit(null, { item: itemOf(x).k, name: x.note, amt: x.org?.amt || -x.amt, cur: x.org?.cur || st().cur, card: x.card, wal: x.wal, date: G[r.dataset.g].paid || d < today() ? dueDate(addMonths(now, 1), day) : d }, true); }); } });
 }
 function incEdit(q, pre = {}, out = !!q && isOut(q)) {
-  const v = q || { item: out ? 'rent' : 'salary', amt: '', cur: st().cur, every: 1, ...pre }, next = q ? dueDate(q.next, q.day) : pre.date || '', own = v.name && v.name !== ITEMS[v.item].n ? v.name : '', K = out ? OUTS.includes(v.item) ? OUTS : [v.item, ...OUTS] : Object.values(INCOME).flatMap(g => g.k), C = out ? Debt.cards(st()) : []; let item = v.item;
+  const v = q || { item: out ? 'rent' : 'salary', amt: '', cur: st().cur, every: 1, ...pre }, next = q ? dueDate(q.next, q.day) : pre.date || '', own = v.name && v.name !== ITEMS[v.item].n ? v.name : '', K = out ? OUTS.includes(v.item) ? OUTS : [v.item, ...OUTS] : Object.values(INCOME).flatMap(g => g.k), C = payOpts(out); let item = v.item;
   sheet(`<h2>${q ? esc(q.name) : out ? $t`新增固定支出` : $t`新增固定收入`}</h2><form>${amtRow('ia', $t`每次金額`, v.amt, v.cur)}
   <div class="picks one gen" role="group" aria-label="${out ? $t`是什麼支出` : $t`是什麼收入`}">${K.map(k => `<button type="button" data-k="${k}">${art(k)}<small>${ITEMS[k].n}</small></button>`).join('')}</div>
   ${field('in', $t`名稱`, `maxlength="40" autocomplete="off" value="${esc(own)}"`)}
   <div class="two"><label class="f">${$t`多久一次`}<select id="iv">${Object.keys(EVERY).map(k => `<option value="${k}" ${+k === v.every ? 'selected' : ''}>${EVERY[k]}</option>`).join('')}</select></label>${field('id_', out ? $t`下次扣款日` : $t`下次進帳日`, `type="date" min="${today()}" value="${next}" data-ph="${$t`選日期`}"${next ? '' : ' class="nil"'}`)}</div>
-  ${C.length ? `<label class="f">${$t`從哪裡扣`}<select id="icd"><option value="">${$t`存款`}</option>${C.map(c => `<option value="${c.id}" ${c.id === v.card ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : ''}
+  ${C.length ? `<label class="f">${out ? $t`從哪裡扣` : $t`存到哪裡`}${paySel('icd', C, v)}</label>` : ''}
   ${q ? `<p class="sub">${$t`改了只影響之後的，記過的帳不變。`}</p>` : out ? `<p class="sub">${$t`每次金額不一樣的，先填平常的數字，記了再改。`}</p>` : ''}<p class="err" role="alert"></p><button class="cta">${q ? $t`儲存` : $t`加入`}</button>${q ? `<button type="button" class="cta bad" id="ix">${$t`不再自動加`}</button>` : ''}</form>`, { init(r) {
     const pick = () => { r.querySelectorAll('[data-k]').forEach(z => z.classList.toggle('on', z.dataset.k === item)); $('#in').placeholder = ITEMS[item].n; const on = r.querySelector('.gen .on'); on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 120; }; r.querySelectorAll('[data-k]').forEach(z => z.onclick = () => { item = z.dataset.k; pick(); }); pick();
     const hint = wireAmt('ia', (a, c) => a && +$('#iv').value > 1 ? $t`平均每月 ${money(fix(inBase(a, c, !out) / $('#iv').value, st().cur))}` : '', !out); $('#iv').onchange = hint; const dt = $('#id_'); dt.oninput = dt.onchange = () => dt.classList.toggle('nil', !dt.value);
     const f = r.querySelector('form'); f.noValidate = true; f.onsubmit = e => { e.preventDefault(); const amt = num($('#ia').value), d = $('#id_').value, err = t => r.querySelector('.err').textContent = t; if (!(amt > 0)) return err($t`請輸入每次的金額。`); if (!d) return err(out ? $t`請選下次扣款日。` : $t`請選下次進帳的日子。`); if (d !== next && d < today()) return err(out ? $t`下次扣款日要選今天或之後。` : $t`下次進帳日要選今天或之後。`);
-      const undo = snapshot(), o = { item, name: $('#in').value.trim() || ITEMS[item].n, amt, cur: $('#iac').value, every: +$('#iv').value, ...(out && { card: $('#icd')?.value || undefined }) };
+      const undo = snapshot(), o = { item, name: $('#in').value.trim() || ITEMS[item].n, amt, cur: $('#iac').value, every: +$('#iv').value, ...payOf($('#icd')?.value) };
       if (q) { if (d !== next) { o.day = +d.slice(8); o.next = d.slice(0, 7); } Object.assign(repOf(q.id), o); Store.sync(); Store.save(); } else addInc(o, d);
       incSheet(out); toast(q ? $t`已儲存` : $t`已加入 ${o.name}`, () => { undo(); incSheet(out); }); };
     if (q) $('#ix').onclick = () => { const undo = snapshot(), L = repList(out); L.splice(L.findIndex(z => z.id === q.id), 1); Store.save(); incSheet(out); toast($t`不會再自動加，記過的帳還在`, () => { undo(); incSheet(out); }); };
@@ -68,7 +68,7 @@ function incThink(raw) {
 }
 async function incTalk(g) {
   if (g.do === 'list') { const out = !!g.out, L = repList(out), v = Store.incMonth(L); await bot(out ? L.length ? $t`你有 ${L.length} 筆固定支出，平均每月 ${money(v)}。` : $t`還沒有固定支出，來加一筆。` : L.length ? $t`你有 ${L.length} 筆固定收入，平均每月 ${money(v)}。` : $t`還沒有固定收入，來加一筆。`); return L.length || out && Stat.regular().some(r => r.x.amt < 0) ? incSheet(out) : incEdit(null, {}, out); }
-  const o = g.o, out = isOut(o); if (out) { const z = { raw: g.raw, note: o.name }, c = swiped(z).card; if (c) { o.card = c; o.name = z.note || ITEMS[o.item].n; } } // 說「刷卡」就從那張卡扣
+  const o = g.o, out = isOut(o); { const z = { raw: g.raw, note: o.name, cat: ITEMS[o.item].cat }, c = swiped(z); if (c.card || c.wal) { Object.assign(o, c); o.name = z.note || ITEMS[o.item].n; } } // 說「刷卡」就從那張卡扣
   const L = repList(out), same = x => x.amt * (out ? -1 : 1) > 0 && itemOf(x).k === o.item, now = ym(new Date()), was = L.find(q => q.item === o.item && q.name === o.name), manage = [out ? $t`看固定支出` : $t`看固定收入`, () => incSheet(out)]; let undo, q = was, late = '';
   if (was) { undo = snapshot(); Object.assign(was, { amt: o.amt, cur: o.cur, every: o.every }); if (g.mon || g.day && g.day !== was.day) { was.day = g.day || was.day; let m = g.mon ? now.slice(0, 5) + pad(g.mon) : now; while (dueDate(m, was.day) <= today()) m = addMonths(m, g.mon ? o.every : 1); was.next = m; } Store.save(); }
   else {
@@ -76,5 +76,5 @@ async function incTalk(g) {
     const d = had ? had.date : g.day || g.mon ? dueDate(at, g.day || 1) : today(), gone = d < today() && !had; let m = at; if (gone) while (dueDate(m, g.day || 1) < today()) m = addMonths(m, g.mon ? o.every : 1);
     [undo, q] = addInc(o, gone ? dueDate(m, g.day || 1) : d); q.day = g.day || q.day; Store.save(); if (gone && at === now && !st().tx.some(x => x.date.startsWith(now) && same(x))) late = d; }
   refresh(); Mascot.setFace('happy', 1800); await bot(was ? $t`改好了，${q.name}之後每次是 ${money(q.amt, q.cur)}，下次 ${soonDay(dueDate(q.next, q.day))}。` : $t`好，${q.name} ${money(q.amt, q.cur)} 會自動加，下次 ${soonDay(dueDate(q.next, q.day))}。`);
-  return chips([[$t`復原`, () => { undo(); bot($t`好，改回來了。`); }], ...(late ? [[$t`${md(late)} 的也記上`, () => { Store.addTx({ date: late, amt: (out ? -1 : 1) * inBase(o.amt, o.cur, !out), cat: ITEMS[o.item].cat, item: o.item, note: o.name, inc: q.id, ...(q.card && { card: q.card }), ...(o.cur !== st().cur && { org: { cur: o.cur, amt: o.amt } }) }); refresh(); bot($t`記好了。`); }]] : []), manage]);
+  return chips([[$t`復原`, () => { undo(); bot($t`好，改回來了。`); }], ...(late ? [[$t`${md(late)} 的也記上`, () => { Store.addTx({ date: late, amt: (out ? -1 : 1) * inBase(o.amt, o.cur, !out), cat: ITEMS[o.item].cat, item: o.item, note: o.name, inc: q.id, ...payPick(q), ...(o.cur !== st().cur && { org: { cur: o.cur, amt: o.amt } }) }); refresh(); bot($t`記好了。`); }]] : []), manage]);
 }

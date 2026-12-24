@@ -7,7 +7,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8'), mem = { 'mochi-la
 const RD = Date, NOW = new RD(2026, 11, 23, 20, 0).getTime(); class FD extends RD { constructor(...a) { a.length ? super(...a) : super(NOW); } static now() { return NOW; } }
 const el = () => new Proxy(function () {}, { get: (t, k) => k === 'dataset' ? {} : k === Symbol.toPrimitive ? () => '' : el(), apply: () => el(), set: () => true });
 const c = vm.createContext({ document: { documentElement: { dataset: {} }, write() {}, body: { insertAdjacentHTML() {} } }, navigator: { language: lang }, localStorage: { getItem: k => mem[k] ?? null, setItem: (k, v) => mem[k] = v }, Intl, URL, console, Date: FD, CASES: Q[lang], verbose });
-vm.runInContext(read('i18n.js') + (lang === 'zh-Hant' ? '' : read(`lang-${lang}.js`)) + ['currency', 'catalog', 'art', 'debt', 'store', 'stats', 'brain', 'debtui', 'incui'].map(f => read(f + '.js')).join('\n') + `
+vm.runInContext(read('i18n.js') + (lang === 'zh-Hant' ? '' : read(`lang-${lang}.js`)) + ['currency', 'catalog', 'art', 'debt', 'store', 'stats', 'brain', 'debtui', 'incui', 'walui', 'calui'].map(f => read(f + '.js')).join('\n') + `
 const inBase = (a, c, inc) => inc ? fix(Rates.conv(a, c, st().cur), st().cur) : Store.toBase(a, c), dayName = d => ({ 0: $t\`今天\`, 1: $t\`昨天\`, 2: $t\`前天\` })[dayDiff(d, today())] || md(d), byDate = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0; const st = () => Store.s;
 Store.s.cur = 'TWD'; Store.s.opening = 50000; Store.s.budget = 0; let i = 0; const S = Store.s, N = CASES.names || {}; S.tx = []; S.subs = [];
 const put = (date, item, amt, note) => S.tx.push({ id: 't' + i++, date, amt, cat: ITEMS[item].cat, item, note: note ? N[note] || note : ITEMS[item].n });

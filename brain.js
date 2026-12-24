@@ -167,7 +167,7 @@ function many(raw) {
 }
 const cjkText = s => /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(s);
 async function logMany(O) {
-  const undo = snapshot(), base = st().cur, X = O.map(o => { const inc = o.cat === 'income', cur = CUR[o.cur] ? o.cur : base, v = inBase(o.amt, cur, inc); return Store.addTx({ org: cur !== base ? { cur, amt: o.amt } : undefined, amt: inc ? v : -v, cat: o.cat, item: o.item, date: o.date, ...swiped(o), note: (o.note || ITEMS[o.item].n).slice(0, 40) }); });
+  const undo = snapshot(), base = st().cur, X = O.map(o => { const sw = swiped(o), inc = o.cat === 'income', cur = CUR[o.cur] ? o.cur : base, v = inBase(o.amt, cur, inc); return Store.addTx({ org: cur !== base ? { cur, amt: o.amt } : undefined, amt: inc ? v : -v, cat: o.cat, item: o.item, date: o.date, ...sw, note: (o.note || ITEMS[o.item].n).slice(0, 40) }); });
   refresh(); Mascot.setFace('happy', 1500); Brain.remember({ tx: X.at(-1).id }); const out = Stat.add(X.filter(x => x.amt < 0)); await bot(out ? $t`記好 ${X.length} 筆，支出一共 ${money(out)}。` : $t`記好 ${X.length} 筆了。`); const c = add(el('div', 'card', X.map(x => txRow(x)).join(''))); wireTx(c); chips([[$t`全部復原`, () => { undo(); c.style.opacity = .45; bot($t`好，都拿掉了。`); }], $t`今天花了多少？`, $t`今天還能花多少？`]);
 }
 // 改或刪一筆：「剛剛那筆改成 150」「刪掉昨天的午餐」
@@ -200,6 +200,6 @@ function think(raw) {
   return { do: 'reply', o };
 }
 async function talk(raw) {
-  const g = debtThink(raw); if (g) return debtTalk(g); const i = incThink(raw); if (i) return incTalk(i); const r = think(raw); if (r.do === 'calc') { await bot(`${r.raw.replace(/[=?？\s]+$/, '')} = ${r.v.toLocaleString('en-US')}`); return chips([[$t`記成支出`, () => txSheet({ amt: -r.v })], $t`今天還能花多少？`]); }
+  const w = walThink(raw); if (w) return walTalk(w, raw); const g = debtThink(raw); if (g) return debtTalk(g); const i = incThink(raw); if (i) return incTalk(i); const r = think(raw); if (r.do === 'calc') { await bot(`${r.raw.replace(/[=?？\s]+$/, '')} = ${r.v.toLocaleString('en-US')}`); return chips([[$t`記成支出`, () => txSheet({ amt: -r.v })], $t`今天還能花多少？`]); }
   if (r.do === 'many') return logMany(r.O); if (r.do === 'amend') return doAmend(r.a); if (r.do === 'goal') return goalReply(r.g); if (r.do === 'answer') return answer(r.q); return reply(r.o);
 }

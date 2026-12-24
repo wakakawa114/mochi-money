@@ -546,7 +546,7 @@
 再按一次：會覆蓋目前所有資料¦Tap again: this replaces all current data¦もう一度タップ：今のデータはすべて上書きされます¦한 번 더 누르면 지금 데이터를 모두 덮어써요¦Toca otra vez: se reemplazan todos los datos
 麻糬記帳備份-{0}.json¦mochi-money-backup-{0}.json¦おもち家計簿バックアップ-{0}.json¦모찌가계부-백업-{0}.json¦mochi-money-copia-{0}.json
 麻糬記帳-{0}.csv¦mochi-money-{0}.csv¦おもち家計簿-{0}.csv¦모찌가계부-{0}.csv¦mochi-money-{0}.csv
-日期,類別,項目,備註,金額,幣別,原幣金額,原幣¦Date,Category,Item,Note,Amount,Currency,Original amount,Original currency¦日付,カテゴリ,項目,メモ,金額,通貨,元の金額,元の通貨¦날짜,분류,항목,메모,금액,통화,원래 금액,원래 통화¦Fecha,Categoría,Concepto,Nota,Importe,Moneda,Importe original,Moneda original
+日期,類別,項目,備註,金額,幣別,原幣金額,原幣,帳戶¦Date,Category,Item,Note,Amount,Currency,Original amount,Original currency,Account¦日付,カテゴリ,項目,メモ,金額,通貨,元の金額,元の通貨,口座¦날짜,분류,항목,메모,금액,통화,원래 금액,원래 통화,계좌¦Fecha,Categoría,Concepto,Nota,Importe,Moneda,Importe original,Moneda original,Cuenta
 已載入示範資料¦Sample data loaded¦サンプルデータを読み込みました¦예시 데이터를 불러왔어요¦Ejemplo cargado
 已清空，從零開始¦Cleared. Starting fresh¦消去しました。ここから始めましょう¦지웠어요. 처음부터 시작해요¦Borrado. Empezamos de cero
 已還原備份¦Backup restored¦バックアップを復元しました¦백업을 복원했어요¦Copia restaurada
@@ -1115,3 +1115,95 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 準備好了！¦All set!¦準備できました！¦준비됐어요!¦¡Todo listo!
 還沒扣的固定支出¦Bills to come¦これからの固定費¦남은 고정비¦Fijos por pagar
 往左滑可以刪除¦Swipe left to delete¦左にスワイプで削除¦왼쪽으로 밀어서 삭제¦Desliza a la izquierda para eliminar
+存到哪裡¦Goes into¦入金先¦들어가는 곳¦Entra en
+現金¦Cash¦現金¦현금¦Efectivo
+悠遊卡¦Transit card¦交通系ICカード¦교통카드¦Tarjeta de transporte
+銀行¦Bank¦銀行¦은행¦Banco
+行動支付¦E-wallet¦電子マネー¦간편결제¦Monedero digital
+儲蓄¦Savings¦貯金¦저축¦Ahorros
+領現金¦Cash withdrawal¦現金引き出し¦현금 인출¦Retirada de efectivo
+儲值¦Top-up¦チャージ¦충전¦Recarga
+轉帳¦Transfer¦振替¦이체¦Traspaso
+修改這筆轉帳¦Edit this transfer¦この振替を編集¦이 이체 수정¦Editar este traspaso
+從哪裡轉出¦Transfer from¦振替元¦보내는 계좌¦Sale de
+轉到哪裡¦Transfer to¦振替先¦받는 계좌¦Entra en la cuenta
+從¦From¦元¦에서¦De
+到¦To¦先¦으로¦A
+新增帳戶¦Add an account¦口座を追加¦계좌 추가¦Añadir cuenta
+對調¦Swap¦入れ替え¦서로 바꾸기¦Invertir
+只是換地方放，不算收支¦Just moving money, not spending¦移すだけなので収支に入りません¦옮기는 것뿐이라 수입·지출이 아니에요¦Solo cambia de sitio, no es un gasto
+{0}現在有 {1}¦{0}: now {1}¦{0}は今 {1}¦{0}: 지금 {1}¦{0}: ahora {1}
+改名稱或金額¦Edit name or balance¦名前・残高を変更¦이름·잔액 수정¦Editar nombre o saldo
+所有帳戶¦All accounts¦すべての口座¦모든 계좌¦Todas las cuentas
+還沒有進出。記帳時選「{0}」就會從這裡扣。¦Nothing here yet. Pick “{0}” when you log something.¦まだ記録がありません。記録するときに「{0}」を選ぶとここから引かれます。¦아직 내역이 없어요. 기록할 때 “{0}”를 고르면 여기서 빠져요.¦Aún no hay nada. Elige «{0}» al anotar algo.
+只顯示最近 40 筆。¦Showing the latest 40.¦最新の40件だけ表示しています。¦최근 40건만 보여요.¦Se muestran los últimos 40.
+先加一個帳戶，¦Add an account first,¦まず口座を追加します。¦먼저 계좌를 하나 추가하면¦Primero añade una cuenta
+才有地方可以轉。¦then move money.¦お金の移し先になります。¦그쪽으로 옮길 수 있어요.¦a la que mover el dinero.
+現金、悠遊卡、另一個銀行都可以。在帳戶之間搬錢不算收支。¦Moving money between them is not spending.¦口座間の移動は収支に入りません。¦현금, 교통카드, 다른 은행 모두 돼요. 계좌끼리 옮기는 돈은 수입·지출이 아니에요.¦Efectivo, transporte, otro banco. Mover dinero entre ellas no es un gasto.
+是哪一種¦What kind¦種類¦종류¦De qué tipo
+現在有多少¦Balance now¦今の残高¦지금 잔액¦Saldo actual
+這些錢從哪來¦Where this money comes from¦このお金の出どころ¦이 돈의 출처¦De dónde sale este dinero
+從{0}分出來¦Part of {0}¦{0}から分ける¦{0}에서 나누기¦Parte de {0}
+是另外的錢¦Extra money¦別のお金¦따로 있는 돈¦Dinero aparte
+刪除這個帳戶¦Delete this account¦この口座を削除¦이 계좌 삭제¦Eliminar esta cuenta
+全部的錢會多 {0}，不會多記一筆帳。¦Your total goes up {0}. Nothing extra is logged.¦全体が{0}増えます。記録は追加されません。¦전체 금액이 {0} 늘어요. 기록은 따로 안 남아요.¦Tu total sube {0}. No se anota nada más.
+全部的錢會少 {0}，不會多記一筆帳。¦Your total goes down {0}. Nothing extra is logged.¦全体が{0}減ります。記録は追加されません。¦전체 금액이 {0} 줄어요. 기록은 따로 안 남아요.¦Tu total baja {0}. No se anota nada más.
+餘額對不上時，直接改成實際的數字。¦If it doesn’t match, type the real amount.¦残高が合わないときは、実際の額に直してください。¦잔액이 안 맞으면 실제 금액으로 고치세요.¦Si no cuadra, escribe la cantidad real.
+{0}會變成 {1}，全部的錢不變。¦{0} becomes {1}. Your total stays the same.¦{0}は{1}になり、全体は変わりません。¦{0}: {1}. 전체 금액은 그대로예요.¦{0} queda en {1}. Tu total no cambia.
+全部的錢會多 {0}，不算收入。¦Your total goes up {0}. Not counted as income.¦全体が{0}増えます。収入には入りません。¦전체 금액이 {0} 늘어요. 수입은 아니에요.¦Tu total sube {0}. No cuenta como ingreso.
+金額只能填數字。¦Use numbers only for the balance.¦残高は数字で入力してください。¦잔액은 숫자만 입력하세요.¦El saldo solo admite números.
+已經有「{0}」了，換個名字。¦You already have “{0}”. Try another name.¦「{0}」はもうあります。別の名前にしてください。¦“{0}”는 이미 있어요. 다른 이름을 써 주세요.¦Ya tienes «{0}». Prueba otro nombre.
+已刪除，錢和紀錄併回{0}¦Deleted. Money and records moved to {0}¦削除しました。残高と記録は{0}に戻しました¦삭제했어요. 돈과 기록은 {0}에 합쳤어요¦Eliminada. El dinero y los apuntes vuelven a {0}
+看所有帳戶¦See all accounts¦すべての口座を見る¦모든 계좌 보기¦Ver todas las cuentas
+你有 {0} 個帳戶。¦You have {0} accounts.¦口座は{0}つあります。¦계좌가 {0}개 있어요.¦Tienes {0} cuentas.
+現在只有一個帳戶，可以把現金、悠遊卡分開記。¦You have one account. You can track cash or a transit card separately.¦口座は1つです。現金やICカードを分けて記録できます。¦계좌가 하나예요. 현금이나 교통카드를 따로 기록할 수 있어요.¦Tienes una cuenta. Puedes llevar aparte el efectivo o la tarjeta de transporte.
+{0}還有 {1}。¦{0}: {1} left.¦{0}の残りは{1}です。¦{0}: {1} 남았어요.¦{0}: quedan {1}.
+看{0}的進出¦See {0} activity¦{0}の入出金を見る¦{0} 내역 보기¦Ver movimientos de {0}
+你還沒有「{0}」帳戶。加了之後，領錢就不會算成支出。¦You don’t have a “{0}” account yet. Add one and withdrawals won’t count as spending.¦「{0}」の口座がまだありません。追加すると、引き出しは支出に入りません。¦아직 “{0}” 계좌가 없어요. 추가하면 인출이 지출로 잡히지 않아요.¦Aún no tienes la cuenta «{0}». Si la añades, sacar dinero no contará como gasto.
+加{0}帳戶¦Add {0}¦{0}を追加¦{0} 추가¦Añadir {0}
+好，要轉多少？¦OK, how much?¦はい、いくら移しますか？¦네, 얼마를 옮길까요?¦Vale, ¿cuánto?
+記好了，不算支出。{0}現在有 {1}。¦Done, not counted as spending. {0} now has {1}.¦記録しました。支出には入りません。{0}は今{1}です。¦기록했어요. 지출은 아니에요. {0}: 지금 {1}.¦Hecho, no cuenta como gasto. {0}: ahora {1}.
+{0} 試用到期，開始扣款¦{0}: trial ends, billing starts¦{0} 無料期間終了・課金開始¦{0} 체험 종료, 결제 시작¦{0}: acaba la prueba, empieza el cobro
+{0} 扣款¦{0} payment due¦{0} 引き落とし¦{0} 결제일¦{0}: día de cobro
+{0} 自動扣卡費¦{0} bill, paid automatically¦{0} カード代 自動引き落とし¦{0} 카드값 자동이체¦{0}: cobro automático de la tarjeta
+繳{0}的卡費¦Pay the {0} bill¦{0} カード代の支払い¦{0} 카드값 내기¦Pagar el recibo de {0}
+當天早上 9 點¦9 am that day¦当日の朝9時¦당일 오전 9시¦Ese día a las 9:00
+前一天早上 9 點¦9 am the day before¦前日の朝9時¦전날 오전 9시¦El día antes a las 9:00
+三天前早上 9 點¦9 am 3 days before¦3日前の朝9時¦3일 전 오전 9시¦3 días antes a las 9:00
+到日子手機會跳通知¦Your phone alerts you on the day¦当日にスマホが通知します¦그날 휴대폰이 알려 줘요¦El móvil te avisa ese día
+{0} 個扣款日，到日子手機會跳通知¦{0} {0#payment day|payment days}, with phone alerts¦引き落とし日{0}件、スマホが通知します¦결제일 {0}개, 휴대폰이 알려 줘요¦{0} {0#cobro|cobros}, con aviso del móvil
+有 {0} 個還沒加，或是改過了¦{0} not added yet, or changed¦{0}件が未追加、または変更あり¦{0}개를 아직 안 넣었거나 바뀌었어요¦{0} sin añadir o con cambios
+{0} 個都加好了¦All {0} added¦{0}件すべて追加済み¦{0}개 모두 추가했어요¦Los {0} ya están añadidos
+扣款日加進行事曆¦Add payment days to calendar¦引き落とし日をカレンダーへ¦결제일을 캘린더에 넣기¦Cobros en el calendario
+下次 {0}¦Next {0}¦次は{0}¦다음 {0}¦Próximo: {0}
+到了時間由手機的行事曆提醒你，不用打開麻糬。¦Your phone’s calendar reminds you, even with Mochi closed.¦カレンダーが知らせるので、おもちを開かなくても大丈夫です。¦휴대폰 캘린더가 알려 줘요. 모찌를 안 열어도 돼요.¦El calendario del móvil te avisa, aunque Mochi esté cerrado.
+現在是示範資料，先開始記自己的帳再加。¦This is sample data. Start your own records first.¦今はサンプルデータです。自分の記録を始めてから追加してください。¦지금은 예시 데이터예요. 내 기록을 시작한 다음 추가하세요.¦Estos son datos de ejemplo. Empieza primero con los tuyos.
+還沒有扣款日。先加訂閱、固定支出或要還的錢。¦No payment days yet. Add a subscription, a fixed cost or something you owe.¦引き落とし日がまだありません。サブスク、固定費、返すお金を追加してください。¦아직 결제일이 없어요. 구독, 고정비, 갚을 돈을 먼저 추가하세요.¦Aún no hay cobros. Añade una suscripción, un gasto fijo o algo que debes.
+這幾個要到行事曆刪掉舊的¦Delete the old ones in your calendar¦カレンダーの古い予定を消してください¦캘린더에서 예전 일정을 지워 주세요¦Borra los antiguos en tu calendario
+我不能改手機裡已經加過的，所以會重新加一個。¦I can’t change events already on your phone, so new ones get added.¦追加済みの予定は変更できないので、新しく追加します。¦이미 넣은 일정은 바꿀 수 없어서 새로 추가해요.¦No puedo cambiar los que ya están en el móvil, así que se añaden de nuevo.
+刪好了¦Deleted them¦消しました¦지웠어요¦Ya los borré
+什麼時候提醒¦Remind me¦通知のタイミング¦알림 시간¦Cuándo avisar
+通知上寫金額¦Show amount¦通知に金額を表示¦알림에 금액 표시¦Mostrar importe
+不寫¦No¦表示しない¦안 함¦No
+要寫¦Yes¦表示する¦표시¦Sí
+麻糬扣款日¦mochi-payments¦もち引き落とし日¦모찌-결제일¦mochi-cobros
+加入 {0} 個扣款日¦Add {0} {0#payment day|payment days}¦{0}件を追加¦결제일 {0}개 추가¦Añadir {0} {0#cobro|cobros}
+✓ 都加好了¦✓ All added¦✓ すべて追加済み¦✓ 모두 추가했어요¦✓ Todo añadido
+全部重新加一次¦Add them all again¦すべて追加し直す¦전부 다시 추가¦Añadir todo otra vez
+改過了¦Changed¦変更あり¦바뀜¦Cambiado
+在跳出來的畫面按加入，再回到這裡。¦Tap add on the screen that opens, then come back.¦開いた画面で追加を押して、ここに戻ってください。¦열린 화면에서 추가를 누르고 돌아오세요.¦Pulsa añadir en la pantalla que se abre y vuelve.
+打開下載的檔案，選行事曆。¦Open the downloaded file with your calendar.¦ダウンロードしたファイルをカレンダーで開いてください。¦받은 파일을 캘린더로 여세요.¦Abre el archivo descargado con tu calendario.
+加好了¦Done, added¦追加しました¦추가했어요¦Ya están añadidos
+再開一次¦Open it again¦もう一度開く¦다시 열기¦Abrir otra vez
+好，到時候手機會提醒你¦Great, your phone will remind you¦これでスマホが知らせてくれます¦이제 휴대폰이 알려 줄 거예요¦Listo, el móvil te avisará
+支出、收入或轉帳¦Spending, income or transfer¦支出・収入・振替¦지출, 수입 또는 이체¦Gasto, ingreso o traspaso
+分開記{0}¦Track {0} separately¦{0}を分けて記録¦{0} 따로 기록¦Llevar aparte: {0}
+最近記的¦Latest¦最近の記録¦최근 기록¦Lo último
+手機通知¦Phone alerts¦スマホの通知¦휴대폰 알림¦Avisos en el móvil
+錢在哪裡¦Where your money is¦お金のある場所¦돈이 있는 곳¦Dónde está tu dinero
+＋ 新增帳戶¦＋ Add account¦＋ 口座を追加¦＋ 계좌 추가¦＋ Añadir cuenta
+可花用怎麼算¦How it adds up¦使えるお金の計算¦쓸 수 있는 돈 계산¦Cómo se calcula
+所有帳戶加起來¦All accounts together¦すべての口座の合計¦모든 계좌 합계¦Todas las cuentas
+＋ 把現金、悠遊卡分開記¦＋ Track cash or a card separately¦＋ 現金やICカードを分けて記録¦＋ 현금·교통카드 따로 기록¦＋ Llevar aparte efectivo o tarjeta
+悠遊卡@@短¦Transit¦ICカード¦교통카드¦Transporte
+行動支付@@短¦E-wallet¦電子決済¦간편결제¦Monedero
