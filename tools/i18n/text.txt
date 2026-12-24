@@ -1035,3 +1035,53 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 沙發分期¦Sofa instalments¦ソファの分割払い¦소파 할부¦Sofá a plazos
 日常刷的卡¦Everyday card¦普段使いのカード¦평소 쓰는 카드¦Tarjeta diaria
 返回¦Back¦戻る¦뒤로¦Volver
+理財¦Investing¦運用¦재테크¦Inversión
+領回¦Money back¦戻るお金¦돌려받기¦Reembolsos
+每月 {0} 號自動加¦Added monthly on day {0}¦毎月{0}日に自動で記録¦매월 {0}일 자동 추가¦Se añade cada mes, día {0}
+{0}自動加，下次 {1}¦Automatic ({0}), next {1}¦{0}自動で記録、次は{1}¦{0} 자동 추가, 다음 {1}¦Automático ({0}), próximo {1}
+每月 {0} 號，下次 {1}¦Monthly on day {0}, next {1}¦毎月{0}日、次は{1}¦매월 {0}일, 다음 {1}¦Cada mes, día {0}; próximo {1}
+{0}，下次 {1}¦{0}, next {1}¦{0}、次は{1}¦{0}, 다음 {1}¦{0}; próximo {1}
+接下來 12 個月會進來的¦Coming in over the next 12 months¦これから12か月の入金¦앞으로 12개월 동안 들어올 돈¦Entradas de los próximos 12 meses
+固定收入¦Regular income¦定期収入¦고정 수입¦Ingresos fijos
+到了日子我會自動記一筆，記過的可以再改。¦I add it on the day. You can edit any entry later.¦その日に自動で記録します。記録はあとから直せます。¦그날이 되면 자동으로 기록해요. 기록은 나중에 고칠 수 있어요.¦Lo apunto solo cuando llega el día. Puedes corregirlo después.
+薪水、房租收入這類固定會進來的，設一次就會自動記。¦Salary, rent you receive and the like: set it once and I add it every time.¦給料や家賃収入など、決まって入るお金は一度設定すれば自動で記録します。¦월급이나 임대 수입처럼 정해진 돈은 한 번만 설정하면 자동으로 기록해요.¦Sueldo, alquiler que cobras y similares: configúralo una vez y lo apunto siempre.
+＋ 新增固定收入¦＋ Add regular income¦＋ 定期収入を追加¦＋ 고정 수입 추가¦＋ Añadir ingreso fijo
+新增固定收入¦Add regular income¦定期収入を追加¦고정 수입 추가¦Añadir ingreso fijo
+每次金額¦Amount each time¦1回の金額¦한 번 금액¦Importe cada vez
+是什麼收入¦Type of income¦収入の種類¦수입 종류¦Tipo de ingreso
+多久一次¦How often¦頻度¦주기¦Frecuencia
+下次進帳日¦Next date¦次の入金日¦다음 입금일¦Próxima fecha
+改了只影響之後的，記過的帳不變。¦Changes apply from now on. Past entries stay the same.¦変更はこれからの分だけに反映され、記録済みの分は変わりません。¦바꾸면 앞으로만 적용되고 지난 기록은 그대로예요.¦Los cambios valen desde ahora; lo ya apuntado no cambia.
+不再自動加¦Stop adding automatically¦自動記録をやめる¦자동 추가 중지¦Dejar de añadirlo solo
+請輸入每次的金額。¦Enter the amount.¦1回の金額を入れてください。¦한 번에 들어오는 금액을 입력해 주세요.¦Escribe el importe.
+請選下次進帳的日子。¦Pick the next date.¦次の入金日を選んでください。¦다음 입금일을 골라 주세요.¦Elige la próxima fecha.
+下次進帳日要選今天或之後。¦The next date must be today or later.¦次の入金日は今日以降を選んでください。¦다음 입금일은 오늘 이후로 골라 주세요.¦La próxima fecha debe ser hoy o posterior.
+不會再自動加，記過的帳還在¦Stopped. Past entries are kept¦自動記録をやめました。記録済みの分は残ります¦자동 추가를 멈췄어요. 지난 기록은 남아 있어요¦Ya no se añade solo. Lo apuntado se conserva
+你有 {0} 筆固定收入，平均每月 {1}。¦You have {0} regular {0#income|incomes}, averaging {1} a month.¦定期収入は{0}件、平均で月{1}です。¦고정 수입이 {0}건 있고, 한 달 평균 {1}이에요.¦Tienes {0} {0#ingreso fijo|ingresos fijos}, una media de {1} al mes.
+還沒有固定收入，來加一筆。¦No regular income yet. Let's add one.¦定期収入はまだありません。追加しましょう。¦아직 고정 수입이 없어요. 하나 추가해 볼까요.¦Aún no hay ingresos fijos. Vamos a añadir uno.
+看固定收入¦See regular income¦定期収入を見る¦고정 수입 보기¦Ver ingresos fijos
+改好了，{0}之後每次是 {1}，下次 {2}。¦Updated. {0} is now {1} each time, next on {2}.¦変更しました。{0}はこれから毎回{1}、次は{2}です。¦바꿨어요. {0} 금액은 이제 매번 {1}, 다음은 {2}이에요.¦Cambiado. {0}: ahora {1} cada vez, próximo el {2}.
+好，{0} {1} 會自動加，下次 {2}。¦OK, I'll add {0} {1} automatically, next on {2}.¦はい、{0} {1}を自動で記録します。次は{2}です。¦네, {0} {1} 자동으로 추가할게요. 다음은 {2}이에요.¦Vale, añadiré {0} {1} automáticamente; próximo el {2}.
+{0} 的也記上¦Add {0} too¦{0}の分も記録¦{0} 것도 기록¦Apuntar también el {0}
+多久自動加一次¦How often to add it¦自動で記録する頻度¦자동 추가 주기¦Cada cuánto añadirlo
+只這一次¦Just once¦今回だけ¦이번만¦Solo esta vez
+改固定收入¦Edit regular income¦定期収入を変更¦고정 수입 수정¦Editar ingreso fijo
+{0}會自動加，下次 {1}¦{0} will be added automatically, next {1}¦{0}を自動で記録します。次は{1}¦{0} 자동 추가, 다음 {1}¦{0} se añadirá solo; próximo {1}
+自動加¦Automatic¦自動¦자동¦Automático
+充電¦EV charging¦EV充電¦전기차 충전¦Recarga
+過路費¦Tolls¦高速代¦통행료¦Peajes
+加班費¦Overtime¦残業代¦야근 수당¦Horas extra
+年終獎金¦Year-end bonus¦年末賞与¦연말 상여금¦Paga anual
+業績抽成¦Commission¦歩合¦판매 수당¦Comisiones
+生意收入¦Business¦事業収入¦사업 수입¦Negocio
+投資獲利¦Trading gains¦売却益¦투자 수익¦Ganancias
+房租收入¦Rent received¦家賃収入¦임대 수입¦Alquileres
+退稅¦Tax refund¦税金還付¦세금 환급¦Hacienda
+現金回饋¦Cashback¦還元¦캐시백¦Cashback
+公司報帳¦Expenses paid back¦経費精算¦경비 정산¦Gastos empresa
+保險理賠¦Insurance payout¦保険金¦보험금¦Del seguro
+家人給的¦From family¦家族から¦가족에게 받음¦De la familia
+獎學金¦Scholarship¦給付奨学金¦장학금¦Beca
+退休金¦Pension¦年金¦연금¦Pensión
+中獎¦Winnings¦当選金¦당첨금¦Premios
+選日期¦Pick a date¦日付を選ぶ¦날짜 선택¦Elegir fecha

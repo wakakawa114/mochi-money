@@ -14,6 +14,12 @@ iPhone：用 Safari 打開 → 分享 → 加入主畫面。
 
 統計與財務分析在 `stats.js`，上半是純計算（包含某個月的訂閱扣款 `Stat.charges`，訂閱月曆用；今天能花多少 `Stat.plan`、未來 30 天 `Stat.coming`、跟平常比 `Stat.diff`、省錢試算 `Stat.cuts`、單項上限 `Stat.caps`）。分析頁分「重點」和「收支圖表」（`statView`），圖表是 `monthCharts` 和 `yearCharts`。想存的錢和上限存在 `goal`、`caps`。
 
+## 固定收入
+
+- 記收入時選「每月／每季／每半年／每年」，或跟麻糬說「每月 5 號薪水 45000」。資料是 `store.js` 的 `incs`，`sync()` 到了日子記一筆（帳上帶 `inc`），錯過的日子下次打開會補齊；設定之前的日子不補。
+- 畫面和聊天在 `incui.js`。收入的分組在 `art.js` 的 `INCOME`，新增收入項目時要放進其中一組。
+- 「接下來 30 天」和「今天還能花」直接用固定收入的日子；沒設定的才從過去的紀錄猜。
+
 ## 要還的錢
 
 - `debt.js` 只有計算，`debtui.js` 是畫面、首頁提醒、分析卡片和聊天。
@@ -38,4 +44,5 @@ iPhone：用 Safari 打開 → 分享 → 加入主畫面。
 - 聊天怎麼聽懂各語言：`tools/i18n/lex-*.js`。
 - `lang-*.js` 是產生出來的，不要手改。改完執行 `node --expose-internals tools/i18n/build.js`（`deploy.sh` 也會跑），漏翻會直接報錯。
 - 測聊天：`node tools/i18n/test.js`。
+- 全部不用瀏覽器的測試：`sh tools/test/all.sh`。
 - 記帳時自動填的名稱（午餐、薪水…）會跟著語言換，使用者自己打的字不會動。

@@ -39,21 +39,21 @@ const Stat = {
   // 今天還能花多少：收入扣掉想存的、固定支出和已經花的，剩下的平均分給剩下的日子
   plan() {
     const c = st().cur, m = today().slice(0, 7), { n, past } = Stat.days(m), L = Stat.tx(m, x => x.amt < 0), fx = Stat.add(L.filter(Stat.fixed)), va = Stat.add(L.filter(x => !Stat.fixed(x))), vt = Stat.add(L.filter(x => !Stat.fixed(x) && x.date === today()));
-    const got = Stat.in(m), P = Stat.past(m, 3).map(Stat.in).filter(Boolean), inc = Math.max(got, P.length ? Math.min(...P) : 0), b = st().budget; if (!inc && !(b > 0)) return null;
+    const got = Stat.in(m), soon = fix(Store.paydays(m + '-31').reduce((a, e) => a + e.v, 0), c), P = Stat.past(m, 3).map(Stat.in).filter(Boolean), inc = Math.max(got + soon, P.length ? Math.min(...P) : 0), b = st().budget; if (!inc && !(b > 0)) return null;
     const due = fix(Math.max(Store.pendingSum(), Stat.avgOut(m, 3, Stat.fixed) - fx, 0), c), top = Math.max(0, inc - fx - due), own = st().goal !== null, goal = Math.min(top, own ? st().goal : b > 0 ? Math.max(0, inc - b) : inc * .2);
     const save = inc - goal, limit = !inc ? b : own && b > 0 ? Math.min(b, save) : b > 0 ? b : save, pool = limit - fx - due, free = pool - va, left = n - past + 1, per = (free + vt) / left;
     return { inc, guess: inc > got, goal: fix(goal, c), top, limit, byBudget: b > 0 && limit === b, fx, due, pool: fix(pool, c), va, vt, free: fix(free, c), left, per: fix(Math.max(0, per), c), now: fix(per - vt, c), used: pool > 0 ? va / pool * 100 : 100, time: past / n * 100 };
   },
   // 每個月固定出現一次的帳（房租、水電、薪水）：最近連續兩個月都有才算
   regular() {
-    const m = today().slice(0, 7), Q = [m, ...Stat.past(m, 2)], N = {};
-    for (const x of st().tx) { const i = Q.indexOf(x.date.slice(0, 7)); if (i < 0 || x.date > today() || x.sub || x.debt || x.cat === 'sub' || !(x.amt > 0 ? itemOf(x).k === 'salary' : Stat.fixed(x))) continue; const q = N[(x.amt > 0 ? '+' : '-') + itemOf(x).k + x.note] ||= []; (q[i] ||= []).push(x); }
+    const m = today().slice(0, 7), Q = [m, ...Stat.past(m, 2)], N = {}, own = x => x.inc || st().incs.some(q => q.item === itemOf(x).k && q.name === x.note); // 固定收入有自己的日期，不用猜
+    for (const x of st().tx) { const i = Q.indexOf(x.date.slice(0, 7)); if (i < 0 || x.date > today() || x.sub || x.debt || own(x) || x.cat === 'sub' || !(x.amt > 0 ? itemOf(x).k === 'salary' : Stat.fixed(x))) continue; const q = N[(x.amt > 0 ? '+' : '-') + itemOf(x).k + x.note] ||= []; (q[i] ||= []).push(x); }
     return Object.values(N).filter(q => (q[1]?.length === 1) && (q[0]?.length === 1 || q[2]?.length === 1)).map(q => ({ x: (q[0] || q[1])[0], paid: !!q[0], day: +(q[1] || q[0])[0].date.slice(8) }));
   },
   // 接下來 n 天：會扣的、會進來的，加上平常每天的花費，算出每一天的餘額
   coming(n = 30) {
     const t = today(), m = t.slice(0, 7), end = dayAdd(t, n), E = [], c = st().cur;
-    for (const q of Debt.due(st(), dayAdd(t, 1), end)) if (!q.card) E.push({ date: q.date, name: q.d.name, v: -q.v, d: q.d });
+    for (const q of Debt.due(st(), dayAdd(t, 1), end)) if (!q.card) E.push({ date: q.date, name: q.d.name, v: -q.v, d: q.d }); for (const e of Store.paydays(end)) if (e.date > t) E.push({ date: e.date, name: e.q.name, v: e.v, q: e.q });
     for (let i = 0; i < 3; i++) { const q = addMonths(m, i); for (const b of Stat.charges(q)) if (!b.paid && b.date > t && b.date <= end) E.push({ date: b.date, name: b.name, v: -b.v, b: b.b });
       for (const r of Stat.regular()) { let d = dueDate(q, r.day), late = false; if (!i) { if (r.paid || dayDiff(d, t) > 10) continue; if (d <= t) { d = dayAdd(t, 1); late = true; } } if (d <= end) E.push({ date: d, name: r.x.note, v: r.x.amt, x: r.x, late }); } }
     E.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : b.v - a.v);
@@ -92,7 +92,7 @@ const Stat = {
 };
 
 /* ---------- 圖表共用 ---------- */
-const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp?v=39baed" width="128" height="128"/></pattern></defs></svg>';
+const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp?v=615370" width="128" height="128"/></pattern></defs></svg>';
 document.body.insertAdjacentHTML?.('afterbegin', DEFS);
 const IN = '#1f9e8f', OUT = '#f0653f', REST = '#9a96aa';
 // 色塊撒一層細顆粒
@@ -328,7 +328,7 @@ function healthCards(p, h) {
 }
 /* ---------- 收支圖表 ---------- */
 let statView = 'do', pickK = {}, pickC = {}, yoy = 'out'; // pickK：圖例選了哪一類，pickC：點了第幾根
-const ORDER = ['home', 'food', 'move', 'shop', 'fun', 'health', 'sub', 'debt', 'salary', 'invest', 'bonus', 'side', 'sell', 'hong', 'refund', 'subsidy', 'pocket'], sumOf = o => Object.values(o).reduce((a, b) => a + b, 0);
+const ORDER = ['home', 'food', 'move', 'shop', 'fun', 'health', 'sub', 'debt', ...Object.values(INCOME).flatMap(g => g.k)], sumOf = o => Object.values(o).reduce((a, b) => a + b, 0);
 // 一整組柱子共用的類別：總額最大的幾類照固定順序疊，其他併成一類
 function folded(C, max = 5) {
   const N = {}; for (const c of C) for (const k in c.v) N[k] = (N[k] || 0) + c.v[k];
@@ -411,7 +411,7 @@ function wireHealth(r, p) {
   all('[data-view]', b => { if (b.dataset.view === statView) return; statView = b.dataset.view; renderStats(2); }); if (statView === 'chart') { all('[data-c]', b => cat(b.dataset.c)); return wireCharts(r, p); }
   all('[data-f]', b => { const q = F[b.dataset.f]; if (q.tx) return txSheet(st().tx.find(x => x.id === q.tx)); if (q.subs) return subsSheet(); if (q.cat) return cat(q.cat); statTab = 'cal'; renderStats(2); }); all('[data-c]', b => cat(b.dataset.c)); if ($('#tset')) $('#tset').onclick = menuSheet; all('[data-debts]', () => openDebt('all'));
   const g = $('#tg'); if (g) { g.oninput = () => { st().goal = +g.value; const q = Stat.plan(); g.style.setProperty('--p', g.value / g.max * 100 + '%'); $('#tgv').textContent = money(q.goal); $('#tt').innerHTML = todayTop(q); $('#th').innerHTML = todaySum(q); r.querySelector('.pane').classList.remove('anim'); }; g.onchange = () => { Store.save(); renderStats(); }; }
-  if ($('#cm')) { const q = Stat.coming(), rd = $('#cm .rd'), show = i => rd.innerHTML = `<b>${i ? md(dayAdd(today(), i)) : $t`今天`}</b><span>${i ? $t`約剩 ${money(q.line[i])}` : $t`有 ${money(q.line[i])}`}</span>${q.E.filter(e => dayDiff(today(), e.date) === i).map(e => `<span>${esc(e.name)}</span>`).join('')}`; show(0); scrub($('#cm'), 31, 14, 306, show, () => show(0)); all('[data-e]', b => { const e = q.E[b.dataset.e]; e.b ? subEdit(e.b) : e.d ? openDebt(e.d.id) : txSheet(e.x); }); }
+  if ($('#cm')) { const q = Stat.coming(), rd = $('#cm .rd'), show = i => rd.innerHTML = `<b>${i ? md(dayAdd(today(), i)) : $t`今天`}</b><span>${i ? $t`約剩 ${money(q.line[i])}` : $t`有 ${money(q.line[i])}`}</span>${q.E.filter(e => dayDiff(today(), e.date) === i).map(e => `<span>${esc(e.name)}</span>`).join('')}`; show(0); scrub($('#cm'), 31, 14, 306, show, () => show(0)); all('[data-e]', b => { const e = q.E[b.dataset.e]; e.b ? subEdit(e.b) : e.q ? incEdit(e.q) : e.d ? openDebt(e.d.id) : txSheet(e.x); }); }
   const L = Stat.cuts(); all('[data-cut]', b => { cutPick[b.dataset.cut] = +b.dataset.v; r.querySelectorAll(`[data-cut="${b.dataset.cut}"]`).forEach(z => z.setAttribute('aria-pressed', z === b)); roll($('#cs'), money(cutSum(L))); if (+b.dataset.v) Mascot.poke(); });
   if ($('#cgo')) { $('#cs').dataset.v = $('#cs').textContent; $('#cgo').onclick = () => { const S = L.filter(q => cutPick[q.k]), subs = cutPick.sub && Store.idle().length; if (!S.length && !subs) return toast($t`先選一項想少花的`); const undo = snapshot(); for (const q of S) { const v = q.v * (1 - cutPick[q.k]), d = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); st().caps[q.k] = Math.max(1, Math.round(v / d) * d); } cutPick = null; Store.save(); renderStats(true); if (S.length) { Mascot.setFace('happy', 2000); toast($t`設好了：${S.map(q => ITEMS[q.k].n + ' ' + money(st().caps[q.k])).join(LIST)}`, undo); } if (subs) setTimeout(review, S.length ? 900 : 0); }; }
   all('[data-uncap]', b => { const undo = snapshot(); delete st().caps[b.dataset.uncap]; Store.save(); renderStats(); toast($t`已取消上限`, undo); });

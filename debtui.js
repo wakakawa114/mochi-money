@@ -2,7 +2,7 @@
 const DC = ['#e8aa47', '#8982ec', '#ff8bb6', '#37bba2', '#57a8ee', '#ff985d'];
 const LOANS = [['home', $t`房貸`], ['move', $t`車貸`], ['school', $t`學貸`], ['pay', $t`信貸`], ['debt', $t`貸款`]], BUYS = ['gadget', 'sofa', 'travel', 'school', 'beauty', 'doctor', 'shop'];
 let debtPage = 'all', debtFrom = '', debtM = '', debtDay = '', debtDraft = null, debtMore = 0;
-const seeDebt = d => Debt.see(d, st().cur), findDebt = id => st().debts.find(d => d.id === id), dKey = d => d.kind === 'card' ? 'card' : d.t, evIcon = e => e.b ? ic(e.b) : e.d ? `<span class="tile" style="--k:${e.d.c || '#8982ec'}">${art(dKey(e.d))}</span>` : txIcon(e.x);
+const seeDebt = d => Debt.see(d, st().cur), findDebt = id => st().debts.find(d => d.id === id), dKey = d => d.kind === 'card' ? 'card' : d.t, evIcon = e => e.b ? ic(e.b) : e.q ? tile(e.q.item) : e.d ? `<span class="tile" style="--k:${e.d.c || '#8982ec'}">${art(dKey(e.d))}</span>` : txIcon(e.x);
 const inDays = d => (n => n < 0 ? $t`已經過了 ${-n} 天` : n ? $t`${n} 天後` : $t`今天`)(dayDiff(today(), d));
 const dueSay = q => q.card && !q.d.auto ? $t`${md(q.date)}，${inDays(q.date)}要繳` : $t`${md(q.date)}，${inDays(q.date)}扣款`;
 // 從哪一頁進來、進來時看的是哪一頁；退回到那一頁再按返回就離開
