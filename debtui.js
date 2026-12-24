@@ -93,8 +93,7 @@ const moreText = (q, v) => { const r = Debt.more(q.d, st().cur, v); return { r, 
 function moreCard(q) { if (q.done || q.d.kind !== 'loan' || q.L.length < 4 || !(q.d.rate > 0)) return ''; const s = moreStep(q); debtMore ||= s * 2; return `<div class="card" id="dmore"><h3>${$t`每月多還 <span id="dmv">${money(debtMore)}</span> 會怎樣`}</h3><input type="range" min="${s}" max="${s * 10}" step="${s}" value="${debtMore}" style="--p:${(debtMore - s) / (s * 9) * 100}%" aria-label="${$t`每月多還多少`}"><div id="dmt">${moreText(q, debtMore).html}</div></div>`; }
 function loanPage(d) {
   const q = seeDebt(d), c = st().cur, stamp_ = d.kind === 'inst' && q.n <= 36, info = three([[d.kind === 'inst' ? $t`每期` : $t`每月`, money(q.next?.v || d.pay)], q.done ? [$t`利息`, money(q.int)] : [$t`還清`, ymShort(q.last)], q.done ? [$t`總共`, money(fix(q.R.slice(0, d.paid).reduce((a, r) => a + r.v, 0), c))] : [$t`下次扣款`, md(q.date)]]), card = d.card && findDebt(d.card);
-  return `<div class="card hero cl">${stamp_ ? band(q.done ? $t`${esc(d.name)}還清了！` : $t`${esc(d.name)}還要還`, money(q.left), q.done ? ymName(d.end || q.last) : $t`${ymName(q.last)}還清`) : trail(q)}<div>${info}${card ? `<p class="nt" style="text-align:center;margin:0 0 4px">${$t`從「${esc(card.name)}」扣`}</p>` : ''}</div></div>${stamp_ ? stamps(q) : ''}${splitChart(q)}${moreCard(q)}
-  <div class="links"><button type="button" class="ink" id="ded">${$t`修改`}</button>${q.done ? '' : `<button type="button" class="ink" id="dpay">${$t`提前還清了`}</button>`}<button type="button" id="ddel">${$t`刪除`}</button></div>`;
+  return `<div class="card hero cl">${stamp_ ? band(q.done ? $t`${esc(d.name)}還清了！` : $t`${esc(d.name)}還要還`, money(q.left), q.done ? ymName(d.end || q.last) : $t`${ymName(q.last)}還清`) : trail(q)}<div>${info}${card ? `<p class="nt" style="text-align:center;margin:0 0 4px">${$t`從「${esc(card.name)}」扣`}</p>` : ''}</div></div><div class="dbar"><button type="button" class="ink" id="ded">${$t`修改`}</button>${q.done ? '' : `<button type="button" class="ink" id="dpay">${$t`提前還清了`}</button>`}<button type="button" class="no" id="ddel">${I.bin}${$t`刪除`}</button></div>${stamp_ ? stamps(q) : ''}${splitChart(q)}${moreCard(q)}`;
 }
 function wireLoan(b, d, all, anim) {
   const q = seeDebt(d); if ($('#tp')) walk(q, anim);
@@ -115,11 +114,11 @@ function cardPage(c) {
   const s = st(), q = Debt.card(s, c), G = {}, X = s.tx.filter(x => x.card === c.id && x.date >= q.now.from && x.date <= today()); for (const x of X) G[x.cat] = (G[x.cat] || 0) - x.amt; const K = Object.keys(G).filter(k => G[k] > 0).sort((a, b) => G[b] - G[a]);
   const B = Array.from({ length: 6 }, (_, i) => { const m = addMonths(q.last.m, i - 5), to = dueDate(m, c.close); return { m, v: Math.max(0, Debt.spent(s, c, Debt.add(dueDate(addMonths(m, -1), c.close), 1), to)), paid: to <= c.paidTo }; }), mx = Math.max(...B.map(b => b.v));
   return `<div>${Debt.cards(s).length > 1 ? '<div class="d-sk"></div>' : ''}${face(c)}</div>
+  <div class="dbar"><button type="button" class="ink" id="ded">${$t`修改`}</button><button type="button" class="no" id="ddel">${I.bin}${$t`刪除`}</button></div>
   ${q.bill > 0 ? `<div class="card d-due ${q.late ? 'late' : ''}"><div><small>${q.late ? $t`過了繳款日，還沒標記已繳` : $t`${md(q.last.due)} 前要繳`}</small><strong>${money(q.bill)}</strong></div>${c.auto ? `<span>${$t`到時自動扣`}</span>` : `<button class="pill" id="dpaid">${$t`已經繳了`}</button>`}</div>` : ''}
   <div class="card"><h3>${$t`這期刷了 ${money(q.cur)}`}</h3>${timeline(q)}${K.length ? `<div class="d-sg">${K.map(k => `<u style="flex:${G[k]};--k:${CATS[k].c}"></u>`).join('')}</div>${legend(K.map(k => [CATS[k].c, `${CATS[k].n} ${money(fix(G[k], s.cur))}`]))}` : `<p class="nt">${$t`記帳時選這張卡，刷的錢就會算進來。`}</p>`}${X.length ? `<details><summary>${$t`看這期的 ${X.length} 筆`}</summary>${[...X].reverse().sort(byDate).map(x => txRow(x)).join('')}</details>` : ''}</div>
   ${mx > 0 ? `<div class="card"><h3>${$t`過去幾期帳單`}</h3><div class="d-bl">${B.map((b, i) => `<div><b>${b.v ? short(b.v) : ''}</b><u style="--h:${b.v ? Math.max(4, b.v / mx * 78) : 2}px;--k:${i === 5 ? '#8982ec' : '#c9c6f6'}"></u>${moName(+b.m.slice(5))}</div>`).join('')}</div>${q.bill > 0 ? '' : `<p class="nt">${$t`上一期的帳單已經繳清。`}</p>`}</div>` : ''}
-  <div class="d-no">${art('card')}<span>${$t`刷卡那天就算支出，繳卡費時不會再算一次。`}</span></div>
-  <div class="links"><button type="button" class="ink" id="ded">${$t`修改`}</button><button type="button" id="ddel">${$t`刪除`}</button></div>`;
+  <div class="d-no">${art('card')}<span>${$t`刷卡那天就算支出，繳卡費時不會再算一次。`}</span></div>`;
 }
 const payCard = c => { const undo = snapshot(), q = Debt.card(st(), c); c.paidTo = q.last.to; Store.save(); return [undo, q.bill]; };
 function wireCard(b, c) {

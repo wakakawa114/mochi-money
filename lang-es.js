@@ -1215,7 +1215,11 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "這個月花了 {0}。才剛開始記，記滿 7 天後我就能估月底會花多少。":"Este mes has gastado {0}. Acabas de empezar: con 7 días de registros podré estimar el total del mes.",
 "才剛開始記，記滿一個月後我就能算你每個月存多少。":"Acabas de empezar. Con un mes completo de registros podré calcular cuánto ahorras al mes.",
 "記滿一週後，這裡會顯示平均。":"La media aparecerá aquí tras una semana completa.",
-"記滿一個月後，這裡會顯示平均。":"La media aparecerá aquí tras un mes completo."};
+"記滿一個月後，這裡會顯示平均。":"La media aparecerá aquí tras un mes completo.",
+"刪除這個訂閱":"Eliminar esta suscripción",
+"要刪除「{0}」嗎？":"¿Eliminar «{0}»?",
+"以前扣過的紀錄都會留著。":"Los cargos anteriores se conservan.",
+"我退訂了，留在「已取消」":"Lo cancelé, dejar en «Cancelada»"};
 LEX = { // 認字前先去掉重音並轉小寫
   norm: s => s.toLowerCase().normalize('NFC').replace(/[\u00c0-\u017f]/g, c => c.normalize('NFD')[0]), tidy: s => s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'),
   trim: s => { let p; do { p = s; s = s.replace(/^(?:en|de|del|por|para|el|la|los|las|un|una|unos|unas|con|mi|y|al|a)\s+|\s+(?:en|de|del|por|para|el|la|los|las|un|una|con|y|a|al)$|^[\s,.!?¡¿:;-]+|[\s,.!?¡¿:;-]+$/gi, ''); } while (s !== p); return cap1(s); },

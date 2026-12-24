@@ -1215,7 +1215,11 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "這個月花了 {0}。才剛開始記，記滿 7 天後我就能估月底會花多少。":"You've spent {0} this month. You've only just started, so after 7 days of records I can estimate the month's total.",
 "才剛開始記，記滿一個月後我就能算你每個月存多少。":"You've only just started. After a full month of records I can work out how much you save each month.",
 "記滿一週後，這裡會顯示平均。":"The average appears here after a full week.",
-"記滿一個月後，這裡會顯示平均。":"The average appears here after a full month."};
+"記滿一個月後，這裡會顯示平均。":"The average appears here after a full month.",
+"刪除這個訂閱":"Delete this subscription",
+"要刪除「{0}」嗎？":"Delete “{0}”?",
+"以前扣過的紀錄都會留著。":"Past charges stay in your records.",
+"我退訂了，留在「已取消」":"I cancelled it, keep under “Cancelled”"};
 LEX = {
   norm: s => s.toLowerCase(), trim: s => { let p; do { p = s; s = s.replace(/^(?:for|on|at|the|a|an|my|some|of|in|and|from|with|to)\s+|\s+(?:for|on|at|the|a|of|in|was|is|and|from|to)$|^[\s,.!?:;-]+|[\s,.!?:;-]+$/gi, ''); } while (s !== p); return cap1(s); },
   words: { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },

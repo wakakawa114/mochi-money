@@ -1216,3 +1216,7 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 才剛開始記，記滿一個月後我就能算你每個月存多少。¦You've only just started. After a full month of records I can work out how much you save each month.¦まだ記録を始めたばかりです。1か月分たまったら、毎月いくら貯まるか計算できます。¦이제 막 기록을 시작했어요. 한 달을 채우면 매달 얼마 모으는지 계산해 드릴게요.¦Acabas de empezar. Con un mes completo de registros podré calcular cuánto ahorras al mes.
 記滿一週後，這裡會顯示平均。¦The average appears here after a full week.¦1週間分そろうと、ここに平均が出ます。¦한 주가 다 차면 여기에 평균이 나와요.¦La media aparecerá aquí tras una semana completa.
 記滿一個月後，這裡會顯示平均。¦The average appears here after a full month.¦1か月分そろうと、ここに平均が出ます。¦한 달이 다 차면 여기에 평균이 나와요.¦La media aparecerá aquí tras un mes completo.
+刪除這個訂閱¦Delete this subscription¦このサブスクを削除¦이 구독 삭제¦Eliminar esta suscripción
+要刪除「{0}」嗎？¦Delete “{0}”?¦「{0}」を削除しますか？¦“{0}”을(를) 삭제할까요?¦¿Eliminar «{0}»?
+以前扣過的紀錄都會留著。¦Past charges stay in your records.¦これまでの支払い記録は残ります。¦지금까지 결제한 기록은 남아요.¦Los cargos anteriores se conservan.
+我退訂了，留在「已取消」¦I cancelled it, keep under “Cancelled”¦解約した。「解約済み」に残す¦해지했어요. ‘해지함’에 남기기¦Lo cancelé, dejar en «Cancelada»
