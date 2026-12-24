@@ -3,7 +3,7 @@ const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const 
 const mem={};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};global.document={body:{}};global.A=require('assert');
 vm.runInThisContext(['i18n','currency','catalog','art','debt','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 var st=()=>Store.s,inBase=(a,c,i)=>i?fix(Rates.conv(a,c,st().cur),st().cur):Store.toBase(a,c),snapshot=()=>{const b=JSON.stringify(st());return()=>Store.load(JSON.parse(b))},EVERY={1:'每月',3:'每季',6:'每半年',12:'每年'},ic=()=>'',txIcon=()=>'';
-const none=o=>Store.load({v:1,cur:'TWD',opening:0,tx:[],subs:[],plans:[],...o}),all=()=>walIds().map(Store.wal),same=(a,b,t)=>A.ok(Math.abs(a-b)<.02,t+' '+a+' '+b);
+const none=o=>Store.load({v:1,cur:'TWD',opening:0,tx:[],subs:[],plans:[],...o}),all=()=>walIds().map(k=>Store.wal(k)),same=(a,b,t)=>A.ok(Math.abs(a-b)<.02,t+' '+a+' '+b);
 // 示範：有現金和悠遊卡，每個月 1 號加值，任何一天都不會變負的；全部加起來等於帳戶餘額
 A.deepEqual(st().wals.map(w=>w.name),['現金','悠遊卡']);for(const w of st().wals){let v=w.open;for(const x of [...st().moves.filter(m=>m.to===w.id),...st().tx.filter(x=>x.wal===w.id)].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:'to' in b?1:-1)){v+=x.amt;A.ok(v>=0,w.name+x.date+' '+v)}same(v,Store.wal(w.id),w.name)}
 same(all().reduce((a,b)=>a+b),Store.balance()+Debt.owed(st()),'加總');A.ok(st().tx.every(x=>!(x.card&&x.wal)));

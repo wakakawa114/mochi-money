@@ -1,0 +1,37 @@
+// 分析的數字：剛開始記、補記舊帳、記滿之後，還有帳戶餘額的歷史。node tools/test/stats.js
+const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const RD=Date;let NOW;global.setNow=(y,m,d)=>NOW=new RD(y,m-1,d,12).getTime();setNow(2026,12,24);global.Date=class extends RD{constructor(...a){a.length?super(...a):super(NOW)}static now(){return NOW}};
+const mem={};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};global.document={body:{}};global.A=require('assert');
+vm.runInThisContext(['i18n','currency','catalog','art','debt','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+var st=()=>Store.s,ic=()=>'',txIcon=()=>'',budget=()=>null,byDate=(a,b)=>a.date<b.date?1:-1,txRow=()=>'',I={next:'',plus:''};
+const none=o=>Store.load({v:1,cur:'TWD',opening:0,tx:[],subs:[],plans:[],...o}),M='2026-12',near=(a,b,t)=>A.ok(Math.abs(a-b)<.02,t+' '+a+' '+b);let id=0;
+const t=(date,amt,o)=>({id:'x'+id++,date,amt:-amt,cat:'food',item:'lunch',note:'午餐',...o}),each=(a,b,amt)=>{const L=[];for(let d=a;d<=b;d=dayAdd(d,1))L.push(t(d,amt));return L};
+// 今天剛開始記三筆：不估月底、不算預備金、不寫平均
+none({opening:20000,tx:[t(today(),120),t(today(),55),t(today(),30)]});A.equal(Stat.start(),today());A.equal(Stat.forecast(M),null);A.equal(Stat.health(M).fund,null);A.deepEqual(Stat.ran(M,Stat.start()),{skip:23,n:1});
+{const h=monthCharts(M);A.ok(h.includes('目前一共 NT$205')&&h.includes('記滿一週後'));A.ok(!/平均一週/.test(h),'不能寫平均一週');A.ok(paneCal(M).includes('NT$205'));A.ok(paneCal(M).includes('0 天')&&paneCal(M).includes('共 1 天'),'沒花錢的日子只算開始記之後')}
+statP='y';{const h=yearCharts('2026');A.ok(h.includes('記滿一個月後')&&!h.includes('沒算進平均'),'12 月自己就是平均時不能說沒算進去')}statP='m';
+{const q=Stat.coming();A.ok(q.few);A.equal(q.line.at(-1),q.line[0]);A.equal(comingCard(q),'')}
+// 記了 10 天、每天 100：照 10 天算，不是照 24 天
+none({tx:each('2026-12-15','2026-12-24',100)});{const f=Stat.forecast(M);near(f.day,100,'一天');near(f.out,1000+700,'月底');A.equal(Stat.health(M).fund,null)}
+{const h=monthCharts(M);A.ok(h.includes('目前一共 NT$1,000'),'12/20 那週還沒過完，12/13 那週從中間開始')}
+// 上個月中才開始：那個月不完整，不能當平均；預備金還是不算
+none({opening:9000,tx:each('2026-11-20','2026-12-24',100)});A.ok(!Stat.whole('2026-11'));A.equal(Stat.avgOut(M),0);A.equal(Stat.health(M).fund,null);near(Stat.forecast(M).out,3100,'月底');A.ok(monthCharts(M).includes('平均一週 NT$700'));
+// 記滿一個月就有預備金
+none({opening:12100,tx:each('2026-11-01','2026-12-24',100)});A.ok(Stat.whole('2026-11'));near(Stat.avgOut(M),3000,'平均');near(Stat.health(M).fund,(12100-5400)/3000,'預備金');
+// 補記好幾個月前的薪水和房租，不會把開始的日子往前拉
+none({tx:[{id:'s',date:'2026-09-05',amt:40000,cat:'income',item:'salary',note:'薪水'},t('2026-09-06',14500,{cat:'home',item:'rent',note:'房租'}),...each('2026-12-15','2026-12-24',100)]});A.equal(Stat.begin(),'2026-09-05');A.equal(Stat.start(),'2026-12-15');near(Stat.forecast(M).day,100,'一天');
+// 月初（這個月記不到一週）用最近 30 天的平均，不會因為一號買了大東西就爆掉
+setNow(2027,1,2);none({tx:[...each('2026-12-01','2027-01-01',100),t('2027-01-02',3000)]});A.ok(Stat.forecast('2027-01').out<3100+29*220);setNow(2026,12,24);
+// 週次從星期日開始，跟日曆一樣；每一天只算一次
+none({tx:each('2026-12-01','2026-12-24',100)});A.equal((monthCharts(M).match(/data-bar="wk:/g)||[]).length,5);near(byWeek(),2400,'每週加起來');function byWeek(){let s=0;const f=stackCard;stackCard=(a,b,C)=>{s=C.reduce((q,c)=>q+Object.values(c.v).reduce((x,y)=>x+y,0),0);return ''};monthCharts(M);stackCard=f;return s}
+// 示範：每個月底每個帳戶加起來＝全部的錢＋還沒繳的卡費；最後一個月跟現在一樣
+Store.reset('demo');for(const m of trendMonths().filter(m=>m>=Stat.first())){const d=m===M?today():m+'-31';near(walIds().reduce((a,k)=>a+walAt(k,m),0),Stat.balanceAt(d)+(m===M?Debt.owed(st()):Debt.owedAt(st(),d)),m)}
+for(const k of walIds())A.equal(walAt(k,M),Store.wal(k));A.ok(trendMonths().slice(1).every(m=>st().wals.every(w=>walAt(w.id,m)>=0)));
+// 從哪裡付的、各項目 12 個月，加起來都等於支出
+near(paidFrom(M).reduce((a,q)=>a+q.v,0),Stat.out(M),'付款來源');A.ok(paidFrom(M).length>=3);A.ok(paidCard(M).includes('悠遊卡'));{const R=itemRows(trendMonths()),k=R[0];A.ok(R.length>5&&R.length<=10);near(k.v[11],Stat.add(Stat.tx(M,x=>x.amt<0&&itemOf(x).k===k.k)),k.k)}
+// 沒有帳戶也沒有卡：不顯示付款來源和帳戶切換
+none({tx:each('2026-10-01','2026-12-24',100)});A.equal(paidCard(M),'');A.ok(!balCard(trendMonths()).includes('wpk'));
+// 刪掉的帳戶不會讓畫面壞掉
+statWal='gone';balCard(trendMonths());A.equal(statWal,null);
+// 空的
+none({});for(const p of ['m','y'])for(const f of [paneSum,paneTrend,paneCal,paneHealth]){statP=p;for(const v of ['do','chart']){statView=v;A.ok(!/NaN|undefined|Infinity/.test(f(p==='y'?'2026':M)),f.name+p+v)}}
+console.log('ok stats');`);

@@ -82,7 +82,6 @@
 每月 {0}，共 {1} 年¦{0} a month for {1} {1#year|years}¦毎月{0}、{1}年間¦매달 {0}, {1}년 동안¦{0} al mes durante {1} {1#año|años}
 停止¦Stop¦やめる¦중지¦Parar
 存錢計畫¦Savings plan¦貯金プラン¦저축 계획¦Plan de ahorro
-每個月¦Month by month¦月ごと¦월별¦Mes a mes
 {0}明細¦{0}: details¦{0}の明細¦{0} 내역¦{0}: detalle
 明細¦Details¦明細¦내역¦Detalle
 只列出最近 200 筆，其他請用搜尋。¦Showing the latest 200. Use search for the rest.¦最近の200件だけ表示しています。ほかは検索してください。¦최근 200건만 보여요. 나머지는 검색해 주세요.¦Solo se muestran los últimos 200. Busca para ver el resto.
@@ -99,7 +98,6 @@
 還沒有支出紀錄。¦No spending recorded yet.¦支出の記録はまだありません。¦아직 지출 기록이 없어요.¦Aún no hay gastos registrados.
 每月收支¦In and out each month¦毎月の収支¦월별 수입·지출¦Ingresos y gastos
 {0}累計支出¦{0}: running total¦{0}の累計支出¦{0} 누적 지출¦{0}: gasto acumulado
-各類別 12 個月¦Categories over 12 months¦カテゴリ別の12か月¦항목별 12개월¦Categorías en 12 meses
 看數字表¦Show the numbers¦数字の表を見る¦숫자 표 보기¦Ver la tabla
 收入 {0}¦Income {0}¦収入{0}¦수입 {0}¦Ingresos {0}
 支出 {0}¦Spending {0}¦支出{0}¦지출 {0}¦Gastos {0}
@@ -221,7 +219,6 @@
 看這個月¦See this month¦この月を見る¦이 달 보기¦Ver este mes
 只看{0}，再點一次看全部¦Only {0}. Tap again for all¦{0}だけ表示中。もう一度タップで全部¦{0}만 보는 중. 다시 누르면 전체¦Solo {0:l}. Toca otra vez para ver todo
 點柱子看那一段，點下面的類別單獨看¦Tap a bar for that period, or a category below¦棒か下のカテゴリをタップしてください¦막대나 아래 항목을 눌러 보세요¦Toca una barra o una categoría
-{0}，平均{1} {2}。{3}¦{0}, average {1} {2}. {3}¦{0}、平均{1}{2}。{3}¦{0}, 평균 {1} {2}. {3}¦{0}, media {1}: {2}. {3}
 平均¦Average¦平均¦평균¦Media
 不夠¦Short¦不足¦부족¦Falta
 留下¦Kept¦残り¦남음¦Queda
@@ -244,10 +241,7 @@
 每週花多少¦Spending by week¦週ごとの支出¦주별 지출¦Gasto por semana
 一週¦per week¦1週間で¦한 주¦por semana
 不含房租、水電和訂閱這些固定支出。¦Excluding fixed costs like rent, utilities and subscriptions.¦家賃・光熱費・サブスクなどの固定費は含みません。¦월세, 공과금, 구독 같은 고정비는 뺐어요.¦Sin gastos fijos como alquiler, suministros y suscripciones.
-最後一段只有 {0} 天。¦␣The last part has only {0} {0#day|days}.¦最後の区間は{0}日だけです。¦␣마지막 구간은 {0}일뿐이에요.¦␣El último tramo solo tiene {0} {0#día|días}.
 {0}還沒過完，沒算進平均。¦␣{0} isn't over yet, so it's not in the average.¦{0}はまだ途中なので、平均に入れていません。¦␣{0}은 아직 안 끝나서 평균에서 뺐어요.¦␣{0} aún no termina, así que no entra en la media.
-點一個月份看數字¦Tap a month for its numbers¦月をタップすると数字が見られます¦달을 누르면 숫자가 보여요¦Toca un mes para ver sus números
-留下最多的月份¦Month you kept the most¦いちばん残った月¦가장 많이 남긴 달¦El mes que más guardaste
 留下最多¦Kept the most¦いちばん残った¦가장 많이 남김¦Más ahorro
 花最多¦Spent the most¦いちばん使った¦가장 많이 씀¦Más gasto
 每個月花在哪¦Where each month went¦毎月の支出の内訳¦매달 어디에 썼을까¦En qué se fue cada mes
@@ -262,8 +256,6 @@
 比前一年少 {0}%¦{0}% less than the year before¦前の年より{0}%少ない¦전년보다 {0}% 적어요¦{0}% menos que el año anterior
 只比到去年的同一天。¦Only compared up to the same day last year.¦昨年の同じ日までで比べています。¦작년 같은 날까지만 비교했어요.¦Solo se compara hasta el mismo día del año pasado.
 跟前一年比¦Versus the year before¦前の年と比べて¦전년과 비교¦Frente al año anterior
-一整年的錢怎麼變少¦How the year's money went¦1年のお金の減り方¦한 해 돈이 줄어든 과정¦Cómo se fue el dinero del año
-從全年收入開始，一類一類扣下來。¦Starts from the full year's income and takes off one category at a time.¦1年の収入から、カテゴリごとに引いていきます。¦한 해 수입에서 항목별로 하나씩 빼요.¦Parte de los ingresos del año y resta una categoría cada vez.
 {0}存下 {1}%¦{0}: saved {1}%¦{0}は{1}%貯めた¦{0}: {1}% 저축¦{0}: ahorraste el {1}%
 重點¦Highlights¦ポイント¦핵심¦Lo importante
 收支圖表¦Charts¦グラフ¦차트¦Gráficos
@@ -879,9 +871,7 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 這個月為什麼花這麼多？¦Why did I spend so much this month?¦今月はなぜこんなに使った？¦이번 달 왜 이렇게 많이 썼어?¦¿Por qué gasté tanto este mes?
 午餐 120、咖啡 60¦Lunch 12, coffee 5¦ランチ 900円、コーヒー 450円¦점심 9000원, 커피 4500원¦Almuerzo 12, café 2
 花多少¦How much¦金額¦금액¦Cuánto
-每週花費¦Spending by week¦週ごとの支出¦주별 지출¦Gasto por semana
 圖是那天最大的一筆，點日期看全部。¦The picture is the biggest entry that day. Tap a date to see all.¦絵はその日いちばん大きい支出です。日付をタップすると全部見られます。¦그림은 그날 가장 큰 지출이에요. 날짜를 누르면 전부 보여요.¦El dibujo es el gasto mayor de ese día. Toca una fecha para verlo todo.
-右邊是那個月留下的錢，點一下看那個月。¦On the right is what was left that month. Tap a month to open it.¦右はその月に残ったお金です。タップするとその月を見られます。¦오른쪽은 그달에 남은 돈이에요. 누르면 그달을 볼 수 있어요.¦A la derecha, lo que quedó ese mes. Toca un mes para abrirlo.
 花在哪¦On what¦使い道¦어디에¦En qué
 收支¦In and out¦収支¦수입·지출¦Flujo
 特別大的金額只畫到最高，點日期看數字。¦Very large amounts stop at full height. Tap a date for the numbers.¦とても大きい金額は上限までの表示です。日付をタップすると金額が見られます。¦아주 큰 금액은 최대 높이까지만 그려요. 날짜를 누르면 금액이 보여요.¦Los importes muy grandes llegan solo al tope. Toca una fecha para ver las cifras.
@@ -1207,3 +1197,22 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 ＋ 把現金、悠遊卡分開記¦＋ Track cash or a card separately¦＋ 現金やICカードを分けて記録¦＋ 현금·교통카드 따로 기록¦＋ Llevar aparte efectivo o tarjeta
 悠遊卡@@短¦Transit¦ICカード¦교통카드¦Transporte
 行動支付@@短¦E-wallet¦電子決済¦간편결제¦Monedero
+各自 12 個月¦12 months each¦それぞれの12か月¦각각 12개월¦12 meses de cada uno
+類別¦Category¦カテゴリ¦카테고리¦Categoría
+項目¦Item¦項目¦항목¦Concepto
+點一項，看它每個月花多少。¦Tap one to see how much it costs each month.¦タップすると毎月の金額が見られます。¦하나를 누르면 매달 얼마 썼는지 보여요.¦Toca uno para ver cuánto gastas cada mes.
+看哪個帳戶¦Which account to show¦表示する口座¦볼 계좌¦Qué cuenta ver
+從哪裡付的¦Paid from¦どこから払ったか¦어디서 냈는지¦De dónde salió el pago
+點一個，看它付了什麼。¦Tap one to see what it paid for.¦タップすると何に払ったか見られます。¦하나를 누르면 무엇을 냈는지 보여요.¦Toca una para ver qué pagó.
+{0} 到 {1} 一共花的¦Total spent, {0} to {1}¦{0}〜{1}の合計¦{0}~{1} 합계¦Total gastado, {0} a {1}
+平均一個月¦Per month¦月平均¦한 달 평균¦Al mes
+平均一次¦Each time¦1回平均¦한 번 평균¦Por vez
+這個月沒有花在這裡。¦Nothing spent here that month.¦この月はここに使っていません。¦이 달에는 여기에 쓴 돈이 없어요.¦Ese mes no gastaste aquí.
+只算已經知道的收支。記滿 7 天後，平常花的也會算進來。¦Only known income and bills for now. After 7 days of records, everyday spending is included too.¦今わかっている収支だけです。7日分記録すると、ふだんの支出も入ります。¦지금은 이미 아는 수입과 지출만 계산해요. 7일을 기록하면 평소 지출도 넣어요.¦Por ahora solo cuenta lo ya conocido. Tras 7 días de registros, incluirá también el gasto diario.
+目前一共 {0}¦{0} so far¦今のところ合計 {0}¦지금까지 {0}¦{0} hasta ahora
+{0}，{1}。{2}¦{0}, {1}. {2}¦{0}、{1}。{2}¦{0}, {1}. {2}¦{0}, {1}. {2}
+不滿 7 天的那幾週沒算進平均。¦Weeks with fewer than 7 days aren't in the average.¦7日に満たない週は平均に入れていません。¦7일이 안 되는 주는 평균에서 뺐어요.¦Las semanas con menos de 7 días no entran en la media.
+這個月花了 {0}。才剛開始記，記滿 7 天後我就能估月底會花多少。¦You've spent {0} this month. You've only just started, so after 7 days of records I can estimate the month's total.¦今月は {0} 使いました。まだ記録を始めたばかりなので、7日分たまったら月末の見込みを出せます。¦이번 달에 {0} 썼어요. 이제 막 시작했으니 7일을 기록하면 월말 금액을 예상해 드릴게요.¦Este mes has gastado {0}. Acabas de empezar: con 7 días de registros podré estimar el total del mes.
+才剛開始記，記滿一個月後我就能算你每個月存多少。¦You've only just started. After a full month of records I can work out how much you save each month.¦まだ記録を始めたばかりです。1か月分たまったら、毎月いくら貯まるか計算できます。¦이제 막 기록을 시작했어요. 한 달을 채우면 매달 얼마 모으는지 계산해 드릴게요.¦Acabas de empezar. Con un mes completo de registros podré calcular cuánto ahorras al mes.
+記滿一週後，這裡會顯示平均。¦The average appears here after a full week.¦1週間分そろうと、ここに平均が出ます。¦한 주가 다 차면 여기에 평균이 나와요.¦La media aparecerá aquí tras una semana completa.
+記滿一個月後，這裡會顯示平均。¦The average appears here after a full month.¦1か月分そろうと、ここに平均が出ます。¦한 달이 다 차면 여기에 평균이 나와요.¦La media aparecerá aquí tras un mes completo.

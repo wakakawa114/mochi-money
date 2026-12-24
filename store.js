@@ -125,7 +125,7 @@ const Store = (() => {
     pendingOuts: () => fix(api.bills(ym(new Date()) + '-31').reduce((a, e) => a + e.v, 0), s.cur),
     pendingSum() { return this.pendingSubs() + this.pendingDebts() + this.pendingOuts(); },
     // 每個帳戶現在有多少。主要帳戶是全部的錢扣掉別的帳戶，刷卡還沒繳的錢也還在裡面
-    wal(id) { const t = today(), n = q => q === id; if (!id) return fix(api.balance() + Debt.owed(s) - s.wals.reduce((a, w) => a + api.wal(w.id), 0), s.cur);
+    wal(id, t = today()) { const n = q => q === id; if (!id) return fix(api.balance() + Debt.owed(s) - s.wals.reduce((a, w) => a + api.wal(w.id), 0), s.cur);
       return fix((s.wals.find(w => w.id === id)?.open || 0) + s.tx.reduce((a, x) => a + (x.wal === id && x.date <= t ? x.amt : 0), 0) + s.moves.reduce((a, m) => a + (m.date <= t ? (n(m.to) ? m.amt : 0) - (n(m.from) ? m.amt : 0) : 0), 0), s.cur); },
     dropWal(id) { s.wals = s.wals.filter(w => w.id !== id); tidy(s); save(); }, delMove(id) { s.moves = s.moves.filter(m => m.id !== id); save(); },
     spendable() { return fix(this.balance() - this.pendingSum() - this.reserved(), s.cur); },

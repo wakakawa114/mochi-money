@@ -33,6 +33,8 @@ const Debt = {
   },
   // 這個月還沒扣的
   pending(s) { const m = today().slice(0, 7), end = m + '-31', L = []; for (const d of Debt.loans(s)) { const q = Debt.see(d, s.cur); for (const r of q.L) { if (dueDate(r.m, d.day) > end) break; L.push({ d, v: r.v }); } } return L; },
+  // 以前某一天還沒繳的卡費：不知道當時哪天繳的，當作都在繳款日繳
+  owedAt: (s, t) => fix(Debt.cards(s).reduce((a, c) => a + s.tx.reduce((v, x) => v + (x.card === c.id && x.date <= t && Debt.cyc(c, x.date).due > t ? -x.amt : 0), 0), 0), s.cur),
   owed: s => fix(Debt.cards(s).reduce((a, c) => a + Debt.card(s, c).owed, 0), s.cur),
   // 某一段日子裡要扣的：貸款、分期看還沒扣的期數，信用卡看繳款日
   due(s, a, b) {

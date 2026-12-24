@@ -14,6 +14,11 @@ iPhone：用 Safari 打開 → 分享 → 加入主畫面。
 
 統計與財務分析在 `stats.js`，上半是純計算（包含某個月的訂閱扣款 `Stat.charges`，訂閱月曆用；今天能花多少 `Stat.plan`、未來 30 天 `Stat.coming`、跟平常比 `Stat.diff`、省錢試算 `Stat.cuts`、單項上限 `Stat.caps`）。分析頁分「重點」和「收支圖表」（`statView`），圖表是 `monthCharts` 和 `yearCharts`。想存的錢和上限存在 `goal`、`caps`。
 
+- 平均和預估從 `Stat.start()`（第一筆日常花費）那天算起，不是從月初；補記的薪水、房租不會把它往前拉。記不滿 7 天（`Stat.enough`）不估月底，沒有完整的月份（`Stat.whole`）就不算預備金和月平均。
+- 走勢頁的餘額可以切換帳戶，`walAt(id, 月份)` 算那個月底有多少；以前的卡費用 `Debt.owedAt`，當作都在繳款日繳清。總覽的「從哪裡付的」是 `paidCard`。
+- 點類別、項目或「最常花在」會開 `trendSheet`，看 12 個月每個月花多少。
+- 數字的測試在 `tools/test/stats.js`。
+
 ## 固定收入和固定支出
 
 - 記帳時選「每月／每季／每半年／每年」，或跟麻糬說「每月 5 號薪水 45000」「每年 3 月保險 24000」。收入存在 `store.js` 的 `incs`，支出存在 `outs`；`sync()` 到了日子記一筆（帳上帶 `inc`），錯過的日子下次打開會補齊；設定之前的日子不補。
