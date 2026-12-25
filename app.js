@@ -89,8 +89,14 @@ function go(v) {
   if (v === 'home') { $('#msg').blur(); $('#bal').dataset.v = ''; setTimeout(refresh, 260); setTimeout(() => view === 'home' && mood(), 900); }
 }
 function target() { const W = screen_.clientWidth, a = $('#aHome'); return view === 'home' ? { x: W / 2, y: a.offsetTop + a.offsetHeight / 2, s: Math.min(.86, a.offsetHeight / 225) } : { x: W / 2, y: $('header').offsetTop + small()[0], s: small()[1] }; }
+// 今天還能花／本月支出固定一行：金額長就把字縮小，縮到底還放不下才在中間分成兩行
+function miniFit() {
+  const e = $('#mini'); e.classList.remove('two'); e.style.fontSize = ''; if (!e.offsetWidth) return;
+  let f = parseFloat(getComputedStyle(e).fontSize); const r = document.createRange(), wide = () => { r.selectNodeContents(e); return r.getBoundingClientRect().width > $('#home').clientWidth - 20; };
+  while (wide() && f > 11) e.style.fontSize = (f -= .5) + 'px'; if (wide()) { e.style.fontSize = ''; e.classList.add('two'); }
+}
 function refresh() {
-  { const m = ym(new Date()); const q = Stat.plan(); const per = q ? q.now + q.vt : 0; $('#mini').innerHTML = `${q && per > 0 ? ring(Math.max(0, q.now) / per) : ''}${q ? $t`今天還能花 <b>${money(whole(Math.max(0, q.now)))}</b>` : $t`本月收入 <b>${money(Stat.in(m))}</b>`}<i></i>${$t`本月支出 <b>${money(Stat.out(m))}</b>`}`; }
+  { const m = ym(new Date()); const q = Stat.plan(); const per = q ? q.now + q.vt : 0; $('#mini').innerHTML = `${q && per > 0 ? ring(Math.max(0, q.now) / per) : ''}${q ? $t`今天還能花 <b>${money(whole(Math.max(0, q.now)))}</b>` : $t`本月收入 <b>${money(Stat.in(m))}</b>`}<i></i>${$t`本月支出 <b>${money(Stat.out(m))}</b>`}`; miniFit(); }
   roll($('#bal'), money(Store.spendable())); const L = $('#bal').dataset.v.length; $('#bal').style.fontSize = L > 11 ? '38px' : '';
   $('#bell').classList.toggle('on', needBackup() || Store.idle().length > 0 || st().subs.some(b => b.todo) || trials().length > 0 || Debt.cards(st()).some(c => !c.auto && (q => q.bill > 0 && dayDiff(today(), q.last.due) <= 3)(Debt.card(st(), c)))); if (view === 'stats') renderStats(); if (view === 'debt' && debtPage !== 'edit') renderDebt(); duePill(); recent(); if (stage !== 'sheet') dress(); if (view === 'home' && !stage) reposition(); reward();
 }
@@ -522,7 +528,7 @@ addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; co
 const reSky = () => { if (skyNow() === document.documentElement.dataset.sky || stage || view !== 'home') return; APP ? location.reload() : setSky(); };
 const tick = () => { const d = new Date(); $('#clock').textContent = d.getHours() + ':' + pad(d.getMinutes()); reSky(); }; setSky(); tick(); setInterval(tick, 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshRates(); Store.sync(); Store.save(); refresh(); reSky(); } });
-addEventListener('resize', fit); visualViewport?.addEventListener('resize', fit); addEventListener('focusin', e => { if (e.target.matches('#df input,#df select,#sheetBody input,#sheetBody select')) setTimeout(showField, 80); }); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); dress(); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
+addEventListener('resize', fit); addEventListener('resize', miniFit); visualViewport?.addEventListener('resize', fit); addEventListener('focusin', e => { if (e.target.matches('#df input,#df select,#sheetBody input,#sheetBody select')) setTimeout(showField, 80); }); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); dress(); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
 const freshRates = () => Rates.refresh().then(ok => { if (ok) refresh(); }).catch(() => {}); freshRates();
 if ('serviceWorker' in navigator) {
   if (location.protocol === 'https:') { // 有新版就在首頁閒著時換上，不打斷正在做的事
