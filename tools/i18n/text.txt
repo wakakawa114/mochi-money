@@ -1280,7 +1280,6 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 連續打卡每滿 7 天，滿 30 天多拿 100¦Every 7 days in a row, and 100 at 30 days¦7日連続するごとに。30日なら100個¦7일 연속할 때마다. 30일이면 100개¦Cada 7 días seguidos; 100 al llegar a 30
 連續打卡 {0} 天，送你「{1}」¦{0} days in a row earns “{1}”¦{0}日連続で「{1}」をプレゼント¦{0}일 연속이면 ‘{1}’ 선물¦{0} días seguidos y te llevas «{1}»
 漏掉的日子，{0} 天內都可以補。¦Missed a day? You have {0} days to fill it in.¦忘れた日は、{0}日以内なら足せます。¦빠뜨린 날은 {0}일 안에 채울 수 있어요.¦¿Te saltaste un día? Tienes {0} días para recuperarlo.
-小太陽只能換造型，不是錢。¦Suns only unlock looks. They are not money.¦おひさまは衣装と交換するもので、お金ではありません。¦해님은 꾸미기에만 쓰고, 돈이 아니에요.¦Los soles solo sirven para el vestuario; no son dinero.
 打卡好了，拿到 {0} 個小太陽¦Checked in! You got {0} suns¦チェックイン完了。おひさま{0}個ゲット¦출석 완료! 해님 {0}개를 받았어요¦¡Check-in hecho! Ganaste {0} soles
 不戴¦None¦なし¦없음¦Nada
 穿著¦Wearing¦着用中¦착용 중¦Puesto
@@ -1301,7 +1300,6 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 看徽章¦See badges¦バッジを見る¦배지 보기¦Ver insignias
 我可以換裝了，點衣架看看！¦I can dress up now! Tap the hanger¦着替えられるようになったよ。ハンガーを押してね！¦이제 갈아입을 수 있어요. 옷걸이를 눌러 보세요!¦¡Ya puedo disfrazarme! Toca la percha
 今天還沒打卡喔。¦You haven't checked in today.¦今日のチェックイン、まだだよ。¦오늘 아직 출석 안 했어요.¦Hoy aún no has hecho check-in.
-幫麻糬換裝¦Dress up Mochi¦おもちの着せ替え¦모찌 꾸미기¦Vestir a Mochi
 原味¦Plain¦プレーン¦플레인¦Natural
 草莓¦Strawberry¦いちご¦딸기¦Fresa
 抹茶¦Matcha¦抹茶¦말차¦Matcha
@@ -1352,3 +1350,98 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 吊帶褲¦Overalls¦オーバーオール¦멜빵바지¦Peto
 披風¦Cape¦マント¦망토¦Capa
 游泳圈¦Swim ring¦浮き輪¦튜브¦Flotador
+兩百天不斷¦200 days running¦200日連続¦200일 연속¦200 días seguidos
+一整年不斷¦A full year¦まる1年連続¦1년 내내¦Un año entero
+兩年不斷¦Two full years¦まる2年連続¦2년 내내¦Dos años enteros
+三年不斷¦Three full years¦まる3年連続¦3년 내내¦Tres años enteros
+老朋友¦Old friend¦なかよし¦오랜 친구¦Viejo amigo
+一共打卡 {0} 天¦Check in {0} days in total¦合計{0}日チェックイン¦총 {0}일 출석¦{0} días de check-in en total
+一年份的陽光¦A year of sunshine¦1年分のひざし¦1년치 햇살¦Un año de sol
+千日記帳¦A thousand days¦千日の記録¦천 일의 기록¦Mil días
+當月限定¦Month's special¦今月の限定¦이달의 한정¦Especial del mes
+拿到一款每月限定¦Get a monthly special¦毎月限定を1つ手に入れる¦매월 한정 하나 얻기¦Consigue un especial del mes
+十二個月¦Twelve months¦十二か月¦열두 달¦Doce meses
+{0} 個月的限定都拿到¦Get the special of all {0} months¦{0}か月分の限定をそろえる¦{0}개월 한정 모두 얻기¦Consigue los especiales de los {0} meses
+溫馨小窩¦Cozy home¦すてきなおうち¦아늑한 집¦Dulce hogar
+小窩 {0} 個地方都擺好¦Fill all {0} spots at home¦おうちの{0}か所すべてに飾る¦집의 {0}곳을 모두 꾸미기¦Decora los {0} sitios de la casita
+{0} 第 {1} 款¦{0} no. {1}¦{0} その{1}¦{0} {1}번째¦{0} n.º {1}
+{0}打卡滿 {1} 天！「{2}」送你！¦{1} check-ins in {0}! “{2}” is yours!¦{0}に{1}日チェックイン！「{2}」をプレゼント！¦{0} {1}일 출석! ‘{2}’ 선물이에요!¦¡{1} días en {0}! ¡«{2}» es tuyo!
+一共打卡 {0} 天！「{1}」送你！¦{0} check-ins in total! “{1}” is yours!¦合計{0}日チェックイン！「{1}」をプレゼント！¦총 {0}일 출석! ‘{1}’ 선물이에요!¦¡{0} días en total! ¡«{1}» es tuyo!
+小窩¦Home¦おうち¦집¦Casita
+打卡@@分頁¦Check in¦チェック¦출석¦Check-in
+一共打卡 {0} 天，送你「{1}」，現在 {2} 天¦{0} check-ins in total earn “{1}”. Now: {2}¦合計{0}日で「{1}」をプレゼント。いま{2}日¦총 {0}일 출석하면 ‘{1}’ 선물. 지금 {2}일¦{0} días en total y te llevas «{1}». Llevas {2}
+小太陽只能換造型和佈置小窩，不是錢。¦Suns only unlock looks and decorations. They are not money.¦おひさまは衣装やおうちの飾りと交換するもので、お金ではありません。¦해님은 꾸미기와 집 장식에만 쓰고, 돈이 아니에요.¦Los soles solo sirven para el vestuario y la casita; no son dinero.
+{0}是「{1}」¦{0}: “{1}”¦{0}は「{1}」¦{0}은 ‘{1}’¦{0}: «{1}»
+{0}限定¦{0} special¦{0}限定¦{0} 한정¦Especial de {0:l}
+再打卡 {0} 天就送你¦{0} more {0#check-in|check-ins} to get it¦あと{0}日チェックインでプレゼント¦{0}일 더 출석하면 선물¦{0} {0#día|días} más y es tuyo
+這個月來不及了，明年還有¦Too late this month. It returns next year¦今月は間に合いませんが、来年またあります¦이번 달은 늦었어요. 내년에 또 와요¦Este mes ya no llega. Vuelve el año que viene
+一共 {0} 天¦{0} days total¦合計{0}日¦총 {0}일¦{0} días en total
+一共打卡 {0} 天就送你，現在 {1} 天¦Yours at {0} total check-ins. Now: {1}¦合計{0}日チェックインでプレゼント。いま{1}日¦총 {0}일 출석하면 선물이에요. 지금 {1}일¦Tuyo con {0} días en total. Llevas {1}
+{0}打卡滿 {1} 天就送你，現在 {2} 天¦Yours at {1} check-ins in {0}. Now: {2}¦{0}に{1}日チェックインでプレゼント。いま{2}日¦{0}에 {1}일 출석하면 선물이에요. 지금 {2}일¦Tuyo con {1} días en {0:l}. Llevas {2}
+{0}打卡滿 {1} 天就送你¦Yours at {1} check-ins in {0}¦{0}に{1}日チェックインでプレゼント¦{0}에 {1}일 출석하면 선물이에요¦Tuyo con {1} días en {0:l}
+每月限定¦Monthly¦毎月限定¦매월 한정¦Del mes
+當月打卡滿 {0} 天就送。錯過了明年還有，再拿一次會換新顏色。¦Check in {0} days that month to get it. Missed one? It returns next year, and a second time brings a new color.¦その月に{0}日チェックインでプレゼント。逃しても来年またあり、2回目は新しい色になります。¦그 달에 {0}일 출석하면 선물이에요. 놓쳐도 내년에 다시 오고, 두 번째는 새 색이에요.¦Haz check-in {0} días ese mes y es tuyo. Si se te pasa, vuelve al año siguiente; la segunda vez trae otro color.
+房子¦House¦いえ¦집¦Casa
+大樹¦Trees¦木¦나무¦Árboles
+天上¦Sky¦空¦하늘¦Cielo
+小東西¦Small things¦こもの¦소품¦Detalles
+不擺¦None¦なし¦없음¦Nada
+擺著¦In place¦飾り中¦놓음¦Puesto
+隨便佈置¦Surprise me¦おまかせで飾る¦아무거나 놓기¦Decorar al azar
+來佈置小窩吧！¦Let's decorate my home!¦おうちを飾ろう！¦집을 꾸며 봐요!¦¡Vamos a decorar la casita!
+這個月的限定拿到了！¦You already have this month's special!¦今月の限定はもう手に入れたよ！¦이달의 한정은 이미 받았어요!¦¡Ya tienes el especial de este mes!
+這個月的限定是「{0}」，打卡 {1} 天了，滿 {2} 天就送你。¦This month's special is “{0}”. You're at {1} {1#check-in|check-ins}; it's yours at {2}.¦今月の限定は「{0}」。いま{1}日、{2}日チェックインでプレゼント。¦이달의 한정은 ‘{0}’이에요. 지금 {1}일, {2}일이 되면 선물이에요.¦El especial de este mes es «{0}». Llevas {1} {1#día|días}; con {2} es tuyo.
+這個月的限定你都有了，滿 {0} 天改送 {1} 個小太陽。¦You have every version of this month's special, so {0} check-ins earn {1} suns instead.¦今月の限定は全部そろっているので、{0}日で代わりにおひさま{1}個です。¦이달의 한정은 모두 있어서, {0}일이면 대신 해님 {1}개를 드려요.¦Ya tienes todos los de este mes; con {0} días ganas {1} soles.
+看每月限定¦See monthly specials¦毎月限定を見る¦매월 한정 보기¦Ver especiales del mes
+佈置小窩¦Decorate home¦おうちを飾る¦집 꾸미기¦Decorar la casita
+先看看，還差 {0} 個小太陽¦Just a preview. {0} more {0#sun|suns} to go¦お試し中。おひさまがあと{0}個必要です¦미리 보는 중. 해님 {0}개가 더 필요해요¦Vista previa. Te {0#falta|faltan} {0} {0#sol|soles}
+可以幫我佈置小窩了，點衣架看看！¦You can decorate my home now! Tap the hanger¦おうちを飾れるようになったよ。ハンガーを押してね！¦이제 집을 꾸밀 수 있어요. 옷걸이를 눌러 보세요!¦¡Ya puedes decorar mi casita! Toca la percha
+換裝和佈置小窩¦Dress up Mochi and decorate¦おもちの着せ替えとおうちの飾り¦모찌와 집 꾸미기¦Vestir a Mochi y decorar
+極光¦Aurora¦オーロラ¦오로라¦Aurora
+櫻花¦Sakura¦さくら¦벚꽃¦Sakura
+西瓜¦Watermelon¦すいか¦수박¦Sandía
+小金龍¦Golden dragon¦金の龍¦황금 용¦Dragón dorado
+愛心天線¦Heart antennae¦ハートのカチューシャ¦하트 머리띠¦Antenas de corazón
+太陽冠¦Sun crown¦たいようの冠¦태양 관¦Corona solar
+跨年禮帽¦New Year top hat¦年越しハット¦새해 모자¦Chistera
+彩蛋帽¦Easter egg hat¦たまごぼうし¦달걀 모자¦Huevo de Pascua
+青蛙帽¦Frog hat¦かえるぼうし¦개구리 모자¦Gorro de rana
+柚子帽¦Pomelo hat¦ゆずぼうし¦유자 모자¦Gorro de pomelo
+南瓜帽¦Pumpkin hat¦かぼちゃぼうし¦호박 모자¦Calabaza
+聖誕樹帽¦Tree hat¦ツリーぼうし¦트리 모자¦Árbol navideño
+潛水鏡¦Dive mask¦水中メガネ¦물안경¦Gafas de buceo
+天使翅膀¦Angel wings¦天使のはね¦천사 날개¦Alas de ángel
+蝴蝶翅膀¦Butterfly wings¦ちょうのはね¦나비 날개¦Alas de mariposa
+狐狸尾巴¦Fox tail¦きつねのしっぽ¦여우 꼬리¦Cola de zorro
+帳篷¦Tent¦テント¦텐트¦Tienda
+蘑菇屋¦Mushroom house¦きのこの家¦버섯 집¦Casa seta
+糰子攤¦Dango stand¦だんご屋台¦경단 가게¦Puesto de dango
+茶壺屋¦Teapot house¦ティーポットの家¦찻주전자 집¦Casa tetera
+雪屋¦Igloo¦かまくら¦이글루¦Iglú
+燈塔¦Lighthouse¦灯台¦등대¦Faro
+城堡¦Castle¦お城¦성¦Castillo
+糖果屋¦Candy house¦おかしの家¦과자 집¦Casa de dulces
+蘋果樹¦Apple tree¦りんごの木¦사과나무¦Manzano
+櫻花樹¦Cherry tree¦さくらの木¦벚나무¦Cerezo
+松樹¦Pine¦もみの木¦소나무¦Pino
+椰子樹¦Palm tree¦やしの木¦야자수¦Palmera
+仙人掌¦Cactus¦サボテン¦선인장¦Cactus
+銀杏樹¦Ginkgo¦いちょう¦은행나무¦Ginkgo
+風車¦Windmill¦風車¦풍차¦Molino
+摩天輪¦Ferris wheel¦観覧車¦관람차¦Noria
+風箏¦Kite¦たこ¦연¦Cometa
+紙飛機¦Paper plane¦紙ひこうき¦종이비행기¦Avión de papel
+熱氣球¦Hot-air balloon¦気球¦열기구¦Globo
+小鳥¦Birds¦ことり¦작은 새¦Pajaritos
+飛船¦Airship¦ひこうせん¦비행선¦Dirigible
+飛天鯨魚¦Flying whale¦空とぶくじら¦하늘 고래¦Ballena voladora
+飛碟¦UFO¦UFO¦UFO¦Ovni
+雲上彩虹¦Rainbow¦雲の虹¦구름 무지개¦Arcoíris
+花圃¦Flower bed¦花だん¦꽃밭¦Flores
+信箱¦Mailbox¦ポスト¦우체통¦Buzón
+路燈¦Street lamp¦街灯¦가로등¦Farola
+雪人¦Snowman¦雪だるま¦눈사람¦Muñeco de nieve
+小鴨池塘¦Duck pond¦あひるの池¦오리 연못¦Patito
+營火¦Campfire¦たき火¦모닥불¦Hoguera
+小貓¦Cat¦こねこ¦고양이¦Gatito
+黃金麻糬¦Golden Mochi¦黄金のおもち¦황금 모찌¦Mochi de oro

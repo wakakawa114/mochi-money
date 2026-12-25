@@ -51,10 +51,10 @@ function roll(e, text) {
 const small = () => Mascot.tall() ? [33, .25] : [26, .31]; // 其他頁頂端的小麻糬，戴帽子時縮小一點才不會切到
 let view = 'home', stage = null; // stage: 'sheet' | 'island' | null
 function reposition(snap) {
-  if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight; let z = 12;
+  if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight, k = Math.max(W / 900, H / 1500), yd = body.classList.contains('yd'); let z = 12; const Y = yardFit(k, W);
   if (stage === 'island') { Mascot.place(W / 2, 80, .4); z = 45; }
-  else if (stage === 'sheet') { const h = $('#sheet').offsetHeight, up = $('#sheet').classList.contains('gm'); Mascot.place(W / 2, H - h - 8 - (up ? 66 : 22), up ? .74 : .76); z = 25; }
-  else if (view === 'home') { const a = $('#aHome'); Mascot.place(W / 2, a.offsetTop + a.offsetHeight / 2, Math.min(.86, a.offsetHeight / 225)); $('#gm').style.top = $('#dress').style.top = a.offsetTop + a.offsetHeight - 50 + 'px'; }
+  else if (stage === 'sheet') { const h = $('#sheet').offsetHeight, up = $('#sheet').classList.contains('gm'); const s = Math.min(.74, 1.2 * k); if (yd) Mascot.place(W / 2 + 47 * k, H - h - 12 - 96 * s, s); else Mascot.place(W / 2, H - h - 8 - (up ? 66 : 22), up ? .74 : .76); z = 25; if (yd) screen_.style.setProperty('--ys', Math.min(0, Math.round(H - h - 14 - 606 * k - Y)) + 'px'); }
+  else if (view === 'home') { const a = $('#aHome'); Mascot.place(W / 2, a.offsetTop + a.offsetHeight / 2, Math.min(.86, a.offsetHeight / 225)); $('#gm').style.top = $('#dress').style.top = $('header').offsetTop + 54 + 'px'; }
   else { const t = $('header').offsetTop; Mascot.place(W / 2, t + small()[0], small()[1]); }
   Mascot.el.style.zIndex = z; if (snap) Mascot.snap();
 }
@@ -72,7 +72,7 @@ function coin(from, delay = 0) {
 let bubT; function bubble(text, ms = 4200) {
   const b = $('#bubble'); clearTimeout(bubT); b.classList.remove('on'); if (!text) return;
   bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; const a = $('#aHome'), top = a.offsetTop + a.offsetHeight / 2 - (Mascot.tall() ? 140 : 112) * Math.min(.86, a.offsetHeight / 225) - 18;
-    const hi = Mascot.tall(); b.style.left = hi ? '76px' : '34px'; b.style.maxWidth = hi ? 'calc(100% - 152px)' : ''; b.style.bottom = Math.min(screen_.clientHeight - top, screen_.clientHeight - b.offsetHeight - 8) + 'px'; b.classList.add('on'); bubT = setTimeout(() => b.classList.remove('on'), ms); }, 220);
+    b.style.left = '76px'; b.style.maxWidth = 'calc(100% - 152px)'; b.style.bottom = Math.min(screen_.clientHeight - top, screen_.clientHeight - b.offsetHeight - 8) + 'px'; b.classList.add('on'); bubT = setTimeout(() => b.classList.remove('on'), ms); }, 220);
 }
 let toastT; function toast(t, undo) { const e = $('#toast'); e.textContent = t; if (undo) { const b = el('button', '', $t`復原`); b.onclick = () => { e.classList.remove('on'); undo(); }; e.append(b); } e.classList.toggle('act', !!undo); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), undo ? 6000 : 2600); }
 const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.load(JSON.parse(j)); refresh(); toast($t`已復原`); }; };
@@ -100,7 +100,7 @@ const hello = () => { const h = new Date().getHours(); const q = h < 5 ? $t`夜�
 let moodT; function mood(first) {
   clearTimeout(moodT); if (view !== 'home' || stage) return; const idle = Store.idle(), left = Store.spendable(), bg = budget();
   const worry = left < 0 ? $t`這個月已經超支了…` : idle.length ? $t`每個月多付了 ${money(Store.sumMon(idle))}。` : trials().length ? $t`「${trials()[0].name}」試用快到期了！` : bg && bg.pct > 100 ? $t`超出預算 ${money(-bg.left)} 了…` : bg && bg.pct >= 80 ? $t`這個月預算用掉 ${bg.pct}% 了。` : (q => q?.left < 0 ? $t`${ITEMS[q.k].n}超過上限 ${money(-q.left)} 了…` : '')(Stat.caps(ym(new Date()))[0]);
-  const say = () => { if (view !== 'home' || stage) return; if (worry) { Mascot.setFace('sad'); bubble(worry, 7000); } else if (!st().tx.length) bubble($t`記下第一筆，我們就開始！`, 6000); else if (!st().game.hi) { st().game.hi = true; Store.save(); bubble($t`我可以換裝了，點衣架看看！`, 6000); } else if (st().game.days[today()] === undefined) bubble($t`今天還沒打卡喔。`, 5000); };
+  const say = () => { if (view !== 'home' || stage) return; if (worry) { Mascot.setFace('sad'); bubble(worry, 7000); } else if (!st().tx.length) bubble($t`記下第一筆，我們就開始！`, 6000); else if (!st().game.hi) { st().game.hi = true; Store.save(); bubble($t`我可以換裝了，點衣架看看！`, 6000); } else if (!st().game.hy) { st().game.hy = true; Store.save(); bubble($t`可以幫我佈置小窩了，點衣架看看！`, 6000); } else if (st().game.days[today()] === undefined) bubble($t`今天還沒打卡喔。`, 5000); };
   if (first) { bubble(hello(), 2000); moodT = setTimeout(say, 2700); } else say();
 }
 
@@ -119,7 +119,7 @@ function pinTop() {
 }
 const pinH = () => sheetBody.querySelector('.hdtop')?.offsetHeight || 0;
 function sheet(html, { face = 'normal', init } = {}) {
-  clearTimeout(moodT); bubble(''); hold(''); sheetAgain = null; $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall'); $('#sheet').classList.toggle('gm', /^<div class="gh">/.test(html)); dress(); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; $('#sheet>.del')?.remove(); { const d = sheetBody.querySelector('.del'); if (d) $('#sheet').append(d); } pinTop(); init && init(sheetBody); sheetBody.style.scrollPaddingTop = pinH() + 8 + 'px';
+  clearTimeout(moodT); bubble(''); hold(''); sheetAgain = null; $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall'); $('#sheet').classList.toggle('gm', /^<div class="gh">/.test(html)); body.classList.toggle('yd', gameTab === 'yard' && /^<div class="gh">/.test(html)); dress(); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; $('#sheet>.del')?.remove(); { const d = sheetBody.querySelector('.del'); if (d) $('#sheet').append(d); } pinTop(); init && init(sheetBody); sheetBody.style.scrollPaddingTop = pinH() + 8 + 'px';
   stage = 'sheet'; body.classList.add('sh'); reposition(); Mascot.setFace(face); if (!was) { sheetEnd = document.activeElement; $('#sheet').focus({ preventScroll: true }); }
 }
 for (const b of [$('#sheetBody'), $('#statBody'), $('#debtBody')]) b.addEventListener('scroll', () => b.classList.toggle('tight', b.scrollTop > 18), { passive: true });
@@ -135,7 +135,7 @@ function fly(k, amt, from) {
   if (amt > 0) for (let i = 0; i < 6; i++) one(art('income'), 'flyer small', 90 + i * 75, 60 + (i * 97) % 270, i % 2 ? 16 : -16).then(() => Mascot.poke());
   one(art(k), 'flyer', 0, from.x, 14).then(hit);
 }
-function shut() { if (!body.classList.contains('sh')) return; body.classList.remove('sh'); document.activeElement?.blur?.(); stage = null; hold(''); dress(); reposition(); Mascot.setFace('normal'); sheetEnd?.focus?.({ preventScroll: true }); refresh(); }
+function shut() { if (!body.classList.contains('sh')) return; body.classList.remove('sh', 'yd'); document.activeElement?.blur?.(); stage = null; hold(''); dress(); reposition(); Mascot.setFace('normal'); sheetEnd?.focus?.({ preventScroll: true }); refresh(); }
 new ResizeObserver(() => stage === 'sheet' && reposition()).observe($('#sheet'));
 $('#dim').onclick = shut; addEventListener('keydown', e => e.key === 'Escape' && shut());
 { let y0 = null, dy = 0; const g = $('#grab'), s = $('#sheet');

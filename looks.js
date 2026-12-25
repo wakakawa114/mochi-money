@@ -1,5 +1,5 @@
 // 麻糬的造型目錄：口味 fla、耳朵 ear、頭上 hat、臉上 fac、身上 bod，一格只穿一件。
-// n 名字、p 價格（小太陽，0 是一開始就有）、day 要連續打卡幾天才會拿到（不能用換的）。
+// n 名字、p 價格（小太陽，0 是一開始就有）、day 要連續打卡幾天才會拿到（不能用換的）、mon 是幾月的限定（那個月打卡滿 20 天送，v 是第幾款：同一個月第二年拿到的是第二款）。
 // 畫法是給 mascot.js 的著色器用的：d 形狀、c 顏色（K 亮面、D 暗面、dk 暗面濃度）、f 畫在臉上。p 是身體的座標：x 右、y 上、z 朝前，身體半徑約 0.9、厚 0.68；m 是左右對稱的 p。
 // 形狀的編號：耳朵 1–2、頭上 3–6、臉上 7–8、身上 9–12，沒編號（0）的是身體。改完用 tools/build.sh 重做縮圖 looks.webp。
 const LOOKS = (() => {
@@ -9,7 +9,7 @@ const LOOKS = (() => {
   const hat = (y, a, d) => `{vec3 o=p-vec3(0.,${y},0.);o.xy=R(${a})*o.xy;${d}}`;
   // 頭上、身上的花紋要用跟形狀一樣的座標
   const hc = (y, a, d) => `{vec3 o=q-vec3(0.,${y},0.);o.xy=R(${a})*o.xy;${d}}`;
-  return {
+  const T = {
     fla: {
       plain: { n: '原味', p: 0 },
       berry: { n: '草莓', p: 0, c: skin('1.,.83,.85', '.94,.52,.6') },
@@ -23,6 +23,7 @@ const LOOKS = (() => {
       sunset: { n: '夕陽', p: 160, c: skin('1.,.8,.7', '.93,.45,.45', 'float a=smoothstep(-.8,.8,q.y);K=mix(vec3(1.,.64,.62),vec3(1.,.92,.6),a);D=mix(vec3(.72,.38,.66),vec3(.98,.6,.3),a);') },
       rainbow: { n: '彩虹', day: 60, c: skin('1.,.8,.8', '.8,.5,.7', 'float a=q.y*.55+.5;K=.86+.16*cos(6.2832*(a*.82+vec3(.02,.36,.68)));D=K*vec3(.82,.72,.86);') },
       stars: { n: '星空', day: 100, c: skin('.7,.72,.98', '.45,.42,.82', 'float a=smoothstep(-.7,.9,q.y);K=mix(vec3(.93,.72,.92),K,a);vec2 g=q.xy*6.,i=floor(g);vec2 z=abs(fract(g)-.5-vec2(hs(i)-.5,hs(i+7.)-.5)*.5);if(hs(i+3.)>.4)K=mix(K,vec3(1.,.97,.72),1.-smoothstep(.02,.05,z.x*z.y*9.+max(z.x,z.y)*.24-.02));') },
+      aurora: { n: '極光', day: 730, c: skin('.8,1.,.93', '.5,.5,.9', 'float a=q.y*.62+.5+.1*sin(q.x*3.4+t*.7)+.05*sin(q.x*7.-t);K=a<.5?mix(vec3(.8,.72,1.),vec3(.62,.93,.98),a*2.):mix(vec3(.62,.93,.98),vec3(.78,1.,.76),a*2.-1.);D=K*vec3(.62,.66,.9);vec2 g=q.xy*5.+1.7,i=floor(g);vec2 z=abs(fract(g)-.5-vec2(hs(i)-.5,hs(i+7.)-.5)*.5);if(hs(i+3.)>.5)K=mix(K,vec3(1.),1.-smoothstep(.02,.05,z.x*z.y*9.+max(z.x,z.y)*.24-.02));') },
     },
     ear: {
       cat: { n: '貓咪', p: 0, d: 'h.x=sm(h.x,cap(m*vec3(1.,1.,1.5),vec3(.44,.6,0.),vec3(.62,1.06,0.),.23,.035)*.75,.1);', c: inner('cap(vec3(m.xy,0.),vec3(.49,.74,0.),vec3(.6,.99,0.),.1,.015)') },
@@ -34,6 +35,7 @@ const LOOKS = (() => {
       uni: { n: '獨角獸', p: 160, d: 'h.x=sm(h.x,cap(m*vec3(1.,1.,1.5),vec3(.5,.62,0.),vec3(.66,.98,0.),.16,.04)*.75,.08);h=U(h,cap(p,vec3(0.,.84,.2),vec3(0.,1.42,.3),.12,.015),1.);', c: inner('cap(vec3(m.xy,0.),vec3(.55,.74,0.),vec3(.64,.92,0.),.07,.015)') + col(1, ...GOLD, 'K=mix(K,vec3(1.,.95,.72),smoothstep(.2,.5,sin((q.y+q.x*.5)*44.)));') },
       star: { n: '星星', p: 160, d5: .11 },
       sunny: { n: '向日葵', p: 200, d: 'float A=.5236,a2=mod(a+A*.5,A)-A*.5;h=U(h,el(vec3(sin(a2)*r,cos(a2)*r-1.06,p.z+.1),vec3(.22,.36,.1)),1.);', c: col(1, ...GOLD) },
+      dragon: { n: '小金龍', day: 1095, d: 'h=U(h,sm(cap(m,vec3(.32,.74,0.),vec3(.5,1.24,-.06),.1,.045),cap(m,vec3(.42,1.,0.),vec3(.68,1.16,0.),.065,.04),.05),1.);h=U(h,min(min(el(vec3(R(.75)*(m.xy-vec2(.98,.34)),p.z+.05),vec3(.25,.09,.07)),el(vec3(R(.15)*(m.xy-vec2(1.02,.12)),p.z+.05),vec3(.25,.08,.07))),el(vec3(R(-.4)*(m.xy-vec2(.96,-.08)),p.z+.05),vec3(.2,.07,.07))),2.);', c: col(1, ...GOLD, 'K=mix(K,vec3(1.,.96,.76),smoothstep(.3,.5,sin((q.y+abs(q.x)*.4)*38.)));') + col(2, ...RED) },
     },
     hat: {
       sprout: { n: '嫩芽', p: 0, d: 'h=U(h,cap(p,vec3(0.,.86,0.),vec3(.02,1.13,0.),.034,.028),3.);h=U(h,min(el(vec3(R(-.5)*(p.xy-vec2(.2,1.2)),p.z),vec3(.2,.085,.05)),el(vec3(R(.6)*(p.xy-vec2(-.14,1.18)),p.z),vec3(.16,.075,.05))),3.);', c: col(3, ...LEAF) },
@@ -50,6 +52,7 @@ const LOOKS = (() => {
       phones: { n: '耳機', p: 160, d: 'h=U(h,length(vec2(length(p.xy-vec2(0.,.1))-1.02,p.z)*vec2(1.,.8))-.055+.3*step(p.y,.1),3.);h=U(h,el(m-vec3(.98,.08,0.),vec3(.15,.27,.25)),4.);', c: col(3, ...NAVY) + col(4, ...RED) },
       halo: { n: '光環', p: 200, d: '{vec3 o=p-vec3(0.,1.2,0.);o.yz=R(.3)*o.yz;h=U(h,tor(o,.36,.052),3.);}', c: col(3, '1.,.93,.58', '1.,.72,.3') },
       crown: { n: '皇冠', day: 30, d: '{vec3 o=p-vec3(0.,.76,0.);float A=1.0472,z=atan(o.x,o.z),l=length(o.xz),g=mod(z+A*.5,A)-A*.5,y=.38-.36*abs(g);h=U(h,max(max(abs(l-.44-o.y*.14)-.04,o.y-y)*.72,-o.y-.06),3.);h=U(h,length(vec3(sin(g)*l,o.y-.42,cos(g)*l-.5))-.062,4.);h=U(h,length(vec3(sin(g)*l,o.y-.1,cos(g)*l-.475))-.06,5.);}', c: col(3, ...GOLD) + col(4, '1.,.93,.62', '.96,.66,.28') + col(5, ...RED) },
+      solar: { n: '太陽冠', day: 365, d: '{vec3 o=p-vec3(0.,.02,-.24);float l=length(o.xy),k=abs(mod(atan(o.x,o.y)*2.2282,1.)*2.-1.);h=U(h,length(max(vec2(l-1.1-.27*k,abs(o.z)-.03),0.))*.7-.02,3.);h=U(h,length(max(vec2(l-1.13,abs(o.z-.05)-.04),0.))-.03,4.);}', c: col(3, '1.,.7,.34', '.95,.45,.22') + col(4, '1.,.88,.45', '.98,.66,.26') },
     },
     fac: {
       blush: { n: '愛心腮紅', p: 0, f: '{vec2 o=(m.xy-vec2(.4,-.07))/.1;o.y=o.y*1.1-.75*sqrt(abs(o.x)+.02)+.35;c=mix(c,vec3(1.,.47,.5),.85*(1.-smoothstep(1.-w*9.,1.+w*9.,length(o))));}' },
@@ -69,7 +72,47 @@ const LOOKS = (() => {
       bib: { n: '吊帶褲', p: 120, c: 'if(id<.5){float a=q.y+.42,g=min(a,q.z>0.?max(abs(q.x)-.34,q.y+.24):1.);g=min(g,max(max(abs(m.x-.3-1.05*(q.y+.26))-.065,-.3-q.y),q.y-.6));float y=(1.-smoothstep(-w,w,g));if(y>.5){K=vec3(.5,.7,.95);D=vec3(.26,.42,.74);dk=.8;if(q.z>0.){if(length(m.xy-vec2(.27,-.31))<.042){K=vec3(1.,.88,.5);D=K*.9;}vec2 o=abs(q.xy-vec2(0.,-.47))-vec2(.13,.09);float z=max(o.x,o.y);if(abs(z)<.01)K=vec3(.85,.93,1.);}}}' },
       cape: { n: '披風', p: 160, d: '{vec3 o=p-vec3(0.,-.16,-.42);float z=.7+.42*smoothstep(.5,-.8,o.y);h=U(h,max(max((length(vec2(o.x/z,o.z/.5))-1.)*.34,abs(o.y+.12)-.66+.12*o.x*o.x+.03*cos(o.x*9.)),p.z+.12)*.7,9.);h=U(h,length(vec2((length(p.xz/vec2(.81,.6))-1.)*.6,p.y+.44+.09*p.z-.26*p.x*p.x))-.045,9.);h=U(h,el(p-vec3(0.,-.5,.62),vec3(.1,.1,.05)),10.);}', c: col(9, ...RED, 'K-=.06*step(.3,sin(q.x*16.));') + col(10, ...GOLD) },
       ring: { n: '游泳圈', p: 160, d: 'h=U(h,length(vec2((length(p.xz/vec2(.93,.74))-1.)*.74,p.y+.5+.16*p.z-.2*p.x*p.x))-.2,9.);', c: col(9, ...WHITE, 'float g=smoothstep(-.06,.06,sin(atan(q.x,q.z)*4.+.8));K=mix(K,vec3(1.,.56,.48),g);D=mix(D,vec3(.8,.3,.3),g);') },
+      angel: { n: '天使翅膀', day: 200, d: '{vec3 o=vec3(m.x-.78,p.y-.02,p.z+.4);h=U(h,min(min(el(vec3(R(.75)*(o.xy-vec2(.3,.34)),o.z),vec3(.46,.15,.09)),el(vec3(R(.32)*(o.xy-vec2(.32,.13)),o.z-.03),vec3(.42,.14,.09))),min(el(vec3(R(-.1)*(o.xy-vec2(.26,-.07)),o.z-.06),vec3(.36,.13,.09)),el(vec3(R(-.5)*(o.xy-vec2(.18,-.24)),o.z-.09),vec3(.28,.11,.08)))),9.);}', c: col(9, '1.,1.,1.', '.6,.74,.97') },
     },
   };
+  // 每月限定：[月份, 放哪, 代號, 名字, 形狀, 三款的顏色]，拿到第一款之後，下一年同一個月拿第二款
+  const zz = (n, a, b) => `(${a}+${b}*abs(mod(atan(o.x,o.z)*${n}./6.2832,1.)*2.-1.))`; // 一圈鋸齒
+  const MON = [
+    [1, 'hat', 'tophat', '跨年禮帽', hat('.7', '.15', 'h=U(h,min(el(o,vec3(.72,.06,.62))*.8,cone(o,.52,.4,.46,.03)*.9),3.);h=U(h,length(o-vec3(0.,.13,.44))-.08,4.);'),
+      [[NAVY, GOLD], [['.96,.45,.5', '.66,.2,.36'], ['1.,.95,.82', '.93,.72,.5']], [['.99,.98,1.', '.7,.72,.9'], TEAL]], (a, b) => col(3, ...a) + col(4, ...b) + hc('.7', '.15', `if(abs(id-3.)<.1&&o.y>.06&&o.y<.2&&length(o.xz)<.6){K=vec3(${b[0]});D=vec3(${b[1]});}`)],
+    [2, 'ear', 'hearts', '愛心天線', 'h=U(h,cap(m,vec3(.27,.76,0.),vec3(.5,1.08,0.),.024,.022),1.);{vec2 o=vec2(abs(m.x-.52),m.y-1.03)/.34;float y=o.x+o.y>1.?length(o-vec2(.25,.75))-.3536:min(length(o-vec2(0.,1.)),length(o-.5*max(o.x+o.y,0.)))*sign(o.x-o.y);h=U(h,length(max(vec2(y*.34,abs(p.z)-.03),0.))-.05,2.);}',
+      [[RED], [PINK], [GOLD]], a => col(1, ...NAVY) + col(2, ...a)],
+    [3, 'fla', 'sakura', '櫻花', '',
+      [['1.,.86,.89', '.95,.6,.7', '1.,.98,.98', '1.,.66,.75'], ['1.,.985,.97', '.9,.72,.8', '1.,.73,.8', '.95,.48,.6'], ['.9,.86,1.', '.64,.56,.88', '1.,.99,1.', '.8,.6,.95']], (...k) => skin(k[0], k[1], `vec2 g=q.xy*3.1+vec2(.2,.65),i=floor(g);vec2 z=fract(g)-.5-vec2(hs(i)-.5,hs(i+7.)-.5)*.3;float e=length(z),v=.27+.075*cos(atan(z.x,z.y)*5.+hs(i)*6.);if(length((q.xy-vec2(0.,.03))/vec2(.56,.22))>1.){K=mix(K,vec3(${k[2]}),1.-smoothstep(v-w*3.,v,e));K=mix(K,vec3(${k[3]}),1.-smoothstep(.05,.05+w*3.,e));}`)],
+    [4, 'hat', 'egg', '彩蛋帽', `{vec3 o=p-vec3(0.,.52,0.);h=U(h,max(el(o,vec3(.79,.76,.71)),${zz(9, '.03', '.17')}-o.y)*.8,3.);}`,
+      [['1.,.95,.72', '.93,.7,.4', '1.,.62,.68', '.45,.8,.76'], ['.78,.94,.88', '.36,.7,.66', '1.,.98,.9', '1.,.7,.42'], ['.88,.84,1.', '.58,.5,.85', '1.,.88,.5', '1.,.66,.76']], (...k) => col(3, k[0], k[1], `float a=atan(q.x,q.z),y=q.y-.52;K=mix(K,vec3(${k[2]}),smoothstep(-w,w,.05-abs(y-.36-.05*sin(a*12.))));vec2 z=vec2((fract(a*1.2732)-.5)*.6,y-.56);K=mix(K,vec3(${k[3]}),1.-smoothstep(-w,w,length(z)-.06));`)],
+    [5, 'bod', 'wings', '蝴蝶翅膀', 'h=U(h,el(vec3(R(.6)*(m.xy-vec2(.98,.36)),p.z+.42),vec3(.52,.32,.055)),9.);h=U(h,el(vec3(R(-.55)*(m.xy-vec2(.88,-.36)),p.z+.4),vec3(.4,.24,.055)),10.);',
+      [['1.,.73,.36', '.95,.45,.25', '1.,.9,.55', '.96,.6,.2'], ['.55,.78,1.', '.28,.48,.86', '.78,.72,1.', '.5,.42,.82'], ['1.,.7,.8', '.88,.4,.58', '1.,.88,.7', '.95,.62,.45']], (...k) => col(9, k[0], k[1], 'vec2 z=m.xy-vec2(1.12,.46);K=mix(K,vec3(1.,.97,.9),1.-smoothstep(-w,w,min(length(z)-.12,length(z-vec2(.17,.08))-.05)));') + col(10, k[2], k[3], 'K=mix(K,vec3(1.,.97,.9),1.-smoothstep(-w,w,length(m.xy-vec2(1.,-.44))-.08));')],
+    [6, 'hat', 'frog', '青蛙帽', '{vec3 o=p-vec3(0.,.48,-.02);h=U(h,max(el(o,vec3(.8,.62,.7)),-o.y+.02+.1*o.x*o.x),3.);h=U(h,length(m-vec3(.36,1.05,.12))-.2,3.);h=U(h,el(m-vec3(.37,1.07,.26),vec3(.125,.125,.08)),4.);}',
+      [['.62,.86,.5', '.3,.6,.36'], ['1.,.7,.78', '.88,.42,.56'], ['.55,.8,.97', '.26,.5,.8']], (a, b) => col(3, a, b, 'if(q.z>0.&&length(vec2(max(abs(q.x)-.2,0.),q.y-.78+.12*cos(q.x*5.)))<.017){K=INK;D=INK;}if(q.z>0.&&length((m.xy-vec2(.52,.82))/vec2(.09,.05))<1.)K=vec3(1.,.66,.62);') + col(4, ...WHITE, 'if(length(m.xy-vec2(.36,1.07))<.06){K=INK;D=INK;}')],
+    [7, 'fla', 'melon', '西瓜', '',
+      [['1.,.68,.64', '.9,.36,.4', '.56,.84,.5', '.24,.58,.36'], ['1.,.92,.58', '.96,.68,.28', '.56,.84,.5', '.24,.58,.36'], ['1.,.78,.86', '.88,.45,.66', '.6,.82,.96', '.3,.52,.84']], (...k) => skin(k[0], k[1], `float a=q.y+.5-.12*q.x*q.x;vec2 g=q.xy*4.+vec2(.3,.1),i=floor(g);vec2 z=fract(g)-.5-vec2(hs(i)-.5,hs(i+7.)-.5)*.4;if(a>.12&&hs(i+3.)>.35&&length((q.xy-vec2(0.,.03))/vec2(.56,.22))>1.)K=mix(K,vec3(.36,.27,.36),1.-smoothstep(1.-w*9.,1.,length(z/vec2(.075,.125))));K=mix(K,vec3(1.,1.,.9),1.-smoothstep(-w,w,a));D=mix(D,vec3(.75,.88,.7),1.-smoothstep(-w,w,a));float b=1.-smoothstep(-w,w,a+.09);K=mix(K,vec3(${k[2]}),b);D=mix(D,vec3(${k[3]}),b);K-=.13*b*smoothstep(.2,.5,sin(atan(q.x,q.z)*13.));`)],
+    [8, 'fac', 'mask', '潛水鏡', '{vec2 o=p.xy-vec2(0.,.08);float y=length(max(abs(o)-vec2(.3,.1),0.))-.12;h=U(h,length(vec2(y,p.z-.74+.34*o.x*o.x))-.045,7.);h=U(h,cap(m,vec3(.42,.1,.68),vec3(.88,.14,.12),.045,.04),7.);h=U(h,min(cap(p,vec3(.74,-.12,.5),vec3(.98,.2,.32),.07,.07),cap(p,vec3(.98,.2,.32),vec3(.98,1.,.2),.07,.07)),8.);}',
+      [['1.,.84,.36', '.94,.56,.2', '1.,.5,.42', '.78,.25,.27'], ['.45,.82,.78', '.16,.54,.54', '1.,.84,.36', '.94,.56,.2'], ['1.,.68,.76', '.88,.4,.55', '.55,.76,1.', '.28,.46,.82']], (...k) => col(7, k[0], k[1]) + col(8, k[2], k[3], 'if(q.y>.78){K=vec3(1.,.97,.9);D=vec3(.85,.78,.8);}'), '{vec2 o=q.xy-vec2(0.,.08);float i=length(max(abs(o)-vec2(.3,.1),0.))-.12;c=mix(c,vec3(.62,.87,1.),.3*(1.-smoothstep(-w,w,i)));if(i<0.)c=mix(c,vec3(1.),.6*(1.-smoothstep(.022,.022+w,abs(o.x+o.y*.6+.27))));}'],
+    [9, 'hat', 'pomelo', '柚子帽', '{vec3 o=p-vec3(0.,.44,0.);float a=atan(o.x,o.z),y=.13+.16*cos(a*6.),z=1.+.1*smoothstep(.35,-.1,o.y);h=U(h,max(el(o,vec3(.8*z,.8,.72*z)),y-o.y)*.75,3.);h=U(h,min(cap(p,vec3(0.,1.2,0.),vec3(.02,1.32,0.),.045,.035),el(vec3(R(-.4)*(p.xy-vec2(.18,1.31)),p.z),vec3(.17,.07,.055))),4.);}',
+      [['.88,.93,.5', '.6,.72,.26'], ['1.,.8,.5', '.93,.52,.26'], ['1.,.76,.78', '.88,.44,.52']], (a, b) => col(3, a, b, 'vec2 g=vec2(atan(q.x,q.z)*5.,q.y*8.);vec2 i=floor(g);if(hs(i+2.)>.35)K=mix(K,K*.9,1.-smoothstep(.1,.16,length(fract(g)-.5)));') + col(4, ...LEAF)],
+    [10, 'hat', 'pumpkin', '南瓜帽', '{vec3 o=p-vec3(0.,1.02,0.);float z=1.+.055*abs(cos(atan(o.x,o.z)*4.5));h=U(h,el(o/z,vec3(.52,.36,.46))*.9,3.);h=U(h,sm(cap(o,vec3(0.,.3,0.),vec3(.03,.44,0.),.07,.05),cap(o,vec3(.03,.44,0.),vec3(.13,.49,0.),.05,.04),.03),4.);}',
+      [['1.,.68,.32', '.9,.38,.16'], ['1.,.97,.88', '.86,.74,.72'], ['.78,.68,.98', '.5,.38,.8']], (a, b) => col(3, a, b, 'if(q.z>0.){vec2 o=vec2(abs(q.x),q.y-1.02);float i=min(max(abs(o.x-.17)*1.6+o.y-.12,-o.y+.02),max(abs(o.y+.09-.5*o.x*o.x)-.035-.02*step(0.,sin(q.x*42.)),o.x-.22));vec3 z=vec3(.45,.24,.25);i=1.-smoothstep(-w,w,i);K=mix(K,z,i);D=mix(D,z,i);}') + col(4, ...LEAF)],
+    [11, 'bod', 'fox', '狐狸尾巴', '{vec3 o=p;h=U(h,sm(sm(cap(o,vec3(.5,-.62,-.4),vec3(1.02,-.46,-.34),.13,.22),cap(o,vec3(1.02,-.46,-.34),vec3(1.2,.02,-.3),.22,.25),.12),cap(o,vec3(1.2,.02,-.3),vec3(1.06,.56,-.26),.24,.03),.12),9.);}',
+      [['1.,.68,.38', '.9,.4,.22', '1.,.98,.93'], ['1.,.98,.96', '.78,.76,.94', '1.,.72,.78'], ['.82,.74,1.', '.54,.44,.86', '1.,.98,1.']], (...k) => col(9, k[0], k[1], `float a=smoothstep(-w,w,q.y-.14-.06*abs(fract(q.x*7.)*2.-1.));K=mix(K,vec3(${k[2]}),a);D=mix(D,vec3(${k[2]})*vec3(.84,.8,.9),a);`)],
+    [12, 'hat', 'xmas', '聖誕樹帽', '{vec3 o=p-vec3(0.,.68,0.);h=U(h,min(min(cone(o,.3,.54,.2,.02),cone(o-vec3(0.,.24,0.),.27,.42,.14,.02)),cone(o-vec3(0.,.46,0.),.27,.3,.02,.02))*.85,3.);vec3 v=o-vec3(0.,.8,0.);h=U(h,length(max(vec2(length(v.xy)-.085-.03*cos(atan(v.x,v.y)*5.),abs(v.z)-.02),0.))-.02,4.);float A=1.0472,l=length(o.xz),y=mod(atan(o.x,o.z)+A*.5,A)-A*.5;h=U(h,length(vec3(sin(y)*l,o.y-.06,cos(y)*l-.54))-.062,5.);float y2=mod(atan(o.x,o.z),A)-A*.5;h=U(h,length(vec3(sin(y2)*l,o.y-.3,cos(y2)*l-.42))-.052,4.);}',
+      [[['.5,.8,.56', '.2,.52,.42'], GOLD, RED], [['1.,.74,.82', '.86,.45,.6'], GOLD, WHITE], [['.97,.98,1.', '.66,.76,.95'], GOLD, BLUE]], (a, b, c) => col(3, ...a) + col(4, ...b) + col(5, ...c)],
+  ];
+  for (const [mon, s, k, n, d, C, c, f] of MON) C.forEach((q, i) => T[s][k + (i ? i + 1 : '')] = { n, mon, v: i + 1, d, c: c(...q), f });
+  return T;
 })();
+// 小窩：首頁的擺設，一個地方放一件。p 價格、all 一共打卡幾天送。圖在 tools/yard.html，順序要一樣，存成 yard.webp（一排 8 張）
+const YARD = {
+  hut: { tent: { n: '帳篷', p: 120 }, shroom: { n: '蘑菇屋', p: 160 }, dango: { n: '糰子攤', p: 200 }, teapot: { n: '茶壺屋', p: 240 }, igloo: { n: '雪屋', p: 240 }, light: { n: '燈塔', p: 320 }, castle: { n: '城堡', p: 500 }, candy: { n: '糖果屋', all: 300 } },
+  big: { apple: { n: '蘋果樹', p: 100 }, sakura: { n: '櫻花樹', p: 160 }, pine: { n: '松樹', p: 160 }, palm: { n: '椰子樹', p: 180 }, cactus: { n: '仙人掌', p: 120 }, ginkgo: { n: '銀杏樹', p: 200 }, mill: { n: '風車', all: 100 }, wheel: { n: '摩天輪', all: 500 } },
+  air: { kite: { n: '風箏', p: 100 }, plane: { n: '紙飛機', p: 100 }, balloon: { n: '熱氣球', p: 240 }, birds: { n: '小鳥', p: 120 }, ship: { n: '飛船', p: 300 }, whale: { n: '飛天鯨魚', p: 400 }, ufo: { n: '飛碟', p: 360 }, bow: { n: '雲上彩虹', all: 200 } },
+  bit: { bed: { n: '花圃', p: 0 }, mail: { n: '信箱', p: 80 }, lamp: { n: '路燈', p: 80 }, snowman: { n: '雪人', p: 120 }, pond: { n: '小鴨池塘', p: 160 }, fire: { n: '營火', p: 140 }, cat: { n: '小貓', p: 200 }, statue: { n: '黃金麻糬', all: 1000 } },
+};
+// 放在天空圖（900×1500）的哪裡：中心 x、底 y、大小。左右各留 110，窄的手機才不會切到
+const YPOS = { air: [205, 392, 132], big: [702, 608, 186], hut: [205, 588, 186], bit: [334, 600, 104] };
 const WEAR = L => Object.keys(LOOKS).map(s => LOOKS[s][L?.[s]]).filter(Boolean).filter(q => q.d || q.c || q.f || q.d5);
