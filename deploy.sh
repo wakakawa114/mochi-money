@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")"
 node --expose-internals tools/i18n/build.js
 for f in *.js; do node --check "$f"; done
+node tools/test/css.js
 # 所有檔案共用同一個範圍，合在一起再檢查一次，抓重複的名稱
 T=$(mktemp -d); cat i18n.js sky.js currency.js catalog.js art.js debt.js looks.js game.js store.js stats.js brain.js debtui.js incui.js walui.js calui.js gameui.js mascot.js app.js > "$T/all.js"; node --check "$T/all.js"; rm -r "$T"
 # 圖檔網址帶版本號，自動換新版時才不會用到記憶體裡的舊圖
