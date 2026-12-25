@@ -1473,3 +1473,51 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 記了¦Recorded¦記録¦기록¦Registros
 還有 {0} 筆¦{0} more¦ほか{0}件¦{0}건 더¦{0} más
 麻糬記帳-{0}¦mochi-money-{0}¦おもち家計簿-{0}¦모찌가계부-{0}¦mochi-money-{0}
+這點小錢，我假裝沒看到。¦Pocket change. I'll pretend I didn't see it.¦このくらいなら、見なかったことにするね。¦이 정도는 못 본 척할게요.¦Calderilla. Haré como que no la vi.
+省到我都想幫你鼓掌。¦So thrifty, I could clap.¦節約上手すぎて拍手したい。¦이렇게 아끼다니, 박수 칠 뻔했어요.¦Tanto ahorro merece un aplauso.
+錢包說它沒感覺。¦Your wallet didn't feel a thing.¦お財布、気づいてないって。¦지갑은 아무 느낌도 없대요.¦Tu cartera ni se enteró.
+嗯，正常發揮。¦Mm, business as usual.¦うん、いつもの調子。¦음, 평소 실력이네요.¦Mm, lo de siempre.
+還行，錢包還沒醒。¦Fine. Your wallet is still asleep.¦まあまあ。お財布はまだ寝てる。¦괜찮아요, 지갑은 아직 자고 있어요.¦Bien. Tu cartera sigue dormida.
+記下來了，我都看在眼裡。¦Noted. I see everything.¦メモしたよ。ぜんぶ見てるからね。¦적어 뒀어요. 저 다 보고 있어요.¦Anotado. Yo lo veo todo.
+錢包抖了一下。¦Your wallet just shivered.¦お財布がビクッとした。¦지갑이 움찔했어요.¦Tu cartera acaba de temblar.
+有風聲，是錢飛走的聲音。¦Hear that breeze? That's money flying away.¦風の音かな。お金が飛んでいく音だ。¦바람 소리인가? 돈 날아가는 소리네요.¦¿Oyes esa brisa? Es dinero volando.
+這筆有點份量喔。¦That one had some weight to it.¦これはちょっと重みがあるね。¦이건 좀 묵직하네요.¦Este gasto pesa un poco.
+等等，你認真的嗎？¦Wait, are you serious?¦待って、本気？¦잠깐, 진심이에요?¦Espera, ¿vas en serio?
+錢包說它需要一個擁抱。¦Your wallet says it needs a hug.¦お財布がハグしてほしいって。¦지갑이 안아 달래요.¦Tu cartera dice que necesita un abrazo.
+我要坐下來緩一緩。¦I need to sit down for a moment.¦ちょっと座って落ち着くね。¦저 좀 앉아서 진정할게요.¦Necesito sentarme un momento.
+我好像聽到存款在哭。¦I think I hear your savings crying.¦貯金の泣き声が聞こえた気がする。¦통장 우는 소리가 들린 것 같아요.¦Creo que oigo llorar a tus ahorros.
+這筆有幾個零，我數了兩次。¦I counted the zeros twice.¦ゼロの数、二回数えちゃった。¦0이 몇 개인지 두 번 셌어요.¦He contado los ceros dos veces.
+錢包已經下班了。¦Your wallet has clocked out.¦お財布はもう退勤しました。¦지갑은 이미 퇴근했어요.¦Tu cartera ya terminó su turno.
+我先躺平，你慢慢解釋。¦I'll lie down while you explain.¦先に横になるね。説明はゆっくりどうぞ。¦저 먼저 누울게요. 천천히 설명해 주세요.¦Me tumbo mientras me lo explicas.
+這不是花錢，是放生。¦That's not spending, that's setting money free.¦これは出費じゃない、お金の放流だ。¦이건 쓴 게 아니라 방생이에요.¦Eso no es gastar, es soltar el dinero en libertad.
+存款剛剛跟我道別了。¦Your savings just said goodbye to me.¦貯金がさっき、お別れを言いに来たよ。¦통장이 방금 작별 인사를 했어요.¦Tus ahorros acaban de despedirse de mí.
+該花的還是要花，沒關係。¦Some things just need paying. It's okay.¦必要な出費だもの、大丈夫。¦써야 할 땐 써야죠. 괜찮아요.¦Hay gastos necesarios. No pasa nada.
+這筆不吐槽，辛苦了。¦No teasing on this one. Hang in there.¦これはからかわないよ。おつかれさま。¦이건 안 놀릴게요. 수고했어요.¦Con este no bromeo. Ánimo.
+錢回家了，歡迎歡迎！¦Money's home. Welcome back!¦お金が帰ってきた。おかえり！¦돈이 집에 왔네요. 어서 와요!¦El dinero volvió a casa. ¡Hola!
+先別急著花，讓我抱一下。¦Don't spend it yet. Let me hug it first.¦まだ使わないで。先に抱っこさせて。¦아직 쓰지 마세요. 한번 안아 볼게요.¦No lo gastes aún. Déjame abrazarlo.
+只進不出，最愛你了。¦Only money in, none out. I adore you.¦入るだけで出ていかない。大好き。¦들어오기만 하다니, 정말 사랑해요.¦Solo entra y nada sale. Te adoro.
+錢包胖了，我也想胖。¦Your wallet got chubby. My turn next?¦お財布がふっくら。わたしも太りたい。¦지갑이 통통해졌네요. 저도요!¦Tu cartera engordó. ¿Y yo cuándo?
+花這麼少，是忍住了還是忘了記？¦So little! Willpower, or did you forget to log?¦これだけ？我慢したの、それとも記録し忘れ？¦이것만요? 참은 거예요, 깜빡한 거예요?¦¿Tan poco? ¿Aguantaste o se te olvidó anotar?
+省成這樣，我有點不習慣。¦This thrifty? I'm not used to it.¦こんなに節約するなんて、慣れないなあ。¦이렇게 아끼니까 좀 낯설어요.¦¿Tanto ahorro? No me acostumbro.
+錢包在放假。¦Your wallet took time off.¦お財布はお休み中。¦지갑은 휴가 중이에요.¦Tu cartera está de vacaciones.
+比平常省，值得摸摸頭。¦Less than usual. You earned a head pat.¦いつもより節約。なでなでしてあげる。¦평소보다 아꼈네요. 쓰담쓰담!¦Menos de lo normal. Te mereces un mimo.
+有進步，我差點認不出你。¦Look at you improving. I barely knew you.¦成長したね。別人かと思った。¦많이 늘었네요. 못 알아볼 뻔했어요.¦Vas mejorando. Casi no te reconozco.
+錢包偷偷鬆了一口氣。¦Your wallet quietly sighed in relief.¦お財布がこっそりほっとしてる。¦지갑이 몰래 한숨 돌렸어요.¦Tu cartera suspiró de alivio.
+跟平常差不多，穩穩地花掉。¦About the usual. Steadily spent.¦いつもどおり。安定して使ってるね。¦평소랑 비슷해요. 꾸준히 쓰고 있네요.¦Más o menos lo normal. Gastando con constancia.
+一如往常，錢包都背起來了。¦Same as ever. Your wallet knows it by heart.¦いつもの流れ。お財布も覚えちゃった。¦늘 그렇듯이요. 지갑이 다 외웠대요.¦Como siempre. Tu cartera ya se lo sabe.
+不多不少，剛好讓我念一句。¦Not much, not little. Just enough for me to nag.¦多くも少なくもなく、ひとこと言いたくなる額。¦많지도 적지도 않아서 잔소리하기 딱 좋아요.¦Ni mucho ni poco: lo justo para regañarte.
+比平常多了 {0}%，錢包想靜一靜。¦{0}% more than usual. Your wallet needs a moment.¦いつもより{0}%多め。お財布がひとりになりたいって。¦평소보다 {0}% 더 썼어요. 지갑이 혼자 있고 싶대요.¦Un {0} % más de lo normal. Tu cartera quiere estar sola.
+手有點滑喔，我都看到了。¦Slippery fingers, huh? I saw that.¦手がすべったね。見てたよ。¦손이 미끄러졌네요. 다 봤어요.¦Se te fue la mano. Lo vi todo.
+多花了 {0}%，我先不說話。¦{0}% extra. I'll just stay quiet.¦{0}%多く使ったね。いまは黙っておくよ。¦{0}% 더 썼네요. 저는 조용히 있을게요.¦Un {0} % de más. Mejor me callo.
+是平常的 {0} 倍，你跟錢有仇嗎？¦{0} times the usual. What did money do to you?¦いつもの{0}倍。お金に恨みでもあるの？¦평소의 {0}배예요. 돈이랑 원수졌어요?¦{0} veces lo normal. ¿Qué te hizo el dinero?
+錢走得比我滾得還快。¦Money leaves faster than I can roll.¦わたしが転がるより速くお金が出ていく。¦제가 굴러가는 것보다 돈이 더 빨리 나가요.¦El dinero se va más rápido de lo que ruedo.
+平常的 {0} 倍！我眼睛都睜大了。¦{0} times the usual! My eyes just popped.¦いつもの{0}倍！目がまんまるになっちゃった。¦평소의 {0}배! 눈이 휘둥그레졌어요.¦¡{0} veces lo normal! Se me abrieron los ojos.
+花的比賺的多，我不敢看了。¦More out than in. I can't look.¦入るより出るほうが多い。もう見られない。¦번 것보다 더 썼어요. 못 보겠어요.¦Sale más de lo que entra. No puedo mirar.
+這樣下去，換我去打工了。¦At this rate, I'll have to get a job.¦このままだと、わたしがバイトに行くよ。¦이러다 제가 알바하러 가겠어요.¦A este paso, tendré que buscar trabajo.
+碰上大帳單，哭一下就好。¦Big bills hit. A short cry is allowed.¦大きな支払いの時期。ちょっとだけ泣こう。¦큰돈 나가는 때네요. 조금만 울어요.¦Tocaron facturas grandes. Llora un poquito y ya.
+都是該付的，這次不怪你。¦All necessary bills. Not your fault this time.¦必要な支払いばかり。今回は責めないよ。¦다 내야 할 돈이네요. 이번엔 봐줄게요.¦Todo eran pagos necesarios. Esta vez no te culpo.
+花得很收斂，我差點沒發現。¦Such modest spending, I nearly missed it.¦ひかえめすぎて、気づかないところだった。¦얌전하게 써서 못 알아챌 뻔했어요.¦Gastas tan poco que casi ni lo noto.
+錢包說它很輕鬆。¦Your wallet says it was an easy one.¦お財布が「楽だった」って。¦지갑이 편했대요.¦Tu cartera dice que fue fácil.
+錢包有在動，我有在看。¦The wallet moves. I watch.¦お財布が動く。わたしは見ている。¦지갑은 움직이고, 저는 지켜보고 있어요.¦La cartera se mueve. Yo observo.
+我先假裝不認識你。¦I'll pretend I don't know you.¦いったん他人のふりをするね。¦일단 모르는 사이인 척할게요.¦Haré como que no te conozco.
+換一句¦Another line¦別のひとこと¦다른 말¦Otra frase
