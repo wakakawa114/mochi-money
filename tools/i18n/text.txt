@@ -975,7 +975,7 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 每期多少¦Each payment¦毎回の金額¦매회 금액¦Importe por cuota
 自動算¦Automatic¦自動計算¦자동 계산¦Automático
 從哪裡扣¦Paid from¦支払い方法¦결제 수단¦Se paga con
-存款¦Account¦口座¦계좌¦Cuenta
+銀行存款¦Bank account¦銀行口座¦은행 계좌¦Mi banco
 {0}分期¦{0} instalments¦{0}の分割払い¦{0} 할부¦{0} a plazos
 請填結帳日，1 到 31。¦Enter the closing day, 1 to 31.¦締め日を1〜31で入力してください。¦마감일을 1~31로 입력해 주세요.¦Escribe el día de cierre, del 1 al 31.
 請填繳款日，1 到 31。¦Enter the due day, 1 to 31.¦支払日を1〜31で入力してください。¦납부일을 1~31로 입력해 주세요.¦Escribe el día de pago, del 1 al 31.
@@ -1129,7 +1129,6 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 只顯示最近 40 筆。¦Showing the latest 40.¦最新の40件だけ表示しています。¦최근 40건만 보여요.¦Se muestran los últimos 40.
 先加一個帳戶，¦Add an account first,¦まず口座を追加します。¦먼저 계좌를 하나 추가하면¦Primero añade una cuenta
 才有地方可以轉。¦then move money.¦お金の移し先になります。¦그쪽으로 옮길 수 있어요.¦a la que mover el dinero.
-現金、悠遊卡、另一個銀行都可以。在帳戶之間搬錢不算收支。¦Moving money between them is not spending.¦口座間の移動は収支に入りません。¦현금, 교통카드, 다른 은행 모두 돼요. 계좌끼리 옮기는 돈은 수입·지출이 아니에요.¦Efectivo, transporte, otro banco. Mover dinero entre ellas no es un gasto.
 是哪一種¦What kind¦種類¦종류¦De qué tipo
 現在有多少¦Balance now¦今の残高¦지금 잔액¦Saldo actual
 這些錢從哪來¦Where this money comes from¦このお金の出どころ¦이 돈의 출처¦De dónde sale este dinero
@@ -1445,3 +1444,39 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 營火¦Campfire¦たき火¦모닥불¦Hoguera
 小貓¦Cat¦こねこ¦고양이¦Gatito
 黃金麻糬¦Golden Mochi¦黄金のおもち¦황금 모찌¦Mochi de oro
+另一個銀行¦Other bank¦別の銀行¦다른 은행¦Otro banco
+投資¦Investments¦投資¦투자¦Inversiones
+買進¦Bought¦購入¦매수¦Compra
+賣出¦Sold¦売却¦매도¦Venta
+買進、賣出¦Buy or sell¦購入・売却¦매수·매도¦Comprar o vender
+儲蓄和投資¦Savings and investments¦貯金と投資¦저축과 투자¦Ahorros e inversiones
+先放著的，不算進可花用¦Set aside, not in your spending money¦置いておくお金。使えるお金には入りません¦따로 둔 돈이라 쓸 수 있는 돈에서 빠져요¦Aparte: no cuenta como disponible
+還沒存進儲蓄帳戶的部分¦The part not in savings yet¦まだ貯金口座に入れていない分¦아직 저축 계좌에 안 넣은 만큼¦Lo que aún no está en ahorros
+{0} 天沒更新¦not updated for {0} days¦{0}日間更新なし¦{0}일째 업데이트 없음¦sin actualizar {0} días
+{0} 更新¦updated {0}¦{0}に更新¦{0} 업데이트¦actualizado {0}
+賺 {0}¦up {0}¦+{0}¦+{0}¦ganas {0}
+賠 {0}¦down {0}¦−{0}¦−{0}¦pierdes {0}
+持平¦no change¦増減なし¦변동 없음¦sin cambios
+沒選帳戶的都算這裡¦Default¦いつもの口座¦기본 계좌¦Por defecto
+平常花的¦For everyday spending¦ふだん使うお金¦평소에 쓰는 돈¦Para el día a día
+先放著的¦Set aside¦置いておくお金¦따로 둔 돈¦Dinero aparte guardado
+投入¦Put in¦投入額¦넣은 돈¦Invertido
+賺了¦Gain¦利益¦수익¦Ganancia
+賠了¦Loss¦損失¦손실¦Pérdida
+更新現值¦Update value¦今の価値を更新¦현재 가치 업데이트¦Actualizar valor
+漲跌不算收入，也不算支出¦Ups and downs are not income or spending¦値動きは収入にも支出にも入りません¦오르내림은 수입도 지출도 아니에요¦Las subidas y bajadas no son ingresos ni gastos
+{0}現在值 {1}，比上次多 {2}¦{0}: now worth {1}, up {2}¦{0}は今{1}、前回より{2}増えました¦{0}: 지금 {1}, 지난번보다 {2} 늘었어요¦{0}: ahora vale {1}, {2} más que antes
+{0}現在值 {1}，比上次少 {2}¦{0}: now worth {1}, down {2}¦{0}は今{1}、前回より{2}減りました¦{0}: 지금 {1}, 지난번보다 {2} 줄었어요¦{0}: ahora vale {1}, {2} menos que antes
+{0}現在值 {1}，跟上次一樣¦{0}: still worth {1}¦{0}は今{1}、前回と同じです¦{0}: 지금 {1}, 지난번과 같아요¦{0}: sigue valiendo {1}
+現在值多少？¦What is it worth now?¦今いくらですか？¦지금 얼마예요?¦¿Cuánto vale ahora?
+上次是 {0}¦Last time: {0}¦前回は{0}¦지난번: {0}¦La última vez: {0}
+比上次多 {0}¦{0} more than last time¦前回より{0}増えました¦지난번보다 {0} 늘었어요¦{0} más que la última vez
+比上次少 {0}¦{0} less than last time¦前回より{0}減りました¦지난번보다 {0} 줄었어요¦{0} menos que la última vez
+跟上次一樣¦Same as last time¦前回と同じです¦지난번과 같아요¦Igual que la última vez
+平常收支用的錢。記帳沒選帳戶的，都算在這裡。¦Your everyday money. Entries with no account picked go here.¦ふだん使うお金です。口座を選ばない記録はここに入ります。¦평소에 쓰는 돈이에요. 계좌를 안 고른 기록은 여기로 들어와요.¦Tu dinero de cada día. Lo que anotes sin elegir cuenta va aquí.
+當初投入多少（可不填）¦Amount put in (optional)¦投入した額（なくてもOK）¦처음 넣은 돈 (안 써도 돼요)¦Cuánto invertiste (opcional)
+跟現在一樣¦Same as now¦今と同じ¦지금과 같음¦Igual que ahora
+股票、基金。不算進可花用，漲跌也不算收支。¦Stocks and funds. Not in your spending money; ups and downs are not income.¦株や投資信託。使えるお金に入らず、値動きも収支に入りません。¦주식, 펀드예요. 쓸 수 있는 돈에서 빠지고 오르내림도 수입·지출이 아니에요.¦Acciones y fondos. No cuentan como disponible ni como ingresos.
+先放著不動的錢，不算進可花用。¦Money you leave alone. Not in your spending money.¦手をつけないお金。使えるお金には入りません。¦손대지 않는 돈이에요. 쓸 수 있는 돈에서 빠져요.¦Dinero que no tocas. No cuenta como disponible.
+平常拿來花的，算進可花用。¦For everyday spending. Counts as spending money.¦ふだん使うお金。使えるお金に入ります。¦평소에 쓰는 돈이에요. 쓸 수 있는 돈에 들어가요.¦Para el día a día. Cuenta como disponible.
+現在值多少¦Worth now¦今の価値¦지금 가치¦Valor actual

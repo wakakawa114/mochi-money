@@ -14,7 +14,8 @@ const Store = (() => {
   const IDLE_DAYS = 45;
   let s;
   const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', cal:{}, calR:0, calA:false, later:'', game:null, demo:false });
-  // 帳戶（wals）是從全部的錢裡分出來的：{ id, name, t:圖示, open:開帳時有多少 }，剩下的都算主要帳戶（main 是它的名字，沒取就叫存款）。
+  // 帳戶（wals）是從全部的錢裡分出來的：{ id, name, t:圖示, open:開帳時有多少 }，剩下的都算主要帳戶（main 是它的名字，沒取就叫銀行存款）。
+  // 儲蓄（save）和投資（inv）是先放著的，不算進可花用。投資的 open 是投入多少，up 是每次更新現值的漲跌 [{ date, d }]，不算收支。
   // 帳上的 wal 是從哪個帳戶進出；轉帳（moves）{ id, date, from, to, amt } 不是收支，from/to 空白是主要帳戶。舊資料沒有這些，全部算在主要帳戶
   function demo() {
     const d = Object.assign(blank(), { demo:true, name:'', opening:18000 });
@@ -52,7 +53,7 @@ const Store = (() => {
   }
   const demoScale = c => { if (c === 'TWD') return 1; const v = Rates.conv(3.5, 'TWD', c), p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 5, 10].map(q => q * p).reduce((a, b) => Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a); };
   // 自動填的名稱跟著語言走：換語言前先變回中文原文，載入時再翻成現在的語言。使用者自己打的字不動
-  const WORDS = ['薪水', '房租', '接案', '股利', '獎金', '賣二手書', '水電費', '午餐', '晚餐', '便當', '咖啡', '火鍋', '早餐', '捷運', '計程車', '加油', '公車', '衣服', '網購', '耳機線', '日用品', '電影', '展覽', '桌遊', '買書', '音樂串流', '雲端硬碟加大', 'AI 助理', '電影之夜', '居家健身', '存錢計畫', '旅遊基金', '訂閱', '房貸', '車貸', '學貸', '信貸', '貸款', '手機分期', '沙發分期', '日常刷的卡', '信用卡', '現金', '悠遊卡', '銀行', '行動支付', '儲蓄'];
+  const WORDS = ['薪水', '房租', '接案', '股利', '獎金', '賣二手書', '水電費', '午餐', '晚餐', '便當', '咖啡', '火鍋', '早餐', '捷運', '計程車', '加油', '公車', '衣服', '網購', '耳機線', '日用品', '電影', '展覽', '桌遊', '買書', '音樂串流', '雲端硬碟加大', 'AI 助理', '電影之夜', '居家健身', '存錢計畫', '旅遊基金', '訂閱', '房貸', '車貸', '學貸', '信貸', '貸款', '手機分期', '沙發分期', '日常刷的卡', '信用卡', '現金', '悠遊卡', '銀行', '行動支付', '儲蓄', '投資'];
   const autoNames = () => [...new Set([...Object.values(ITEMS).map(i => i.zh), ...SERVICES.map(q => q.id), ...WORDS])];
   const rename = (o, M, mark) => { // own 記下使用者自己打的字，例如中文介面裡打的 Dinner，換回來時才不會變成晚餐
     for (const [L, k] of [[o.tx, 'note'], [o.subs, 'name'], [o.plans, 'name'], [o.debts, 'name'], [o.incs, 'name'], [o.outs, 'name'], [o.wals, 'name']]) for (const x of L) if (x[k] && x.own !== x[k]) { if (M.has(x[k])) x[k] = M.get(x[k]); else if (mark) x.own = x[k]; } };
@@ -78,7 +79,7 @@ const Store = (() => {
   const OLD = { 'NT$':'TWD', '$':'USD', '¥':'JPY', '€':'EUR', 'HK$':'HKD' };
   function tidy(o, safe = v => v) { // 帳戶和轉帳：不合理的拿掉，帳戶已經不在的算回主要帳戶
     const num_ = v => typeof v === 'number' && isFinite(v), L = v => (Array.isArray(v) ? v : []).filter(q => q && typeof q === 'object');
-    o.wals = L(o.wals).filter(w => num_(w.open)).map(w => ({ id:safe(w.id), name:String(w.name || '現金').slice(0, 24), t:/^(cash|pass|bank|epay|save)$/.test(w.t) ? w.t : 'bank', open:w.open, ...(w.own && { own:String(w.own).slice(0, 24) }) }));
+    o.wals = L(o.wals).filter(w => num_(w.open)).map(w => ({ id:safe(w.id), name:String(w.name || '現金').slice(0, 24), t:/^(cash|pass|bank|epay|save|inv)$/.test(w.t) ? w.t : 'bank', open:w.open, ...(w.t === 'inv' && { up:L(w.up).filter(u => num_(u.d) && /^\d{4}-\d\d-\d\d$/.test(u.date)).map(u => ({ date:u.date, d:u.d })) }), ...(w.own && { own:String(w.own).slice(0, 24) }) }));
     const W = new Set(o.wals.map(w => w.id)); o.moves = L(o.moves).filter(m => num_(m.amt) && m.amt > 0 && /^\d{4}-\d\d-\d\d$/.test(m.date)).map(m => ({ id:safe(m.id), date:m.date, from:W.has(m.from) ? m.from : '', to:W.has(m.to) ? m.to : '', amt:m.amt })).filter(m => m.from !== m.to);
     for (const x of [...o.tx, ...o.subs, ...o.incs, ...o.outs]) if (x.wal != null && (x.card || !W.has(x.wal))) delete x.wal;
     o.main = typeof o.main === 'string' ? o.main.slice(0, 24) : ''; o.calR = [0, 1, 3].includes(o.calR) ? o.calR : 0; o.calA = !!o.calA; o.cal = Object.fromEntries(Object.entries(o.cal && typeof o.cal === 'object' ? o.cal : {}).filter(([k, v]) => /^[\w-]+$/.test(k) && v && typeof v.sig === 'string').map(([k, v]) => [k, { sig:v.sig.slice(0, 200), name:String(v.name || '').slice(0, 60) }])); return o;
@@ -118,7 +119,13 @@ const Store = (() => {
     toBase, mon, sumMon: L => fix(L.reduce((a, b) => a + mon(b), 0), s.cur),
     subMonth: m => fix(s.subs.reduce((a, b) => a + (b.start <= m && (!b.end || m < b.end) ? mon(b) : 0), 0), s.cur),
     subNow: () => fix(active().reduce((a, b) => a + mon(b), 0), s.cur),
-    balance: () => s.opening + s.tx.reduce((a, x) => a + (x.date <= today() ? x.amt : 0), 0),
+    balance: () => s.opening + s.tx.reduce((a, x) => a + (x.date <= today() ? x.amt : 0), 0) + api.gains(),
+    // 投資到某一天為止漲跌多少；更新現值就是補一筆漲跌，同一天的併在一起
+    gains: (t = today(), id) => fix(s.wals.reduce((a, w) => a + (id && w.id !== id ? 0 : (w.up || []).reduce((b, u) => b + (u.date <= t ? u.d : 0), 0)), 0), s.cur),
+    mark(id, v) { const w = s.wals.find(q => q.id === id), t = today(), d = fix(v - api.wal(id), s.cur), u = (w.up ||= []).find(q => q.date === t); if (u) u.d = fix(u.d + d, s.cur); else w.up.push({ date:t, d }); save(); return d; },
+    // 先放著的錢（儲蓄、投資）；存錢計畫要留的，已經存進儲蓄帳戶的不重複扣
+    aside: t => fix(s.wals.reduce((a, w) => a + (!t && /^(save|inv)$/.test(w.t) || w.t === t ? api.wal(w.id) : 0), 0), s.cur),
+    free: () => fix(api.balance() - api.aside(), s.cur), hold: () => fix(Math.max(0, api.reserved() - Math.max(0, api.aside('save'))), s.cur),
     pending: () => active().filter(b => b.next === ym(new Date())),
     reserved: () => s.plans.reduce((a, p) => { let n = 0, m = p.start; const now = ym(new Date()); while (m <= now && n < p.months) { n++; m = addMonths(m, 1); } return a + n * p.monthly; }, 0),
     pendingSubs() { return this.pending().reduce((a, b) => a + toBase(b.price, b.cur), 0); }, pendingDebts: () => fix(Debt.pending(s).reduce((a, q) => a + q.v, 0), s.cur),
@@ -126,16 +133,16 @@ const Store = (() => {
     pendingSum() { return this.pendingSubs() + this.pendingDebts() + this.pendingOuts(); },
     // 每個帳戶現在有多少。主要帳戶是全部的錢扣掉別的帳戶，刷卡還沒繳的錢也還在裡面
     wal(id, t = today()) { const n = q => q === id; if (!id) return fix(api.balance() + Debt.owed(s) - s.wals.reduce((a, w) => a + api.wal(w.id), 0), s.cur);
-      return fix((s.wals.find(w => w.id === id)?.open || 0) + s.tx.reduce((a, x) => a + (x.wal === id && x.date <= t ? x.amt : 0), 0) + s.moves.reduce((a, m) => a + (m.date <= t ? (n(m.to) ? m.amt : 0) - (n(m.from) ? m.amt : 0) : 0), 0), s.cur); },
-    dropWal(id) { s.wals = s.wals.filter(w => w.id !== id); tidy(s); save(); }, delMove(id) { s.moves = s.moves.filter(m => m.id !== id); save(); },
-    spendable() { return fix(this.balance() - this.pendingSum() - this.reserved(), s.cur); },
+      return fix((s.wals.find(w => w.id === id)?.open || 0) + api.gains(t, id) + s.tx.reduce((a, x) => a + (x.wal === id && x.date <= t ? x.amt : 0), 0) + s.moves.reduce((a, m) => a + (m.date <= t ? (n(m.to) ? m.amt : 0) - (n(m.from) ? m.amt : 0) : 0), 0), s.cur); },
+    dropWal(id) { s.opening = fix(s.opening + api.gains('9999', id), s.cur); s.wals = s.wals.filter(w => w.id !== id); tidy(s); save(); }, delMove(id) { s.moves = s.moves.filter(m => m.id !== id); save(); },
+    spendable() { return fix(this.free() - this.pendingSum() - this.hold(), s.cur); },
     spent: (from, to, cat) => s.tx.reduce((a, x) => a + (x.amt < 0 && x.date >= from && x.date <= to && (!cat || x.cat === cat) ? -x.amt : 0), 0),
     income: m => s.tx.reduce((a, x) => a + (x.amt > 0 && x.date.startsWith(m) ? x.amt : 0), 0),
     addTx(x) { x = { id:uid(), date:today(), ...x }; s.tx.push(x); save(); return x; },
     setCur(c, convert) {
       const old = s.cur, v = n => fix(Rates.conv(n, old, c), c);
       if (convert) { for (const x of s.tx) { if (x.org?.cur === c) { x.amt = Math.sign(x.amt) * x.org.amt; delete x.org; } else { x.org ||= { cur:old, amt:Math.abs(x.amt) }; x.amt = v(x.amt); } }
-        s.opening = v(s.opening); s.budget = v(s.budget); if (s.goal !== null) s.goal = v(s.goal); for (const k in s.caps) s.caps[k] = v(s.caps[k]); for (const p of s.plans) p.monthly = v(p.monthly); for (const w of s.wals) w.open = v(w.open); for (const m of s.moves) m.amt = v(m.amt); for (const d of Debt.loans(s)) { d.total = v(d.total); d.pay = v(d.pay); } }
+        s.opening = v(s.opening); s.budget = v(s.budget); if (s.goal !== null) s.goal = v(s.goal); for (const k in s.caps) s.caps[k] = v(s.caps[k]); for (const p of s.plans) p.monthly = v(p.monthly); for (const w of s.wals) { w.open = v(w.open); for (const u of w.up || []) u.d = v(u.d); } for (const m of s.moves) m.amt = v(m.amt); for (const d of Debt.loans(s)) { d.total = v(d.total); d.pay = v(d.pay); } }
       else for (const b of [...s.subs, ...s.incs, ...s.outs]) if (b.cur === old) b.cur = c;
       s.cur = c; save();
     },

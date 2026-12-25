@@ -356,7 +356,7 @@ footer{transition:opacity .3s,transform .3s,visibility 0s}[data-view=debt] foote
 #xcd [hidden]{display:none}.pmid{justify-content:center;margin-top:12px}.wgen{margin-inline:0!important;padding-inline:0!important;gap:6px!important}.wgen button{flex:1 1 0!important;width:auto!important;min-width:0;padding:4px 2px!important}.wgen small{font-size:11.500px!important;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}#sheetBody form:has(#wa) .err:empty{display:none}#sheetBody form:has(#wa) #wh{min-height:19px}.wbar{margin:4px 0 4px}.row>svg:not(.art){width:18px;height:18px;flex:none;color:var(--mute)}.row>strong.no{color:#cf3f2a}
 a.cta{display:grid;place-items:center;text-decoration:none}.cbye{margin-top:12px}.cbye b,.cbye small{display:block}.cbye small{color:var(--mute);margin-top:3px;font-size:13px}.cbye .pill{margin-top:8px}
 @media(max-height:720px){.full #sheetBody form:has(#wa) .cta{margin-top:9px}.full #sheetBody form:has(#wa) .f{margin-top:9px}.full #sheetBody:has(#wa) .sub{margin-top:5px}.full #sheetBody:has(#wa) h2{font-size:19px;line-height:1.3;margin-block:0}.full #sheetBody:has(#wa) .wgen svg{width:34px;height:34px}.full #sheetBody:has(#wa){padding-bottom:16px}}
-[data-wide] .wgen{margin-inline:-22px!important;padding-inline:22px!important}[data-wide] .wgen button{flex:none!important;width:76px!important;height:auto!important;min-height:0!important;align-content:center;gap:2px}[data-wide] .wgen small{min-height:0!important}
+[data-wide] .wgen{margin-inline:-22px!important;padding-inline:22px!important}[data-wide] .wgen button{flex:none!important;width:76px!important;height:auto!important;min-height:0!important;align-content:center;gap:2px}[data-wide] .wgen small{min-height:0!important}[data-wide] .wgen svg{width:36px!important;height:36px!important}
 @media(max-width:340px){#mini{font-size:12px;gap:4px;padding-inline:4px;white-space:nowrap}#mini i{margin:0 2px}}
 @media(max-width:340px){.full #balance strong,#balance strong{font-size:38px}#balance{padding-inline:6px}}
 
@@ -388,9 +388,11 @@ a.cta{display:grid;place-items:center;text-decoration:none}.cbye{margin-top:12px
 .hdtop:has(>label:last-child){padding-bottom:5px}[data-wide] .hdtop .pmid{gap:6px}[data-wide] .hdtop .pmid button{padding-inline:11px;font-size:13.500px}
 .hdtop{border-radius:4px 4px 0 0/13px 13px 0 0}
 
+/* 帳戶分兩組：平常花的、先放著的；投資頁的投入和賺賠 */
+.wgh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 0;font-size:14px}.wgh b{font-weight:640}.wgh span{color:var(--mute);font-variant-numeric:tabular-nums}.wiv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.wiv>div{background:var(--card);border-radius:16px;padding:11px 14px;box-shadow:0 1px 2px #33406b0f,0 3px 10px #33406b0d;min-width:0}.wiv small{display:block;color:var(--mute);font-size:13px}.wiv b{display:block;font-size:19px;font-weight:640;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.wiv i{font-style:normal;font-size:13px;font-weight:600;color:var(--mute)}#wcb[hidden]{display:none}#wcb .f{margin-top:10px}#wk,.sub.bal,#wh{text-wrap:balance}:root:not([data-wide]) .wgen{gap:4px!important}:root:not([data-wide]) .wgen button{padding-inline:0!important}:root:not([data-wide]) .wgen small{font-size:clamp(10px,2.85vw,11.500px)!important;letter-spacing:-.02em}@media(max-height:700px){.tall #wk{margin-top:7px}.tall #wcb .f{margin-top:7px}.tall:has(#wcb) .f input{height:42px}}
 /* 從轉帳過來加帳戶：上面留著支出、收入、轉帳 */
 #sheet #sheetBody:has(#wa)>.seg+h2{margin-top:14px}@media(max-height:620px){#sheet #sheetBody:has(#wa)>.seg+h2{margin-top:10px}.seg+h2+.sub{display:none}#sheet .seg~form .wgen button{min-height:0;height:68px;padding-block:4px}#sheet .seg~form #wf button{padding-inline:11px;font-size:13px}#sheet .seg~form .wgen{margin-top:8px}}
-[data-wide] .tall .wgen{margin-inline:-18px!important;padding-inline:18px!important}
+#sheet.tall #sheetBody>.hdtop{margin-inline:-18px;padding-inline:18px}[data-wide] .tall .wgen{margin-inline:-18px!important;padding-inline:18px!important}
 /* ---------- 打卡、換裝、徽章（gameui.js） ---------- */
 .sol{flex:none;display:block}
 #play{position:absolute;z-index:3;left:50%;translate:-50% 0;display:flex;height:44px;border-radius:99px;background:var(--card);box-shadow:var(--sh)}
