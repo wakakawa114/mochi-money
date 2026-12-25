@@ -50,11 +50,13 @@ function roll(e, text) {
 /* ---------- 麻糬站位 ---------- */
 const small = () => Mascot.tall() ? [33, .25] : [26, .31]; // 其他頁頂端的小麻糬，戴帽子時縮小一點才不會切到
 let view = 'home', stage = null; // stage: 'sheet' | 'island' | null
+let duck = null; // 說話時縮低一點，讓泡泡放在按鈕那排下面
+function spot() { const a = $('#aHome'), s = Math.min(.86, a.offsetHeight / 225), x = screen_.clientWidth / 2, y = a.offsetTop + a.offsetHeight / 2; return duck ? { x, y: y + 112 * s * (1 - duck), s: s * duck } : { x, y, s }; }
 function reposition(snap) {
   if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight, k = Math.max(W / 900, H / 1500), yd = body.classList.contains('yd'); let z = 12; const Y = yardFit(k, W);
   if (stage === 'island') { Mascot.place(W / 2, 80, .4); z = 45; }
   else if (stage === 'sheet') { const h = $('#sheet').offsetHeight, up = $('#sheet').classList.contains('gm'); const s = Math.min(.74, 1.2 * k); if (yd) Mascot.place(W / 2 + 47 * k, H - h - 12 - 96 * s, s); else Mascot.place(W / 2, H - h - 8 - (up ? 66 : 22), up ? .74 : .76); z = 25; if (yd) screen_.style.setProperty('--ys', Math.min(0, Math.round(H - h - 14 - 606 * k - Y)) + 'px'); }
-  else if (view === 'home') { const a = $('#aHome'); Mascot.place(W / 2, a.offsetTop + a.offsetHeight / 2, Math.min(.86, a.offsetHeight / 225)); $('#gm').style.top = $('#dress').style.top = $('header').offsetTop + 54 + 'px'; }
+  else if (view === 'home') { const q = spot(); Mascot.place(q.x, q.y, q.s); $('#play').style.top = $('header').offsetTop + 'px'; }
   else { const t = $('header').offsetTop; Mascot.place(W / 2, t + small()[0], small()[1]); }
   Mascot.el.style.zIndex = z; if (snap) Mascot.snap();
 }
@@ -70,9 +72,10 @@ function coin(from, delay = 0) {
       .onfinish = () => { c.remove(); Mascot.poke(); res(); }; }, delay));
 }
 let bubT; function bubble(text, ms = 4200) {
-  const b = $('#bubble'); clearTimeout(bubT); b.classList.remove('on'); if (!text) return;
-  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; const a = $('#aHome'), top = a.offsetTop + a.offsetHeight / 2 - (Mascot.tall() ? 140 : 112) * Math.min(.86, a.offsetHeight / 225) - 18;
-    b.style.left = '76px'; b.style.maxWidth = 'calc(100% - 152px)'; b.style.bottom = Math.min(screen_.clientHeight - top, screen_.clientHeight - b.offsetHeight - 8) + 'px'; b.classList.add('on'); bubT = setTimeout(() => b.classList.remove('on'), ms); }, 220);
+  const b = $('#bubble'), hush = () => { b.classList.remove('on'); $('#play').classList.remove('hush'); if (duck) { duck = null; if (view === 'home' && !stage) reposition(); } }; clearTimeout(bubT); hush(); if (!text) return;
+  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; b.classList.remove('nar'); const q = spot(), up = Mascot.tall() ? 146 : 112, row = $('header').offsetTop + 50, feet = q.y + 112 * q.s, room = t => (feet - t - b.offsetHeight - 16) / ((112 + up) * q.s); let k = room(row); const fit = k >= .7;
+    if (!fit) { b.classList.add('nar'); $('#play').classList.add('hush'); k = Math.max(.5, room(8)); } if (k < 1) { duck = k; reposition(); }
+    const z = spot(), top = z.y - up * z.s - 16 - b.offsetHeight; b.style.top = Math.max(fit ? row : 8, top) + 'px'; b.classList.add('on'); bubT = setTimeout(hush, ms); }, 220);
 }
 let toastT; function toast(t, undo) { const e = $('#toast'); e.textContent = t; if (undo) { const b = el('button', '', $t`復原`); b.onclick = () => { e.classList.remove('on'); undo(); }; e.append(b); } e.classList.toggle('act', !!undo); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), undo ? 6000 : 2600); }
 const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.load(JSON.parse(j)); refresh(); toast($t`已復原`); }; };
@@ -88,7 +91,7 @@ function go(v) {
   if (v === 'stats') renderStats(true); if (v === 'debt') renderDebt(true);
   if (v === 'home') { $('#msg').blur(); $('#bal').dataset.v = ''; setTimeout(refresh, 260); setTimeout(() => view === 'home' && mood(), 900); }
 }
-function target() { const W = screen_.clientWidth, a = $('#aHome'); return view === 'home' ? { x: W / 2, y: a.offsetTop + a.offsetHeight / 2, s: Math.min(.86, a.offsetHeight / 225) } : { x: W / 2, y: $('header').offsetTop + small()[0], s: small()[1] }; }
+function target() { const W = screen_.clientWidth; return view === 'home' ? spot() : { x: W / 2, y: $('header').offsetTop + small()[0], s: small()[1] }; }
 // 今天還能花／本月支出固定一行：金額長就把字縮小，縮到底還放不下才在中間分成兩行
 function miniFit() {
   const e = $('#mini'); e.classList.remove('two'); e.style.fontSize = ''; if (!e.offsetWidth) return;

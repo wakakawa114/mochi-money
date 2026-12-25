@@ -112,7 +112,7 @@ let yardUp = 0;
 function yardFit(k, W) {
   const e = $('#yard'); e.style.setProperty('--k', k); if (view !== 'home') return yardUp;
   let t = 5; for (let q = $('#bal'); q && q !== screen_; q = q.offsetParent) t += q.offsetTop; yardUp = Math.min(0, Math.round(t - 602 * k)); e.style.setProperty('--yo', yardUp + 'px');
-  const [x, y, w] = YPOS.air, b = $('#gm'), top = (y - w) * k, left = W / 2 + (x - 450 - w / 2) * k, bot = $('header').offsetTop + 54 + b.offsetHeight, over = b.offsetLeft + b.offsetWidth - 4 - left;
+  const [x, y, w] = YPOS.air, b = $('#menu'), top = (y - w) * k, left = W / 2 + (x - 450 - w / 2) * k, bot = $('header').offsetTop + b.offsetHeight, over = $('header').offsetLeft + b.offsetWidth - 4 - left;
   const low = Math.max(0, Math.round(bot - 4 - top)), dip = low <= 16; e.style.setProperty('--ay', dip ? low + 'px' : '0px'); // 差一點就往下移，差很多才往右
   e.style.setProperty('--ax', !dip && over > 0 ? Math.round(Math.min(over, W / 2 - 24 - left - w * k)) + 'px' : '0px');
   const [X, , w2] = YPOS.bit; e.style.setProperty('--bx', Math.min(0, Math.round(W / 2 - $('#balance>span').offsetWidth / 2 - 3 - (W / 2 + (X - 450 + w2 / 2) * k))) + 'px'); return yardUp;
