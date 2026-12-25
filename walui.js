@@ -13,7 +13,7 @@ const paySel = (id, L, v) => `<select id="${id}"><option value="">${esc(walName(
 /* ---------- 轉帳 ---------- */
 const moveKind = m => { const t = walT(m.to); return t === 'save' ? $t`存起來` : t === 'cash' ? $t`領現金` : ['pass', 'epay'].includes(t) ? $t`儲值` : $t`轉帳`; };
 // at：從哪個帳戶的角度看，錢出去是負的、進來是正的；不給就只寫金額
-const moveRow = (m, day = true, at) => `<button class="row" data-mo="${m.id}"><span class="tile" style="--k:#8982ec">${art('move')}</span><div><b>${esc(walName(m.from))} → ${esc(walName(m.to))}</b><small>${day === false ? '' : (day === 'n' ? dayName(m.date) : md(m.date)) + DOT}${moveKind(m)}</small></div><strong style="${at === m.to ? 'color:var(--green)' : ''}">${at === undefined ? '' : at === m.to ? '+' : '−'}${money(m.amt)}</strong></button>`;
+const moveRow = (m, day = true, at) => `<button class="row" data-mo="${m.id}"><span class="tile" style="--k:#8982ec">${art('xfer')}</span><div><b>${esc(walName(m.from))} → ${esc(walName(m.to))}</b><small>${day === false ? '' : (day === 'n' ? dayName(m.date) : md(m.date)) + DOT}${moveKind(m)}</small></div><strong style="${at === m.to ? 'color:var(--green)' : ''}">${at === undefined ? '' : at === m.to ? '+' : '−'}${money(m.amt)}</strong></button>`;
 function addMove(o) { const m = { id: uid(), date: today(), ...o }; st().moves.push(m); Store.save(); return m; }
 function moveSheet(m = {}) {
   if (!st().wals.length) return walEdit(null, { move: m });
@@ -29,7 +29,7 @@ function moveSheet(m = {}) {
     b.querySelectorAll('[data-w]').forEach(z => z.onclick = () => pick(z.dataset.w, z.dataset.id)); b.querySelectorAll('[data-ad]').forEach(z => z.onclick = () => walEdit(null, { move: { amt: total(v) || undefined, date } }));
     $('#xs').onclick = () => { [from, to] = [to, from]; show(); Mascot.poke(); }; segWire(b, () => ({ amt: total(v) || undefined, date }));
     const when = () => { b.querySelector('.when span').textContent = dayName(date); $('#xy').hidden = date !== today(); }; $('#xd').onchange = () => { date = $('#xd').value || today(); $('#xd').value = date; when(); show(); }; $('#xy').onclick = () => { date = $('#xd').value = daysAgo(1); when(); show(); };
-    padWire(b, () => v, (n, pop) => { v = n; show(pop); }); when(); show(); hold('move'); requestAnimationFrame(() => b.querySelectorAll('.wls>div').forEach(r => { const on = r.querySelector('[aria-pressed=true]'); if (on && on.offsetLeft + on.offsetWidth > r.clientWidth) r.scrollLeft = on.offsetLeft - 60; }));
+    padWire(b, () => v, (n, pop) => { v = n; show(pop); }); when(); show(); hold('xfer'); requestAnimationFrame(() => b.querySelectorAll('.wls>div').forEach(r => { const on = r.querySelector('[aria-pressed=true]'); if (on && on.offsetLeft + on.offsetWidth > r.clientWidth) r.scrollLeft = on.offsetLeft - 60; }));
     $('#tf').onsubmit = e => { e.preventDefault(); const amt = fix(total(v) || 0, st().cur); if (!(amt > 0)) { hint.textContent = $t`先按金額`; hint.classList.add('bad'); return Mascot.poke(); } const undo = snapshot(), o = { date, from, to, amt };
       if (edit) Object.assign(findMove(m.id), o); else addMove(o); Store.save(); shut(); Mascot.setFace('happy', 1800); burst(); toast(edit ? $t`已更新` : $t`${walName(to)}現在有 ${money(Store.wal(to))}`, undo); };
     if ($('#xx')) $('#xx').onclick = () => { const undo = snapshot(); Store.delMove(m.id); shut(); toast($t`已刪除`, undo); };
