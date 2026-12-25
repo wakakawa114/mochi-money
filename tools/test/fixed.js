@@ -1,7 +1,7 @@
 // 固定支出、離開示範資料、備份提醒的資料。node tools/test/fixed.js
 const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const RD=Date;let NOW;global.setNow=(y,m,d)=>NOW=new RD(y,m-1,d,12).getTime();setNow(2026,12,24);global.Date=class extends RD{constructor(...a){a.length?super(...a):super(NOW)}static now(){return NOW}};
 const mem={};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};global.document={body:{}};global.A=require('assert');
-vm.runInThisContext(['i18n','currency','catalog','art','debt','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+vm.runInThisContext(['i18n','currency','catalog','art','debt','looks','game','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 var st=()=>Store.s;var inBase=(a,c,i)=>i?fix(Rates.conv(a,c,st().cur),st().cur):Store.toBase(a,c);var snapshot=()=>{const b=JSON.stringify(st());return()=>Store.load(JSON.parse(b))};
 const none=o=>Store.load({v:1,cur:'TWD',opening:0,tx:[],subs:[],plans:[],...o}),rent={item:'rent',name:'房租',amt:14500,cur:'TWD',every:1},sum=()=>st().tx.reduce((a,x)=>a+x.amt,0);
 // 示範：沒有自己的帳就是 0 筆；換語言、換幣別都一樣

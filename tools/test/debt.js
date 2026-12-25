@@ -1,7 +1,7 @@
 // 還款的數字：今天 2026-12-10
 const fs=require('fs'),vm=require('vm');const RD=Date;let NOW=new RD(2026,11,10,12).getTime();global.setNow=(y,m,d)=>NOW=new RD(y,m-1,d,12).getTime();global.Date=class extends RD{constructor(...a){a.length?super(...a):super(NOW)}static now(){return NOW}};
 const mem={'mochi-money-v1':JSON.stringify({v:1,cur:'TWD',opening:100000,tx:[],subs:[],plans:[]})};global.mem=mem;global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};global.document={body:{}};global.A=require('assert');
-vm.runInThisContext(['i18n','currency','catalog','art','debt','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+vm.runInThisContext(['i18n','currency','catalog','art','debt','looks','game','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 const st=()=>Store.s; const S0=()=>Store.s; A.deepEqual(S0().debts,[],'舊資料補上空清單');
 // 攤還表：本金加起來等於借的，最後歸零
 for(const [t,n,r,c] of [[600000,60,2.5,'TWD'],[160000,96,1.775,'TWD'],[36960,24,0,'TWD'],[1000,7,0,'TWD'],[12000.55,36,7.9,'USD'],[5e6,360,2.1,'JPY'],[100,3,18,'USD']]){const d={total:t,n,rate:r,pay:Debt.calc(t,n,r,c),first:'2025-01',day:31,paid:0},R=Debt.rows(d,c);A.equal(R.length,n,[t,n,r].join());A.equal(R.at(-1).b,0);A.ok(Math.abs(R.reduce((a,q)=>a+q.pr,0)-t)<.005);A.ok(R.every(q=>Math.abs(q.v-q.it-q.pr)<.005&&q.pr>0));A.ok(Math.abs(R.at(-1).v-d.pay)<=Math.max(1,n*.6)*(c==='USD'?.02:1.2),'最後一期差太多 '+R.at(-1).v+' '+d.pay)}

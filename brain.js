@@ -200,6 +200,7 @@ function think(raw) {
   return { do: 'reply', o };
 }
 async function talk(raw) {
+  if (await gameTalk(raw)) return;
   const w = walThink(raw); if (w) return walTalk(w, raw); const g = debtThink(raw); if (g) return debtTalk(g); const i = incThink(raw); if (i) return incTalk(i); const r = think(raw); if (r.do === 'calc') { await bot(`${r.raw.replace(/[=?？\s]+$/, '')} = ${r.v.toLocaleString('en-US')}`); return chips([[$t`記成支出`, () => txSheet({ amt: -r.v })], $t`今天還能花多少？`]); }
   if (r.do === 'many') return logMany(r.O); if (r.do === 'amend') return doAmend(r.a); if (r.do === 'goal') return goalReply(r.g); if (r.do === 'answer') return answer(r.q); return reply(r.o);
 }

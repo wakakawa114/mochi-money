@@ -3,7 +3,7 @@ const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const 
 const old={v:1,cur:'TWD',opening:100000,tx:[{id:'t1',date:'2026-12-05',amt:39500,cat:'income',note:'薪水'},{id:'t2',date:'2026-11-01',amt:500,cat:'income',note:'年終',item:'bonus'}],subs:[],plans:[]};
 const mem={'mochi-money-v1':JSON.stringify(old)};global.mem=mem;global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};global.document={body:{}};global.A=require('assert');global.EVERY={1:'每月',3:'每季',6:'每半年',12:'每年'};
 const app=fs.readFileSync('app.js','utf8'),pick=re=>{const m=app.match(re);if(!m)throw Error('app.js 找不到 '+re);return m[0]};
-vm.runInThisContext(['i18n','currency','catalog','art','debt','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+vm.runInThisContext(['i18n','currency','catalog','art','debt','looks','game','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 var st=()=>Store.s;var inBase=(a,c)=>fix(Rates.conv(a,c,st().cur),st().cur);var snapshot=()=>{const b=JSON.stringify(st());return()=>Store.load(JSON.parse(b))};
 A.deepEqual(st().incs,[],'舊資料補上空清單');A.equal(st().tx.length,2);A.equal(st().tx[1].item,'bonus','舊的獎金不變');A.equal(itemOf(st().tx[0]).k,'salary');
 // 已經手動記過同一筆：沿用，不多記

@@ -13,7 +13,7 @@ const Store = (() => {
   const KEY = 'mochi-money-v1';
   const IDLE_DAYS = 45;
   let s;
-  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', cal:{}, calR:0, calA:false, later:'', demo:false });
+  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', cal:{}, calR:0, calA:false, later:'', game:null, demo:false });
   // 帳戶（wals）是從全部的錢裡分出來的：{ id, name, t:圖示, open:開帳時有多少 }，剩下的都算主要帳戶（main 是它的名字，沒取就叫存款）。
   // 帳上的 wal 是從哪個帳戶進出；轉帳（moves）{ id, date, from, to, amt } 不是收支，from/to 空白是主要帳戶。舊資料沒有這些，全部算在主要帳戶
   function demo() {
@@ -101,7 +101,7 @@ const Store = (() => {
     for (const b of [...o.subs, ...o.outs]) if (b.card != null) b.card = safe(b.card);
     tidy(o, safe);
     for (const b of o.subs) { if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2'; if (b.icon != null && !GEN.some(q => q.k === b.icon)) delete b.icon; }
-    return localize(o);
+    Game.clean(o); return localize(o);
   }
   let raw = null; try { raw = localStorage.getItem(KEY); s = JSON.parse(raw); } catch {}
   if (raw && !valid(s)) try { localStorage.setItem(KEY + '-unreadable', raw); } catch {} // 讀不懂也不要丟掉
@@ -152,13 +152,13 @@ const Store = (() => {
     },
     // 離開示範，開始記自己的帳。have 是現在手上有多少錢（NaN 就是沒填），keep 留下自己加的
     start({ have, cur, keep }) {
-      const old = s, M = keep && api.mine(); s = Object.assign(blank(), { cur:old.cur, name:old.name, rate:old.rate, fee:old.fee, lang:LANG });
+      const old = s, M = keep && api.mine(); s = Object.assign(blank(), { cur:old.cur, name:old.name, rate:old.rate, fee:old.fee, lang:LANG, game:old.game });
       if (M) { Object.assign(s, M, { budget:old.budget, goal:old.goal, caps:old.caps, plans:old.plans }); for (const x of [...s.tx, ...s.subs, ...s.outs, ...s.debts]) if (x.card && !s.debts.some(d => d.id === x.card)) delete x.card; s.main = old.main; tidy(s); }
       if (cur !== s.cur) api.setCur(cur, true); sync(); if (isFinite(have)) s.opening = fix(have - api.balance(), s.cur); save();
     },
-    reset(kind) { const keep = { cur:s.cur, name:s.name, rate:s.rate, fee:s.fee, lang:LANG }; s = kind === 'demo' ? upgrade(demo()) : Object.assign(blank(), keep); sync(); save(); },
+    reset(kind) { const keep = { cur:s.cur, name:s.name, rate:s.rate, fee:s.fee, lang:LANG }; s = kind === 'demo' ? upgrade(Object.assign(demo(), { game:s.game })) : upgrade(Object.assign(blank(), keep)); sync(); save(); },
     forLang() { if (LANG === 'zh-Hant') return; const M = new Map(autoNames().reverse().map(w => [tr(w), w])); for (const x of s.tx) { const i = itemOf(x); if (x.note === i.n && x.own !== x.note) x.note = i.zh; } rename(s, M); s.lang = 'zh-Hant'; save(); },
-    load(o) { if (!valid(o)) return false; s = upgrade(o); sync(); save(); return true; },
+    load(o) { if (!valid(o)) return false; if (!o.game) o.game = s.game; s = upgrade(o); sync(); save(); return true; },
   };
   return api;
 })();

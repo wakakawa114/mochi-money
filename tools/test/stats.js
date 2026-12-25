@@ -1,7 +1,7 @@
 // 分析的數字：剛開始記、補記舊帳、記滿之後，還有帳戶餘額的歷史。node tools/test/stats.js
 const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const RD=Date;let NOW;global.setNow=(y,m,d)=>NOW=new RD(y,m-1,d,12).getTime();setNow(2026,12,24);global.Date=class extends RD{constructor(...a){a.length?super(...a):super(NOW)}static now(){return NOW}};
 const mem={};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};global.document={body:{}};global.A=require('assert');
-vm.runInThisContext(['i18n','currency','catalog','art','debt','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+vm.runInThisContext(['i18n','currency','catalog','art','debt','looks','game','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 var st=()=>Store.s,ic=()=>'',txIcon=()=>'',budget=()=>null,byDate=(a,b)=>a.date<b.date?1:-1,txRow=()=>'',I={next:'',plus:''};
 const none=o=>Store.load({v:1,cur:'TWD',opening:0,tx:[],subs:[],plans:[],...o}),M='2026-12',near=(a,b,t)=>A.ok(Math.abs(a-b)<.02,t+' '+a+' '+b);let id=0;
 const t=(date,amt,o)=>({id:'x'+id++,date,amt:-amt,cat:'food',item:'lunch',note:'午餐',...o}),each=(a,b,amt)=>{const L=[];for(let d=a;d<=b;d=dayAdd(d,1))L.push(t(d,amt));return L};

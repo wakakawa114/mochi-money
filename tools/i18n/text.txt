@@ -1220,3 +1220,135 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 要刪除「{0}」嗎？¦Delete “{0}”?¦「{0}」を削除しますか？¦“{0}”을(를) 삭제할까요?¦¿Eliminar «{0}»?
 以前扣過的紀錄都會留著。¦Past charges stay in your records.¦これまでの支払い記録は残ります。¦지금까지 결제한 기록은 남아요.¦Los cargos anteriores se conservan.
 我退訂了，留在「已取消」¦I cancelled it, keep under “Cancelled”¦解約した。「解約済み」に残す¦해지했어요. ‘해지함’에 남기기¦Lo cancelé, dejar en «Cancelada»
+第一筆¦First entry¦はじめの1件¦첫 기록¦Primer registro
+記下第一筆帳¦Record your first entry¦最初の1件を記録する¦첫 내역 기록하기¦Anota tu primer registro
+記帳新手¦Beginner¦かけだし¦새내기¦Principiante
+記滿 {0} 筆¦Record {0} entries¦{0}件記録する¦{0}건 기록하기¦Anota {0} registros
+記帳好手¦Regular¦なれた手つき¦단골¦Experto
+記帳大師¦Master¦記帳マスター¦기록 달인¦Maestro
+一週不斷¦One week¦1週間つづけて¦일주일 연속¦Una semana
+連續打卡 {0} 天¦Check in {0} days in a row¦{0}日つづけてチェックイン¦{0}일 연속 출석¦{0} días seguidos
+一個月不斷¦One month¦1か月つづけて¦한 달 연속¦Un mes
+百日不斷¦100 days¦100日つづけて¦백일 연속¦Cien días
+常常來¦Frequent visitor¦おなじみさん¦자주 와요¦Visita habitual
+一個月打卡 {0} 天¦Check in {0} days in one month¦1か月に{0}日チェックイン¦한 달에 {0}일 출석¦{0} días en un mes
+樣樣都記¦All sorts¦いろいろ記録¦골고루¦De todo un poco
+記過 {0} 種項目¦Use {0} kinds of items¦{0}種類の項目を記録¦{0}가지 항목 기록¦Usa {0} tipos de gasto
+有計畫¦Planner¦計画派¦계획파¦Con plan
+設好每月預算¦Set a monthly budget¦毎月の予算を決める¦월 예산 정하기¦Fija un presupuesto mensual
+守住預算¦On budget¦予算を守った¦예산 지킴이¦Dentro del límite
+上個月沒有超出預算¦Stay within last month's budget¦先月、予算内におさめる¦지난달 예산 안 넘기기¦No pasarte del presupuesto el mes pasado
+有存下來¦Saver¦貯められた¦모았어요¦Ahorrador
+上個月收入比支出多¦Earn more than you spent last month¦先月の収入が支出より多い¦지난달 수입이 지출보다 많음¦El mes pasado ingresaste más de lo que gastaste
+想存錢¦Goal setter¦貯めたい¦모으고 싶어¦Con metas
+設好存錢目標或計畫¦Set a savings goal or plan¦貯金の目標か計画を決める¦저축 목표나 계획 정하기¦Fija una meta o plan de ahorro
+有備無患¦Better safe¦そなえあり¦든든해요¦Más vale prevenir
+備份一次¦Back up once¦1回バックアップする¦한 번 백업하기¦Haz una copia de seguridad
+愛漂亮¦Stylish¦おしゃれさん¦멋쟁이¦Con estilo
+換到 {0} 件造型¦Get {0} looks¦衣装を{0}つ手に入れる¦꾸미기 {0}개 얻기¦Consigue {0} accesorios
+口味¦Flavor¦味¦맛¦Sabor
+耳朵¦Ears¦みみ¦귀¦Orejas
+頭上¦Head¦あたま¦머리¦Cabeza
+臉上¦Face¦かお¦얼굴¦Cara
+身上¦Body¦からだ¦몸¦Cuerpo
+打卡¦Check in¦チェックイン¦출석¦Check-in
+{0} 個小太陽，連續打卡 {1} 天¦{0} {0#sun|suns}, {1}-day streak¦おひさま{0}個、{1}日連続チェックイン¦해님 {0}개, {1}일 연속 출석¦{0} {0#sol|soles}, racha de {1} {1#día|días}
+今天還沒打卡¦Not checked in today¦今日はまだチェックインしていません¦오늘 아직 출석 안 했어요¦Hoy aún no hay check-in
+連續 {0} 天！「{1}」送你！¦{0} days in a row! “{1}” is yours!¦{0}日連続！「{1}」をプレゼント！¦{0}일 연속! ‘{1}’ 선물이에요!¦¡{0} días seguidos! ¡«{1}» es para ti!
+連續 {0} 天！多送你 {1} 個小太陽！¦{0} days in a row! {1} bonus suns!¦{0}日連続！おひさま{1}個プレゼント！¦{0}일 연속! 해님 {1}개 더!¦¡{0} días seguidos! ¡{1} soles extra!
+拿到徽章「{0}」！¦New badge: {0}!¦バッジ「{0}」をゲット！¦배지 ‘{0}’ 획득!¦¡Insignia nueva: {0}!
+換裝¦Outfits¦きせかえ¦꾸미기¦Vestuario
+徽章¦Badges¦バッジ¦배지¦Insignias
+{0} 個小太陽¦{0} {0#sun|suns}¦おひさま{0}個¦해님 {0}개¦{0} {0#sol|soles}
+有記帳¦Recorded¦記録あり¦기록함¦Con registros
+有打卡¦Checked in¦チェックイン済み¦출석함¦Solo check-in
+可以補打卡¦Can still be filled in¦あとからチェックインできます¦지금 채울 수 있어요¦Aún se puede recuperar
+天連續打卡¦day streak¦日連続チェックイン¦일 연속 출석¦días de racha
+再 {0} 天，多拿 {1} 個小太陽¦{0} more {0#day|days} for {1} bonus suns¦あと{0}日で、おひさま{1}個プレゼント¦{0}일 더 하면 해님 {1}개 추가¦{0} {0#día|días} más y ganas {1} soles
+今天記了 {0} 筆，做得好！¦{0} recorded today. Nice work!¦今日は{0}件記録。いい調子！¦오늘 {0}건 기록했어요. 잘했어요!¦Hoy llevas {0}. ¡Buen trabajo!
+記一筆，再拿 {0} 個小太陽¦Add an entry for {0} more suns¦1件記録して、おひさま{0}個¦기록하고 해님 {0}개 더 받기¦Anota algo y gana {0} soles
+打卡，拿 {0} 個小太陽¦Check in for {0} suns¦チェックインして、おひさま{0}個¦출석하고 해님 {0}개 받기¦Haz check-in y gana {0} soles
+{0}打卡 {1} 天¦{0}: {1} {1#day|days}¦{0}は{1}日チェックイン¦{0} {1}일 출석¦{0}: {1} {1#día|días}
+這天沒有打卡，還可以補。¦No check-in this day. You can still fill it in.¦この日は未チェックインです。まだ間に合います。¦이날은 출석이 없어요. 아직 채울 수 있어요.¦Ese día no hubo check-in. Aún puedes recuperarlo.
+這天有打卡，沒有記帳。¦Checked in, nothing recorded.¦チェックインだけで、記録はありません。¦출석만 하고 기록은 없어요.¦Hubo check-in, pero sin registros.
+補記一筆¦Add an entry¦記録を足す¦기록 추가¦Anotar algo
+補打卡¦Check in¦チェックインする¦출석 채우기¦Hacer check-in
+這天沒花錢¦Spent nothing¦使わなかった¦안 썼어요¦No gasté nada
+怎麼拿小太陽¦How to earn suns¦おひさまのもらい方¦해님 받는 방법¦Cómo ganar soles
+每天打卡，記一筆就算打卡¦Check in each day. Adding an entry counts¦毎日のチェックイン。1件記録すれば自動でつきます¦매일 출석. 하나만 기록해도 출석돼요¦Check-in diario. Anotar algo también cuenta
+每記一筆，一天最多算 {0} 筆¦Each entry, up to {0} a day¦1件記録するごとに。1日{0}件まで¦기록할 때마다. 하루 {0}건까지¦Por cada registro, hasta {0} al día
+連續打卡每滿 7 天，滿 30 天多拿 100¦Every 7 days in a row, and 100 at 30 days¦7日連続するごとに。30日なら100個¦7일 연속할 때마다. 30일이면 100개¦Cada 7 días seguidos; 100 al llegar a 30
+連續打卡 {0} 天，送你「{1}」¦{0} days in a row earns “{1}”¦{0}日連続で「{1}」をプレゼント¦{0}일 연속이면 ‘{1}’ 선물¦{0} días seguidos y te llevas «{1}»
+漏掉的日子，{0} 天內都可以補。¦Missed a day? You have {0} days to fill it in.¦忘れた日は、{0}日以内なら足せます。¦빠뜨린 날은 {0}일 안에 채울 수 있어요.¦¿Te saltaste un día? Tienes {0} días para recuperarlo.
+小太陽只能換造型，不是錢。¦Suns only unlock looks. They are not money.¦おひさまは衣装と交換するもので、お金ではありません。¦해님은 꾸미기에만 쓰고, 돈이 아니에요.¦Los soles solo sirven para el vestuario; no son dinero.
+打卡好了，拿到 {0} 個小太陽¦Checked in! You got {0} suns¦チェックイン完了。おひさま{0}個ゲット¦출석 완료! 해님 {0}개를 받았어요¦¡Check-in hecho! Ganaste {0} soles
+不戴¦None¦なし¦없음¦Nada
+穿著¦Wearing¦着用中¦착용 중¦Puesto
+已有¦Owned¦持っている¦보유¦Lo tienes
+連續 {0} 天¦{0} in a row¦{0}日連続¦{0}일 연속¦{0} seguidos
+隨便搭一套¦Surprise me¦おまかせコーデ¦아무거나 입혀 보기¦Combinar al azar
+連續打卡 {0} 天就送你，最長 {1} 天¦Yours at a {0}-day streak. Your best: {1}¦{0}日連続でプレゼント。最長記録は{1}日¦{0}일 연속이면 선물이에요. 최고 {1}일¦Tuyo con {0} días seguidos. Tu récord: {1}
+試穿中，還差 {0} 個小太陽¦Trying it on. {0} more {0#sun|suns} to go¦試着中。おひさまがあと{0}個必要です¦입어 보는 중. 해님 {0}개가 더 필요해요¦Probando. Te {0#falta|faltan} {0} {0#sol|soles}
+用 {0} 個小太陽換¦Get it for {0} suns¦おひさま{0}個と交換¦해님 {0}개로 바꾸기¦Conseguir por {0} soles
+「{0}」是你的了！¦“{0}” is yours!¦「{0}」を手に入れました！¦‘{0}’을(를) 얻었어요!¦¡«{0}» ya es tuyo!
+拿到 {0} 個，一共 {1} 個¦{0} of {1} earned¦{1}個中{0}個ゲット¦{1}개 중 {0}개 획득¦{0} de {1} conseguidas
+拿到了¦Earned¦ゲット¦획득¦Conseguida
+來換一套吧！¦Let's pick an outfit!¦着替えよう！¦갈아입어 볼까요!¦¡A cambiarse!
+打卡好了，拿到 {0} 個小太陽。連續 {1} 天了！¦Checked in! You got {0} suns. That's {1} {1#day|days} in a row!¦チェックイン完了。おひさま{0}個ゲット。{1}日連続です！¦출석 완료! 해님 {0}개를 받았어요. {1}일 연속이에요!¦¡Check-in hecho! Ganaste {0} soles. ¡Llevas {1} {1#día|días}!
+今天打過卡了，連續 {0} 天。¦Already checked in today. {0}-day streak.¦今日はもうチェックイン済み。{0}日連続です。¦오늘은 이미 출석했어요. {0}일 연속이에요.¦Hoy ya hiciste check-in. Racha: {0} {0#día|días}.
+看打卡月曆¦See the calendar¦カレンダーを見る¦출석 달력 보기¦Ver el calendario
+你有 {0} 個小太陽，拿到 {1} 個徽章。¦You have {0} {0#sun|suns} and {1} {1#badge|badges}.¦おひさま{0}個、バッジ{1}個です。¦해님 {0}개, 배지 {1}개가 있어요.¦Tienes {0} {0#sol|soles} y {1} {1#insignia|insignias}.
+看徽章¦See badges¦バッジを見る¦배지 보기¦Ver insignias
+我可以換裝了，點衣架看看！¦I can dress up now! Tap the hanger¦着替えられるようになったよ。ハンガーを押してね！¦이제 갈아입을 수 있어요. 옷걸이를 눌러 보세요!¦¡Ya puedo disfrazarme! Toca la percha
+今天還沒打卡喔。¦You haven't checked in today.¦今日のチェックイン、まだだよ。¦오늘 아직 출석 안 했어요.¦Hoy aún no has hecho check-in.
+幫麻糬換裝¦Dress up Mochi¦おもちの着せ替え¦모찌 꾸미기¦Vestir a Mochi
+原味¦Plain¦プレーン¦플레인¦Natural
+草莓¦Strawberry¦いちご¦딸기¦Fresa
+抹茶¦Matcha¦抹茶¦말차¦Matcha
+芒果¦Mango¦マンゴー¦망고¦Mango
+蘇打¦Soda¦ソーダ¦소다¦Soda
+芋頭¦Taro¦タロ芋¦타로¦Taro
+芝麻¦Sesame¦ごま¦참깨¦Sésamo
+三色糰子¦Dango¦三色団子¦삼색 경단¦Dango
+焦糖布丁¦Pudding¦プリン¦푸딩¦Flan
+夕陽¦Sunset¦夕焼け¦노을¦Atardecer
+彩虹¦Rainbow¦虹¦무지개¦Arcoíris
+星空¦Starry sky¦星空¦별하늘¦Estrellado
+貓咪¦Cat¦ねこ¦고양이¦Gato
+小熊¦Bear¦くま¦곰¦Oso
+兔兔¦Bunny¦うさぎ¦토끼¦Conejo
+小雞¦Chick¦ひよこ¦병아리¦Pollito
+綿羊¦Sheep¦ひつじ¦양¦Oveja
+恐龍¦Dino¦恐竜¦공룡¦Dino
+獨角獸¦Unicorn¦ユニコーン¦유니콘¦Unicornio
+星星¦Star¦スター¦별¦Estrella
+向日葵¦Sunflower¦ひまわり¦해바라기¦Girasol
+嫩芽¦Sprout¦ふたば¦새싹¦Brote
+蝴蝶結¦Ribbon¦リボン¦리본¦Lazo
+小花¦Flower¦お花¦꽃¦Flor
+橘子¦Tangerine¦みかん¦귤¦Mandarina
+貝雷帽¦Beret¦ベレー帽¦베레모¦Boina
+棒球帽¦Cap¦キャップ¦야구 모자¦Gorra
+草帽¦Straw hat¦麦わら帽子¦밀짚모자¦Sombrero de paja
+毛帽¦Beanie¦ニット帽¦털모자¦Gorro de lana
+派對帽¦Party hat¦パーティー帽¦파티 모자¦Gorro de fiesta
+聖誕帽¦Santa hat¦サンタ帽¦산타 모자¦Gorro de Papá Noel
+廚師帽¦Chef hat¦コック帽¦요리사 모자¦Gorro de chef
+耳機¦Headphones¦ヘッドホン¦헤드폰¦Auriculares
+光環¦Halo¦天使の輪¦천사 링¦Aureola
+皇冠¦Crown¦王冠¦왕관¦Corona
+愛心腮紅¦Heart blush¦ハートほっぺ¦하트 볼¦Mejillas corazón
+雀斑¦Freckles¦そばかす¦주근깨¦Pecas
+貓鬍鬚¦Whiskers¦ねこひげ¦고양이 수염¦Bigotes de gato
+OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
+紅鼻子¦Red nose¦赤い鼻¦빨간 코¦Nariz roja
+圓眼鏡¦Glasses¦丸めがね¦동그란 안경¦Gafas redondas
+大鬍子¦Mustache¦口ひげ¦콧수염¦Bigote
+墨鏡¦Sunglasses¦サングラス¦선글라스¦Gafas de sol
+領結¦Bow tie¦蝶ネクタイ¦나비넥타이¦Pajarita
+鈴鐺¦Bell¦鈴¦방울¦Cascabel
+圍巾¦Scarf¦マフラー¦목도리¦Bufanda
+領帶¦Necktie¦ネクタイ¦넥타이¦Corbata
+吊帶褲¦Overalls¦オーバーオール¦멜빵바지¦Peto
+披風¦Cape¦マント¦망토¦Capa
+游泳圈¦Swim ring¦浮き輪¦튜브¦Flotador
