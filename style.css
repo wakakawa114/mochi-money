@@ -388,6 +388,9 @@ a.cta{display:grid;place-items:center;text-decoration:none}.cbye{margin-top:12px
 .hdtop:has(>label:last-child){padding-bottom:5px}[data-wide] .hdtop .pmid{gap:6px}[data-wide] .hdtop .pmid button{padding-inline:11px;font-size:13.500px}
 .hdtop{border-radius:4px 4px 0 0/13px 13px 0 0}
 
+/* 從轉帳過來加帳戶：上面留著支出、收入、轉帳 */
+#sheet #sheetBody:has(#wa)>.seg+h2{margin-top:14px}@media(max-height:620px){#sheet #sheetBody:has(#wa)>.seg+h2{margin-top:10px}.seg+h2+.sub{display:none}#sheet .seg~form .wgen button{min-height:0;height:68px;padding-block:4px}#sheet .seg~form #wf button{padding-inline:11px;font-size:13px}#sheet .seg~form .wgen{margin-top:8px}}
+[data-wide] .tall .wgen{margin-inline:-18px!important;padding-inline:18px!important}
 /* ---------- 打卡、換裝、徽章（gameui.js） ---------- */
 .sol{flex:none;display:block}
 #play{position:absolute;z-index:3;left:50%;translate:-50% 0;display:flex;height:44px;border-radius:99px;background:var(--card);box-shadow:var(--sh)}
@@ -435,3 +438,5 @@ a.cta{display:grid;place-items:center;text-decoration:none}.cbye{margin-top:12px
 .yd-i[data-at=air] i{animation:float 7s ease-in-out infinite}@keyframes float{50%{transform:translate(5px,-7px) rotate(2deg)}}@media(prefers-reduced-motion:reduce){.yd-i i,.yd-i s{animation:none!important}}
 .yd.sh #dim,.full.yd #dim{background:linear-gradient(var(--sky) 4px,color-mix(in srgb,var(--sky) 0%,#0000) 84px);backdrop-filter:none;-webkit-backdrop-filter:none}body.yd :is(.view,header,footer){opacity:0!important;transition:opacity .25s}body.yd :is(#sky,#yard){opacity:1;transform:translateY(var(--ys))}
 #mini.two{flex-wrap:wrap;row-gap:2px;font-size:12px}#mini.two i{flex-basis:100%;height:0;margin:0;background:none}
+/* 徽章：同一排的名稱、說明、進度條、數字各自對齊（說明有的一行有的兩行） */
+.bdg>div{grid-row:span 5;grid-template-rows:subgrid;row-gap:0}.bdg{row-gap:0}.bdg>div>em{margin-bottom:18px;height:20px}.bdg :is(b,small){text-wrap:balance}.bdg .on u::before{background:var(--green)}

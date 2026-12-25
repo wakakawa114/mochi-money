@@ -169,7 +169,7 @@ function favorites() { // 最近 90 天最常記的排前面，不足的用一�
   return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'lunch', 'dinner', 'breakfast', 'drink', 'coffee', 'metro', 'grocery', 'daily', 'clothes', 'movie'])].slice(0, 10);
 }
 // 支出、收入、轉帳三選一；在轉帳頁也用同一排
-const segHtml = edit => `<div class="seg" role="group" aria-label="${edit ? $t`支出或收入` : $t`支出、收入或轉帳`}"><button type="button" data-i="">${$t`支出`}</button><button type="button" data-i="1">${$t`收入`}</button>${edit ? '' : `<button type="button" data-mv>${$t`轉帳`}</button>`}</div>`;
+const segHtml = edit => `<div class="seg" role="group" aria-label="${edit ? $t`支出或收入` : $t`支出、收入或轉帳`}"><button type="button" data-i="">${$t`支出`}</button><button type="button" data-i="1">${$t`收入`}</button>${edit ? '' : `<button type="button" data-mv aria-pressed="false">${$t`轉帳`}</button>`}</div>`;
 const segWire = (b, now) => { b.querySelectorAll('.seg button').forEach(q => { q.setAttribute('aria-pressed', 'mv' in q.dataset); q.onclick = () => { if (!('mv' in q.dataset)) txSheet(now(), !!q.dataset.i); }; }); };
 // 數字鍵盤：記帳和轉帳共用
 const padHtml = edit => `<div id="pad">${['1', '2', '3', 'del', '4', '5', '6', '+', '7', '8', '9', 'ok', '.', '0', '00'].map(k => k === 'ok' ? `<button class="ok">${edit ? $t`儲存` : $t`記好`}</button>` : `<button type="button" data-n="${k}" ${k === 'del' ? `aria-label="${$t`刪除一個數字`}"` : k === '+' ? `aria-label="${$t`加上另一筆金額`}"` : ''}>${k === 'del' ? I.del : k}</button>`).join('')}</div>`;

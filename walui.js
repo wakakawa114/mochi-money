@@ -46,11 +46,12 @@ function walPage(id) {
 // pre.move：加好之後接著轉帳；pre.t、pre.done：聊天裡缺哪一種、加好要做什麼
 function walEdit(w, pre = {}) {
   const main = w === MAIN, id = main ? '' : w?.id, had = w ? Store.wal(id) : 0, K = Object.keys(WALT), used = new Set(st().wals.map(q => q.t)); let t = w?.t || pre.t || K.find(k => !used.has(k)) || 'bank', apart = true;
-  sheet(`<h2>${main ? esc(walName('')) : w ? esc(w.name) : pre.move && !st().wals.length ? `${$t`先加一個帳戶，`}<em>${$t`才有地方可以轉。`}</em>` : $t`新增帳戶`}</h2>${w ? '' : `<p class="sub">${$t`現金、悠遊卡、另一個銀行都可以。在帳戶之間搬錢不算收支。`}</p>`}<form>
+  sheet(`${pre.move ? segHtml() : ''}<h2>${main ? esc(walName('')) : w ? esc(w.name) : pre.move && !st().wals.length ? `${$t`先加一個帳戶，`}<em>${$t`才有地方可以轉。`}</em>` : $t`新增帳戶`}</h2>${w ? '' : `<p class="sub">${$t`現金、悠遊卡、另一個銀行都可以。在帳戶之間搬錢不算收支。`}</p>`}<form>
   ${main ? '' : `<div class="picks one gen wgen" role="group" aria-label="${$t`是哪一種`}">${K.map(k => `<button type="button" data-k="${k}">${art(WALT[k][1])}<small>${WALT[k][3] || WALT[k][0]}</small></button>`).join('')}</div>`}
   <div class="two">${field('wn', $t`名稱`, `maxlength="24" autocomplete="off" value="${w ? esc(walName(id)) : ''}"`)}${field('wa', $t`現在有多少`, `inputmode="decimal" autocomplete="off" placeholder="0" value="${w ? had : ''}"`)}</div>
   ${w ? '' : `<div class="picks" id="wf" role="group" aria-label="${$t`這些錢從哪來`}"><button type="button" data-ap="1" class="on">${$t`從${esc(walName(''))}分出來`}</button><button type="button" data-ap="">${$t`是另外的錢`}</button></div>`}<p class="sub" id="wh"></p>
   <p class="err" role="alert"></p><button class="cta">${w ? $t`儲存` : $t`加入`}</button>${w && !main ? delBtn('wx', $t`刪除這個帳戶`) : ''}</form>`, { init(b) {
+    if (pre.move) { $('#sheet').classList.add('tall'); segWire(b, () => ({ amt: pre.move.amt, date: pre.move.date })); b.querySelector('[data-mv]').onclick = () => st().wals.length && moveSheet(pre.move); } // 從轉帳來的：支出、收入還是切得回去
     const amt = () => { const s = $('#wa').value.trim(); return s ? fix(num(s), st().cur) : w ? had : 0; };
     const show = () => { b.querySelectorAll('[data-k]').forEach(z => z.classList.toggle('on', z.dataset.k === t)); b.querySelectorAll('[data-ap]').forEach(z => z.classList.toggle('on', !!z.dataset.ap === apart)); if (!main) $('#wn').placeholder = WALT[t][0]; const a = amt() || 0, d = fix(a - had, st().cur);
       $('#wh').textContent = w ? d ? d > 0 ? $t`全部的錢會多 ${money(d)}，不會多記一筆帳。` : $t`全部的錢會少 ${money(-d)}，不會多記一筆帳。` : $t`餘額對不上時，直接改成實際的數字。` : apart ? $t`${walName('')}會變成 ${money(fix(Store.wal('') - a, st().cur))}，全部的錢不變。` : $t`全部的錢會多 ${money(a)}，不算收入。`; };

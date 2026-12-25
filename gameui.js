@@ -129,7 +129,7 @@ function yardSheet() {
 const medal = (b, on) => `<span class="mdl ${on ? '' : 'off'}" style="--k:${b.c}"><svg viewBox="0 0 80 80" aria-hidden="true"><path fill="var(--k)" d="${Array.from({ length: 48 }, (_, i) => { const a = Math.PI * i / 24, r = 35 + 3 * Math.cos(12 * a); return `${i ? 'L' : 'M'}${(40 + Math.sin(a) * r).toFixed(1)} ${(40 - Math.cos(a) * r).toFixed(1)}`; }).join('')}Z"/><circle cx="40" cy="40" r="28" fill="#fffaf5"/></svg>${art(b.i)}</span>`;
 function badgeSheet() {
   const G = st().game, L = Game.mine(), B = Game.BADGES.map(b => ({ b, on: G.done.includes(b.id), v: Math.min(b.to, b.v(L)) })).sort((x, y) => y.on - x.on);
-  sheet(`${gameHead()}<p class="sub">${$t`拿到 ${G.done.length} 個，一共 ${B.length} 個`}</p>${PIN}<div class="bdg">${B.map(({ b, on, v }) => `<div class="${on ? 'on' : ''}">${medal(b, on)}<b>${b.n}</b><small>${b.s}</small>${on ? `<em>${$t`拿到了`}</em>` : b.to > 1 ? `<u style="--w:${v / b.to * 100}%" role="img" aria-label="${v} / ${b.to}"></u><em>${v} / ${b.to}</em>` : `<em>${SUN(15)}+${b.sun}</em>`}</div>`).join('')}</div>`, { init: gameWire });
+  sheet(`${gameHead()}<p class="sub">${$t`拿到 ${G.done.length} 個，一共 ${B.length} 個`}</p>${PIN}<div class="bdg">${B.map(({ b, on, v }) => `<div class="${on ? 'on' : ''}">${medal(b, on)}<b>${b.n}</b><small>${b.s}</small><u style="--w:${on ? 100 : b.to > 1 ? v / b.to * 100 : 0}%" aria-hidden="true"></u><em>${on ? $t`拿到了` : b.to > 1 ? `${v} / ${b.to}` : `${SUN(15)}+${b.sun}`}</em></div>`).join('')}</div>`, { init: gameWire });
 }
 
 /* ---------- 聊天 ---------- */
