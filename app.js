@@ -56,7 +56,7 @@ function reposition(snap) {
   if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight, k = Math.max(W / 900, H / 1500), yd = body.classList.contains('yd'); let z = 12; const Y = yardFit(k, W);
   if (stage === 'island') { Mascot.place(W / 2, 80, .4); z = 45; }
   else if (stage === 'sheet') { const h = $('#sheet').offsetHeight, up = $('#sheet').classList.contains('gm'); const s = Math.min(.74, 1.2 * k); if (yd) Mascot.place(W / 2 + 47 * k, H - h - 12 - 96 * s, s); else Mascot.place(W / 2, H - h - 8 - (up ? 66 : 22), up ? .74 : .76); z = 25; if (yd) screen_.style.setProperty('--ys', Math.min(0, Math.round(yardTab === 'air' ? Math.max(H - h - 14 - 606 * k - Y, $('header').offsetTop + 34 - (YPOS.air[1] - YPOS.air[2]) * k - Y) : H - h - 14 - 606 * k - Y)) + 'px'); }
-  else if (view === 'home') { const q = spot(); Mascot.place(q.x, q.y, q.s); $('#play').style.top = $('header').offsetTop + 'px'; }
+  else if (view === 'home') { const q = spot(); Mascot.place(q.x, q.y, q.s); }
   else { const t = $('header').offsetTop; Mascot.place(W / 2, t + small()[0], small()[1]); }
   Mascot.el.style.zIndex = z; if (snap) Mascot.snap();
 }
@@ -71,11 +71,11 @@ function coin(from, delay = 0) {
     c.animate([{ transform: `translate(${from.x}px,${from.y}px) scale(.4)`, opacity: 0 }, { transform: `translate(${(from.x + t.x) / 2 + 50}px,${Math.min(from.y, t.y) - 40}px) scale(1.4) rotateY(200deg)`, opacity: 1, offset: .5 }, { transform: `translate(${t.x}px,${t.y}px) scale(.3) rotateY(400deg)`, opacity: .9 }], { duration: 620, easing: 'ease-in-out' })
       .onfinish = () => { c.remove(); Mascot.poke(); res(); }; }, delay));
 }
-let bubT; function bubble(text, ms = 4200) {
-  const b = $('#bubble'), hush = () => { b.classList.remove('on'); $('#play').classList.remove('hush'); if (duck) { duck = null; if (view === 'home' && !stage) reposition(); } }; clearTimeout(bubT); hush(); if (!text) return;
-  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; b.classList.remove('nar'); const q = spot(), up = Mascot.tall() ? 146 : 112, row = $('header').offsetTop + 50, feet = q.y + 112 * q.s, room = t => (feet - t - b.offsetHeight - 16) / ((112 + up) * q.s); let k = room(row); const fit = k >= .7;
+let bubT, bubPut = null; /* 畫面大小變了，泡泡還在的話要重擺 */ function bubble(text, ms = 4200) {
+  const b = $('#bubble'), hush = () => { bubPut = null; b.classList.remove('on'); $('#play').classList.remove('hush'); if (duck) { duck = null; if (view === 'home' && !stage) reposition(); } }; clearTimeout(bubT); hush(); if (!text) return;
+  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; bubPut = () => { duck = null; $('#play').classList.remove('hush'); b.classList.remove('nar'); const q = spot(), up = Mascot.tall() ? 146 : 112, row = $('header').offsetTop + 50, feet = q.y + 112 * q.s, room = t => (feet - t - b.offsetHeight - 16) / ((112 + up) * q.s); let k = room(row); const fit = k >= .7;
     if (!fit) { b.classList.add('nar'); $('#play').classList.add('hush'); k = Math.max(.5, room(8)); } if (k < 1) { duck = k; reposition(); }
-    const z = spot(), top = z.y - up * z.s - 16 - b.offsetHeight; b.style.top = Math.max(fit ? row : 8, top) + 'px'; b.classList.add('on'); bubT = setTimeout(hush, ms); }, 220);
+    const z = spot(), top = z.y - up * z.s - 16 - b.offsetHeight; b.style.top = Math.max(fit ? row : 8, top) + 'px'; }; bubPut(); b.classList.add('on'); bubT = setTimeout(hush, ms); }, 220);
 }
 let toastT; function toast(t, undo) { const e = $('#toast'); e.textContent = t; if (undo) { const b = el('button', '', $t`復原`); b.onclick = () => { e.classList.remove('on'); undo(); }; e.append(b); } e.classList.toggle('act', !!undo); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), undo ? 6000 : 2600); }
 const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.load(JSON.parse(j)); refresh(); toast($t`已復原`); }; };
@@ -532,7 +532,7 @@ const reSky = () => { if (skyNow() === document.documentElement.dataset.sky || s
 const tick = () => { const d = new Date(); $('#clock').textContent = d.getHours() + ':' + pad(d.getMinutes()); reSky(); }; setSky(); tick(); setInterval(tick, 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshRates(); Store.sync(); Store.save(); refresh(); reSky(); } });
 // iPhone 剛打開時瀏海和底部橫條的邊距會晚一點才來，而且不會有 resize；金額縮字也可能慢一步。所以盯著首頁和裡面幾塊的大小重算，不然先放三筆、之後又變兩筆
-const refit = () => { miniFit(); fit(); }, homeEye = new ResizeObserver(L => { if (L.some(q => q.target.id === 'home')) refit(); else { recFit(); if (view === 'home' && !stage) reposition(); } });
+const refit = () => { miniFit(); fit(); setTimeout(() => { bubPut?.(); reposition(true); }, 60); }, homeEye = new ResizeObserver(L => { if (L.some(q => q.target.id === 'home')) refit(); else { recFit(); if (view === 'home' && !stage) reposition(); } });
 for (const q of ['#home', '#balance', '#mini', '#acts', '#due']) homeEye.observe($(q));
 addEventListener('resize', refit); visualViewport?.addEventListener('resize', fit); addEventListener('focusin', e => { if (e.target.matches('#df input,#df select,#sheetBody input,#sheetBody select')) setTimeout(showField, 80); }); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); dress(); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
 const freshRates = () => Rates.refresh().then(ok => { if (ok) refresh(); }).catch(() => {}); freshRates();

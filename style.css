@@ -397,7 +397,7 @@ a.cta{display:grid;place-items:center;text-decoration:none}.cbye{margin-top:12px
 #sheet.tall #sheetBody>.hdtop{margin-inline:-18px;padding-inline:18px}[data-wide] .tall .wgen{margin-inline:-18px!important;padding-inline:18px!important}
 /* ---------- 打卡、換裝、徽章（gameui.js） ---------- */
 .sol{flex:none;display:block}
-#play{position:absolute;z-index:3;left:50%;translate:-50% 0;display:flex;height:44px;border-radius:99px;background:var(--card);box-shadow:var(--sh)}
+#play{position:absolute;z-index:3;top:var(--top);left:50%;translate:-50% 0;display:flex;height:44px;border-radius:99px;background:var(--card);box-shadow:var(--sh)}
 #play{transition-property:opacity,filter,transform}#play.hush{opacity:0}#bubble.nar{max-width:calc(100% - 152px)}
 #gm{position:relative;display:flex;align-items:center;gap:6px;height:44px;padding:0 12px 0 10px;border-radius:99px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}#gm b{font-size:16px;font-weight:660}#gm>*{position:relative}
 #gm.todo{color:#fff;padding:0 16px 0 12px}#gm.todo::before{content:"";position:absolute;inset:4px 2px 4px 4px;border-radius:99px;background:var(--btn)}#gm.todo .sol{animation:nod 2.600s 1s ease-in-out infinite}@keyframes nod{0%,60%,100%{transform:none}70%{transform:rotate(-16deg) scale(1.12)}82%{transform:rotate(14deg) scale(1.12)}}
