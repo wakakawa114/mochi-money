@@ -14,12 +14,12 @@ Store.load({v:1,cur:'TWD',opening:0,subs:[],plans:[],tx:[t('2026-12-20',-100,'fo
 {const o=Shot.data('d','2026-12-24');A.equal(o.L.length,0);A.equal(o.top.length,0)}
 // 吐槽：單筆看金額，該花的不吐槽
 const K=(i,a)=>jabKind(i,a);A.deepEqual([-10,-120,-600,-3000,-12000,-90000].map(a=>K('lunch',a)),['s','m','l','x','h','g']);A.equal(K('doctor',-90000),'ok');A.equal(K('rent',-15000),'ok');A.equal(K('debt',-15000),'ok');A.equal(K('salary',50000),'inc');A.equal(K('沒有這個',-5),'ok');
-for(const k in JAB)A.ok(JAB[k].length>1);for(let i=0;i<30;i++){const a=jabLine('lunch',-120);A.notEqual(jabLine('lunch',-120),a,'不會連續說同一句')}
+for(const k in JAB)A.ok(JAB[k].length>1);for(const k in NAG)A.ok(ITEMS[k]&&jabKind(k,-120)!=='ok',k);{const q=new Set();for(let i=0;i<300;i++)q.add(jabLine('coffee',-120));A.equal(q.size,JAB.m.length+NAG.coffee.length);for(let i=0;i<50;i++)A.ok(JAB.ok.includes(jabLine('doctor',-120)))}for(let i=0;i<30;i++){const a=jabLine('lunch',-120);A.notEqual(jabLine('lunch',-120),a,'不會連續說同一句')}
 Store.s.cur='CNY';A.equal(K('lunch',-26),'m','人民幣要先換算');Store.s.cur='TWD';
 // 一段時間：跟平常比
 const each=(a,b,amt)=>{const L=[];for(let d=a;d<=b;d=dayAdd(d,1))L.push(t(d,-amt,'food','lunch'));return L},ld=tx=>Store.load({v:1,cur:'TWD',opening:0,subs:[],plans:[],tx}),rk=(k,d)=>roast(Shot.data(k,d)),day=v=>{ld([...each('2026-12-01','2026-12-24',100),t('2026-12-25',-v,'food','lunch')]);return rk('d','2026-12-25')};
-A.deepEqual([30,70,100,150,300].map(v=>day(v).k),['low','less','same','over','far']);{const q=[0,1,2].map(i=>roast(Shot.data('d','2026-12-25'),i).say);A.equal(new Set(q).size,3,'換一句會輪');A.ok(q.some(z=>z.includes('3 倍')),q.join())}
-A.ok([0,1,2].some(i=>{day(150);return roast(Shot.data('d','2026-12-25'),i).say.includes('50%')}));
+A.deepEqual([30,70,100,150,300].map(v=>day(v).k),['low','less','same','over','far']);{const q=ROAST.far.map((_,i)=>roast(Shot.data('d','2026-12-25'),i).say);A.equal(new Set(q).size,ROAST.far.length,'換一句會輪');A.ok(q.some(z=>z.includes('3 倍')),q.join())}
+A.ok(ROAST.over.some((_,i)=>{day(150);return roast(Shot.data('d','2026-12-25'),i).say.includes('50%')}));
 ld([...each('2026-12-01','2026-12-25',100),t('2026-12-25',-15000,'home','rent')]);A.equal(rk('d','2026-12-25').k,'fixed');
 ld([t('2026-12-25',-150,'food','lunch')]);A.equal(rk('d','2026-12-25').k,'a0','剛開始記，沒有平常可以比');ld([t('2026-12-25',-9000,'shop','gadget')]);A.equal(rk('d','2026-12-25').k,'a3');ld([t('2026-12-25',900,'income','salary')]);A.equal(rk('d','2026-12-25').k,'inc');
 ld([...each('2026-09-01','2026-12-25',100)]);A.equal(rk('m','2026-12-25').k,'same','這個月還沒過完，跟之前的同一天比');A.equal(rk('w','2026-12-25').k,'same');A.equal(rk('m','2026-09-10').k,'a0');

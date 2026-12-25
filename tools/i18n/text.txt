@@ -1521,3 +1521,62 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 錢包有在動，我有在看。¦The wallet moves. I watch.¦お財布が動く。わたしは見ている。¦지갑은 움직이고, 저는 지켜보고 있어요.¦La cartera se mueve. Yo observo.
 我先假裝不認識你。¦I'll pretend I don't know you.¦いったん他人のふりをするね。¦일단 모르는 사이인 척할게요.¦Haré como que no te conozco.
 換一句¦Another line¦別のひとこと¦다른 말¦Otra frase
+這點錢還傷不了你，放心揮霍。¦This can't hurt you. Splurge away.¦このくらいじゃ痛くもないね。どうぞ贅沢に。¦이 정도로는 안 아프죠. 마음껏 쓰세요.¦Esto no te hace ni cosquillas. Derrocha.
+小錢不算錢，是你說的，不是我。¦“Small change doesn't count.” Your words, not mine.¦「小銭はノーカウント」って、言ったのはあなただよ。¦푼돈은 돈도 아니라고, 제가 한 말 아니에요.¦«Lo pequeño no cuenta». Lo dijiste tú, no yo.
+不多，但加起來會嚇死你。¦Not much, but wait till you see the total.¦少しだけど、合計を見たら青ざめるよ。¦많진 않은데, 다 더하면 기절할걸요.¦Es poco, pero la suma te va a asustar.
+你管這個叫「隨便花花」？¦You call this “just a little something”?¦これを「ちょっとだけ」って呼ぶの？¦이걸 '조금 썼다'고 하는 거예요?¦¿A esto lo llamas «un gastito»?
+積少成多，說的是花掉的錢。¦It all adds up. The spending, I mean.¦ちりも積もれば山となる。出費の話ね。¦티끌 모아 태산이죠. 쓴 돈 얘기예요.¦Poco a poco se junta mucho. Hablo del gasto.
+說好的省錢呢？我記性很好喔。¦What happened to saving? I remember things.¦節約するって言ったよね？記憶力はいいんだ。¦아낀다면서요? 저 기억력 좋아요.¦¿Y lo de ahorrar? Tengo buena memoria.
+錢包剛瘦了一圈，你沒發現嗎？¦Your wallet just got thinner. Didn't you notice?¦お財布が薄くなったけど、気づいてる？¦지갑이 홀쭉해졌는데, 눈치 못 챘어요?¦Tu cartera adelgazó. ¿No lo notaste?
+你的自制力今天請假了吧。¦Your self-control took the day off, I see.¦今日は自制心がお休みみたいだね。¦오늘 자제력은 휴가 갔나 봐요.¦Tu autocontrol pidió el día libre, ¿no?
+你花錢的手速，拿去賺錢多好。¦If only you earned as fast as you spend.¦その使う速さ、稼ぐほうに回せばいいのに。¦돈 쓰는 그 속도로 벌면 참 좋을 텐데요.¦Ojalá ganaras tan rápido como gastas.
+想要和需要，你又搞混了？¦Mixing up “want” and “need” again?¦「ほしい」と「必要」、また間違えた？¦갖고 싶은 것과 필요한 것, 또 헷갈렸어요?¦¿Otra vez confundiendo querer con necesitar?
+這筆夠我笑你一個禮拜。¦I can laugh about this one all week.¦これで一週間は笑えるよ。¦이걸로 일주일은 놀릴 수 있겠네요.¦Con esto me río de ti toda la semana.
+刷的時候很帥，看帳單的時候別哭。¦Looked cool paying. Don't cry at the bill.¦払うときはかっこよかったね。明細を見て泣かないで。¦긁을 땐 멋있었죠. 청구서 보고 울지 마요.¦Pagaste con estilo. No llores con la factura.
+你的存款看到這筆，連夜搬走了。¦Your savings saw this and moved out overnight.¦貯金がこれを見て、夜逃げしたよ。¦통장 잔고가 이걸 보고 야반도주했어요.¦Tus ahorros vieron esto y se mudaron de noche.
+理智線斷掉的聲音，我聽到了。¦I heard your common sense snap.¦理性の糸が切れる音、聞こえたよ。¦이성의 끈 끊어지는 소리, 저 들었어요.¦Oí cómo se rompía tu sentido común.
+你是在花錢，還是在跟錢分手？¦Are you spending money or breaking up with it?¦お金を使ってるの？それとも別れ話？¦돈을 쓰는 거예요, 돈이랑 헤어지는 거예요?¦¿Estás gastando dinero o rompiendo con él?
+存款走得很安詳。¦Your savings passed peacefully.¦貯金は安らかに旅立ちました。¦통장 잔고는 편안히 떠났습니다.¦Tus ahorros se fueron en paz.
+我建議你先坐下，再看餘額。¦Sit down before you check your balance.¦残高を見る前に、まず座ろうか。¦잔액은 일단 앉아서 보세요.¦Siéntate antes de mirar tu saldo.
+進來容易，留住才難，我看好戲。¦Getting it was the easy part. Let's see you keep it.¦入るのは簡単、残すのが大変。お手並み拝見。¦들어오긴 쉽죠. 지키는 건 어디 한번 볼게요.¦Entrar es fácil. A ver si logras que se quede.
+咖啡提的是神，不是存款。¦Coffee lifts your energy, not your savings.¦コーヒーで上がるのは気分だけ。貯金は上がらないよ。¦커피는 기운을 올려 주지, 잔고는 안 올려 줘요.¦El café sube el ánimo, no los ahorros.
+沒有咖啡你撐不住，有咖啡錢包撐不住。¦You can't cope without coffee. Your wallet can't cope with it.¦コーヒーなしだと自分が、ありだとお財布がもたない。¦커피가 없으면 당신이, 있으면 지갑이 못 버텨요.¦Sin café no aguantas tú. Con café, tu cartera.
+水是免費的，我只是提一下。¦Water is basically free. Just saying.¦お水ならほぼタダだよ。言ってみただけ。¦물은 거의 공짜예요. 그냥 그렇다고요.¦El agua es casi gratis. Solo lo comento.
+你喝的不是飲料，是存款。¦That's not a drink, that's your savings with a straw.¦それ、飲み物じゃなくて貯金だよ。¦지금 마시는 건 음료가 아니라 통장이에요.¦Eso no es una bebida, son tus ahorros con pajita.
+嘴巴很開心，錢包沒被問過意見。¦Your mouth is happy. Nobody asked your wallet.¦お口は大喜び。お財布には聞いてないよね。¦입은 신났는데, 지갑 의견은 안 물어봤죠?¦Tu boca, feliz. A tu cartera nadie le preguntó.
+你說只吃一口，帳單不信。¦“Just one bite,” you said. The bill disagrees.¦「ひとくちだけ」って、レシートは信じてないよ。¦한 입만 먹는다더니, 영수증은 안 믿는대요.¦«Solo un bocado», dijiste. La cuenta no te cree.
+吃得很飽，換錢包餓了。¦You're full. Now your wallet is starving.¦おなかいっぱいだね。今度はお財布が空腹だよ。¦배부르죠? 이제 지갑이 배고프대요.¦Tú, bien lleno. Ahora la hambrienta es tu cartera.
+家裡的鍋子說，它想你了。¦Your pots at home say they miss you.¦おうちのお鍋が、会いたいって言ってたよ。¦집에 있는 냄비가 보고 싶대요.¦Las ollas de tu casa dicen que te extrañan.
+你趕的是時間，跑掉的是錢。¦You were in a hurry. So was your money.¦急いでたのはあなた。先に走っていったのはお金。¦급한 건 당신인데, 돈이 먼저 달려갔네요.¦Tenías prisa. Tu dinero también.
+早十分鐘出門，就能省下這筆。¦Leaving ten minutes earlier is free, you know.¦十分早く出れば、タダだったかもね。¦10분만 일찍 나왔으면 아꼈을 텐데요.¦Salir diez minutos antes es gratis, ¿sabes?
+衣櫃說它快關不起來了。¦Your closet says it can barely close.¦クローゼットが、もう閉まらないって。¦옷장이 이제 문도 안 닫힌대요.¦Tu armario dice que ya casi no cierra.
+上次買的，吊牌拆了嗎？¦Have you taken the tags off the last one yet?¦前に買ったやつ、もうタグ取った？¦지난번에 산 거, 태그는 뗐어요?¦¿Ya le quitaste la etiqueta a lo último que compraste?
+快遞員比你朋友還常見到你。¦The courier sees you more than your friends do.¦友だちより配達員さんのほうがよく会ってるね。¦친구보다 택배 기사님을 더 자주 보네요.¦El repartidor te ve más que tus amigos.
+放進購物車，不等於一定要買喔。¦Adding to cart is not a legal obligation.¦カートに入れても、買う義務はないんだよ。¦장바구니에 담았다고 꼭 사야 하는 건 아니에요.¦Meterlo en el carrito no te obliga a comprarlo.
+舊的那個還能用，它剛剛跟我說的。¦The old one still works. It just told me.¦古いほう、まだ使えるって言ってたよ。¦쓰던 거 아직 멀쩡하대요. 방금 저한테 말했어요.¦El viejo aún funciona. Me lo acaba de decir.
+新的過三天，也會變成舊的。¦In three days, this one will be old too.¦新しいのも、三日たてば古くなるよ。¦새것도 사흘이면 헌것이 돼요.¦En tres días, este también será viejo.
+上一瓶用完了嗎？我只是問問。¦Did you finish the last bottle? Just asking.¦前の一本、使い切った？聞いてみただけ。¦지난번 건 다 썼어요? 그냥 물어보는 거예요.¦¿Terminaste el frasco anterior? Solo pregunto.
+會發光的是你，變暗的是存款。¦You glow up. Your savings dim down.¦輝くのはあなた、曇るのは貯金。¦당신은 빛나고, 통장은 어두워지네요.¦Tú brillas. Tus ahorros se apagan.
+遊戲裡變強了，現實裡變窮了。¦Stronger in the game. Poorer in real life.¦ゲームでは強く、現実では貧しくなったね。¦게임에선 강해지고, 현실에선 가난해졌네요.¦Más fuerte en el juego. Más pobre en la vida real.
+角色升級了，存款降級了。¦Your character leveled up. Your savings leveled down.¦キャラはレベルアップ、貯金はレベルダウン。¦캐릭터는 레벨 업, 통장은 레벨 다운.¦Tu personaje subió de nivel. Tus ahorros bajaron.
+快樂是真的，帳單也是真的。¦The fun was real. So is the bill.¦楽しかったのは本当。請求も本当。¦즐거움도 진짜, 청구서도 진짜예요.¦La diversión fue real. La cuenta también.
+玩得開心嗎？錢包沒有。¦Had fun? Your wallet didn't.¦楽しかった？お財布はそうでもないって。¦재밌었어요? 지갑은 아니래요.¦¿Te divertiste? Tu cartera no.
+你會回來，錢不會。¦You'll come back. The money won't.¦あなたは帰ってくる。お金は帰ってこない。¦당신은 돌아오지만, 돈은 안 돌아와요.¦Tú volverás. El dinero no.
+存款也去旅行了，單程票。¦Your savings went traveling too. One way.¦貯金も旅に出たよ。片道きっぷで。¦통장 잔고도 여행 갔어요. 편도로요.¦Tus ahorros también viajan. Solo ida.
+每個月都付，上次打開是什麼時候？¦You pay every month. When did you last open it?¦毎月払ってるけど、最後に開いたのはいつ？¦매달 내는데, 마지막으로 켠 게 언제예요?¦Pagas cada mes. ¿Cuándo lo abriste por última vez?
+這真的是你的帳嗎？我不信。¦Is this really your spending? I don't buy it.¦これ、本当にあなたの家計簿？信じられない。¦이거 진짜 본인 가계부 맞아요? 못 믿겠어요.¦¿De verdad estas son tus cuentas? No me lo creo.
+省成這樣，是錢包先投降了吧。¦This little? Your wallet must have surrendered.¦ここまで減るなんて、お財布が降参したんだね。¦이렇게 안 쓰다니, 지갑이 먼저 항복했나 봐요.¦¿Tan poco? Tu cartera se habrá rendido.
+居然有自制力，你是誰？¦Self-control? Who are you?¦自制心があるなんて、あなた誰？¦자제력이 있다니, 누구세요?¦¿Autocontrol? ¿Y tú quién eres?
+先別得意，我會一直盯著你。¦Don't get smug. I'm still watching.¦まだ喜ばないで。ずっと見張ってるからね。¦아직 우쭐하지 마요. 계속 지켜볼 거예요.¦No te confíes. Te sigo vigilando.
+花錢的實力很穩定，可惜不是存錢。¦Such consistency. Shame it's spending, not saving.¦安定の実力だね。貯金じゃなくて出費のほうだけど。¦실력이 꾸준하네요. 저축이 아니라 지출이라 아쉽지만.¦Qué constancia. Lástima que sea gastando.
+老樣子，錢包都看膩了。¦Same old story. Even your wallet is bored.¦いつもどおり。お財布も見飽きたって。¦늘 똑같네요. 지갑도 지겹대요.¦La misma historia. Hasta tu cartera se aburre.
+多花 {0}%，你的計畫是裝飾品吧。¦{0}% over. Is your plan just decoration?¦{0}%オーバー。その計画、飾りだったの？¦{0}% 초과. 계획은 장식이었나 봐요.¦Un {0} % de más. ¿Tu plan es de adorno?
+說要省錢的那個人，請出來面對。¦Would the person who promised to save please stand up?¦「節約する」って言った人、出てきてください。¦아끼겠다고 한 사람, 앞으로 나오세요.¦Que dé la cara quien prometió ahorrar.
+平常的 {0} 倍，你是在花錢還是在倒水？¦{0} times the usual. Spending, or just pouring it out?¦いつもの{0}倍。使ってるの？それとも垂れ流し？¦평소의 {0}배. 쓰는 거예요, 쏟아붓는 거예요?¦{0} veces lo normal. ¿Gastas o lo tiras por el grifo?
+你的自制力去哪了？我幫你報失蹤。¦Your self-control is missing. I'll file a report.¦自制心が行方不明だね。捜索願を出しておくよ。¦자제력이 사라졌네요. 실종 신고 해 줄게요.¦Tu autocontrol desapareció. Pondré la denuncia.
+賺錢像烏龜，花錢像火箭。¦Earning like a turtle, spending like a rocket.¦稼ぐのはカメ、使うのはロケット。¦벌 땐 거북이, 쓸 땐 로켓.¦Ganas como tortuga, gastas como cohete.
+你負責花，那誰負責賺？¦So you do the spending. Who does the earning?¦使う係はあなた。じゃあ、稼ぐ係は誰？¦쓰는 건 당신 담당이고, 버는 건 누구 담당이에요?¦Tú te encargas de gastar. ¿Y de ganar, quién?
+花這麼少？我連吐槽都沒東西講。¦This little? You left me nothing to roast.¦これだけ？ツッコむところがないよ。¦이것만 썼어요? 놀릴 거리가 없잖아요.¦¿Tan poco? No me dejas nada que criticar.
+不算誇張，但我會記在心裡。¦Not outrageous, but I'm keeping score.¦大げさではないけど、心に刻んでおくね。¦심하진 않지만, 마음에 새겨 둘게요.¦No es exagerado, pero llevo la cuenta.
+你的錢包說，它想申請離職。¦Your wallet would like to resign.¦お財布が、辞表を出したいって。¦지갑이 사표 내고 싶대요.¦Tu cartera quiere presentar su renuncia.
+看到數字，我把眼睛閉起來了。¦I saw the number and closed my eyes.¦数字を見て、そっと目を閉じたよ。¦숫자를 보고 눈을 감아 버렸어요.¦Vi la cifra y cerré los ojos.
