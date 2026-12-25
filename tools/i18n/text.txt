@@ -1458,3 +1458,18 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 大概就好，不填也可以，之後都能改。¦Rough numbers are fine, or leave it blank. You can change it later.¦だいたいでも空欄でも大丈夫。あとで変えられます。¦대략이어도, 비워 둬도 돼요. 나중에 바꿀 수 있어요.¦Aproximado o en blanco, vale. Podrás cambiarlo luego.
 哪一家銀行？¦Which bank?¦どの銀行？¦어느 은행?¦¿Qué banco?
 開始記帳¦Start¦記録を始める¦기록 시작¦Empezar
+分享成圖片¦Share as image¦画像でシェア¦이미지로 공유¦Compartir imagen
+天¦Day¦日¦일¦Día
+週¦Week¦週¦주¦Semana
+往前¦Earlier¦前へ¦이전¦Anterior
+往後¦Later¦次へ¦다음¦Siguiente
+不顯示金額¦Hide amounts¦金額を表示しない¦금액 숨기기¦Ocultar importes
+分享¦Share¦シェア¦공유¦Compartir
+下載圖片¦Download image¦画像をダウンロード¦이미지 다운로드¦Descargar imagen
+圖片已下載¦Image downloaded¦画像をダウンロードしました¦이미지를 다운로드했어요¦Imagen descargada
+這段時間沒有記帳。¦Nothing recorded in this period.¦この期間の記録はありません。¦이 기간에는 기록이 없어요.¦No hay registros en este periodo.
+圖片沒有畫好，請再試一次。¦The image didn't load. Please try again.¦画像を作れませんでした。もう一度お試しください。¦이미지를 만들지 못했어요. 다시 시도해 주세요.¦No se pudo crear la imagen. Inténtalo de nuevo.
+這次沒有分享成功，請再試一次¦Couldn't share. Please try again¦シェアできませんでした。もう一度お試しください¦공유하지 못했어요. 다시 시도해 주세요¦No se pudo compartir. Inténtalo de nuevo
+記了¦Recorded¦記録¦기록¦Registros
+還有 {0} 筆¦{0} more¦ほか{0}件¦{0}건 더¦{0} más
+麻糬記帳-{0}¦mochi-money-{0}¦おもち家計簿-{0}¦모찌가계부-{0}¦mochi-money-{0}

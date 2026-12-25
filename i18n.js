@@ -26,6 +26,7 @@ const fullDate = d => LANG === 'es' ? `${md(d)}/${d.slice(0, 4)}` : LANG === 'en
 const sunday = i => new Date(2026, 1, 1 + i); // 2026-02-01 是星期日
 const WEEK = [0, 1, 2, 3, 4, 5, 6].map(i => ZH ? '日一二三四五六'[i] : LANG === 'es' ? 'DLMXJVS'[i] : dtf({ weekday: LANG === 'en' ? 'narrow' : 'short' }, sunday(i)));
 const WEEKDAY = WEEK.map((w, i) => ZH ? w : cap1(dtf({ weekday: 'long' }, sunday(i)))), WEEKSHORT = WEEK.map((w, i) => ZH ? w : dtf({ weekday: 'short' }, sunday(i)));
+const dayTitle = (d, y) => { const w = new Date(d + 'T12:00'); return ZH ? `${y ? '' : +d.slice(0, 4) + ' 年 '}${+d.slice(5, 7)} 月 ${+d.slice(8)} 日（${WEEK[w.getDay()]}）` : cap1(dtf({ month: 'short', day: 'numeric', weekday: 'short', ...(y ? {} : { year: 'numeric' }) }, w)); }; // y：今年的不用寫年份
 const [DOT, LIST, COMMA, SLASH] = ZH || LANG === 'ja' ? ['・', '、', LANG === 'ja' ? '、' : '，', '／'] : [' · ', ', ', ', ', '/'];
 const GAP = ZH || LANG === 'ja' ? '' : ' '; // 兩句接在一起時中間要不要空格
 const WAN = { 'zh-Hant': ' 萬', 'zh-Hans': ' 万', ja: '万', ko: '만' }[LANG];
