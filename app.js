@@ -531,7 +531,10 @@ addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; co
 const reSky = () => { if (skyNow() === document.documentElement.dataset.sky || stage || view !== 'home') return; APP ? location.reload() : setSky(); };
 const tick = () => { const d = new Date(); $('#clock').textContent = d.getHours() + ':' + pad(d.getMinutes()); reSky(); }; setSky(); tick(); setInterval(tick, 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshRates(); Store.sync(); Store.save(); refresh(); reSky(); } });
-addEventListener('resize', fit); addEventListener('resize', miniFit); visualViewport?.addEventListener('resize', fit); addEventListener('focusin', e => { if (e.target.matches('#df input,#df select,#sheetBody input,#sheetBody select')) setTimeout(showField, 80); }); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); dress(); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
+// iPhone 剛打開時瀏海和底部橫條的邊距會晚一點才來，而且不會有 resize；金額縮字也可能慢一步。所以盯著首頁和裡面幾塊的大小重算，不然先放三筆、之後又變兩筆
+const refit = () => { miniFit(); fit(); }, homeEye = new ResizeObserver(L => { if (L.some(q => q.target.id === 'home')) refit(); else { recFit(); if (view === 'home' && !stage) reposition(); } });
+for (const q of ['#home', '#balance', '#mini', '#acts', '#due']) homeEye.observe($(q));
+addEventListener('resize', refit); visualViewport?.addEventListener('resize', fit); addEventListener('focusin', e => { if (e.target.matches('#df input,#df select,#sheetBody input,#sheetBody select')) setTimeout(showField, 80); }); visualViewport?.addEventListener('scroll', () => body.classList.contains('kb') && fit()); dress(); fit(); stamp(); refresh(); setTimeout(() => mood(true), 500);
 const freshRates = () => Rates.refresh().then(ok => { if (ok) refresh(); }).catch(() => {}); freshRates();
 if ('serviceWorker' in navigator) {
   if (location.protocol === 'https:') { // 有新版就在首頁閒著時換上，不打斷正在做的事
