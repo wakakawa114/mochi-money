@@ -55,7 +55,7 @@ function spot() { const a = $('#aHome'), s = Math.min(.86, a.offsetHeight / 225)
 function reposition(snap) {
   if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight, k = Math.max(W / 900, H / 1500), yd = body.classList.contains('yd'); let z = 12; const Y = yardFit(k, W);
   if (stage === 'island') { Mascot.place(W / 2, 80, .4); z = 45; }
-  else if (stage === 'sheet') { const h = $('#sheet').offsetHeight, up = $('#sheet').classList.contains('gm'); const s = Math.min(.74, 1.2 * k); if (yd) Mascot.place(W / 2 + 47 * k, H - h - 12 - 96 * s, s); else Mascot.place(W / 2, H - h - 8 - (up ? 66 : 22), up ? .74 : .76); z = 25; if (yd) screen_.style.setProperty('--ys', Math.min(0, Math.round(H - h - 14 - 606 * k - Y)) + 'px'); }
+  else if (stage === 'sheet') { const h = $('#sheet').offsetHeight, up = $('#sheet').classList.contains('gm'); const s = Math.min(.74, 1.2 * k); if (yd) Mascot.place(W / 2 + 47 * k, H - h - 12 - 96 * s, s); else Mascot.place(W / 2, H - h - 8 - (up ? 66 : 22), up ? .74 : .76); z = 25; if (yd) screen_.style.setProperty('--ys', Math.min(0, Math.round(yardTab === 'air' ? Math.max(H - h - 14 - 606 * k - Y, $('header').offsetTop + 34 - (YPOS.air[1] - YPOS.air[2]) * k - Y) : H - h - 14 - 606 * k - Y)) + 'px'); }
   else if (view === 'home') { const q = spot(); Mascot.place(q.x, q.y, q.s); $('#play').style.top = $('header').offsetTop + 'px'; }
   else { const t = $('header').offsetTop; Mascot.place(W / 2, t + small()[0], small()[1]); }
   Mascot.el.style.zIndex = z; if (snap) Mascot.snap();

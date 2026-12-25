@@ -104,15 +104,15 @@ const PLACES = [['hut', $t`房子`], ['big', $t`大樹`], ['air', $t`天上`], [
 let yardTab = 'hut', yardWas = {};
 function drawYard(Y = st().game.yard, pop) {
   for (const [s, [x, y, w]] of Object.entries(YPOS)) { const k = Y[s] || ''; if ((yardWas[s] || '') === k) continue; yardWas[s] = k; $(`#yard [data-at=${s}]`)?.remove(); if (!k) continue;
-    const e = el('div', 'yd-i', `<i style="--x:${yardXY(s, k)[0]};--y:${yardXY(s, k)[1]}"></i>`); e.dataset.at = s; e.style.cssText = `--px:${x};--py:${y};--w:${w};z-index:${Object.keys(YPOS).indexOf(s)}`; $('#yard').append(e);
+    const e = el('div', 'yd-i', `${s === 'bit' ? '<u></u>' : ''}<i style="--x:${yardXY(s, k)[0]};--y:${yardXY(s, k)[1]}"><b></b><s></s></i>${s === 'air' ? '' : '<em></em>'}`); e.dataset.at = s; e.style.cssText = `--px:${x};--py:${y};--w:${w};z-index:${Object.keys(YPOS).indexOf(s)}`; $('#yard').append(e);
     if (pop && !calm) e.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
 }
-// 擺設不能壓到金額，也不能被小太陽的按鈕擋住：太低就整排往上移，天上的往右讓一點，小東西往左讓開「可花用」。回傳往上移了多少
+// 天空和擺設一起跟著金額上下移（--yo），山坡永遠在金額那裡，擺設不會壓到字、也不會被麻糬擋住；天上的讓開選單按鈕，小東西往左讓開「可花用」。回傳移了多少
 let yardUp = 0;
 function yardFit(k, W) {
-  const e = $('#yard'); e.style.setProperty('--k', k); if (view !== 'home') return yardUp;
-  let t = 5; for (let q = $('#bal'); q && q !== screen_; q = q.offsetParent) t += q.offsetTop; yardUp = Math.min(0, Math.round(t - 602 * k)); e.style.setProperty('--yo', yardUp + 'px');
-  const [x, y, w] = YPOS.air, b = $('#menu'), top = (y - w) * k, left = W / 2 + (x - 450 - w / 2) * k, bot = $('header').offsetTop + b.offsetHeight, over = $('header').offsetLeft + b.offsetWidth - 4 - left;
+  const e = screen_; e.style.setProperty('--k', k); e.style.setProperty('--bg', 900 * k + 'px auto'); if (view !== 'home') return yardUp;
+  let t = 5; for (let q = $('#bal'); q && q !== screen_; q = q.offsetParent) t += q.offsetTop; yardUp = Math.min(150, Math.round(t - 602 * k)); e.style.setProperty('--yo', yardUp + 'px');
+  const [x, y, w] = YPOS.air, b = $('#menu'), top = (y - w) * k + yardUp, left = W / 2 + (x - 450 - w / 2) * k, bot = $('header').offsetTop + b.offsetHeight, over = $('header').offsetLeft + b.offsetWidth - 4 - left;
   const low = Math.max(0, Math.round(bot - 4 - top)), dip = low <= 16; e.style.setProperty('--ay', dip ? low + 'px' : '0px'); // 差一點就往下移，差很多才往右
   e.style.setProperty('--ax', !dip && over > 0 ? Math.round(Math.min(over, W / 2 - 24 - left - w * k)) + 'px' : '0px');
   const [X, , w2] = YPOS.bit; e.style.setProperty('--bx', Math.min(0, Math.round(W / 2 - $('#balance>span').offsetWidth / 2 - 3 - (W / 2 + (X - 450 + w2 / 2) * k))) + 'px'); return yardUp;
