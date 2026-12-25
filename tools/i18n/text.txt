@@ -1095,8 +1095,6 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 備份好了¦Backed up¦バックアップしました¦백업했어요¦Copia guardada
 這次沒有存，7 天後再提醒你¦Not saved. I'll remind you in 7 days¦保存していません。7日後にまたお知らせします¦저장하지 않았어요. 7일 뒤에 다시 알려 드릴게요¦No se guardó. Te lo recuerdo en 7 días
 嗨，我是麻糬！¦Hi, I'm Mochi!¦こんにちは、おもちです！¦안녕, 난 모찌예요!¦¡Hola, soy Mochi!
-你現在手上有多少錢？¦How much money do you have now?¦いま手元にいくらありますか？¦지금 가진 돈이 얼마예요?¦¿Cuánto dinero tienes ahora?
-現金加存款，大概就好，之後也能改。¦Cash plus accounts, roughly.¦現金と預金の合計、だいたいで大丈夫です。¦현금과 예금을 합쳐 대략이면 돼요. 나중에 바꿀 수 있어요.¦Efectivo y cuentas, más o menos.
 留下我自己記的 {0} 筆¦Keep the {0} {0#entry|entries} I added¦自分で記録した{0}件を残す¦내가 기록한 {0}건 남기기¦Conservar {0#mi|mis} {0} {0#registro|registros}
 示範的帳會清掉¦Sample entries will be cleared¦サンプルの記録は消えます¦예시 기록은 지워져요¦Los del ejemplo se borran
 開始記我的帳¦Start my own¦自分の記録を始める¦내 기록 시작하기¦Empezar con lo mío
@@ -1453,3 +1451,10 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 平常收支用的錢。記帳沒選帳戶的，都算在這裡。¦Your everyday money. Entries with no account picked go here.¦ふだん使うお金です。口座を選ばない記録はここに入ります。¦평소에 쓰는 돈이에요. 계좌를 안 고른 기록은 여기로 들어와요.¦Tu dinero de cada día. Lo que anotes sin elegir cuenta va aquí.
 平常拿來花的，算進可花用。¦For everyday spending. Counts as spending money.¦ふだん使うお金。使えるお金に入ります。¦평소에 쓰는 돈이에요. 쓸 수 있는 돈에 들어가요.¦Para el día a día. Cuenta como disponible.
 先放著不動的錢，像定存、股票。不算進可花用。¦Money you leave alone, like deposits or stocks. Not in your spending money.¦定期預金や株など、手をつけないお金。使えるお金には入りません。¦정기예금이나 주식처럼 손대지 않는 돈이에요. 쓸 수 있는 돈에서 빠져요.¦Dinero que no tocas, como depósitos o acciones. No cuenta como disponible.
+開始之後，示範的帳會清掉，換成你自己的。¦Starting clears the sample data and makes room for yours.¦始めるとサンプルは消え、あなたの記録に変わります。¦시작하면 예시 기록은 지워지고 내 기록으로 바뀌어요.¦Al empezar se borran los datos de ejemplo.
+你的錢放在哪裡？¦Where do you keep your money?¦お金はどこにありますか？¦돈을 어디에 두세요?¦¿Dónde tienes tu dinero?
+可以選好幾個。¦Pick as many as you like.¦いくつでも選べます。¦여러 개 골라도 돼요.¦Elige todos los que quieras.
+一共¦Total¦合計¦합계¦Total
+大概就好，不填也可以，之後都能改。¦Rough numbers are fine, or leave it blank. You can change it later.¦だいたいでも空欄でも大丈夫。あとで変えられます。¦대략이어도, 비워 둬도 돼요. 나중에 바꿀 수 있어요.¦Aproximado o en blanco, vale. Podrás cambiarlo luego.
+哪一家銀行？¦Which bank?¦どの銀行？¦어느 은행?¦¿Qué banco?
+開始記帳¦Start¦記録を始める¦기록 시작¦Empezar

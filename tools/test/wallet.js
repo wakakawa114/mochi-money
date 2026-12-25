@@ -10,7 +10,7 @@ same(all().reduce((a,b)=>a+b),Store.balance()+Debt.owed(st()),'加總');A.ok(st(
 // 示範裡自己加的帳戶和轉帳留得下來，示範的清掉
 {const m=Store.mine();A.deepEqual([m.wals.length,m.moves.length,m.tx.length],[0,0,0])}
 st().wals.push({id:uid(),name:'郵局',t:'bank',open:1000});const po=st().wals[2].id;addMove({from:st().wals[0].id,to:po,amt:200});Store.addTx({amt:-50,cat:'food',item:'lunch',note:'午餐',wal:st().wals[1].id});Store.addTx({amt:-60,cat:'food',item:'lunch',note:'午餐',wal:po});
-{const undo=snapshot();Store.start({have:9000,cur:'TWD',keep:true});A.deepEqual(st().wals.map(w=>w.name),['郵局']);A.equal(st().moves[0].from,'');A.equal(Store.wal(po),1140);A.equal(Store.wal(''),7860);A.equal(st().tx[0].wal,undefined);A.equal(st().tx[1].wal,po);undo();A.equal(st().wals.length,3)}
+{const undo=snapshot();Store.start({have:9000,cur:'TWD',keep:true});A.deepEqual(st().wals.map(w=>w.name),['郵局']);A.equal(st().moves[0].from,'');A.equal(Store.wal(po),1140);A.equal(Store.wal(''),9000);A.equal(st().tx[0].wal,undefined);A.equal(st().tx[1].wal,po);undo();A.equal(st().wals.length,3)}
 for(const c of ['JPY','USD']){Store.setCur(c,true);A.ok(all().every(isFinite));same(all().reduce((a,b)=>a+b),fix(Store.balance()+Debt.owed(st()),c),c)}Store.reset('demo');A.equal(Store.mine().wals.length,0);
 // 舊資料：沒有帳戶，主要帳戶就是全部；分出一個帳戶總額和可花用都不變
 none({opening:10000,tx:[{id:'a',date:'2026-12-01',amt:-500,cat:'food',item:'lunch',note:'午餐'}]});A.deepEqual([st().wals,st().moves],[[],[]]);A.equal(Store.wal(''),9500);const sp=Store.spendable(),o0=Stat.out('2026-12');

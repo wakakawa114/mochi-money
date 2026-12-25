@@ -470,10 +470,10 @@ function freshStart(t, undo) { shut(); clearChat(); lastCur = null; statM = ym(n
 async function restore(file) { let o; try { o = JSON.parse(await file.text()); } catch {} o && Store.load(o) ? freshStart($t`已還原備份`) : toast($t`這個檔案不是麻糬記帳的備份`); }
 // 第一次打開：先說清楚這是示範資料，問要不要開始記自己的帳
 function startSheet() {
-  const n = Store.mine()?.tx.length || 0; sheet(`<h2>${$t`嗨，我是麻糬！`}<em>${$t`現在看到的是示範資料。`}</em></h2><form id="sf"><p class="ask1">${$t`你現在手上有多少錢？`}</p>${amtRow('ow', $t`你現在手上有多少錢？`, '', st().cur)}<p class="sub">${$t`現金加存款，大概就好，之後也能改。`}</p>
+  const n = Store.mine()?.tx.length || 0; sheet(`<h2>${$t`嗨，我是麻糬！`}<em>${$t`現在看到的是示範資料。`}</em></h2><form id="sf"><p class="sub">${$t`開始之後，示範的帳會清掉，換成你自己的。`}</p>
   ${n ? `<label class="chk"><input type="checkbox" id="sk" checked><span>${$t`留下我自己記的 ${n} 筆`}<small>${$t`示範的帳會清掉`}</small></span></label>` : ''}<button class="cta">${$t`開始記我的帳`}</button><button type="button" class="cta lite" id="sd">${$t`先看看示範`}</button><div class="links"><button type="button" class="ink" id="sb">${$t`我有備份，要還原`}</button></div><input type="file" id="mf" accept=".json,application/json" hidden></form>`, { face: 'happy', init(b) {
-    wireAmt('ow', null, true); const undo = snapshot(); $('#sd').onclick = shut; $('#sb').onclick = () => $('#mf').click(); $('#mf').onchange = e => e.target.files[0] && restore(e.target.files[0]);
-    $('#sf').onsubmit = e => { e.preventDefault(); Store.start({ have: num($('#ow').value), cur: $('#owc').value, keep: !!$('#sk')?.checked }); freshStart($t`準備好了！`, undo); }; } });
+    const undo = snapshot(); $('#sd').onclick = shut; $('#sb').onclick = () => $('#mf').click(); $('#mf').onchange = e => e.target.files[0] && restore(e.target.files[0]);
+    $('#sf').onsubmit = e => { e.preventDefault(); whereSheet({ keep: !!$('#sk')?.checked, undo }); }; } });
 }
 function bellSheet() {
   const pays = Debt.due(st(), addMonths(ym(new Date()), -1) + '-01', dayAdd(today(), 7)).filter(q => !q.open || q.date <= dayAdd(today(), 7)), idle = Store.idle(), todo = st().subs.filter(b => b.todo), back = needBackup(true), soon = Store.active().map(b => [b, dayDiff(today(), dueDate(b.next, b.day))]).filter(x => x[1] <= (x[0].every >= 6 ? 30 : 7)).sort((a, b) => a[1] - b[1]);
@@ -492,7 +492,7 @@ function menuSheet() {
     const arm = (q, f) => { if (q.dataset.ok) return f(); const t = q.textContent; q.dataset.ok = 1; q.textContent = $t`再按一次：會覆蓋目前所有資料`; setTimeout(() => { delete q.dataset.ok; q.textContent = t; }, 3500); };
     $('#skp').onclick = e => { const z = e.target.closest('[data-sky]'); if (!z) return; try { localStorage.setItem('mochi-sky', z.dataset.sky); } catch {} $('#skp').querySelectorAll('button').forEach(q => q.classList.toggle('on', q === z)); if (!APP) setSky(); };
     const A = { exp: backup, csv: () => saveFile($t`麻糬記帳-${today()}.csv`, `﻿${$t`日期,類別,項目,備註,金額,幣別,原幣金額,原幣,帳戶`}\n` + [...st().tx, ...st().moves].sort(byDate).flatMap(x => 'from' in x ? [[x.from, -x.amt], [x.to, x.amt]].map(([w, v]) => [x.date, $t`轉帳`, moveKind(x), safe(`${walName(x.from)} → ${walName(x.to)}`), v, st().cur, '', '', safe(walName(w))].join()) : [x.date, CATS[x.cat].n, itemOf(x).n, safe(x.note), x.amt, st().cur, x.org ? x.org.amt : '', x.org ? x.org.cur : '', safe(payName(x) || walName(''))].join()).join('\n'), 'text/csv'),
-      imp: () => $('#mf').click(), demo: q => arm(q, () => { Store.reset('demo'); freshStart($t`已載入示範資料`); }), wipe: q => st().demo ? startSheet() : arm(q, () => { Store.reset(); freshStart($t`已清空，從零開始`); }) };
+      imp: () => $('#mf').click(), demo: q => arm(q, () => { Store.reset('demo'); freshStart($t`已載入示範資料`); }), wipe: q => st().demo ? startSheet() : arm(q, () => { Store.reset(); freshStart($t`已清空，從零開始`); whereSheet({}); }) };
     b.querySelectorAll('[data-a]').forEach(q => q.onclick = () => A[q.dataset.a](q));
     $('#mf').onchange = e => e.target.files[0] && restore(e.target.files[0]);
   } });

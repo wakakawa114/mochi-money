@@ -13,8 +13,8 @@ const Store = (() => {
   const KEY = 'mochi-money-v1';
   const IDLE_DAYS = 45;
   let s;
-  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', cal:{}, calR:0, calA:false, later:'', game:null, demo:false });
-  // 帳戶（wals）是從全部的錢裡分出來的：{ id, name, t:圖示, open:開帳時有多少 }，剩下的都算主要帳戶（main 是它的名字，沒取就叫銀行存款）。
+  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', mainT:'', cal:{}, calR:0, calA:false, later:'', game:null, demo:false });
+  // 帳戶（wals）是從全部的錢裡分出來的：{ id, name, t:圖示, open:開帳時有多少 }，剩下的都算主要帳戶（main 是它的名字，沒取就叫銀行存款；mainT 是哪一種，空的就是銀行）。
   // 儲蓄（save）是先放著的，不算進可花用。
   // 帳上的 wal 是從哪個帳戶進出；轉帳（moves）{ id, date, from, to, amt } 不是收支，from/to 空白是主要帳戶。舊資料沒有這些，全部算在主要帳戶
   function demo() {
@@ -83,7 +83,7 @@ const Store = (() => {
     o.wals = L(o.wals).filter(w => num_(w.open)).map(w => ({ id:safe(w.id), name:String(w.name || '現金').slice(0, 24), t:/^(cash|pass|bank|epay|save)$/.test(w.t) ? w.t : 'bank', open:w.open, ...(w.own && { own:String(w.own).slice(0, 24) }) }));
     const W = new Set(o.wals.map(w => w.id)); o.moves = L(o.moves).filter(m => num_(m.amt) && m.amt > 0 && /^\d{4}-\d\d-\d\d$/.test(m.date)).map(m => ({ id:safe(m.id), date:m.date, from:W.has(m.from) ? m.from : '', to:W.has(m.to) ? m.to : '', amt:m.amt })).filter(m => m.from !== m.to);
     for (const x of [...o.tx, ...o.subs, ...o.incs, ...o.outs]) if (x.wal != null && (x.card || !W.has(x.wal))) delete x.wal;
-    o.main = typeof o.main === 'string' ? o.main.slice(0, 24) : ''; o.calR = [0, 1, 3].includes(o.calR) ? o.calR : 0; o.calA = !!o.calA; o.cal = Object.fromEntries(Object.entries(o.cal && typeof o.cal === 'object' ? o.cal : {}).filter(([k, v]) => /^[\w-]+$/.test(k) && v && typeof v.sig === 'string').map(([k, v]) => [k, { sig:v.sig.slice(0, 200), name:String(v.name || '').slice(0, 60) }])); return o;
+    o.main = typeof o.main === 'string' ? o.main.slice(0, 24) : ''; o.mainT = /^(cash|pass|epay)$/.test(o.mainT) ? o.mainT : ''; o.calR = [0, 1, 3].includes(o.calR) ? o.calR : 0; o.calA = !!o.calA; o.cal = Object.fromEntries(Object.entries(o.cal && typeof o.cal === 'object' ? o.cal : {}).filter(([k, v]) => /^[\w-]+$/.test(k) && v && typeof v.sig === 'string').map(([k, v]) => [k, { sig:v.sig.slice(0, 200), name:String(v.name || '').slice(0, 60) }])); return o;
   }
   function upgrade(o) { // 補齊舊版資料沒有的欄位
     o = Object.assign(blank(), o); if (!CUR[o.cur]) o.cur = OLD[o.cur] || 'TWD';
@@ -155,11 +155,13 @@ const Store = (() => {
       const incs = s.incs.filter(q => !(q.item === 'salary' && q.day === 5 && was(q, 39500))), outs = s.outs.filter(q => !(q.item === 'rent' && q.day === 6 && was(q, 14500))), in_ = (L, id) => L.some(q => q.id === id), own = L => L.filter(q => !q.id.startsWith('demo-'));
       return { subs, debts, incs, outs, wals: own(s.wals), moves: own(s.moves), tx: i < 0 ? [] : s.tx.filter((x, k) => k > i && (x.sub ? in_(subs, x.sub) : x.debt ? in_(debts, x.debt) : x.inc ? in_([...incs, ...outs], x.inc) : true)) };
     },
-    // 離開示範，開始記自己的帳。have 是現在手上有多少錢（NaN 就是沒填），keep 留下自己加的
-    start({ have, cur, keep }) {
+    // 離開示範，開始記自己的帳。have 是主要帳戶現在有多少（NaN 就是沒填），main、mainT 是它的名字和種類，wals 是其他帳戶 [{ t, name, have }]，keep 留下自己加的
+    start({ have, cur, keep, main = '', mainT = '', wals = [] }) {
       const old = s, M = keep && api.mine(); s = Object.assign(blank(), { cur:old.cur, name:old.name, rate:old.rate, fee:old.fee, lang:LANG, game:old.game });
-      if (M) { Object.assign(s, M, { budget:old.budget, goal:old.goal, caps:old.caps, plans:old.plans }); for (const x of [...s.tx, ...s.subs, ...s.outs, ...s.debts]) if (x.card && !s.debts.some(d => d.id === x.card)) delete x.card; s.main = old.main; tidy(s); }
-      if (cur !== s.cur) api.setCur(cur, true); sync(); if (isFinite(have)) s.opening = fix(have - api.balance(), s.cur); save();
+      if (M) { Object.assign(s, M, { budget:old.budget, goal:old.goal, caps:old.caps, plans:old.plans }); for (const x of [...s.tx, ...s.subs, ...s.outs, ...s.debts]) if (x.card && !s.debts.some(d => d.id === x.card)) delete x.card; s.main = old.main; s.mainT = old.mainT; tidy(s); }
+      if (cur !== s.cur) api.setCur(cur, true); sync(); if (main) s.main = main; if (mainT) s.mainT = mainT === 'bank' ? '' : mainT;
+      for (const w of wals) { const q = s.wals.find(q => q.t === w.t && q.name === w.name), v = isFinite(w.have) ? w.have : 0; if (!q) { s.wals.push({ id:uid(), name:w.name, t:w.t, open:v }); s.opening = fix(s.opening + v, s.cur); } else if (isFinite(w.have)) { const d = fix(v - api.wal(q.id), s.cur); q.open = fix(q.open + d, s.cur); s.opening = fix(s.opening + d, s.cur); } } // 留下來的帳戶同名就用同一個
+      if (isFinite(have)) s.opening = fix(s.opening + have - api.wal(''), s.cur); save();
     },
     reset(kind) { const keep = { cur:s.cur, name:s.name, rate:s.rate, fee:s.fee, lang:LANG }; s = kind === 'demo' ? upgrade(Object.assign(demo(), { game:s.game })) : upgrade(Object.assign(blank(), keep)); sync(); save(); },
     forLang() { if (LANG === 'zh-Hant') return; const M = new Map(autoNames().reverse().map(w => [tr(w), w])); for (const x of s.tx) { const i = itemOf(x); if (x.note === i.n && x.own !== x.note) x.note = i.zh; } rename(s, M); s.lang = 'zh-Hant'; save(); },

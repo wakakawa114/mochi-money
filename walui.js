@@ -2,8 +2,8 @@
 // [預設名稱, 圖示, 顏色, 圖示下面的短名]
 const WALT = { cash: [$t`現金`, 'wcash', '#37bba2'], pass: [$t`悠遊卡`, 'wpass', '#57a8ee', $t`悠遊卡@@短`], bank: [$t`另一個銀行`, 'wbank', '#8982ec', $t`銀行`], epay: [$t`行動支付`, 'wepay', '#ff8bb6', $t`行動支付@@短`], save: [$t`儲蓄`, 'pocket', '#e8aa47'] };
 const isSave = id => findWal(id)?.t === 'save'; // 先放著的
-const MAIN = { t: '', c: '#ff985d', i: 'wbank' }, findWal = id => st().wals.find(w => w.id === id), findMove = id => st().moves.find(m => m.id === id);
-const walName = id => findWal(id)?.name || st().main || $t`銀行存款`, walIcon = id => WALT[findWal(id)?.t]?.[1] || MAIN.i, walColor = id => WALT[findWal(id)?.t]?.[2] || MAIN.c;
+const MAIN = { c: '#ff985d' }, mainName = t => t && t !== 'bank' ? WALT[t][0] : $t`銀行存款`, findWal = id => st().wals.find(w => w.id === id), findMove = id => st().moves.find(m => m.id === id);
+const walName = id => findWal(id)?.name || st().main || mainName(st().mainT), walT = id => id ? findWal(id)?.t : st().mainT || 'bank', walIcon = id => (WALT[walT(id)] || WALT.bank)[1], walColor = id => WALT[findWal(id)?.t]?.[2] || MAIN.c;
 const walTile = id => `<span class="tile" style="--k:${walColor(id)}">${art(walIcon(id))}</span>`, walIds = () => ['', ...st().wals.map(w => w.id)];
 // 一筆帳從哪裡付：card 是信用卡，wal 是帳戶，都沒有就是主要帳戶
 const payOpts = out => [...(out ? Debt.cards(st()) : []), ...st().wals], payName = x => x.card && findDebt(x.card)?.name || x.wal && findWal(x.wal)?.name || '';
@@ -11,7 +11,7 @@ const payOf = id => ({ card: Debt.cards(st()).some(c => c.id === id) ? id : unde
 const paySel = (id, L, v) => `<select id="${id}"><option value="">${esc(walName(''))}</option>${L.map(c => `<option value="${c.id}" ${c.id === (v?.card || v?.wal) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
 
 /* ---------- 轉帳 ---------- */
-const moveKind = m => { const t = findWal(m.to)?.t; return t === 'save' ? $t`存起來` : t === 'cash' ? $t`領現金` : ['pass', 'epay'].includes(t) ? $t`儲值` : $t`轉帳`; };
+const moveKind = m => { const t = walT(m.to); return t === 'save' ? $t`存起來` : t === 'cash' ? $t`領現金` : ['pass', 'epay'].includes(t) ? $t`儲值` : $t`轉帳`; };
 // at：從哪個帳戶的角度看，錢出去是負的、進來是正的；不給就只寫金額
 const moveRow = (m, day = true, at) => `<button class="row" data-mo="${m.id}"><span class="tile" style="--k:#8982ec">${art('move')}</span><div><b>${esc(walName(m.from))} → ${esc(walName(m.to))}</b><small>${day === false ? '' : (day === 'n' ? dayName(m.date) : md(m.date)) + DOT}${moveKind(m)}</small></div><strong style="${at === m.to ? 'color:var(--green)' : ''}">${at === undefined ? '' : at === m.to ? '+' : '−'}${money(m.amt)}</strong></button>`;
 function addMove(o) { const m = { id: uid(), date: today(), ...o }; st().moves.push(m); Store.save(); return m; }
@@ -49,23 +49,40 @@ function walPage(id) {
 
 // pre.move：加好之後接著轉帳；pre.t、pre.done：聊天裡缺哪一種、加好要做什麼
 function walEdit(w, pre = {}) {
-  const main = w === MAIN, id = main ? '' : w?.id, had = w ? Store.wal(id) : 0, K = Object.keys(WALT), used = new Set(st().wals.map(q => q.t)); let t = w?.t || pre.t || K.find(k => !used.has(k)) || 'bank', apart = true;
+  const main = w === MAIN, id = main ? '' : w?.id, had = w ? Store.wal(id) : 0, K = Object.keys(WALT).filter(k => !main || k !== 'save'), used = new Set([walT(''), ...st().wals.map(q => q.t)]); let t = main ? walT('') : w?.t || pre.t || K.find(k => !used.has(k)) || 'bank', apart = true;
   sheet(`${pre.move ? segHtml() : ''}<h2>${main ? esc(walName('')) : w ? esc(w.name) : pre.move && !st().wals.length ? `${$t`先加一個帳戶，`}<em>${$t`才有地方可以轉。`}</em>` : $t`新增帳戶`}</h2>${main ? `<p class="sub">${$t`平常收支用的錢。記帳沒選帳戶的，都算在這裡。`}</p>` : ''}<form>
-  ${main ? '' : `<div class="picks one gen wgen" role="group" aria-label="${$t`是哪一種`}">${K.map(k => `<button type="button" data-k="${k}">${art(WALT[k][1])}<small>${WALT[k][3] || WALT[k][0]}</small></button>`).join('')}</div><p class="sub" id="wk"></p>`}
+  ${`<div class="picks one gen wgen" role="group" aria-label="${$t`是哪一種`}">${K.map(k => `<button type="button" data-k="${k}">${art(WALT[k][1])}<small>${WALT[k][3] || WALT[k][0]}</small></button>`).join('')}</div>`}${main ? '' : '<p class="sub" id="wk"></p>'}
   <div class="two">${field('wn', $t`名稱`, `maxlength="24" autocomplete="off" value="${w ? esc(walName(id)) : ''}"`)}${field('wa', $t`現在有多少`, `inputmode="decimal" autocomplete="off" placeholder="0" value="${w ? had : ''}"`)}</div>
   ${w ? '' : `<div class="picks" id="wf" role="group" aria-label="${$t`這些錢從哪來`}"><button type="button" data-ap="1" class="on">${$t`從${esc(walName(''))}分出來`}</button><button type="button" data-ap="">${$t`是另外的錢`}</button></div>`}<p class="sub" id="wh"></p>
   <p class="err" role="alert"></p><button class="cta">${w ? $t`儲存` : $t`加入`}</button>${w && !main ? delBtn('wx', $t`刪除這個帳戶`) : ''}</form>`, { init(b) {
     if (pre.move) { $('#sheet').classList.add('tall'); segWire(b, () => ({ amt: pre.move.amt, date: pre.move.date })); b.querySelector('[data-mv]').onclick = () => st().wals.length && moveSheet(pre.move); } // 從轉帳來的：支出、收入還是切得回去
     if (!w) $('#sheet').classList.add('tall');
     const amt = () => { const s = $('#wa').value.trim(); return s ? fix(num(s), st().cur) : w ? had : 0; };
-    const show = () => { b.querySelectorAll('[data-k]').forEach(z => z.classList.toggle('on', z.dataset.k === t)); b.querySelectorAll('[data-ap]').forEach(z => z.classList.toggle('on', !!z.dataset.ap === apart)); if (!main) { $('#wn').placeholder = WALT[t][0]; $('#wk').textContent = t === 'save' ? $t`先放著不動的錢，像定存、股票。不算進可花用。` : $t`平常拿來花的，算進可花用。`; } const a = amt() || 0, d = fix(a - had, st().cur);
+    const show = () => { b.querySelectorAll('[data-k]').forEach(z => z.classList.toggle('on', z.dataset.k === t)); b.querySelectorAll('[data-ap]').forEach(z => z.classList.toggle('on', !!z.dataset.ap === apart)); $('#wn').placeholder = main ? mainName(t) : WALT[t][0]; if (!main) { $('#wk').textContent = t === 'save' ? $t`先放著不動的錢，像定存、股票。不算進可花用。` : $t`平常拿來花的，算進可花用。`; } const a = amt() || 0, d = fix(a - had, st().cur);
       $('#wh').textContent = w ? d ? d > 0 ? $t`全部的錢會多 ${money(d)}，不會多記一筆帳。` : $t`全部的錢會少 ${money(-d)}，不會多記一筆帳。` : $t`餘額對不上時，直接改成實際的數字。` : apart ? $t`${walName('')}會變成 ${money(fix(Store.wal('') - a, st().cur))}，全部的錢不變。` : $t`全部的錢會多 ${money(a)}，不算收入。`; };
     b.querySelectorAll('[data-k]').forEach(z => z.onclick = () => { t = z.dataset.k; show(); Mascot.poke(); }); b.querySelectorAll('[data-ap]').forEach(z => z.onclick = () => { apart = !!z.dataset.ap; show(); }); $('#wa').oninput = show; show();
-    b.querySelector('form').noValidate = true; b.querySelector('form').onsubmit = e => { e.preventDefault(); const a = amt(), err = q => b.querySelector('.err').textContent = q; if (!isFinite(a)) return err($t`金額只能填數字。`); const s = st(), name = $('#wn').value.trim() || (main ? '' : WALT[t][0]); if (name && walIds().some(k => k !== id && walName(k) === name)) return err($t`已經有「${name}」了，換個名字。`);
-      const undo = snapshot(), d = fix(a - had, s.cur); if (main) { s.main = name === $t`銀行存款` ? '' : name; s.opening = fix(s.opening + d, s.cur); } else if (w) { const q = findWal(id); if (q.name !== name) delete q.own; Object.assign(q, { name, t, open: fix(q.open + d, s.cur) }); s.opening = fix(s.opening + d, s.cur); }
+    b.querySelector('form').noValidate = true; b.querySelector('form').onsubmit = e => { e.preventDefault(); const a = amt(), err = q => b.querySelector('.err').textContent = q; if (!isFinite(a)) return err($t`金額只能填數字。`); const s = st(), name = $('#wn').value.trim() || (main ? mainName(t) : WALT[t][0]); if (name && walIds().some(k => k !== id && walName(k) === name)) return err($t`已經有「${name}」了，換個名字。`);
+      const undo = snapshot(), d = fix(a - had, s.cur); if (main) { s.main = name === mainName(t) ? '' : name; s.mainT = t === 'bank' ? '' : t; s.opening = fix(s.opening + d, s.cur); } else if (w) { const q = findWal(id); if (q.name !== name) delete q.own; Object.assign(q, { name, t, open: fix(q.open + d, s.cur) }); s.opening = fix(s.opening + d, s.cur); }
       else { w = { id: uid(), name, t, open: a }; s.wals.push(w); if (!apart) s.opening = fix(s.opening + a, s.cur); Store.save(); if (pre.done) { shut(); return pre.done(w.id); } if (pre.move) return moveSheet({ ...pre.move, from: '', to: w.id }); balSheet(); return toast($t`已加入 ${name}`, () => { undo(); balSheet(); }); }
       Store.save(); walPage(id); toast($t`已儲存`, () => { undo(); walPage(id); }); };
     if ($('#wx')) $('#wx').onclick = () => { const undo = snapshot(); Store.dropWal(id); balSheet(); toast($t`已刪除，錢和紀錄併回${walName('')}`, () => { undo(); balSheet(); }); };
+  } });
+}
+
+// 開始記自己的帳：錢放在哪裡，可以複選。第一個平常花的當主要帳戶，都沒選就是銀行存款；金額不填也能開始
+function whereSheet({ keep, undo }) {
+  const K = ['bank', ...Object.keys(WALT).filter(k => k !== 'bank')], on = new Set(['bank']), val = {}; let cur = st().cur;
+  sheet(`<h2>${$t`你的錢放在哪裡？`}<em>${$t`可以選好幾個。`}</em></h2><form id="hf" novalidate><div class="picks one gen wgen" role="group" aria-label="${$t`是哪一種`}">${K.map(k => `<button type="button" data-k="${k}">${art(WALT[k][1])}<small>${WALT[k][3] || WALT[k][0]}</small></button>`).join('')}</div><div id="hr"></div>
+  <div class="hsum"><span>${$t`一共`}</span><label class="cur"><span></span><select id="hc" aria-label="${$t`幣別`}">${curOptions(cur)}</select></label><b></b></div><p class="sub" id="hh">${$t`大概就好，不填也可以，之後都能改。`}</p><p class="err" role="alert"></p><button class="cta">${$t`開始記帳`}</button></form>`, { face: 'happy', init(b) {
+    $('#sheet').classList.add('tall'); const L = () => K.filter(k => on.has(k)), amt = k => { const v = (val[k]?.a || '').trim(); return v ? num(v) : NaN; };
+    const sum = () => { b.querySelector('.hsum .cur span').textContent = symbol(cur); b.querySelector('.hsum b').textContent = money(fix(L().reduce((a, k) => a + (amt(k) || 0), 0), cur), cur).replace(symbol(cur), '').trim(); b.querySelector('.err').textContent = ''; };
+    const rows = () => { b.querySelectorAll('.wgen [data-k]').forEach(z => { z.classList.toggle('on', on.has(z.dataset.k)); z.setAttribute('aria-pressed', on.has(z.dataset.k)); });
+      $('#hr').innerHTML = L().map(k => `<div class="hw"><span class="tile">${art(WALT[k][1])}</span><input data-n="${k}" maxlength="24" autocomplete="off" enterkeyhint="next" aria-label="${$t`名稱`}" placeholder="${k === 'bank' ? $t`哪一家銀行？` : esc(WALT[k][0])}" value="${esc(val[k]?.n || '')}"><input data-a="${k}" inputmode="decimal" autocomplete="off" aria-label="${$t`現在有多少`}" placeholder="0" value="${esc(val[k]?.a || '')}"></div>`).join('');
+      $('#hr').querySelectorAll('input').forEach(i => i.oninput = () => { const k = i.dataset.n || i.dataset.a; (val[k] ||= {})[i.dataset.n ? 'n' : 'a'] = i.value; sum(); }); sum(); };
+    b.querySelectorAll('.wgen [data-k]').forEach(z => z.onclick = () => { const k = z.dataset.k; on.has(k) ? on.size > 1 && on.delete(k) : on.add(k); Mascot.poke(); rows(); }); $('#hc').onchange = e => { cur = e.target.value; sum(); }; rows();
+    $('#hf').onsubmit = e => { e.preventDefault(); const err = q => b.querySelector('.err').textContent = q, P = L(), m = P.find(k => k !== 'save') || 'bank', nm = k => (val[k]?.n || '').trim() || (k === m ? mainName(k) : WALT[k][0]);
+      if (P.some(k => (val[k]?.a || '').trim() && !isFinite(amt(k)))) return err($t`金額只能填數字。`); const N = P.map(nm), dup = N.find((n, i) => N.indexOf(n) !== i); if (dup) return err($t`已經有「${dup}」了，換個名字。`);
+      Store.start({ have: on.has(m) ? amt(m) : NaN, cur, keep, main: nm(m) === mainName(m) ? '' : nm(m), mainT: m, wals: P.filter(k => k !== m).map(k => ({ t: k, name: nm(k), have: amt(k) })) }); freshStart($t`準備好了！`, undo); };
   } });
 }
 
@@ -94,7 +111,7 @@ const blank_ = (raw, F) => F.reduce((s, f) => s.slice(0, f.i) + ' '.repeat(f.n) 
 // 決定一句話是不是在講帳戶；只看字，不改資料，可以單獨測試
 function walThink(raw) {
   const L = walRe(raw); raw = (L === WAL_RE.zh || LANG === 'ja' ? Brain.spoken(raw) : raw).normalize('NFC').trim(); const t = walLow(raw, L), W = st().wals; if (L.list.test(t)) return { do: 'list' };
-  const own = walsIn(raw), top = L.top.test(t), draw = L.draw.test(t), move = L.move.test(t), cash = W.find(w => w.t === 'cash');
+  const own = walsIn(raw), top = L.top.test(t), draw = L.draw.test(t), move = L.move.test(t), cash = W.find(w => w.t === 'cash') || (st().mainT === 'cash' ? { id: '' } : null);
   if (own.length && L.ask.test(t) && !L.spend.test(t) && !/\d/.test(blank_(t, own))) return { do: 'left', id: own[0].id }; if (!top && !draw && !move || L.ask.test(t)) return null;
   const F = walsIn(raw, true), rest = blank_(raw, F), p = parse(rest), amt = p.amt > 0 ? inBase(p.amt, CUR[p.cur] ? p.cur : st().cur, true) : 0, D = Brain.dateIn(rest), a2 = D && parse(D.rest).amt, o = { amt: D && a2 > 0 ? inBase(a2, CUR[p.cur] ? p.cur : st().cur, true) : amt, date: D ? D.date : p.date };
   if (p.cat === 'income' && !own.length || many(rest)) return null;
