@@ -24,7 +24,7 @@ const Stat = {
   avgOut(m, n = 3, f) { const L = Stat.full(m, n); return L.length ? L.reduce((a, q) => a + Stat.add(Stat.tx(q, x => x.amt < 0 && (!f || f(x)))), 0) / L.length : 0; },
   fixed: x => x.amt < 0 && (x.inc || x.cat === 'sub' || x.cat === 'debt' || FIXED.includes(itemOf(x).k)),
   want: x => x.amt < 0 && (['fun', 'shop', 'sub'].includes(x.cat) && !['book', 'daily'].includes(itemOf(x).k) || WANT.includes(itemOf(x).k) || x.cat === 'other' && !['pet', 'school', 'insure', 'tax', 'hair'].includes(itemOf(x).k)),
-  balanceAt: d => fix(st().opening + st().tx.reduce((a, x) => a + (x.date <= d ? x.amt : 0), 0) + Store.gains(d), st().cur),
+  balanceAt: d => fix(st().opening + st().tx.reduce((a, x) => a + (x.date <= d ? x.amt : 0), 0), st().cur),
   days(p) { const n = new Date(+p.slice(0, 4), +p.slice(5), 0).getDate(); return { n, past: Stat.now(p) ? +today().slice(8) : p > today() ? 0 : n }; },
   daily(p) { const D = {}; for (const x of Stat.tx(p, x => x.amt < 0)) D[x.date] = (D[x.date] || 0) - x.amt; return D; },
   // 月底預估：固定的算實際＋還沒扣的，其他照每天的平均往後推。這個月記不到一週就看最近 30 天的，剛開始記的先不估
