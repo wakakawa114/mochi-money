@@ -21,7 +21,7 @@ localizePage();
 const st = () => Store.s, NAME = $t`麻糬`;
 // 隱藏金額：畫面上的錢都變成圓點。和麻糬聊天時照樣說，因為那是自己問的。只記在這台裝置，不進備份
 const hidden = () => { try { return localStorage.getItem('mochi-hide') === '1'; } catch { return false; } }, veiled = () => { veil = hidden() && view !== 'chat'; document.body.classList.toggle('veil', hidden()); const e = $('#eye'); e.innerHTML = hidden() ? I.shut : I.eye; e.setAttribute('aria-label', hidden() ? $t`顯示金額` : $t`隱藏金額`); };
-function hideMoney(on) { try { on ? localStorage.setItem('mochi-hide', '1') : localStorage.removeItem('mochi-hide'); } catch {} veiled(); refresh(); }
+function hideMoney(on) { try { on ? localStorage.setItem('mochi-hide', '1') : localStorage.removeItem('mochi-hide'); } catch {} if (on) { bubble(''); $('#toast').classList.remove('on'); } veiled(); refresh(); } // 正在說的話、剛跳出的提示可能有金額，馬上收掉
 // 訂閱的手繪圖：b 可以是使用者的訂閱，也可以是目錄裡的服務
 const svIcon = n => `<i class="sart" style="--x:${n % 9 / 8 * 100}%;--y:${Math.floor(n / 9) / 6 * 100}%" aria-hidden="true"></i>`;
 const ic = (b, off) => { const s = b.icon ? -1 : SERVICES.indexOf(b.plans ? b : svcOf(b)); return `<span class="sv ${off ? 'off' : ''}">${svIcon(s >= 0 ? s : SERVICES.length + GEN.indexOf(genOf(b)))}</span>`; };
