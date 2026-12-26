@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const RD=Date;let NOW;global.setNow=(y,m,d)=>NOW=new RD(y,m-1,d,12).getTime();setNow(2026,12,24);global.Date=class extends RD{constructor(...a){a.length?super(...a):super(NOW)}static now(){return NOW}};
 const mem={};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};global.document={body:{}};global.A=require('assert');
 vm.runInThisContext(['i18n','currency','catalog','art','debt','looks','game','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
-var st=()=>Store.s,inBase=(a,c,i)=>i?fix(Rates.conv(a,c,st().cur),st().cur):Store.toBase(a,c),snapshot=()=>{const b=JSON.stringify(st());return()=>Store.load(JSON.parse(b))},EVERY={1:'每月',3:'每季',6:'每半年',12:'每年'},ic=()=>'',txIcon=()=>'';
+var st=()=>Store.s,inBase=(a,c,i)=>i?fix(Rates.conv(a,c,st().cur),st().cur):Store.toBase(a,c),snapshot=()=>{const b=JSON.stringify(st());return()=>Store.load(JSON.parse(b))},EVERY={1:'每月',3:'每季',6:'每半年',12:'每年'},ic=()=>'',txIcon=()=>'',I={};
 const none=o=>Store.load({v:1,cur:'TWD',opening:0,tx:[],subs:[],plans:[],...o}),all=()=>walIds().map(k=>Store.wal(k)),same=(a,b,t)=>A.ok(Math.abs(a-b)<.02,t+' '+a+' '+b);
 // 示範：有現金和悠遊卡，每個月 1 號加值，任何一天都不會變負的；全部加起來等於帳戶餘額
 A.deepEqual(st().wals.map(w=>w.name),['現金','悠遊卡']);for(const w of st().wals){let v=w.open;for(const x of [...st().moves.filter(m=>m.to===w.id),...st().tx.filter(x=>x.wal===w.id)].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:'to' in b?1:-1)){v+=x.amt;A.ok(v>=0,w.name+x.date+' '+v)}same(v,Store.wal(w.id),w.name)}
@@ -33,4 +33,12 @@ let F=calFile(L);A.ok(F.split('\\r\\n').every(l=>Buffer.byteLength(l)<=75),'每�
 // 加過的不再給；過一個月也不算改過；改日期、改提醒、寫金額才算；停掉的要提醒刪
 calMark(L);A.ok(calItems().every(e=>e.state==='ok'));setNow(2027,1,24);Store.sync();L=calItems();A.ok(L.every(e=>e.state==='ok'),L.filter(e=>e.state!=='ok').map(e=>e.sig+' / '+st().cal[e.id].sig).join());const uid1=calFile([by('s-n')]).match(/UID:.*/)[0];
 st().subs[0].day=20;L=calItems();A.equal(by('s-n').state,'old');A.notEqual(calFile([by('s-n')]).match(/UID:.*/)[0],uid1);A.equal(L.filter(e=>e.state!=='ok').length,1);st().calR=3;A.ok(calItems().every(e=>e.state==='old'));A.ok(calFile(calItems()).includes('TRIGGER:-PT63H'));st().calR=0;st().calA=true;A.ok(calItems().find(e=>e.id==='s-n').title.includes('390'));st().calA=false;
-st().outs=[];st().subs[0].end='2027-01';A.deepEqual(calGone(calItems()).map(e=>e.name).sort(),['Netflix','保險, 車; 險']);A.deepEqual(Object.keys(JSON.parse(JSON.stringify(st())).cal).length,4);console.log('wallet ok');`,{filename:'wallet'});
+st().outs=[];st().subs[0].end='2027-01';A.deepEqual(calGone(calItems()).map(e=>e.name).sort(),['Netflix','保險, 車; 險']);A.deepEqual(Object.keys(JSON.parse(JSON.stringify(st())).cal).length,4);
+// 還款從自己新增的帳戶扣：選單有列出來、到日子從那裡扣、帳戶或卡刪掉就回主要帳戶
+setNow(2026,12,24);{const D=o=>({id:'d1',kind:'loan',t:'debt',name:'車貸',total:12000,n:12,rate:0,pay:1000,first:'2026-12',day:25,paid:0,c:'#8982ec',end:null,...o}),CC={id:'c1',kind:'card',name:'卡',close:5,day:22,auto:false,look:0,end:null,paidTo:'2026-12-05'},W=[{id:'b1',name:'玉山',t:'bank',open:5000}];
+none({wals:W,debts:[D({wal:'b1'}),CC]});A.equal(st().debts[0].wal,'b1');debtDraft={...st().debts[0]};let h=editPage();A.ok(/value="b1" selected>玉山/.test(h));A.ok(h.includes('value="c1"'));A.ok(loanPage(st().debts[0]).includes('從「玉山」扣'));
+setNow(2026,12,25);const m0=Store.wal('');Store.sync();A.equal(Store.wal('b1'),4000);A.equal(Store.wal(''),m0);A.deepEqual([st().tx.at(-1).wal,st().tx.at(-1).card],['b1',undefined]);
+Store.dropWal('b1');A.equal(st().debts[0].wal,undefined);setNow(2027,1,25);Store.sync();A.equal(st().tx.at(-1).wal,undefined);
+none({wals:W,debts:[D({wal:'zz'}),{...D({wal:'b1',card:'c1'}),id:'d2'},CC]});A.deepEqual(st().debts.slice(0,2).map(d=>[d.wal,d.card]),[[undefined,undefined],[undefined,'c1']]);
+none({debts:[D()]});debtDraft={...st().debts[0]};A.ok(!editPage().includes('id="dc"'),'沒有別的帳戶就不用選')}
+console.log('wallet ok');`,{filename:'wallet'});

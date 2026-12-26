@@ -82,7 +82,7 @@ const Store = (() => {
     for (const w of L(o.wals)) if (w.t === 'inv') { const g = L(w.up).reduce((a, u) => a + (num_(u.d) ? u.d : 0), 0); w.t = 'save'; if (num_(w.open)) { w.open += g; o.opening += g; } delete w.up; } // 投資帳戶只存在過一天（2026-12-25），改成儲蓄，金額不變
     o.wals = L(o.wals).filter(w => num_(w.open)).map(w => ({ id:safe(w.id), name:String(w.name || '現金').slice(0, 24), t:/^(cash|pass|bank|epay|save)$/.test(w.t) ? w.t : 'bank', open:w.open, ...(w.own && { own:String(w.own).slice(0, 24) }) }));
     const W = new Set(o.wals.map(w => w.id)); o.moves = L(o.moves).filter(m => num_(m.amt) && m.amt > 0 && /^\d{4}-\d\d-\d\d$/.test(m.date)).map(m => ({ id:safe(m.id), date:m.date, from:W.has(m.from) ? m.from : '', to:W.has(m.to) ? m.to : '', amt:m.amt })).filter(m => m.from !== m.to);
-    o.lends = Lend.clean(o.lends, safe, o.cur); for (const x of [...o.tx, ...o.subs, ...o.incs, ...o.outs, ...o.lends, ...o.lends.flatMap(l => l.back)]) if (x.wal != null && (x.card || !W.has(x.wal))) delete x.wal;
+    o.lends = Lend.clean(o.lends, safe, o.cur); for (const x of [...o.tx, ...o.subs, ...o.incs, ...o.outs, ...o.debts, ...o.lends, ...o.lends.flatMap(l => l.back)]) if (x.wal != null && (x.card || !W.has(x.wal))) delete x.wal;
     o.main = typeof o.main === 'string' ? o.main.slice(0, 24) : ''; o.mainT = /^(cash|pass|epay)$/.test(o.mainT) ? o.mainT : ''; o.calR = [0, 1, 3].includes(o.calR) ? o.calR : 0; o.calA = !!o.calA; o.cal = Object.fromEntries(Object.entries(o.cal && typeof o.cal === 'object' ? o.cal : {}).filter(([k, v]) => /^[\w-]+$/.test(k) && v && typeof v.sig === 'string').map(([k, v]) => [k, { sig:v.sig.slice(0, 200), name:String(v.name || '').slice(0, 60) }])); return o;
   }
   function upgrade(o) { // 補齊舊版資料沒有的欄位

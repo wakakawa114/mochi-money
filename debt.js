@@ -28,7 +28,7 @@ const Debt = {
   loans: s => s.debts.filter(d => d.kind !== 'card'), cards: s => s.debts.filter(d => d.kind === 'card' && !d.end),
   // 到期的自動記帳；自動扣繳的卡過了繳款日就算繳清
   sync(s, t = today()) {
-    for (const d of Debt.loans(s)) { if (d.end) continue; const R = Debt.rows(d, s.cur); while (d.paid < R.length && dueDate(R[d.paid].m, d.day) <= t) { const q = R[d.paid]; s.tx.push({ id: uid(), date: dueDate(q.m, d.day), amt: -q.v, cat: 'debt', item: 'debt', note: d.name, debt: d.id, ...(d.card && Debt.cards(s).some(c => c.id === d.card) && { card: d.card }) }); d.paid++; } }
+    for (const d of Debt.loans(s)) { if (d.end) continue; const R = Debt.rows(d, s.cur); while (d.paid < R.length && dueDate(R[d.paid].m, d.day) <= t) { const q = R[d.paid]; s.tx.push({ id: uid(), date: dueDate(q.m, d.day), amt: -q.v, cat: 'debt', item: 'debt', note: d.name, debt: d.id, ...(d.card && Debt.cards(s).some(c => c.id === d.card) ? { card: d.card } : s.wals.some(w => w.id === d.wal) && { wal: d.wal }) }); d.paid++; } }
     for (const c of Debt.cards(s)) if (c.auto) for (let i = 0; i < 600; i++) { const q = Debt.cyc(c, Debt.add(c.paidTo, 1)); if (q.due > t) break; c.paidTo = q.to; }
   },
   // 這個月還沒扣的
@@ -49,7 +49,7 @@ const Debt = {
     const num = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b, int = (v, a, b) => num(v, a, b) && Number.isInteger(v), ym_ = v => /^\d{4}-(0[1-9]|1[0-2])$/.test(v), id = v => String(v ?? '').replace(/[^\w-]/g, '') || uid();
     return (Array.isArray(L) ? L : []).filter(d => d && typeof d === 'object' && int(d.day, 1, 31) && (d.kind === 'card' ? int(d.close, 1, 31) : ['loan', 'inst'].includes(d.kind) && num(d.total, 1e-9, 1e13) && num(d.pay, 1e-9, 1e13) && int(d.n, 1, 600) && num(d.rate, 0, 100) && int(d.paid, 0, 600) && ym_(d.first)))
       .map(d => { const o = { id: id(d.id), kind: d.kind, name: String(d.name || '').slice(0, 24), day: d.day, end: ym_(d.end) ? d.end : null, ...(d.own && { own: String(d.own).slice(0, 24) }) };
-        return d.kind === 'card' ? { ...o, close: d.close, auto: !!d.auto, look: int(d.look, 0, 2) ? d.look : 0, paidTo: /^\d{4}-\d\d-\d\d$/.test(d.paidTo) ? d.paidTo : Debt.add(Debt.cyc(d, today()).from, -1) } : { ...o, t: Object.hasOwn(ITEMS, d.t || '') ? d.t : 'debt', total: d.total, n: d.n, rate: d.rate, pay: d.pay, first: d.first, paid: d.paid, c: /^#[0-9a-f]{6}$/i.test(d.c) ? d.c : '#8982ec', ...(d.card && { card: id(d.card) }) }; });
+        return d.kind === 'card' ? { ...o, close: d.close, auto: !!d.auto, look: int(d.look, 0, 2) ? d.look : 0, paidTo: /^\d{4}-\d\d-\d\d$/.test(d.paidTo) ? d.paidTo : Debt.add(Debt.cyc(d, today()).from, -1) } : { ...o, t: Object.hasOwn(ITEMS, d.t || '') ? d.t : 'debt', total: d.total, n: d.n, rate: d.rate, pay: d.pay, first: d.first, paid: d.paid, c: /^#[0-9a-f]{6}$/i.test(d.c) ? d.c : '#8982ec', ...(d.card ? { card: id(d.card) } : d.wal && { wal: id(d.wal) }) }; });
   },
 };
 // 別人欠我的（Store.s.lends）：{ id, who, amt, date, note, wal 或 card:從哪裡付的, back:[{ id, date, amt, wal }] }。
