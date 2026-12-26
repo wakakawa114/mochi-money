@@ -542,6 +542,13 @@ $('#menu').onclick = () => view === 'home' ? menuSheet() : view === 'debt' ? deb
 $('#aHome').onclick = () => { FX.play('poke'); Mascot.poke(); Mascot.setFace(tapFace(), 1800); const d = Store.spent(today(), today()); bubble([$t`呵呵，好癢！`, d ? $t`今天花了 ${money(d)}。` : $t`今天還沒花錢，厲害！`, $t`要不要記一筆？`, $t`戳我也不會變有錢喔。`, d ? roast(Shot.data('d', today()), Math.floor(Math.random() * 60)).say : $t`要不要記一筆？`][Math.floor(Math.random() * 5)], 2800); };
 // 一直戳會癢，再戳就生氣；放著不管就睡著，一碰就嚇醒
 let taps = [], tapN = 0; function tapFace() { const n = Date.now(); taps = [...taps.filter(t => n - t < 2600), n]; return taps.length > 6 ? 'mad' : taps.length > 3 ? 'tick' : ['happy', 'wink', 'tick', 'smug', 'love'][tapN++ % 5]; }
+// 最上面的按鈕點了會動：齒輪轉、鈴鐺和衣架晃、箭頭往前探一下。面板打開時背景馬上變模糊，所以先疊一個一樣的在上面播完再淡掉
+const swing = (...d) => d.map(q => ({ transform: `rotate(${q}deg)` })), TAPS = {
+  menu: () => view === 'home' ? [[{ transform: 'rotate(0)' }, { transform: 'rotate(120deg)' }], 620, 'cubic-bezier(.3,1.45,.5,1)'] : [[0, -5, 0].map(x => ({ transform: `translateX(${x}px)` })), 320],
+  bell: () => [swing(0, 22, -18, 13, -8, 4, 0), 760], dress: () => [swing(0, 16, -13, 9, -5, 0), 700], share: () => [[0, -6, 1.5, 0].map(y => ({ transform: `translateY(${y}px)` })), 420] };
+document.addEventListener('click', e => { const b = e.target.closest?.('#menu,#bell,#dress,#share'); if (!b || calm) return; let q = b; const [K, duration, easing = 'ease-in-out'] = TAPS[b.id]();
+  if (stage === 'sheet') { const r = box(b); q = b.cloneNode(true); q.inert = true; q.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;margin:0;z-index:21`; b.parentElement.id === 'play' && (q.style.background = 'none'); screen_.append(q); q.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: duration - 160, fill: 'forwards' }).onfinish = () => q.remove(); }
+  q.querySelector('svg')?.animate(K, { duration, easing }); });
 let napT, nap = false; function awake() { clearTimeout(napT); if (nap) { nap = false; if (Mascot.face() === 'sleep') Mascot.setFace('wow', 700); } napT = setTimeout(() => { if (view === 'home' && !stage && !document.hidden && Mascot.face() === 'normal') { nap = true; Mascot.setFace('sleep'); } }, 45000); }
 for (const k of ['pointerdown', 'keydown']) addEventListener(k, awake, { capture: true, passive: true }); awake();
 $('#msg').oninput = () => { const t = !!$('#msg').value.trim(); $('#send').innerHTML = t ? I.up : I.mic; $('#send').ariaLabel = t ? $t`送出` : $t`語音輸入`; };
