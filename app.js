@@ -5,8 +5,8 @@ const fill = 'fill="currentColor" stroke="none"';
 const I = {
   bin: svg('<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7M10.200 11v5M13.800 11v5"/>', 20),
   hanger: svg('<path d="M12 9.500V8.300a2.200 2.200 0 1 0-2.200-2.200M12 9.500l8.700 6.300a1.500 1.500 0 0 1-.9 2.700H4.200a1.500 1.500 0 0 1-.9-2.700z"/>', 23),
-  menu: svg('<path d="M4 9h16M4 15h9"/>', 22), del: svg('<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.500 9.500l5 5M16.500 9.500l-5 5"/>', 26), back: svg('<path d="M15 5l-7 7 7 7"/>', 22), next: svg('<path d="M9 5l7 7-7 7"/>', 20), prev: svg('<path d="M15 5l-7 7 7 7"/>', 20),
-  bell: svg(`<path ${fill} d="M12 3a6 6 0 0 0-6 6v4l-1.700 3a1 1 0 0 0 .9 1.500h13.600a1 1 0 0 0 .9-1.500L18 13V9a6 6 0 0 0-6-6zM9.500 19h5a2.500 2.500 0 0 1-5 0z"/>`, 23),
+  gear: svg(`<path ${fill} fill-rule="evenodd" d="M8.7 5.6Q9.4 5.2 9.4 4.1L9.3 3.2Q9.3 2.2 11.2 2.2L12.8 2.2Q14.7 2.2 14.7 3.2L14.6 4.1Q14.6 5.2 15.3 5.6L15.9 5.9Q16.6 6.4 17.5 5.8L18.2 5.3Q19.2 4.7 20.1 6.4L20.9 7.7Q21.9 9.4 20.9 9.9L20.2 10.3Q19.2 10.8 19.2 11.7L19.2 12.3Q19.2 13.2 20.2 13.7L20.9 14.1Q21.9 14.6 20.9 16.3L20.1 17.6Q19.2 19.3 18.2 18.7L17.5 18.2Q16.6 17.6 15.9 18.1L15.3 18.4Q14.6 18.8 14.6 19.9L14.7 20.8Q14.7 21.8 12.8 21.8L11.2 21.8Q9.3 21.8 9.3 20.8L9.4 19.9Q9.4 18.8 8.7 18.4L8.1 18.1Q7.4 17.6 6.5 18.2L5.8 18.7Q4.8 19.3 3.9 17.6L3.1 16.3Q2.1 14.6 3.1 14.1L3.8 13.7Q4.8 13.2 4.8 12.3L4.8 11.7Q4.8 10.8 3.8 10.3L3.1 9.9Q2.1 9.4 3.1 7.7L3.9 6.4Q4.8 4.7 5.8 5.3L6.5 5.8Q7.4 6.4 8.1 5.9zM12 8.7a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 1 0 0-6.6z"/>`, 25), del: svg('<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.500 9.500l5 5M16.500 9.500l-5 5"/>', 26), back: svg('<path d="M15 5l-7 7 7 7"/>', 22), next: svg('<path d="M9 5l7 7-7 7"/>', 20), prev: svg('<path d="M15 5l-7 7 7 7"/>', 20),
+  bell: svg(`<g transform="rotate(-12 12 11)"><path fill="currentColor" stroke-width="1.200" d="M12 3.600c-3.500 0-5.800 2.600-5.800 5.900 0 3.300-.6 4.700-2.100 6.300-.5.600-.2 1.500.7 1.500h14.400c.9 0 1.200-.9.700-1.500-1.500-1.600-2.100-3-2.100-6.300 0-3.300-2.300-5.900-5.800-5.900z"/><path stroke="#fff" stroke-width="1.700" d="M9.200 10.400c0-1.800.8-3 2.200-3.500"/><path ${fill} d="M8.900 19.200h6.200a3.100 2.900 0 0 1-6.200 0z"/></g>`, 25),
   share: svg('<path d="M12 14.500V3.500M8 7.200l4-3.900 4 3.900M7.500 10.500H6.300A1.800 1.800 0 0 0 4.500 12.300v6.200a1.800 1.800 0 0 0 1.800 1.800h11.400a1.800 1.800 0 0 0 1.800-1.800v-6.200a1.800 1.800 0 0 0-1.800-1.800h-1.200"/>', 23),
   eye: svg('<path d="M2.500 12C5 7.500 8.300 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-5.800 6.500-9.500 6.500S5 16.500 2.500 12z"/><circle cx="12" cy="12" r="3"/>', 19), shut: svg('<path d="M3 9.500c2.300 3.300 5.300 5 9 5s6.700-1.700 9-5M12 14.500v3.300M6.800 13.200l-1.900 2.700M17.200 13.200l1.900 2.700"/>', 19),
   minus: svg('<path d="M5 12h14"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), up: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
@@ -88,7 +88,7 @@ const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.lo
 /* ---------- 切換畫面 ---------- */
 function go(v) {
   if (v === view) return; const was = view; view = v; body.dataset.view = v; bubble(''); veiled(); if (hidden() && v === 'home') refresh(); // 聊天時首頁可能用真的數字重畫過
-  $('#menu').innerHTML = v === 'home' ? I.menu : I.back; $('#menu').ariaLabel = v === 'home' ? $t`選單` : v === 'debt' ? $t`返回` : $t`回首頁`;
+  $('#menu').innerHTML = v === 'home' ? I.gear : I.back; $('#menu').ariaLabel = v === 'home' ? $t`設定` : v === 'debt' ? $t`返回` : $t`回首頁`;
   document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   stage = null; reposition(); if (was === 'home' || v === 'home') Mascot.place(...(({ x, y, s }) => [x, y, s])(target()), v === 'home' ? -1 : 1);
   Mascot.setFace('normal');
@@ -537,7 +537,7 @@ $('#acts').innerHTML = [['pay', $t`支出`], ['income', $t`收入`], ['split', $
 [() => txSheet({}, false), () => txSheet({}, true), () => splitSheet(), subsSheet, () => openDebt('all')].forEach((f, i) => $('#acts').children[i].onclick = f);
 $('nav').insertAdjacentHTML('beforeend', [['home', 'home', $t`首頁`], ['chat', 'face', $t`和麻糬聊天`], ['stats', 'stats', $t`統計`]].map(([v, i, n]) => `<button data-v="${v}" aria-label="${n}">${I[i]}</button>`).join(''));
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.v));
-$('#menu').innerHTML = I.menu; $('#bell').innerHTML = I.bell; $('#find').innerHTML = I.find; $('#send').innerHTML = I.mic;
+$('#menu').innerHTML = I.gear; $('#bell').innerHTML = I.bell; $('#find').innerHTML = I.find; $('#send').innerHTML = I.mic;
 $('#menu').onclick = () => view === 'home' ? menuSheet() : view === 'debt' ? debtBack() : go('home'); $('#aTop').onclick = () => go('home'); $('#bell').onclick = bellSheet; $('#share').innerHTML = I.share; $('#share').onclick = () => shareHere(); $('#find').onclick = findSheet; $('#balance').onclick = balSheet; $('#eyw span').textContent = $('#balance>span').textContent; $('#eye').onclick = () => hideMoney(!hidden()); veiled(); $('#gm').onclick = () => gameSheet('day'); $('#dress').innerHTML = I.hanger; $('#dress').onclick = () => gameSheet('look'); $('#mini').onclick = () => { statView = 'do'; openStats(Stat.plan() ? 'health' : 'sum'); };
 $('#aHome').onclick = () => { FX.play('poke'); Mascot.poke(); Mascot.setFace(tapFace(), 1800); const d = Store.spent(today(), today()); bubble([$t`呵呵，好癢！`, d ? $t`今天花了 ${money(d)}。` : $t`今天還沒花錢，厲害！`, $t`要不要記一筆？`, $t`戳我也不會變有錢喔。`, d ? roast(Shot.data('d', today()), Math.floor(Math.random() * 60)).say : $t`要不要記一筆？`][Math.floor(Math.random() * 5)], 2800); };
 // 一直戳會癢，再戳就生氣；放著不管就睡著，一碰就嚇醒

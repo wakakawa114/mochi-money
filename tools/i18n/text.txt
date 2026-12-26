@@ -264,7 +264,6 @@
 麻糬¦Mochi¦おもち¦모찌¦Mochi
 復原¦Undo¦元に戻す¦되돌리기¦Deshacer
 已復原¦Undone¦元に戻しました¦되돌렸어요¦Deshecho
-選單¦Menu¦メニュー¦메뉴¦Menú
 回首頁¦Home¦ホームへ¦홈으로¦Ir al inicio
 晚餐 1200 四個人分¦Dinner 120 split 4 ways¦夕食4800円を4人で割り勘¦저녁 48000원 4명이 나누기¦Cena 80 entre 4 personas
 100 美金是多少？¦How much is 100 euros?¦100ドルはいくら？¦100달러는 얼마야?¦¿Cuánto son 100 dólares?
