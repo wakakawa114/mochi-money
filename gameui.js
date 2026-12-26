@@ -63,7 +63,7 @@ function monCard() {
   return `<button type="button" class="mgift ${M.got ? 'got' : ''}" id="gm1">${z ? thumb(z.s, z.k) : `<i class="lk-i sun">${SUN(40)}</i>`}<span><small>${$t`${moName(n)}限定`}</small><b>${z ? lookName(z.id) : $t`${Game.AGAIN} 個小太陽`}</b>${M.got ? `<em>${$t`拿到了`}${next ? DOT + next : ''}</em>` : `<u style="--w:${w}%" role="img" aria-label="${M.n} / ${Game.FULL}"></u><em>${M.can ? $t`再打卡 ${M.left} 天就送你` : $t`這個月來不及了，明年還有` + (next ? DOT + next : '')}</em>`}</span>${I.next}</button>`;
 }
 function stampDay(d, btn) {
-  const from = box(btn), q = Game.check(d); if (!q) return; Mascot.setFace('happy', 2200); Mascot.poke(); burst(); dayDraw();
+  const from = box(btn), q = Game.check(d); if (!q) return; FX.play('party'); Mascot.setFace('happy', 2200); Mascot.poke(); burst(); dayDraw();
   $(`#gb [data-d="${d}"] svg`)?.animate([{ transform: 'scale(2.6) rotate(-24deg)', opacity: 0 }, { transform: 'scale(.86)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: calm ? 1 : 460, easing: 'cubic-bezier(.3,1.3,.5,1)' }); const old = $('#gs b'); old.textContent = st().game.sun - q.sun;
   suns(q.sun, from, box($('#gs')), setSuns); if (calm) setSuns(); toast(sayPrize(q) || $t`打卡好了，拿到 ${q.sun} 個小太陽`);
 }
@@ -77,7 +77,7 @@ function lookGrid(b, o) {
     $('#lg').querySelectorAll('button').forEach(z => z.onclick = () => pick(z.dataset.in, z.dataset.k)); bar(); };
   const bar = () => { const e = $('#lb'), q = on && Game.item(...on); e.classList.toggle('on', !!q); if (!q) { e.innerHTML = `<button type="button" class="cta lite" id="lr">${o.mixN}</button>`; $('#lr').onclick = () => { o.mix(); draw(); }; return; }
     const n = q.p - G.sun; e.innerHTML = q.day ? `<p>${$t`連續打卡 ${q.day} 天就送你，最長 ${G.best} 天`}</p>` : q.all ? `<p>${$t`一共打卡 ${q.all} 天就送你，現在 ${Game.total()} 天`}</p>` : q.mon ? `<p>${monSay(q)}</p>` : n > 0 ? `<p>${YARD[on[0]] ? $t`先看看，還差 ${n} 個小太陽` : $t`試穿中，還差 ${n} 個小太陽`}</p>` : `<button type="button" class="cta" id="ly">${$t`用 ${q.p} 個小太陽換`}</button>`;
-    if ($('#ly')) $('#ly').onclick = () => { const [s, k] = on; if (!Game.buy(s, k)) return; o.use(s, k); on = null; prizes.push(...[Game.sync()].filter(Boolean)); setSuns(); draw(); Mascot.setFace('happy', 2200); Mascot.poke(); burst(); toast($t`「${lookName(s + '.' + k)}」是你的了！`); }; };
+    if ($('#ly')) $('#ly').onclick = () => { const [s, k] = on; if (!Game.buy(s, k)) return; o.use(s, k); on = null; prizes.push(...[Game.sync()].filter(Boolean)); setSuns(); draw(); FX.play('party'); Mascot.setFace('happy', 2200); Mascot.poke(); burst(); toast($t`「${lookName(s + '.' + k)}」是你的了！`); }; };
   const pick = (s, k) => { const y = b.scrollTop; if (!k || Game.has(s, k)) { on = null; o.use(s, o.mon && o.now(s) === k ? '' : k); prizes.push(...[Game.sync()].filter(Boolean)); setSuns(true); } else { on = [s, k]; o.show(s, k); } draw(); b.scrollTop = y; };
   draw();
 }
@@ -145,7 +145,7 @@ async function gameTalk(raw) { // 句子裡有金額就是在記帳，不攔
   if (q.yard.test(t)) { await bot($t`來佈置小窩吧！`); gameSheet('yard'); return true; }
   if (q.mon.test(t)) { const M = Game.month(); lookTab = 'mon'; await bot(M.got ? $t`這個月的限定拿到了！` : M.item ? $t`這個月的限定是「${lookName(M.item.id)}」，打卡 ${M.n} 天了，滿 ${Game.FULL} 天就送你。` : $t`這個月的限定你都有了，滿 ${Game.FULL} 天改送 ${Game.AGAIN} 個小太陽。`); chips([[$t`看每月限定`, () => gameSheet('look')], [$t`看打卡月曆`, () => gameSheet('day')]]); return true; }
   if (q.look.test(t)) { await bot($t`來換一套吧！`); gameSheet('look'); return true; }
-  if (q.day.test(t)) { const r = Game.check(); if (r) { Mascot.setFace('happy', 2000); prizes.push({ ...r, sun: 0 }); } await bot(r ? $t`打卡好了，拿到 ${r.sun} 個小太陽。連續 ${Game.streak()} 天了！` : $t`今天打過卡了，連續 ${Game.streak()} 天。`); refresh(); chips([[$t`看打卡月曆`, () => gameSheet('day')], $t`今天花了多少？`]); return true; }
+  if (q.day.test(t)) { const r = Game.check(); if (r) { FX.play('party'); Mascot.setFace('happy', 2000); prizes.push({ ...r, sun: 0 }); } await bot(r ? $t`打卡好了，拿到 ${r.sun} 個小太陽。連續 ${Game.streak()} 天了！` : $t`今天打過卡了，連續 ${Game.streak()} 天。`); refresh(); chips([[$t`看打卡月曆`, () => gameSheet('day')], $t`今天花了多少？`]); return true; }
   if (q.sun.test(t)) { await bot($t`你有 ${st().game.sun} 個小太陽，拿到 ${st().game.done.length} 個徽章。`); chips([[$t`換裝`, () => gameSheet('look')], [$t`佈置小窩`, () => gameSheet('yard')], [$t`看徽章`, () => gameSheet('badge')]]); return true; }
   return false;
 }

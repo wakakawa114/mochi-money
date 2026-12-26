@@ -31,7 +31,7 @@ function moveSheet(m = {}) {
     const when = () => { b.querySelector('.when span').textContent = dayName(date); $('#xy').hidden = date !== today(); }; $('#xd').onchange = () => { date = $('#xd').value || today(); $('#xd').value = date; when(); show(); }; $('#xy').onclick = () => { date = $('#xd').value = daysAgo(1); when(); show(); };
     padWire(b, () => v, (n, pop) => { v = n; show(pop); }); when(); show(); hold('xfer'); requestAnimationFrame(() => b.querySelectorAll('.wls>div').forEach(r => { const on = r.querySelector('[aria-pressed=true]'); if (on && on.offsetLeft + on.offsetWidth > r.clientWidth) r.scrollLeft = on.offsetLeft - 60; }));
     $('#tf').onsubmit = e => { e.preventDefault(); const amt = fix(total(v) || 0, st().cur); if (!(amt > 0)) { hint.textContent = $t`先按金額`; hint.classList.add('bad'); return Mascot.poke(); } const undo = snapshot(), o = { date, from, to, amt };
-      if (edit) Object.assign(findMove(m.id), o); else addMove(o); Store.save(); shut(); Mascot.setFace('happy', 1800); burst(); toast(edit ? $t`已更新` : $t`${walName(to)}現在有 ${money(Store.wal(to))}`, undo); };
+      if (edit) Object.assign(findMove(m.id), o); else addMove(o); Store.save(); shut(); FX.play('ok'); Mascot.setFace('happy', 1800); burst(); toast(edit ? $t`已更新` : $t`${walName(to)}現在有 ${money(Store.wal(to))}`, undo); };
     if ($('#xx')) $('#xx').onclick = () => { const undo = snapshot(); Store.delMove(m.id); shut(); toast($t`已刪除`, undo); };
   } });
 }

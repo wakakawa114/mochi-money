@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const RD=Date;let NOW;global.setNow=(y,m,d)=>NOW=new RD(y,m-1,d,12).getTime();setNow(2026,12,24);global.Date=class extends RD{constructor(...a){a.length?super(...a):super(NOW)}static now(){return NOW}};
 const mem={};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};global.document={body:{}};global.A=require('assert');
 vm.runInThisContext(['i18n','currency','catalog','art','debt','looks','game','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
-var st=()=>Store.s,ic=()=>'',txIcon=()=>'',budget=()=>null,byDate=(a,b)=>a.date<b.date?1:-1,txRow=()=>'',I={next:'',plus:''};
+var st=()=>Store.s,ic=()=>'',txIcon=()=>'',budget=()=>null,byDate=(a,b)=>a.date<b.date?1:-1,txRow=()=>'',byDay=()=>'',I={next:'',plus:''};
 const none=o=>Store.load({v:1,cur:'TWD',opening:0,tx:[],subs:[],plans:[],...o}),M='2026-12',near=(a,b,t)=>A.ok(Math.abs(a-b)<.02,t+' '+a+' '+b);let id=0;
 const t=(date,amt,o)=>({id:'x'+id++,date,amt:-amt,cat:'food',item:'lunch',note:'午餐',...o}),each=(a,b,amt)=>{const L=[];for(let d=a;d<=b;d=dayAdd(d,1))L.push(t(d,amt));return L};
 // 今天剛開始記三筆：不估月底、不算預備金、不寫平均
@@ -32,6 +32,18 @@ near(paidFrom(M).reduce((a,q)=>a+q.v,0),Stat.out(M),'付款來源');A.ok(paidFro
 none({tx:each('2026-10-01','2026-12-24',100)});A.equal(paidCard(M),'');A.ok(!balCard(trendMonths()).includes('wpk'));
 // 刪掉的帳戶不會讓畫面壞掉
 statWal='gone';balCard(trendMonths());A.equal(statWal,null);
+// 總覽的四格重點和一句話
+const gl=p=>glance(p).map(q=>[q[0].split(':')[0],q[3]]);
+none({});A.deepEqual(gl(M),[['set','—']]);A.equal(verdict(M),null);A.deepEqual(glance('2026-11'),[]);
+{const inc=(date,amt)=>({id:'i'+id++,date,amt,cat:'income',item:'salary',note:'薪水'});
+none({opening:20000,tx:[inc('2026-12-01',31000),t('2026-12-02',1000),t(today(),200),t('2026-11-10',2400)],outs:[{id:'r',item:'rent',name:'房租',amt:5000,cur:'TWD',day:28,every:1,next:'2026-12'}]});const q=Stat.plan(),G=glance(M);
+A.deepEqual(G.map(z=>z[0]),['today','bills','c:food','trend']);A.equal(G[0][3],money(whole(q.now)));A.equal(G[1][3],'NT$5,000');A.ok(G[1][4].includes('房租'));A.equal(G[2][3],'餐飲 100%');A.equal(G[3][3],'少花 50%');A.equal(G[3][5],'ok');A.equal(verdict(M)[0],'ok');
+Store.addTx({amt:-40000,cat:'shop',item:'online',note:'大'});A.equal(verdict(M)[0],'no');A.equal(glance(M)[0][3],'NT$0');A.equal(glance(M)[3][5],'no');
+A.ok(verdict(M)[1].includes('用完'));A.equal(glance(M)[0][4],'這個月花超過了');
+{const p=glance('2026-11');A.deepEqual(p.map(z=>z[0].split(':')[0]),['cal','tx','c','trend']);A.equal(p[0][3],money(whole(2400/21)),'從開始記那天算');A.equal(p[1][3],'NT$2,400');A.equal(p[3][3],'—');A.equal(verdict('2026-11'),null)}
+{const y=glance('2026');A.deepEqual(y.map(z=>z[0].split(':')[0]),['cal','tx','c','trend']);A.equal(y[1][3],'NT$40,000')}
+veil=true;for(const p of [M,'2026-11','2026'])A.ok(!/\\d,\\d|\\$\\d/.test(glance(p).flat().join()),'隱藏時四格也看不到');veil=false}
+Store.reset('demo');for(const q of [M,'2026-11','2026']){statP=q.length===4?'y':'m';A.equal((paneSum(q).match(/data-gl=/g)||[]).length,4,'四格畫得出來 '+q)}statP='m';{const G=glance(M);A.equal(G.length,4);const E=Stat.coming(7).E.filter(e=>e.v<0);near(num0(G[1][3]),E.reduce((a,e)=>a-e.v,0),'還會扣')}function num0(s){return +s.replace(/[^\\d.]/g,'')}
 // 空的
 none({});for(const p of ['m','y'])for(const f of [paneSum,paneTrend,paneCal,paneHealth]){statP=p;for(const v of ['do','chart']){statView=v;A.ok(!/NaN|undefined|Infinity/.test(f(p==='y'?'2026':M)),f.name+p+v)}}
 console.log('ok stats');`);

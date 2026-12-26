@@ -53,12 +53,7 @@
 ✓ 存得不錯¦✓ Saving well¦✓ よく貯められています¦✓ 잘 모으고 있어요¦✓ Buen ahorro
 ! 存得偏少¦! Saving a bit low¦! 貯金は少なめ¦! 저축이 적은 편이에요¦! Ahorro algo bajo
 常見目標是 20% 以上¦A common goal is 20% or more¦よくある目標は20%以上¦흔히 20% 이상을 목표로 해요¦Una meta habitual es 20% o más
-支出跟{0}差不多¦About the same spending as {0:l}¦{0}とほぼ同じ支出¦{0} 지출과 비슷해요¦Gastos parecidos a {0:l}
-支出比{0}多 {1}%¦{1}% more spending than {0:l}¦{0}より支出が{1}%多い¦{0}보다 {1}% 더 썼어요¦{1}% más de gastos que {0:l}
-支出比{0}少 {1}%¦{1}% less spending than {0:l}¦{0}より支出が{1}%少ない¦{0}보다 {1}% 덜 썼어요¦{1}% menos de gastos que {0:l}
-前一年同期¦this time last year¦前年の同時期¦지난해 이맘때¦hace un año
 前一年¦the year before¦前の年¦전년¦el año anterior
-上個月同期¦this time last month¦先月の同時期¦지난달 이맘때¦hace un mes
 超出 {0}¦{0} over¦{0}オーバー¦{0} 초과¦{0} de más
 還剩 {0}¦{0} left¦残り{0}¦{0} 남음¦Quedan {0}
 預算 {0}¦Budget {0}¦予算{0}¦예산 {0}¦Presupuesto {0}
@@ -1672,3 +1667,32 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 別人還沒還的 {0} 先不算¦Without the {0} still owed to you¦まだ返ってきていない {0} は除いています¦아직 못 받은 {0}는 뺐어요¦Sin contar {0} que te deben
 別人欠你的¦Owed to you¦貸しているお金¦받을 돈¦Te deben
 還回來就會加回可花用¦Added back when it’s returned¦返ってきたら使えるお金に戻ります¦돌려받으면 쓸 수 있는 돈에 더해져요¦Vuelve a lo disponible cuando te lo devuelvan
+! 能花的已經用完了，先緩一緩¦! You’ve used up what you can spend. Slow down¦! 使えるお金を使い切りました。少しひかえめに¦! 쓸 수 있는 돈을 다 썼어요. 잠깐 쉬어 가요¦! Ya gastaste lo disponible. Mejor frena un poco
+! {0} 可能會不夠付，先留一點¦! You may run short on {0}. Keep some aside¦! {0} に足りなくなるかも。少し残しておいて¦! {0}에 모자랄 수 있어요. 조금 남겨 두세요¦! Puede que no llegue el {0}. Guarda un poco
+! 花得有點快，後面省一點¦! Spending a bit fast. Ease off later¦! ペースが少し早め。このあとはひかえめに¦! 조금 빨리 쓰고 있어요. 남은 날은 아껴요¦! Vas un poco rápido. Modérate estos días
+✓ 很穩，照這樣花就好¦✓ On track. Keep it up¦✓ いいペース。このままで大丈夫¦✓ 안정적이에요. 이대로만 쓰면 돼요¦✓ Vas bien. Sigue así
+這個月花超過了¦Over for this month¦今月は使いすぎ¦이번 달 초과¦Mes excedido
+每天 {0}¦{0} a day¦1日 {0}¦하루 {0}¦{0} al día
+設個預算就能算¦Set a budget first¦予算を決めると出ます¦예산을 정하면 나와요¦Pon un presupuesto
+月底前還會扣¦Still to pay¦今月の残り支払い¦이번 달 낼 돈¦Falta por pagar
+{0} 筆，先是{1}¦{0} bills, next {1}¦{0} 件、次は{1}¦{0}건, 다음 {1}¦{0} pagos, el {1}
+都付完了¦All paid¦全部支払い済み¦모두 냈어요¦Todo pagado
+平均一天花¦Daily average¦1日の平均¦하루 평균¦Media diaria
+一共 {0} 筆¦{0} {0#entry|entries}¦全部で {0} 件¦모두 {0}건¦{0} {0#gasto|gastos}
+最大的一筆¦Largest item¦最大の出費¦가장 큰 지출¦Mayor gasto
+花最多在¦Most spent on¦最多の使い道¦가장 많이 쓴 곳¦Más gasto en
+跟前一年同期比¦Vs. last year¦前年同期比¦작년 동기 대비¦Vs. año pasado
+跟上個月同期比¦Vs. last month¦先月同期比¦지난달 동기 대비¦Vs. mes pasado
+跟上個月比¦Vs. previous¦前月比¦전달 대비¦Vs. mes previo
+差不多¦About the same¦ほぼ同じ¦비슷해요¦Casi igual
+多很多¦Far more¦大幅に増¦훨씬 많이¦Mucho más
+少很多¦Far less¦大幅に減¦훨씬 적게¦Mucho menos
+多花 {0}%¦{0}% more¦{0}% 増¦{0}% 더 씀¦{0}% más
+少花 {0}%¦{0}% less¦{0}% 減¦{0}% 덜 씀¦{0}% menos
+還沒有可以比的¦No data yet¦まだ記録なし¦아직 기록 없음¦Sin datos aún
+差 {0}¦by {0}¦差 {0}¦차이 {0}¦Dif.: {0}
+聲音和震動¦Sound and vibration¦音と振動¦소리와 진동¦Sonido y vibración
+音效¦Sound effects¦効果音¦효과음¦Efectos de sonido
+記好、刪掉、打卡時有小小的聲音¦A small sound when you save, delete or check in¦記録・削除・チェックインのときに小さな音が鳴ります¦기록, 삭제, 출석할 때 작은 소리가 나요¦Un sonido suave al guardar, eliminar o fichar
+震動¦Vibration¦振動¦진동¦Vibración
+按數字、切換和記好時輕輕震一下¦A light tap when you type, switch and save¦入力・切り替え・記録のときに軽く振動します¦입력, 전환, 기록할 때 살짝 진동해요¦Un toque suave al escribir, cambiar y guardar
