@@ -1750,3 +1750,17 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 眼睛¦Eyes¦目¦눈¦Ojos
 小眼睛¦Small eyes¦小さい目¦작은 눈¦Ojos pequeños
 大眼睛¦Big eyes¦大きい目¦큰 눈¦Ojos grandes
+基本@@設定¦Basics¦基本¦기본¦Básico
+錢怎麼算¦Your money¦お金の計算¦돈 계산¦Tu dinero
+起始餘額是開始記帳時手上有的錢。¦Starting balance is the money you had when you began.¦最初の残高は、記録を始めたときに持っていたお金です。¦시작 잔액은 기록을 시작할 때 가지고 있던 돈이에요.¦El saldo inicial es el dinero que tenías al empezar.
+隱私¦Privacy¦プライバシー¦개인정보 보호¦Privacidad
+聲音¦Sound¦音¦소리¦Sonido
+整份換成備份裡的帳¦Replace everything with a backup¦すべてバックアップの内容に置き換えます¦모두 백업 내용으로 바꿔요¦Sustituye todo por la copia
+可以用 Numbers 或 Excel 打開¦Opens in Numbers or Excel¦NumbersやExcelで開けます¦Numbers나 Excel에서 열 수 있어요¦Se abre en Numbers o Excel
+會蓋掉現在的帳¦Replaces your current records¦今の記録は置き換わります¦지금 기록을 덮어써요¦Sustituye tus registros actuales
+換成備份裡的帳？¦Replace with this backup?¦この記録に置き換えますか？¦이 백업으로 바꿀까요?¦¿Sustituir por esta copia?
+備份裡有 {0} 筆，最後一筆是 {1}。¦The backup has {0} {0#entry|entries}. The latest is from {1}.¦バックアップには{0}件あり、最後の記録は{1}です。¦백업에 {0}건이 있고, 마지막 기록은 {1}이에요.¦La copia tiene {0} {0#registro|registros}. El último es del {1}.
+備份裡有 {0} 筆。¦The backup has {0} {0#entry|entries}.¦バックアップには{0}件あります。¦백업에 {0}건이 있어요.¦La copia tiene {0} {0#registro|registros}.
+現在的 {0} 筆會換掉。換完會出現「復原」，按了就換回來。¦The {0} {0#entry|entries} you have now will be replaced. Tap Undo right after to get them back.¦今ある{0}件は置き換わります。直後に出る「元に戻す」で戻せます。¦지금 있는 {0}건은 바뀌어요. 바로 뒤에 나오는 '되돌리기'를 누르면 돌아와요.¦Se {0#reemplazará|reemplazarán} {0} {0#registro|registros} de ahora. Justo después puedes tocar Deshacer para {0#recuperarlo|recuperarlos}.
+換成備份¦Replace¦置き換える¦바꾸기¦Sustituir
+先不要¦Not now¦今はやめておく¦지금은 안 할래요¦Ahora no
