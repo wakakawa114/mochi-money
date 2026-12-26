@@ -43,13 +43,45 @@ function moveSheet(m = {}) {
 }
 
 /* ---------- 帳戶 ---------- */
-const walRow = (k, v) => `<button class="row" data-wal="${k}">${walTile(k)}<div><b>${esc(walName(k))}</b>${k ? '' : `<small>${$t`沒選帳戶的都算這裡`}</small>`}</div><strong class="${v < 0 ? 'no' : ''}">${money(v)}</strong>${I.next}</button>`;
-const walRows = () => { const L = walIds().map(k => [k, Store.wal(k)]), up = L.filter(q => q[1] > 0), put = L.filter(q => isSave(q[0])), use = L.filter(q => !put.includes(q)), G = (t, A) => `<div class="wgh"><b>${t}</b><span>${money(fix(A.reduce((a, q) => a + q[1], 0), st().cur))}</span></div>${A.map(q => walRow(...q)).join('')}`;
-  return `${up.length > 1 ? `<span class="d-sg wbar" aria-hidden="true">${up.map(([k, v]) => `<u style="flex:${v};--k:${walColor(k)}"></u>`).join('')}</span>` : ''}${put.length ? G($t`平常花的`, use) + G($t`先放著的`, put) : L.map(q => walRow(...q)).join('')}`; };
 const wireWal = b => { b.querySelectorAll('[data-wal]').forEach(z => z.onclick = () => walPage(z.dataset.wal)); if ($('#wmv')) $('#wmv').onclick = () => moveSheet(); if ($('#wad')) $('#wad').onclick = () => walEdit(null); };
+const walRow = (k, v) => `<button class="row" data-wal="${k}">${walTile(k)}<div><b>${esc(walName(k))}</b>${k ? '' : `<small>${$t`沒選帳戶的都算這裡`}</small>`}</div><strong class="${v < 0 ? 'no' : ''}">${money(v)}</strong>${I.next}</button>`; // 總覽的「錢在哪裡」用
+/* ---------- 可花用：錢包、卡片和收據 ---------- */
+// 每種帳戶的卡面花紋，畫在右半邊，不搶字
+const WPAT = {
+  bank: '<circle cx="292" cy="16" r="58"/><circle cx="292" cy="16" r="38"/><circle cx="222" cy="78" r="34"/>',
+  cash: '<g fill="none" stroke="#fff" stroke-width="3"><ellipse cx="262" cy="34" rx="62" ry="26"/><ellipse cx="262" cy="34" rx="46" ry="38"/><ellipse cx="262" cy="34" rx="26" ry="48"/></g><circle cx="262" cy="34" r="13"/>',
+  pass: '<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M214 66C240 60 250 8 330 2"/><path d="M238 84C262 76 276 34 334 26"/><path d="M190 48C216 42 222 -6 300 -12"/></g>',
+  epay: '<path d="M206 8h14v14h-14zM228 8h14v14h-14zM250 30h14v14h-14zM206 30h14v14h-14zM272 8h14v14h-14zM294 30h14v14h-14zM228 52h14v14h-14zM272 52h14v14h-14zM294 8h14v14h-14zM250 74h14v14h-14z"/>',
+  save: '<g><ellipse cx="282" cy="58" rx="30" ry="9"/><ellipse cx="282" cy="44" rx="30" ry="9"/><ellipse cx="282" cy="30" rx="30" ry="9"/><ellipse cx="222" cy="58" rx="24" ry="8"/><ellipse cx="222" cy="45" rx="24" ry="8"/></g>',
+};
+const walSpent = id => { const m = ym(new Date()), t = today(); return -Stat.add(st().tx.filter(x => x.amt < 0 && x.date.startsWith(m) && x.date <= t && (id ? x.wal === id : !x.wal && !x.card))); };
+function walCard(k, i) {
+  const v = Store.wal(k), s = Math.abs(walSpent(k)), many = st().wals.length > 5; return `<button type="button" class="wv-c" data-wal="${k}" style="--k:${walColor(k)};--i:${i}"><svg class="wv-p" viewBox="0 0 320 112" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">${WPAT[walT(k)] || WPAT.bank}</svg>${art(walIcon(k))}<b>${esc(walName(k))}</b><strong class="${v < 0 ? 'no' : ''}">${money(v)}</strong>${many ? '' : `<small>${isSave(k) ? $t`先放著的` : s ? $t`這個月花 ${money(s)}` : k ? $t`這個月還沒用` : $t`沒選帳戶的都算這裡`}</small>`}</button>`;
+}
+function walPurse(all, anim) {
+  const L = walIds(), one = L.length < 2, m = addMonths(ym(new Date()), -1), d = Stat.first() <= m ? fix(all - L.reduce((a, k) => a + walAt(k, m), 0), st().cur) : 0;
+  return `<div class="wv${anim ? ' anim' : ''}${L.length > 6 ? ' many' : ''}"><i class="wv-b"></i>${L.map(walCard).join('')}<div class="wv-f"><i class="wv-k">${SUN(27)}</i>${one ? '' : `<p><span>${$t`所有帳戶加起來`}</span><b>${money(all)}</b></p>`}${d ? `<small>${d > 0 ? $t`比上個月底多 ${money(d)}` : $t`比上個月底少 ${money(-d)}`}</small>` : ''}<div>${one ? '' : `<button type="button" id="wmv">${$t`轉帳`}</button>`}<button type="button" id="wad">${one ? $t`＋ 把現金、悠遊卡分開記` : $t`＋ 新增帳戶`}</button></div></div></div>`;
+}
+// 收據：從所有帳戶一路減到可花用，沒有要扣的就不寫。[圖示, 名稱, 說明, 金額, 點了去哪裡]
+function walSlip(all) {
+  const s = st(), names = L => [...new Set(L)].map(esc).join(LIST), sv = Store.aside(), p = Store.pendingSubs(), pd = Debt.pending(s), po = Store.pendingOuts(), r = Store.hold(), lt = Store.lent();
+  const L = [[sv, 'pocket', $t`先放著的`, names(s.wals.filter(w => w.t === 'save').map(w => w.name)), ''], ...Debt.cards(s).map(c => Debt.card(s, c)).filter(q => q.owed).map(q => [q.owed, 'card', q.c.name, $t`刷卡還沒繳` + (q.owed > 0 ? DOT + md(q.date) : ''), 'd:' + q.c.id]), [p, 'sub', $t`這個月還沒扣的訂閱`, names(Store.pending().map(b => b.name)), 'subs'], [Store.pendingDebts(), 'debt', $t`這個月還沒扣的還款`, names(pd.map(q => q.d.name)), 'd:all'], [po, 'rent', $t`還沒扣的固定支出`, names(Store.bills(ym(new Date()) + '-31').map(e => e.q.name)), ''], [r, 'pocket', $t`存錢計畫`, sv > 0 ? $t`還沒存進儲蓄帳戶的部分` : $t`已經預留的部分`, '']].filter(q => q[0]);
+  const row = ([v, k, t, n, go]) => `<${go ? `button type="button" data-wgo="${go}"` : 'div'} class="wv-r">${art(k)}<b>${esc(t)}</b><strong${v > 0 ? ' class="no"' : ''}>${money(-v)}</strong><i>${go ? I.next : ''}</i>${n ? `<small>${n}</small>` : ''}</${go ? 'button' : 'div'}>`, v = Store.spendable();
+  return `<div class="wv-w"><div class="wv-s"><h3>${$t`可花用怎麼算`}</h3><svg class="wv-m" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="34" fill="none" stroke="currentColor" stroke-width="2.400"/><circle cx="38" cy="38" r="29" fill="none" stroke="currentColor" stroke-width="1.200" stroke-dasharray="2 3"/><g transform="translate(38 31)" fill="none" stroke="currentColor" stroke-width="2"><path d="M-16 1.500c0-5.500 2.600-9 7.200-9.600C-7.200-11.900-3.900-14 0-14s7.200 2.100 8.800 5.900C13.400-7.500 16-4 16 1.500 16 8 9.500 11.500 0 11.500S-16 8-16 1.500z"/><path d="M-4 -1.500v3M4 -1.500v3" stroke-linecap="round" stroke-width="2.800"/></g><text x="38" y="58" text-anchor="middle">${md(today())}</text></svg><div class="wv-r">${art('pay')}<b>${s.wals.length ? $t`所有帳戶加起來` : $t`帳戶餘額`}</b><strong>${money(all)}</strong><i></i><small>${lt ? $t`別人還沒還的 ${money(lt)} 先不算` : $t`起始餘額加上所有收支`}</small></div>${L.map(row).join('')}<p class="wv-t"><span>${$t`可花用`}</span><b class="${v < 0 ? 'no' : ''}">${money(v)}</b></p></div></div>`;
+}
+function balSheet() {
+  const all = fix(Store.balance() + Debt.owed(st()), st().cur), lt = Store.lent(), q = Stat.plan(), per = q ? q.now + q.vt : 0, v = Store.spendable();
+  sheet(`<h2 class="wv-h${v < 0 ? ' low' : ''}">${$t`可花用`}<em>${money(v)}</em></h2>${q ? `<button type="button" class="wv-d" id="bq">${per > 0 ? ring(Math.max(0, q.now) / per) : ''}<span>${$t`今天還能花 <b>${money(whole(Math.max(0, q.now)))}</b>`}</span>${I.next}</button>` : ''}${walPurse(all, stage !== 'sheet')}${walSlip(all)}${lt > 0 ? `<button type="button" class="wv-n" id="blt">${art('split')}<span><b>${$t`別人欠你的`}</b><small>${$t`還回來就會加回可花用`}</small></span><strong>${money(lt)}</strong>${I.next}</button>` : ''}`, { init(b) {
+    sheetAgain = balSheet; wireWal(b); const e = b.querySelector('.wv-h em'); e.classList.toggle('lng', e.scrollWidth > e.clientWidth);
+    // 點卡片：先從錢包抽出來一點再打開
+    b.querySelectorAll('.wv-c').forEach(c => { const go = c.onclick; c.onclick = () => { if (calm) return go(); if (c.dataset.up) return; c.dataset.up = 1; c.animate([{}, { transform: 'translateY(-26px)' }], { duration: 170, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' }).onfinish = () => stage === 'sheet' && c.isConnected && go(); }; });
+    b.querySelectorAll('[data-wgo]').forEach(z => z.onclick = () => z.dataset.wgo === 'subs' ? subsSheet() : openDebt(z.dataset.wgo.slice(2)));
+    if ($('#blt')) $('#blt').onclick = lendSheet; if ($('#bq')) $('#bq').onclick = () => { shut(); statView = 'do'; openStats('health'); };
+  } });
+}
 function walPage(id) {
   if (id && !findWal(id)) return balSheet(); const own = id ? x => x.wal === id : x => !x.wal && !x.card, L = [...st().moves.filter(m => m.from === id || m.to === id && !m.card), ...lendRows(id), ...st().tx.filter(own)].sort(byDate), v = Store.wal(id);
-  sheet(`<h2 style="--c:var(--blue)">${esc(walName(id))}<em>${money(v)}</em></h2>${isSave(id) ? `<p class="sub">${$t`先放著的，不算進可花用`}</p>` : ''}<div class="picks pmid"><button type="button" id="wt">${$t`轉帳`}</button><button type="button" id="we">${$t`改名稱或金額`}</button><button type="button" id="wb">${$t`所有帳戶`}</button></div>${PIN}<div id="wl" style="margin-top:8px">${L.slice(0, 40).map(x => 'l' in x ? lendMove(x) : 'from' in x ? moveRow(x, true, id) : txRow(x)).join('') || `<p class="sub">${$t`還沒有進出。記帳時選「${esc(walName(id))}」就會從這裡扣。`}</p>`}${L.length > 40 ? `<p class="sub">${$t`只顯示最近 40 筆。`}</p>` : ''}</div>`, { init(b) {
+  sheet(`<h2 style="--c:var(--blue)">${esc(walName(id))}<em>${money(v)}</em></h2>${isSave(id) ? `<p class="sub">${$t`先放著的，不算進可花用`}</p>` : !id && st().wals.length ? `<p class="sub">${$t`沒選帳戶的都算這裡`}</p>` : ''}<div class="picks pmid"><button type="button" id="wt">${$t`轉帳`}</button><button type="button" id="we">${$t`改名稱或金額`}</button><button type="button" id="wb">${$t`所有帳戶`}</button></div>${PIN}<div id="wl" style="margin-top:8px">${L.slice(0, 40).map(x => 'l' in x ? lendMove(x) : 'from' in x ? moveRow(x, true, id) : txRow(x)).join('') || `<p class="sub">${$t`還沒有進出。記帳時選「${esc(walName(id))}」就會從這裡扣。`}</p>`}${L.length > 40 ? `<p class="sub">${$t`只顯示最近 40 筆。`}</p>` : ''}</div>`, { init(b) {
     sheetAgain = () => walPage(id); wireTx(b); $('#wt').onclick = () => moveSheet(id ? ['cash', 'pass', 'epay', 'save'].includes(findWal(id).t) ? { from: '', to: id } : { from: id, to: '' } : { from: '' }); $('#we').onclick = () => walEdit(id ? findWal(id) : MAIN); $('#wb').onclick = balSheet; } });
 }
 

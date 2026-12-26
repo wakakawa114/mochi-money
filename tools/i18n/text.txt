@@ -547,9 +547,7 @@
 已改用{0}¦Now using {0}¦{0}に変えました¦{0}로 바꿨어요¦Ahora usas {0}
 起始餘額加上所有收支¦Starting balance plus everything recorded¦最初の残高にすべての収支を足した額¦시작 잔액에 모든 수입·지출을 더한 값¦Saldo inicial más todo lo registrado
 這個月還沒扣的訂閱¦Subscriptions still to charge¦今月これから引かれるサブスク¦이번 달 남은 구독 결제¦Suscripciones por cobrar
-先幫你扣起來¦Set aside for this month¦先に引いてあります¦미리 빼 뒀어요¦Ya descontadas
 已經預留的部分¦Money you've put aside¦取り分けてある分¦미리 떼어 둔 돈¦Lo que ya apartaste
-今天還能花 {0}，看怎麼算¦{0} left for today, see how¦今日はあと{0}、計算を見る¦오늘 {0}, 계산 보기¦Hoy te quedan {0}, ver cómo
 可花用¦Spending money¦使えるお金¦쓸 수 있는 돈¦Disponible
 先把我放到主畫面，¦Put me on your Home Screen first,¦先にホーム画面に追加して、¦먼저 저를 홈 화면에 추가하고,¦Ponme primero en tu pantalla de inicio
 再開始記帳。¦then start recording.¦それから記録を始めましょう。¦그다음 기록을 시작해요.¦y luego empieza a registrar.
@@ -1006,10 +1004,8 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 看{0}¦See {0}¦{0}を見る¦{0} 보기¦Ver {0}
 用什麼付¦Paid with¦支払い方法¦결제 수단¦Pagado con
 還要繳卡費，刷的那天已經算過支出¦Card bills to pay, already counted as spending¦カードの支払い（支出には計上済み）¦낼 카드값, 지출에는 이미 포함¦Recibos de tarjeta, ya contados como gasto
-起始餘額加上所有收支，卡費還沒扣¦Starting balance plus everything logged, before card bills¦最初の残高＋すべての記録（カード代の支払い前）¦시작 잔액과 모든 기록, 카드값 내기 전¦Saldo inicial más lo anotado, sin pagar la tarjeta
 已經算進支出¦Already counted as spending¦支出に計上済み¦지출에 이미 포함¦Ya contado como gasto
 這個月還沒扣的還款¦Repayments left this month¦今月これからの返済¦이번 달 남은 상환¦Cuotas que faltan este mes
-貸款和分期¦Loans and instalments¦ローンと分割払い¦대출과 할부¦Préstamos y plazos
 還款@@按鈕¦Debts¦返済¦상환¦Deudas
 還款¦Repayments¦返済¦상환¦Deudas
 還款@@短¦Debts¦返済¦상환¦Deudas
@@ -1440,7 +1436,6 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 先放著的，不算進可花用¦Set aside, not in your spending money¦置いておくお金。使えるお金には入りません¦따로 둔 돈이라 쓸 수 있는 돈에서 빠져요¦Aparte: no cuenta como disponible
 還沒存進儲蓄帳戶的部分¦The part not in savings yet¦まだ貯金口座に入れていない分¦아직 저축 계좌에 안 넣은 만큼¦Lo que aún no está en ahorros
 沒選帳戶的都算這裡¦Default¦いつもの口座¦기본 계좌¦Por defecto
-平常花的¦For everyday spending¦ふだん使うお金¦평소에 쓰는 돈¦Para el día a día
 先放著的¦Set aside¦置いておくお金¦따로 둔 돈¦Dinero aparte guardado
 平常收支用的錢。記帳沒選帳戶的，都算在這裡。¦Your everyday money. Entries with no account picked go here.¦ふだん使うお金です。口座を選ばない記録はここに入ります。¦평소에 쓰는 돈이에요. 계좌를 안 고른 기록은 여기로 들어와요.¦Tu dinero de cada día. Lo que anotes sin elegir cuenta va aquí.
 平常拿來花的，算進可花用。¦For everyday spending. Counts as spending money.¦ふだん使うお金。使えるお金に入ります。¦평소에 쓰는 돈이에요. 쓸 수 있는 돈에 들어가요.¦Para el día a día. Cuenta como disponible.
@@ -1745,3 +1740,7 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 現在的 {0} 筆會換掉。換完會出現「復原」，按了就換回來。¦The {0} {0#entry|entries} you have now will be replaced. Tap Undo right after to get them back.¦今ある{0}件は置き換わります。直後に出る「元に戻す」で戻せます。¦지금 있는 {0}건은 바뀌어요. 바로 뒤에 나오는 '되돌리기'를 누르면 돌아와요.¦Se {0#reemplazará|reemplazarán} {0} {0#registro|registros} de ahora. Justo después puedes tocar Deshacer para {0#recuperarlo|recuperarlos}.
 換成備份¦Replace¦置き換える¦바꾸기¦Sustituir
 先不要¦Not now¦今はやめておく¦지금은 안 할래요¦Ahora no
+這個月花 {0}¦{0} spent this month¦今月の支出 {0}¦이번 달 {0} 지출¦Gastado este mes: {0}
+這個月還沒用¦Not used this month¦今月はまだ使っていない¦이번 달엔 아직 안 씀¦Sin uso este mes
+比上個月底多 {0}¦{0} more than last month-end¦先月末より {0} 多い¦지난달 말보다 {0} 많아요¦{0} más que a fin de mes pasado
+比上個月底少 {0}¦{0} less than last month-end¦先月末より {0} 少ない¦지난달 말보다 {0} 적어요¦{0} menos que a fin de mes pasado
