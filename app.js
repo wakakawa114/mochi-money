@@ -1,12 +1,13 @@
 const $ = s => document.querySelector(s), el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const svg = (d, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const thin = d => svg(d).replace('2.400', '2'); // 設定的滑桿和鈴鐺線條細一點
 const fill = 'fill="currentColor" stroke="none"';
 const I = {
   bin: svg('<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7M10.200 11v5M13.800 11v5"/>', 20),
   hanger: svg('<path d="M12 9.500V8.300a2.200 2.200 0 1 0-2.200-2.200M12 9.500l8.700 6.300a1.500 1.500 0 0 1-.9 2.700H4.200a1.500 1.500 0 0 1-.9-2.700z"/>', 23),
-  gear: svg(`<path ${fill} fill-rule="evenodd" d="M8.7 5.6Q9.4 5.2 9.4 4.1L9.3 3.2Q9.3 2.2 11.2 2.2L12.8 2.2Q14.7 2.2 14.7 3.2L14.6 4.1Q14.6 5.2 15.3 5.6L15.9 5.9Q16.6 6.4 17.5 5.8L18.2 5.3Q19.2 4.7 20.1 6.4L20.9 7.7Q21.9 9.4 20.9 9.9L20.2 10.3Q19.2 10.8 19.2 11.7L19.2 12.3Q19.2 13.2 20.2 13.7L20.9 14.1Q21.9 14.6 20.9 16.3L20.1 17.6Q19.2 19.3 18.2 18.7L17.5 18.2Q16.6 17.6 15.9 18.1L15.3 18.4Q14.6 18.8 14.6 19.9L14.7 20.8Q14.7 21.8 12.8 21.8L11.2 21.8Q9.3 21.8 9.3 20.8L9.4 19.9Q9.4 18.8 8.7 18.4L8.1 18.1Q7.4 17.6 6.5 18.2L5.8 18.7Q4.8 19.3 3.9 17.6L3.1 16.3Q2.1 14.6 3.1 14.1L3.8 13.7Q4.8 13.2 4.8 12.3L4.8 11.7Q4.8 10.8 3.8 10.3L3.1 9.9Q2.1 9.4 3.1 7.7L3.9 6.4Q4.8 4.7 5.8 5.3L6.5 5.8Q7.4 6.4 8.1 5.9zM12 8.7a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 1 0 0-6.6z"/>`, 25), del: svg('<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.500 9.500l5 5M16.500 9.500l-5 5"/>', 26), back: svg('<path d="M15 5l-7 7 7 7"/>', 22), next: svg('<path d="M9 5l7 7-7 7"/>', 20), prev: svg('<path d="M15 5l-7 7 7 7"/>', 20),
-  bell: svg(`<g transform="rotate(-12 12 11)"><path fill="currentColor" stroke-width="1.200" d="M12 3.600c-3.500 0-5.800 2.600-5.800 5.900 0 3.300-.6 4.700-2.100 6.300-.5.600-.2 1.500.7 1.500h14.400c.9 0 1.200-.9.700-1.500-1.500-1.600-2.100-3-2.100-6.300 0-3.300-2.300-5.900-5.800-5.900z"/><path stroke="#fff" stroke-width="1.700" d="M9.200 10.400c0-1.800.8-3 2.200-3.500"/><path ${fill} d="M8.900 19.200h6.200a3.100 2.900 0 0 1-6.200 0z"/></g>`, 25),
+  gear: thin('<path d="M4 8h7"/><path d="M11.2 8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0"/><path d="M17 8h3"/><path d="M4 16h3"/><path d="M7.2 16a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0"/><path d="M13 16h7"/>'), del: svg('<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.500 9.500l5 5M16.500 9.500l-5 5"/>', 26), back: svg('<path d="M15 5l-7 7 7 7"/>', 22), next: svg('<path d="M9 5l7 7-7 7"/>', 20), prev: svg('<path d="M15 5l-7 7 7 7"/>', 20),
+  bell: thin('<path d="M12 3.8c3.6 0 5.9 2.5 5.9 5.9 0 3.5.8 5 2 6.5.5.7.1 1.5-.7 1.5H4.8c-.8 0-1.200-.8-.7-1.500 1.200-1.500 2-3 2-6.500 0-3.400 2.300-5.900 5.900-5.900zM10 20.600c1.200.8 2.800.8 4 0"/>'),
   share: svg('<path d="M12 14.500V3.500M8 7.200l4-3.900 4 3.900M7.500 10.500H6.300A1.800 1.800 0 0 0 4.500 12.300v6.200a1.800 1.800 0 0 0 1.800 1.800h11.400a1.800 1.800 0 0 0 1.800-1.800v-6.200a1.800 1.800 0 0 0-1.800-1.800h-1.200"/>', 23),
   eye: svg('<path d="M2.500 12C5 7.500 8.300 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-5.800 6.500-9.500 6.500S5 16.500 2.500 12z"/><circle cx="12" cy="12" r="3"/>', 19), shut: svg('<path d="M3 9.500c2.300 3.300 5.300 5 9 5s6.700-1.700 9-5M12 14.500v3.300M6.800 13.200l-1.900 2.700M17.200 13.200l1.900 2.700"/>', 19),
   minus: svg('<path d="M5 12h14"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), up: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
@@ -592,14 +593,16 @@ $('#menu').onclick = () => view === 'home' ? menuSheet() : view === 'debt' ? deb
 $('#aHome').onclick = () => { FX.play('poke'); Mascot.poke(); Mascot.setFace(tapFace(), 1800); const d = Store.spent(today(), today()); bubble([$t`呵呵，好癢！`, d ? $t`今天花了 ${money(d)}。` : $t`今天還沒花錢，厲害！`, $t`要不要記一筆？`, $t`戳我也不會變有錢喔。`, d ? roast(Shot.data('d', today()), Math.floor(Math.random() * 60)).say : $t`要不要記一筆？`][Math.floor(Math.random() * 5)], 2800); };
 // 一直戳會癢，再戳就生氣；放著不管就睡著，一碰就嚇醒
 let taps = [], tapN = 0; function tapFace() { const n = Date.now(); taps = [...taps.filter(t => n - t < 2600), n]; return taps.length > 6 ? 'mad' : taps.length > 3 ? 'tick' : ['happy', 'wink', 'tick', 'smug', 'love'][tapN++ % 5]; }
-// 上面的按鈕和放大鏡（在面板上面）點了會動：齒輪轉、鈴鐺和衣架晃、箭頭往前探一下。面板打開時背景馬上變模糊，所以先疊一個一樣的在上面播完再淡掉
+// 上面的按鈕和放大鏡（在面板上面）點了會動：滑桿滑、鈴鐺和衣架晃、箭頭往前探一下。面板打開時背景馬上變模糊，所以先疊一個一樣的在上面播完再淡掉
+// 設定的滑桿：兩個圓鈕各往一邊滑一下再回來，兩旁的線跟著伸縮。六段依序是上面的左線、圓鈕、右線，再來是下面的
+const knobs = (g, duration) => [[[0, -4.5, .7, 0], 7, 3], [[0, 4.5, -.7, 0], 3, 7]].forEach(([X, a, b], i) => [x => `scaleX(${(a + x) / a})`, x => `translateX(${x}px)`, x => `scaleX(${(b - x) / b})`].forEach((f, j) => g.children[i * 3 + j].animate(X.map(x => ({ transform: f(x) })), { duration, delay: i * 60, easing: 'ease-in-out' })));
 const swing = (...d) => d.map(q => ({ transform: `rotate(${q}deg)` })), TAPS = {
-  menu: () => view === 'home' ? [[{ transform: 'rotate(0)' }, { transform: 'rotate(120deg)' }], 620, 'cubic-bezier(.3,1.45,.5,1)'] : [[0, -5, 0].map(x => ({ transform: `translateX(${x}px)` })), 320],
+  menu: () => view === 'home' ? [[{ transform: 'none' }, { transform: 'none' }], 620, 'ease-in-out', knobs] : [[0, -5, 0].map(x => ({ transform: `translateX(${x}px)` })), 320],
   bell: () => [swing(0, 22, -18, 13, -8, 4, 0), 760], dress: () => [swing(0, 16, -13, 9, -5, 0), 700], share: () => [[0, -6, 1.5, 0].map(y => ({ transform: `translateY(${y}px)` })), 420],
   find: () => [[[0, 0, 0], [4, -3, 10], [-1, -6, -4], [-4, -1, -12], [0, 0, 0]].map(([x, y, a]) => ({ transform: `translate(${x}px,${y}px) rotate(${a}deg)` })), 480] };
-document.addEventListener('click', e => { const b = e.target.closest?.('#menu,#bell,#dress,#share,#find'); if (!b || calm) return; let q = b; const [K, duration, easing = 'ease-in-out'] = TAPS[b.id]();
+document.addEventListener('click', e => { const b = e.target.closest?.('#menu,#bell,#dress,#share,#find'); if (!b || calm) return; let q = b; const [K, duration, easing = 'ease-in-out', parts] = TAPS[b.id]();
   if (stage === 'sheet') { const r = box(b); q = b.cloneNode(true); q.inert = true; q.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;margin:0;z-index:${b.id === 'find' ? 31 : 21}`; b.parentElement.id === 'play' && (q.style.background = 'none'); screen_.append(q); q.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: duration - 160, fill: 'forwards' }).onfinish = () => q.remove(); }
-  q.querySelector('svg')?.animate(K, { duration, easing }); });
+  const g = q.querySelector('svg'); g?.animate(K, { duration, easing }); parts?.(g, duration); });
 let napT, nap = false; function awake() { clearTimeout(napT); if (nap) { nap = false; if (Mascot.face() === 'sleep') Mascot.setFace('wow', 700); } napT = setTimeout(() => { if (view === 'home' && !stage && !document.hidden && Mascot.face() === 'normal') { nap = true; Mascot.setFace('sleep'); } }, 45000); }
 for (const k of ['pointerdown', 'keydown']) addEventListener(k, awake, { capture: true, passive: true }); awake();
 $('#msg').oninput = () => { const t = !!$('#msg').value.trim(); $('#send').innerHTML = t ? I.up : I.mic; $('#send').ariaLabel = t ? $t`送出` : $t`語音輸入`; };
