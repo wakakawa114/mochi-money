@@ -86,10 +86,18 @@ let toastT; function toast(t, undo) { const e = $('#toast'); e.textContent = t; 
 const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.load(JSON.parse(j)); refresh(); toast($t`已復原`); }; };
 
 /* ---------- 切換畫面 ---------- */
+// 底部選到哪一頁，那個圖示就動一下：屋頂跳起來、麻糬壓扁再彈起、長條一根一根長出來；底色像麻糬一樣拉長再彈回
+function navPop(v, move = true) {
+  const s = $(`nav [data-v=${v}] svg`); if (!s || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const go_ = (e, K, duration, delay = 0) => e.animate(K.map(k => ({ transform: k })), { duration, delay, easing: 'ease-in-out', fill: 'backwards' });
+  if (move) $('#thumb').animate([{ scale: '1 1' }, { scale: '1.22 .84', offset: .3 }, { scale: '.94 1.06', offset: .65 }, { scale: '1 1' }], { duration: 480, easing: 'ease-in-out' });
+  if (v === 'home') { go_(s, ['none', 'translateY(1.5px) scale(1.1,.86)', 'translateY(-4px) scale(.96,1.06)', 'scale(1.05,.95)', 'none'], 520); go_(s.children[0], ['none', 'none', 'translateY(-3.5px)', 'translateY(.6px)', 'none'], 560); }
+  else if (v === 'chat') go_(s, ['none', 'scale(1.2,.72)', 'translateY(-4px) scale(.88,1.16)', 'scale(1.08,.92)', 'none'], 480);
+  else [...s.querySelectorAll('rect')].forEach((q, i) => go_(q, ['scaleY(.15)', 'scaleY(1.18)', 'scaleY(.94)', 'none'], 420, i * 90));
+}
 function go(v) {
   if (v === view) return; const was = view; view = v; body.dataset.view = v; bubble(''); veiled(); if (hidden() && v === 'home') refresh(); // 聊天時首頁可能用真的數字重畫過
   $('#menu').innerHTML = v === 'home' ? I.gear : I.back; $('#menu').ariaLabel = v === 'home' ? $t`設定` : v === 'debt' ? $t`返回` : $t`回首頁`;
-  document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); navPop(v);
   stage = null; reposition(); if (was === 'home' || v === 'home') Mascot.place(...(({ x, y, s }) => [x, y, s])(target()), v === 'home' ? -1 : 1);
   Mascot.setFace('normal');
   if (v === 'chat') { stamp(); if (!$('#log').classList.contains('go')) chips([$t`這個月為什麼花這麼多？`, $t`午餐 120、咖啡 60`, $t`晚餐 1200 四個人分`, $t`100 美金是多少？`]); }
@@ -536,18 +544,19 @@ if (APP) navigator.storage?.persist?.().catch(() => {});
 $('#acts').innerHTML = [['pay', $t`支出`], ['income', $t`收入`], ['split', $t`分帳`], ['sub', $t`訂閱@@按鈕`], ['debt', $t`還款@@按鈕`]].map(([i, n], k) => `<button class="b" style="--i:${k}"><i>${art(i)}</i>${n}</button>`).join('');
 [() => txSheet({}, false), () => txSheet({}, true), () => splitSheet(), subsSheet, () => openDebt('all')].forEach((f, i) => $('#acts').children[i].onclick = f);
 $('nav').insertAdjacentHTML('beforeend', [['home', 'home', $t`首頁`], ['chat', 'face', $t`和麻糬聊天`], ['stats', 'stats', $t`統計`]].map(([v, i, n]) => `<button data-v="${v}" aria-label="${n}">${I[i]}</button>`).join(''));
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.v));
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => view === b.dataset.v ? navPop(view, false) : go(b.dataset.v));
 $('#menu').innerHTML = I.gear; $('#bell').innerHTML = I.bell; $('#find').innerHTML = I.find; $('#send').innerHTML = I.mic;
 $('#menu').onclick = () => view === 'home' ? menuSheet() : view === 'debt' ? debtBack() : go('home'); $('#aTop').onclick = () => go('home'); $('#bell').onclick = bellSheet; $('#share').innerHTML = I.share; $('#share').onclick = () => shareHere(); $('#find').onclick = findSheet; $('#balance').onclick = balSheet; $('#eyw span').textContent = $('#balance>span').textContent; $('#eye').onclick = () => hideMoney(!hidden()); veiled(); $('#gm').onclick = () => gameSheet('day'); $('#dress').innerHTML = I.hanger; $('#dress').onclick = () => gameSheet('look'); $('#mini').onclick = () => { statView = 'do'; openStats(Stat.plan() ? 'health' : 'sum'); };
 $('#aHome').onclick = () => { FX.play('poke'); Mascot.poke(); Mascot.setFace(tapFace(), 1800); const d = Store.spent(today(), today()); bubble([$t`呵呵，好癢！`, d ? $t`今天花了 ${money(d)}。` : $t`今天還沒花錢，厲害！`, $t`要不要記一筆？`, $t`戳我也不會變有錢喔。`, d ? roast(Shot.data('d', today()), Math.floor(Math.random() * 60)).say : $t`要不要記一筆？`][Math.floor(Math.random() * 5)], 2800); };
 // 一直戳會癢，再戳就生氣；放著不管就睡著，一碰就嚇醒
 let taps = [], tapN = 0; function tapFace() { const n = Date.now(); taps = [...taps.filter(t => n - t < 2600), n]; return taps.length > 6 ? 'mad' : taps.length > 3 ? 'tick' : ['happy', 'wink', 'tick', 'smug', 'love'][tapN++ % 5]; }
-// 最上面的按鈕點了會動：齒輪轉、鈴鐺和衣架晃、箭頭往前探一下。面板打開時背景馬上變模糊，所以先疊一個一樣的在上面播完再淡掉
+// 上面的按鈕和放大鏡（在面板上面）點了會動：齒輪轉、鈴鐺和衣架晃、箭頭往前探一下。面板打開時背景馬上變模糊，所以先疊一個一樣的在上面播完再淡掉
 const swing = (...d) => d.map(q => ({ transform: `rotate(${q}deg)` })), TAPS = {
   menu: () => view === 'home' ? [[{ transform: 'rotate(0)' }, { transform: 'rotate(120deg)' }], 620, 'cubic-bezier(.3,1.45,.5,1)'] : [[0, -5, 0].map(x => ({ transform: `translateX(${x}px)` })), 320],
-  bell: () => [swing(0, 22, -18, 13, -8, 4, 0), 760], dress: () => [swing(0, 16, -13, 9, -5, 0), 700], share: () => [[0, -6, 1.5, 0].map(y => ({ transform: `translateY(${y}px)` })), 420] };
-document.addEventListener('click', e => { const b = e.target.closest?.('#menu,#bell,#dress,#share'); if (!b || calm) return; let q = b; const [K, duration, easing = 'ease-in-out'] = TAPS[b.id]();
-  if (stage === 'sheet') { const r = box(b); q = b.cloneNode(true); q.inert = true; q.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;margin:0;z-index:21`; b.parentElement.id === 'play' && (q.style.background = 'none'); screen_.append(q); q.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: duration - 160, fill: 'forwards' }).onfinish = () => q.remove(); }
+  bell: () => [swing(0, 22, -18, 13, -8, 4, 0), 760], dress: () => [swing(0, 16, -13, 9, -5, 0), 700], share: () => [[0, -6, 1.5, 0].map(y => ({ transform: `translateY(${y}px)` })), 420],
+  find: () => [[[0, 0, 0], [4, -3, 10], [-1, -6, -4], [-4, -1, -12], [0, 0, 0]].map(([x, y, a]) => ({ transform: `translate(${x}px,${y}px) rotate(${a}deg)` })), 480] };
+document.addEventListener('click', e => { const b = e.target.closest?.('#menu,#bell,#dress,#share,#find'); if (!b || calm) return; let q = b; const [K, duration, easing = 'ease-in-out'] = TAPS[b.id]();
+  if (stage === 'sheet') { const r = box(b); q = b.cloneNode(true); q.inert = true; q.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;margin:0;z-index:${b.id === 'find' ? 31 : 21}`; b.parentElement.id === 'play' && (q.style.background = 'none'); screen_.append(q); q.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: duration - 160, fill: 'forwards' }).onfinish = () => q.remove(); }
   q.querySelector('svg')?.animate(K, { duration, easing }); });
 let napT, nap = false; function awake() { clearTimeout(napT); if (nap) { nap = false; if (Mascot.face() === 'sleep') Mascot.setFace('wow', 700); } napT = setTimeout(() => { if (view === 'home' && !stage && !document.hidden && Mascot.face() === 'normal') { nap = true; Mascot.setFace('sleep'); } }, 45000); }
 for (const k of ['pointerdown', 'keydown']) addEventListener(k, awake, { capture: true, passive: true }); awake();

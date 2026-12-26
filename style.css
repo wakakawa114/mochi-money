@@ -53,7 +53,7 @@ nav button{flex:1;height:48px;display:grid;place-items:center;position:relative;
 [data-view=chat] #thumb{transform:translateX(100%)}[data-view=stats] #thumb{transform:translateX(200%)}
 #compose{position:absolute;inset:auto 0 0}
 [data-view=chat] #nav,body:not([data-view=chat]) #compose{opacity:0;filter:blur(8px);visibility:hidden;transform:scale(.94);transition:opacity .3s,filter .3s,transform .3s,visibility 0s .3s}
-#form{display:flex;gap:10px}#msg{flex:1;height:58px;border:0;border-radius:29px;padding:0 21px;font-size:16px;background:#f8f9fbf2;box-shadow:var(--sh);outline-offset:-2px}
+[data-view=chat] #nav{transition-delay:.28s,.28s,.28s,.58s}[data-view=chat] #compose{transition-delay:.3s,.3s,.3s,0s}#form{display:flex;gap:10px}#msg{flex:1;height:58px;border:0;border-radius:29px;padding:0 21px;font-size:16px;background:#f8f9fbf2;box-shadow:var(--sh);outline-offset:-2px}
 @supports(field-sizing:content){.amt input{width:auto!important}}#msg::placeholder{color:#777d87}
 #chips{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:14px 22px 12px;margin:0 -22px}
 .chip{flex:none;background:#fff;border-radius:22px;padding:11px 16px;font-weight:620;font-size:14.500px;box-shadow:var(--sh);transition:transform .3s var(--ease);animation:pop .5s both var(--ease)}
@@ -131,7 +131,7 @@ h2{font-size:23px;line-height:1.35;letter-spacing:-.02em;text-align:center;font-
 .ic{border:var(--line);border-radius:50%;width:34px;height:34px;margin:0 4px;background:none;box-shadow:none;color:var(--ink);font-weight:600}
 .round,.round.big,nav,#msg,.chip,#bubble,#aTop span{box-shadow:var(--sh);border:0;background:var(--card)}.mon .round{background:none}
 .card{box-shadow:var(--sh);border:0;border-radius:var(--r2);background:var(--card)}#sheet{border:0;background:var(--paper);border-radius:34px;box-shadow:0 -6px 40px #33406b1f}
-nav{padding:3px}#thumb{inset:3px auto 3px 3px;width:calc((100% - 6px)/3);background:var(--sel);border-radius:26px}
+nav svg{overflow:visible;transform-origin:50% 90%}nav svg *{transform-box:fill-box;transform-origin:50% 100%}nav{padding:3px}#thumb{inset:3px auto 3px 3px;width:calc((100% - 6px)/3);background:var(--sel);border-radius:26px}
 .chip{border-radius:var(--r1);font-weight:560}#bubble{border-radius:var(--r2);font-weight:560;font-size:15px}#bubble::before,#bubble::after{background:var(--card)}#bubble::before{width:9px;height:9px;bottom:-13px}#bubble::after{width:5px;height:5px;bottom:-22px}#bell.on::after{background:var(--pink);border:1px solid var(--card);width:9px;height:9px}
 .me{border-radius:16px 16px 4px 16px;background:var(--btn);color:#fff}.bot{background:var(--card);box-shadow:var(--sh);border-radius:16px 16px 16px 4px}
 #acts{gap:16px}#acts button{color:var(--ink);font-weight:540}#acts button>i{width:62px;height:62px;background:none;box-shadow:none;border-radius:0}
