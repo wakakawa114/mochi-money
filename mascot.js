@@ -4,13 +4,13 @@ const Mascot = (() => {
   const cv = document.getElementById('mascot');
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   // 身體之外的造型一件一段：'d(p)' 是形狀（p 是身體的座標，臉在 z 正面，半徑約 0.9），編號決定顏色。只把穿在身上的編進著色器，沒穿的不花效能
-  // 身體在一個壓扁的座標裡（高度 0.889 倍），造型跟著一起壓；臉和臉上的東西不壓，用 fp／fq（真正的比例，眼睛在 y 0.1）
+  // 身體在一個壓扁的座標裡（高度 0.94 倍），造型跟著一起壓；臉和臉上的東西不壓，用 fp／fq（真正的比例，眼睛在 y 0.1）
   const FS = L => { const w = WEAR(L), fc = LOOKS.fac[L?.fac], E = w.map(q => q.d ? q === fc ? `{vec3 p=fp,m=vec3(abs(fp.x),fp.yz);${q.d}}` : q.d : '').join('\n'), C = w.map(q => q.c ? q === fc ? `{vec3 q=fq,m=vec3(abs(fq.x),fq.yz);${q.c}}` : q.c : '').join('\n'), F = w.map(q => q.f || '').join('\n'); return `precision highp float;
 uniform float res,t,yaw,pitch,roll,d8,happy,sad,blink,look,mk; uniform vec2 sq; uniform vec3 shd;
 mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float hs(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
-vec3 loc(vec3 p){p.xy=R(roll)*p.xy;p.xy/=sq;p.yz=R(pitch)*p.yz;p.xz=R(yaw)*p.xz;return p/vec3(1.022,.889,1.);}
-vec3 fac(vec3 p){return p*vec3(.96,.889,1.)+vec3(0.,.1,0.);}
+vec3 loc(vec3 p){p.xy=R(roll)*p.xy;p.xy/=sq;p.yz=R(pitch)*p.yz;p.xz=R(yaw)*p.xz;return p/vec3(1.01,.94,1.);}
+vec3 fac(vec3 p){return p*vec3(.9487,.94,1.)+vec3(0.,.1,0.);}
 float el(vec3 p,vec3 r){float k=length(p/r);return k<.001?-min(r.x,min(r.y,r.z)):k*(k-1.)/length(p/(r*r));}
 float cap(vec3 p,vec3 a,vec3 b,float r,float q){vec3 e=p-a,d=b-a;float h=clamp(dot(e,d)/dot(d,d),0.,1.);return length(e-d*h)-mix(r,q,h);}
 float cone(vec3 p,float h,float a,float b,float r){vec2 q=vec2(length(p.xz),p.y);float k=clamp(q.y/h,0.,1.);float e=(q.x-mix(a,b,k))*h/length(vec2(h,a-b));return length(max(vec2(e,abs(q.y-h*.5)-h*.5),0.))+min(max(e,abs(q.y-h*.5)-h*.5),0.)-r;}
