@@ -102,9 +102,15 @@ function lookSheet() {
 // 首頁的擺設跟著天空圖的位置放（--k 是天空圖一格等於幾 px，reposition 算好）。佈置的時候天空和擺設一起移到面板上面，直接看得到
 const PLACES = [['hut', $t`房子`], ['big', $t`大樹`], ['air', $t`天上`], ['bit', $t`小東西`]];
 let yardTab = 'hut', yardWas = {};
+document.querySelector('#ridge').style.clipPath = `polygon(${RIDGE.map(([x, y]) => `${x}% ${y}%`).join()},100% 100%,0 100%)`;
+// 大樹那邊的草一叢一叢沿著坡長，不是排成一條水平線
+function slope(e, y) { const [x, , w] = YPOS.big, L = x - w / 2, T = y - w, A = [656, 680, 728, 752, 777], t = ridgeY(A.at(-1)) - 26, b = ridgeY(A[0]) + 8;
+  const d = ['M0 0Q1-9-2-13q6 4 7 13zM6 0Q7-12 11-16q-2 9 0 16z', 'M0 0q0-8-4-11 6 2 8 11zM5 0q1-9 6-13-3 7-1 13z', 'M0 0q0-9-5-13 7 3 9 13zM6 0q1-8 5-11-2 6 0 11z'];
+  const m = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${L} ${t} ${w} ${b - t}">${A.map((q, i) => `<path transform="translate(${q - 5} ${(ridgeY(q) + 5).toFixed(1)}) scale(1.35 1.4)" d="${d[i % 3]}"/>`).join('')}</svg>`)}") 0 0/100% 100% no-repeat`;
+  e.style.cssText = `left:0;right:0;top:${(t - T) / w * 100}%;height:${(b - t) / w * 100}%;-webkit-mask:${m};mask:${m}`; }
 function drawYard(Y = st().game.yard, pop) {
   for (const [s, [x, y, w]] of Object.entries(YPOS)) { const k = Y[s] || ''; if ((yardWas[s] || '') === k) continue; yardWas[s] = k; $(`#yard [data-at=${s}]`)?.remove(); if (!k) continue;
-    const e = el('div', 'yd-i', `${s === 'bit' ? '<u></u>' : ''}<i style="--x:${yardXY(s, k)[0]};--y:${yardXY(s, k)[1]}"><b></b><s></s></i>${s === 'air' ? '' : '<em></em>'}`); e.dataset.at = s; e.style.cssText = `--px:${x};--py:${y};--w:${w};z-index:${Object.keys(YPOS).indexOf(s)}`; $('#yard').append(e);
+    const e = el('div', 'yd-i', `${s === 'bit' ? '<u></u>' : ''}<i style="--x:${yardXY(s, k)[0]};--y:${yardXY(s, k)[1]}"><b></b><s></s></i>${s === 'air' ? '' : '<em></em>'}`); e.dataset.at = s; const Y0 = s === 'big' ? sink(YARD.big[k].f) : y; e.style.cssText = `--px:${x};--py:${Y0};--w:${w};z-index:${Object.keys(YPOS).indexOf(s)}`; if (s === 'big') slope(e.querySelector('em'), Y0); $('#yard').append(e);
     if (pop && !calm) e.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
 }
 // 天空和擺設一起跟著金額上下移（--yo），山坡永遠在金額那裡，擺設不會壓到字、也不會被麻糬擋住；天上的讓開選單按鈕，小東西往左讓開「可花用」。回傳移了多少

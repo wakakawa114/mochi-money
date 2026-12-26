@@ -35,6 +35,8 @@ none({game:{sun:-5,days:{'2026-12-25':99,x:1,'2026-12-24':2,'<b>':1},own:['ear.b
 // 徽章：上個月有記滿 10 天才看預算和結餘；有預算、有備份就給
 none({budget:5000,backup:'2026-12-01',tx:Array.from({length:12},(_,i)=>({id:'a'+i,date:'2026-11-'+pad(i+1),amt:i?-100:9000,cat:i?'food':'income',note:'x'})),game:{days:Object.fromEntries(Array.from({length:12},(_,i)=>['2026-11-'+pad(i+1),1]))}});Game.sync();A.deepEqual([...G().done].sort(),['budget','first','keep','safe','saver']);A.equal(Game.sync(),null);
 // 目錄：每件都有名字和取得方式，縮圖剛好放得下
+// 大樹那邊的坡是斜的：每一件最左邊的腳都要埋進坡面，也不能埋太深
+for(const [k,q] of Object.entries(YARD.big)){A.ok(q.f>0,k+' 沒有寫 f');const [x,,w]=YPOS.big,y=ridgeY(x-w/2+(q.f+3)/54*w),b=sink(q.f)-w*4/54;A.ok(b>=y&&b-y<8,k+' 懸空或埋太深 '+(b-y))}
 {let n=0;for(const L of Object.values(LOOKS))for(const q of Object.values(L)){n++;A.equal((q.p>=0)+(q.day>0)+(q.mon>0),1,q.n)}A.ok(n<=96,n);A.equal(Object.values(YARD).flatMap(Object.values).length,32);for(const q of Object.values(YARD).flatMap(Object.values))A.equal((q.p>=0)+(q.all>0),1,q.n);A.deepEqual(Object.keys(YPOS).sort(),Object.keys(YARD).sort());for(let m=1;m<=12;m++)A.deepEqual(Game.MONS.filter(z=>z.q.mon===m).map(z=>z.q.v),[1,2,3],m)}
 // 每月限定：滿 20 天送、同一個月不重複、第二年換第二款、三款都有改送小太陽；跨月補打卡算上個月的
 const run=(y,m,from,to)=>{let got=[];for(let d=from;d<=to;d++){setNow(y,m,d);const q=Game.check();got.push(...(q?.looks||[]).filter(z=>z.q.mon).map(z=>z.id))}return got};
