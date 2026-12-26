@@ -11,13 +11,19 @@ const payOf = id => ({ card: Debt.cards(st()).some(c => c.id === id) ? id : unde
 const paySel = (id, L, v) => `<select id="${id}"><option value="">${esc(walName(''))}</option>${L.map(c => `<option value="${c.id}" ${c.id === (v?.card || v?.wal) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
 
 /* ---------- 轉帳 ---------- */
-const moveKind = m => { const t = walT(m.to); return t === 'save' ? $t`存起來` : t === 'cash' ? $t`領現金` : ['pass', 'epay'].includes(t) ? $t`儲值` : $t`轉帳`; };
+const moveTo = m => m.card ? findDebt(m.card)?.name || '' : walName(m.to), moveKind = m => { if (m.card) return $t`繳卡費`; const t = walT(m.to); return t === 'save' ? $t`存起來` : t === 'cash' ? $t`領現金` : ['pass', 'epay'].includes(t) ? $t`儲值` : $t`轉帳`; };
 // at：從哪個帳戶的角度看，錢出去是負的、進來是正的；不給就只寫金額
-const moveRow = (m, day = true, at) => `<button class="row" data-mo="${m.id}"><span class="tile" style="--k:#8982ec">${art('xfer')}</span><div><b>${esc(walName(m.from))} → ${esc(walName(m.to))}</b><small>${day === false ? '' : (day === 'n' ? dayName(m.date) : md(m.date)) + DOT}${moveKind(m)}</small></div><strong style="${at === m.to ? 'color:var(--green)' : ''}">${at === undefined ? '' : at === m.to ? '+' : '−'}${money(m.amt)}</strong></button>`;
+const moveRow = (m, day = true, at) => `<button class="row" data-${m.card ? 'cp' : 'mo'}="${m.id}"><span class="tile" style="--k:#8982ec">${art(m.card ? 'card' : 'xfer')}</span><div><b>${esc(walName(m.from))} → ${esc(moveTo(m))}</b><small>${day === false ? '' : (day === 'n' ? dayName(m.date) : md(m.date)) + DOT}${moveKind(m)}</small></div><strong style="${at === m.to ? 'color:var(--green)' : ''}">${at === undefined ? '' : at === m.to ? '+' : '−'}${money(m.amt)}</strong></button>`;
 function addMove(o) { const m = { id: uid(), date: today(), ...o }; st().moves.push(m); Store.save(); return m; }
+// 繳過的卡費：換成從別的帳戶扣（選主要帳戶就不用留這筆）
+function cardPaySheet(m) {
+  sheet(`<h2 style="--c:var(--blue)">${$t`繳卡費`}<em>${money(m.amt)}</em></h2><p class="sub">${esc(moveTo(m))}${DOT}${md(m.date)}</p><form><label class="f">${$t`從哪裡扣`}${paySel('cpw', st().wals, { wal: m.from })}</label><button class="cta">${$t`儲存`}</button><button type="button" class="cta lite" id="cpc">${$t`看這張卡`}</button></form>`, { init(b) {
+    $('#cpc').onclick = () => { const id = m.card; shut(); openDebt(id); };
+    b.querySelector('form').onsubmit = e => { e.preventDefault(); const undo = snapshot(), w = $('#cpw').value; if (w) findMove(m.id).from = w; else Store.delMove(m.id); Store.save(); shut(); refresh(); toast($t`已更新`, undo); }; } });
+}
 function moveSheet(m = {}) {
   if (!st().wals.length) return walEdit(null, { move: m });
-  const edit = !!m.id, last = st().moves.at(-1), ids = walIds(); let v = m.amt ? String(m.amt) : '', date = m.date || today(), from = m.from ?? (last && ids.includes(last.from) ? last.from : ''), to = m.to ?? (last && ids.includes(last.to) ? last.to : ids[1]); if (from === to) from = ids.find(k => k !== to);
+  const edit = !!m.id, last = st().moves.filter(q => !q.card).at(-1), ids = walIds(); let v = m.amt ? String(m.amt) : '', date = m.date || today(), from = m.from ?? (last && ids.includes(last.from) ? last.from : ''), to = m.to ?? (last && ids.includes(last.to) ? last.to : ids[1]); if (from === to) from = ids.find(k => k !== to);
   const now = Object.fromEntries(ids.map(k => [k, Store.wal(k) + (edit && m.date <= today() ? (k === m.from ? m.amt : 0) - (k === m.to ? m.amt : 0) : 0)]));
   sheet(`<form id="tf" class="mv"><h2 class="vh">${edit ? $t`修改這筆轉帳` : $t`轉帳`}</h2>${edit ? `<h3>${$t`轉帳`}</h3>` : segHtml()}<div class="amt"><label class="cur"><span>${symbol(st().cur)}</span></label><output id="xa" aria-label="${$t`金額`}"></output></div><p class="sub hint" id="xh"></p>
   ${['from', 'to'].map(w => `<div class="wls" role="group" aria-label="${w === 'from' ? $t`從哪裡轉出` : $t`轉到哪裡`}"><em>${w === 'from' ? $t`從` : $t`到`}</em><div>${ids.map(k => `<button type="button" data-w="${w}" data-id="${k}">${walTile(k)}<span><b>${esc(walName(k))}</b><small></small></span></button>`).join('')}${edit ? '' : `<button type="button" class="ad" data-ad aria-label="${$t`新增帳戶`}">${I.plus}</button>`}</div></div>`).join('')}
@@ -42,7 +48,7 @@ const walRows = () => { const L = walIds().map(k => [k, Store.wal(k)]), up = L.f
   return `${up.length > 1 ? `<span class="d-sg wbar" aria-hidden="true">${up.map(([k, v]) => `<u style="flex:${v};--k:${walColor(k)}"></u>`).join('')}</span>` : ''}${put.length ? G($t`平常花的`, use) + G($t`先放著的`, put) : L.map(q => walRow(...q)).join('')}`; };
 const wireWal = b => { b.querySelectorAll('[data-wal]').forEach(z => z.onclick = () => walPage(z.dataset.wal)); if ($('#wmv')) $('#wmv').onclick = () => moveSheet(); if ($('#wad')) $('#wad').onclick = () => walEdit(null); };
 function walPage(id) {
-  if (id && !findWal(id)) return balSheet(); const own = id ? x => x.wal === id : x => !x.wal && !x.card, L = [...st().moves.filter(m => m.from === id || m.to === id), ...lendRows(id), ...st().tx.filter(own)].sort(byDate), v = Store.wal(id);
+  if (id && !findWal(id)) return balSheet(); const own = id ? x => x.wal === id : x => !x.wal && !x.card, L = [...st().moves.filter(m => m.from === id || m.to === id && !m.card), ...lendRows(id), ...st().tx.filter(own)].sort(byDate), v = Store.wal(id);
   sheet(`<h2 style="--c:var(--blue)">${esc(walName(id))}<em>${money(v)}</em></h2>${isSave(id) ? `<p class="sub">${$t`先放著的，不算進可花用`}</p>` : ''}<div class="picks pmid"><button type="button" id="wt">${$t`轉帳`}</button><button type="button" id="we">${$t`改名稱或金額`}</button><button type="button" id="wb">${$t`所有帳戶`}</button></div>${PIN}<div id="wl" style="margin-top:8px">${L.slice(0, 40).map(x => 'l' in x ? lendMove(x) : 'from' in x ? moveRow(x, true, id) : txRow(x)).join('') || `<p class="sub">${$t`還沒有進出。記帳時選「${esc(walName(id))}」就會從這裡扣。`}</p>`}${L.length > 40 ? `<p class="sub">${$t`只顯示最近 40 筆。`}</p>` : ''}</div>`, { init(b) {
     sheetAgain = () => walPage(id); wireTx(b); $('#wt').onclick = () => moveSheet(id ? ['cash', 'pass', 'epay', 'save'].includes(findWal(id).t) ? { from: '', to: id } : { from: id, to: '' } : { from: '' }); $('#we').onclick = () => walEdit(id ? findWal(id) : MAIN); $('#wb').onclick = balSheet; } });
 }

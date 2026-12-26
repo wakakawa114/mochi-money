@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const RD=Date;let NOW;global.setNow=(y,m,d)=>NOW=new RD(y,m-1,d,12).getTime();setNow(2026,12,24);global.Date=class extends RD{constructor(...a){a.length?super(...a):super(NOW)}static now(){return NOW}};
 const mem={};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};global.document={body:{}};global.A=require('assert');
 vm.runInThisContext(['i18n','currency','catalog','art','debt','looks','game','store','stats','brain','debtui','incui','walui','calui'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
-var st=()=>Store.s,inBase=(a,c,i)=>i?fix(Rates.conv(a,c,st().cur),st().cur):Store.toBase(a,c),snapshot=()=>{const b=JSON.stringify(st());return()=>Store.load(JSON.parse(b))},EVERY={1:'每月',3:'每季',6:'每半年',12:'每年'},ic=()=>'',txIcon=()=>'',I={};
+var st=()=>Store.s,inBase=(a,c,i)=>i?fix(Rates.conv(a,c,st().cur),st().cur):Store.toBase(a,c),snapshot=()=>{const b=JSON.stringify(st());return()=>Store.load(JSON.parse(b))},EVERY={1:'每月',3:'每季',6:'每半年',12:'每年'},ic=()=>'',txIcon=()=>'',I={},byDate=(a,b)=>a.date<b.date?1:-1,anyRow=()=>'';
 const none=o=>Store.load({v:1,cur:'TWD',opening:0,tx:[],subs:[],plans:[],...o}),all=()=>walIds().map(k=>Store.wal(k)),same=(a,b,t)=>A.ok(Math.abs(a-b)<.02,t+' '+a+' '+b);
 // 示範：有現金和悠遊卡，每個月 1 號加值，任何一天都不會變負的；全部加起來等於帳戶餘額
 A.deepEqual(st().wals.map(w=>w.name),['現金','悠遊卡']);for(const w of st().wals){let v=w.open;for(const x of [...st().moves.filter(m=>m.to===w.id),...st().tx.filter(x=>x.wal===w.id)].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:'to' in b?1:-1)){v+=x.amt;A.ok(v>=0,w.name+x.date+' '+v)}same(v,Store.wal(w.id),w.name)}
@@ -41,4 +41,17 @@ setNow(2026,12,25);const m0=Store.wal('');Store.sync();A.equal(Store.wal('b1'),4
 Store.dropWal('b1');A.equal(st().debts[0].wal,undefined);setNow(2027,1,25);Store.sync();A.equal(st().tx.at(-1).wal,undefined);
 none({wals:W,debts:[D({wal:'zz'}),{...D({wal:'b1',card:'c1'}),id:'d2'},CC]});A.deepEqual(st().debts.slice(0,2).map(d=>[d.wal,d.card]),[[undefined,undefined],[undefined,'c1']]);
 none({debts:[D()]});debtDraft={...st().debts[0]};A.ok(!editPage().includes('id="dc"'),'沒有別的帳戶就不用選')}
+
+// 卡費從選的帳戶繳：繳的那天才扣，換帳戶、刪卡、刪帳戶都不會讓總數跑掉
+{setNow(2027,1,10);const C=o=>({id:'c1',kind:'card',name:'卡',close:5,day:22,auto:false,look:0,end:null,paidTo:'2026-12-05',wal:'b1',...o}),W=[{id:'b1',name:'玉山',t:'bank',open:5000},{id:'b2',name:'郵局',t:'bank',open:3000}],X=[{id:'x1',date:'2026-12-20',amt:-1000,cat:'shop',item:'shop',note:'鞋',card:'c1'},{id:'x2',date:'2027-01-08',amt:-300,cat:'shop',item:'shop',note:'襪',card:'c1'}],sum=()=>same(all().reduce((a,b)=>a+b),Store.balance()+Debt.owed(st()),'加總'),go=o=>none({opening:20000,wals:W,tx:X,debts:[C(o)]});
+go();const c=()=>st().debts[0];debtDraft={...c()};let h=editPage();A.ok(/value="b1" selected>玉山/.test(h)&&!h.includes('value="c1"'));A.ok(cardPage(c()).includes('從「玉山」扣'));const m0=Store.wal(''),b0=Store.balance();A.deepEqual([Store.wal('b1'),m0],[5000,12000]);
+const [un,v]=payCard(c());A.equal(v,1000);A.deepEqual([Store.wal('b1'),Store.wal(''),Store.balance(),Debt.owed(st())],[4000,12000,b0,300]);sum();
+const m=st().moves[0];A.deepEqual([m.from,m.to,m.amt,m.card,m.till],['b1','',1000,'c1','2027-01-05']);A.ok(moveRow(m).includes('玉山 → 卡')&&moveRow(m).includes('繳卡費')&&moveRow(m).includes('data-cp'));A.equal(Debt.owedAt(st(),'2027-01-12'),300);A.equal(Debt.owedAt(st(),'2027-01-09'),1300);
+Store.load(JSON.parse(JSON.stringify(st())));A.deepEqual([st().moves[0].card,st().moves[0].till,c().wal],['c1','2027-01-05','b1']);
+c().wal='b2';A.equal(Store.wal('b1'),4000);setNow(2027,2,10);payCard(c());A.deepEqual([Store.wal('b1'),Store.wal('b2'),Store.wal('')],[4000,2700,12000]);sum();
+Store.dropWal('b2');A.equal(c().wal,undefined);A.equal(st().moves.length,1);A.equal(Store.wal('b1'),4000);sum();const tot=Store.balance();Store.dropCard('c1');A.deepEqual([st().moves[0].card,Store.wal('b1'),Store.balance()],[undefined,4000,tot]);sum();
+// 自動扣繳：到繳款日才扣，一期一筆，不會重複
+setNow(2027,1,10);go({auto:true});Store.sync();A.equal(st().moves.length,0);setNow(2027,1,22);Store.sync();Store.sync();A.deepEqual(st().moves.map(m=>[m.date,m.amt]),[['2027-01-22',1000]]);setNow(2027,3,1);Store.sync();A.deepEqual(st().moves.map(m=>[m.date,m.amt]),[['2027-01-22',1000],['2027-02-22',300]]);A.equal(Store.wal('b1'),3700);sum();
+// 沒選帳戶就跟以前一樣
+setNow(2027,1,10);go({wal:undefined});payCard(c());A.equal(st().moves.length,0);A.deepEqual([Store.wal('b1'),Store.wal('')],[5000,11000]);sum()}
 console.log('wallet ok');`,{filename:'wallet'});

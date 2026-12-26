@@ -16,7 +16,7 @@ const Store = (() => {
   const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', mainT:'', cal:{}, calR:0, calA:false, items:[], lends:[], later:'', game:null, demo:false });
   // 帳戶（wals）是從全部的錢裡分出來的：{ id, name, t:圖示, open:開帳時有多少 }，剩下的都算主要帳戶（main 是它的名字，沒取就叫銀行存款；mainT 是哪一種，空的就是銀行）。
   // 儲蓄（save）是先放著的，不算進可花用。
-  // 帳上的 wal 是從哪個帳戶進出；轉帳（moves）{ id, date, from, to, amt } 不是收支，from/to 空白是主要帳戶。舊資料沒有這些，全部算在主要帳戶
+  // 帳上的 wal 是從哪個帳戶進出；轉帳（moves）{ id, date, from, to, amt } 不是收支，from/to 空白是主要帳戶。有 card 的是繳卡費（debt.js）。舊資料沒有這些，全部算在主要帳戶
   function demo() {
     const d = Object.assign(blank(), { demo:true, name:'', opening:18000 });
     let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -81,7 +81,7 @@ const Store = (() => {
     const num_ = v => typeof v === 'number' && isFinite(v), L = v => (Array.isArray(v) ? v : []).filter(q => q && typeof q === 'object');
     for (const w of L(o.wals)) if (w.t === 'inv') { const g = L(w.up).reduce((a, u) => a + (num_(u.d) ? u.d : 0), 0); w.t = 'save'; if (num_(w.open)) { w.open += g; o.opening += g; } delete w.up; } // 投資帳戶只存在過一天（2026-12-25），改成儲蓄，金額不變
     o.wals = L(o.wals).filter(w => num_(w.open)).map(w => ({ id:safe(w.id), name:String(w.name || '現金').slice(0, 24), t:/^(cash|pass|bank|epay|save)$/.test(w.t) ? w.t : 'bank', open:w.open, ...(w.own && { own:String(w.own).slice(0, 24) }) }));
-    const W = new Set(o.wals.map(w => w.id)); o.moves = L(o.moves).filter(m => num_(m.amt) && m.amt > 0 && /^\d{4}-\d\d-\d\d$/.test(m.date)).map(m => ({ id:safe(m.id), date:m.date, from:W.has(m.from) ? m.from : '', to:W.has(m.to) ? m.to : '', amt:m.amt })).filter(m => m.from !== m.to);
+    const W = new Set(o.wals.map(w => w.id)); o.moves = L(o.moves).filter(m => num_(m.amt) && m.amt > 0 && /^\d{4}-\d\d-\d\d$/.test(m.date)).map(m => ({ id:safe(m.id), date:m.date, from:W.has(m.from) ? m.from : '', to:W.has(m.to) ? m.to : '', amt:m.amt, ...(!m.to && o.debts.some(d => d.kind === 'card' && d.id === m.card) && /^\d{4}-\d\d-\d\d$/.test(m.till) && { card:m.card, till:m.till }) })).filter(m => m.from !== m.to);
     o.lends = Lend.clean(o.lends, safe, o.cur); for (const x of [...o.tx, ...o.subs, ...o.incs, ...o.outs, ...o.debts, ...o.lends, ...o.lends.flatMap(l => l.back)]) if (x.wal != null && (x.card || !W.has(x.wal))) delete x.wal;
     o.main = typeof o.main === 'string' ? o.main.slice(0, 24) : ''; o.mainT = /^(cash|pass|epay)$/.test(o.mainT) ? o.mainT : ''; o.calR = [0, 1, 3].includes(o.calR) ? o.calR : 0; o.calA = !!o.calA; o.cal = Object.fromEntries(Object.entries(o.cal && typeof o.cal === 'object' ? o.cal : {}).filter(([k, v]) => /^[\w-]+$/.test(k) && v && typeof v.sig === 'string').map(([k, v]) => [k, { sig:v.sig.slice(0, 200), name:String(v.name || '').slice(0, 60) }])); return o;
   }
@@ -146,7 +146,7 @@ const Store = (() => {
       else for (const b of [...s.subs, ...s.incs, ...s.outs]) if (b.cur === old) b.cur = c;
       s.cur = c; save();
     },
-    dropCard(id) { for (const L of [s.tx, s.subs, s.debts, s.outs, s.lends]) for (const x of L) if (x.card === id) delete x.card; s.debts = s.debts.filter(d => d.id !== id); save(); },
+    dropCard(id) { for (const L of [s.tx, s.subs, s.debts, s.outs, s.lends, s.moves]) for (const x of L) if (x.card === id) { delete x.card; delete x.till; } s.debts = s.debts.filter(d => d.id !== id); save(); },
     // 別人欠我的：記一筆、改一筆、還了多少（先還最早的）、不用還了就變成我的支出
     addLend(o) { const l = { id:uid(), who:'', note:'', date:today(), back:[], ...o }; s.lends.push(l); save(); return l; },
     delLend(id) { s.lends = s.lends.filter(l => l.id !== id); save(); },
@@ -167,7 +167,7 @@ const Store = (() => {
       const subs = s.subs.filter(b => b.svc || !['3#2bb3a3', '18#19a7f5', '21#30343c', '14#e0457b', '26#7c7df2'].includes(b.day + b.color) || !['音樂串流', '雲端硬碟加大', 'AI 助理', '電影之夜', '居家健身'].some(w => has(b.name, w)));
       const debts = s.debts.filter(d => !(d.kind === 'card' ? has(d.name, '日常刷的卡') && d.close === 5 && d.day === 22 : [['學貸', 96, 28], ['手機分期', 24, 15], ['沙發分期', 12, 3]].some(([w, n, day]) => has(d.name, w) && d.n === n && d.day === day)));
       const incs = s.incs.filter(q => !(q.item === 'salary' && q.day === 5 && was(q, 39500))), outs = s.outs.filter(q => !(q.item === 'rent' && q.day === 6 && was(q, 14500))), in_ = (L, id) => L.some(q => q.id === id), own = L => L.filter(q => !q.id.startsWith('demo-'));
-      return { subs, debts, incs, outs, wals: own(s.wals), moves: own(s.moves), lends: s.lends, tx: i < 0 ? [] : s.tx.filter((x, k) => k > i && (x.sub ? in_(subs, x.sub) : x.debt ? in_(debts, x.debt) : x.inc ? in_([...incs, ...outs], x.inc) : true)) };
+      return { subs, debts, incs, outs, wals: own(s.wals), moves: own(s.moves).filter(m => !m.card || in_(debts, m.card)), lends: s.lends, tx: i < 0 ? [] : s.tx.filter((x, k) => k > i && (x.sub ? in_(subs, x.sub) : x.debt ? in_(debts, x.debt) : x.inc ? in_([...incs, ...outs], x.inc) : true)) };
     },
     // 離開示範，開始記自己的帳。have 是主要帳戶現在有多少（NaN 就是沒填），main、mainT 是它的名字和種類，wals 是其他帳戶 [{ t, name, have }]，keep 留下自己加的
     start({ have, cur, keep, main = '', mainT = '', wals = [] }) {
