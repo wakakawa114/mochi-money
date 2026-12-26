@@ -77,14 +77,13 @@ function nick(o) {
 }
 // 三格重點：[圖示, 說明, 數字, 藏金額時改寫什麼, 顏色]；沒有第四個的，藏金額時就不放
 function keyFacts(o, hide) {
+  if (o.k === 'd') return []; // 一天的下面就是每一筆，不用再放重點
   const c = st().cur, D = {}; for (const x of o.L) if (x.amt < 0) D[x.date] = (D[x.date] || 0) - x.amt; const end = o.to > today() ? today() : o.to, from = o.from < Stat.start() ? Stat.start() : o.from, n = Math.max(1, dayDiff(from, end) + 1), days = Object.keys(D), hi = days.sort((a, b) => D[b] - D[a])[0], none = n - days.filter(d => d >= from).length, big = o.L.filter(x => x.amt < 0).sort((a, b) => a.amt - b.amt)[0], A = [], name = x => x.note || itemOf(x).n;
   if ('my'.includes(o.k) && o.inc > 0 && o.left >= 0) A.push(['pocket', $t`存下`, `${Math.round(o.left / o.inc * 100)}%`, `${Math.round(o.left / o.inc * 100)}%`, IN]);
-  if (o.k === 'd') { if (big) A.push([itemOf(big).k, $t`最大一筆`, cash(-big.amt), name(big), OUT]); const m = o.from.slice(0, 7), v = Stat.add(st().tx.filter(x => x.amt < 0 && x.date.startsWith(m) && x.date <= end)); if (v > o.out) A.push(['cal', $t`這個月到這天`, cash(v), null, '#8a83e8']); const u = Stat.usual(30); if (u > 0 && Stat.enough()) A.push(['pay', $t`平常一天`, cash(whole(u)), null, IN]); }
-  else { if (o.k === 'y') { const i = o.bars.map(b => b.out).reduce((a, v, i, L) => v > L[a] ? i : a, 0); if (o.bars[i].out) A.push(['cal', $t`花最多的月份`, moName(i + 1), moName(i + 1), OUT]); } else if (hi) A.push(['cal', $t`花最多的一天`, md(hi), md(hi), OUT]);
+  { if (o.k === 'y') { const i = o.bars.map(b => b.out).reduce((a, v, i, L) => v > L[a] ? i : a, 0); if (o.bars[i].out) A.push(['cal', $t`花最多的月份`, moName(i + 1), moName(i + 1), OUT]); } else if (hi) A.push(['cal', $t`花最多的一天`, md(hi), md(hi), OUT]);
     if (none > 0) A.push(['sun', $t`沒花錢`, $t`${none} 天`, $t`${none} 天`, '#e8aa47']); if (o.out) A.push(['pay', $t`平均一天`, cash(whole(o.out / n)), null, '#8a83e8']); if (big && o.k !== 'y') A.push([itemOf(big).k, $t`最大一筆`, cash(-big.amt), name(big), IN]); }
   // 藏了金額會少幾格，補上最常花在哪一類
   { const N = {}; for (const x of o.L) if (x.amt < 0) N[x.cat] = (N[x.cat] || 0) + 1; const k = Object.keys(N).sort((a, b) => N[b] - N[a])[0]; if (N[k] > 1) A.push([k, $t`最常花在`, CATS[k].n, CATS[k].n, '#e8aa47']); }
-  if (hide && o.k === 'd' && A.filter(q => q[3] !== null).length < 2) return []; // 只剩一格又跟下面第一列一樣，就不放
   return A.filter(q => !hide || q[3] !== null).map(q => hide ? [q[0], q[1], q[3], 0, q[4]] : q).slice(0, 3);
 }
 

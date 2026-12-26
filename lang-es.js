@@ -1743,8 +1743,6 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "先花再說派":"Gasto primero, pienso luego",
 "存錢高手":"As del ahorro",
 "準時繳費模範生":"Alumno modelo en pagos",
-"這個月到這天":"Mes hasta hoy",
-"平常一天":"Día normal",
 "花最多的月份":"Mes más alto",
 "沒花錢":"Sin gastar"};
 LEX = { // 認字前先去掉重音並轉小寫

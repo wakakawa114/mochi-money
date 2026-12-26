@@ -1743,7 +1743,5 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 先花再說派¦Spend now, think later¦まず使う派¦일단 쓰고 보는 파¦Gasto primero, pienso luego
 存錢高手¦Savings pro¦貯金の達人¦저축 고수¦As del ahorro
 準時繳費模範生¦Bill-paying star student¦支払いの優等生¦납부 모범생¦Alumno modelo en pagos
-這個月到這天¦Month so far¦今月ここまで¦이달 누계¦Mes hasta hoy
-平常一天¦Usual day¦普段の 1 日¦평소 하루¦Día normal
 花最多的月份¦Top month¦最も使った月¦최다 지출 달¦Mes más alto
 沒花錢¦No-spend days¦使わなかった日¦무지출¦Sin gastar

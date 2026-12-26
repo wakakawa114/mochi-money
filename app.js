@@ -133,7 +133,7 @@ function pinTop() {
 }
 const pinH = () => sheetBody.querySelector('.hdtop')?.offsetHeight || 0;
 function sheet(html, { face = 'normal', init } = {}) {
-  clearTimeout(moodT); bubble(''); hold(''); sheetAgain = null; $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall'); $('#sheet').classList.toggle('gm', /^<div class="gh">/.test(html)); body.classList.toggle('yd', gameTab === 'yard' && /^<div class="gh">/.test(html)); dress(); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; $('#sheet>.del')?.remove(); { const d = sheetBody.querySelector('.del'); if (d) $('#sheet').append(d); } pinTop(); init && init(sheetBody); sheetBody.style.scrollPaddingTop = pinH() + 8 + 'px';
+  clearTimeout(moodT); bubble(''); hold(''); sheetAgain = null; $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall', 'f1', 'f2', 'f3', 'f4', 'f5'); $('#sheet').classList.toggle('gm', /^<div class="gh">/.test(html)); body.classList.toggle('yd', gameTab === 'yard' && /^<div class="gh">/.test(html)); dress(); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; $('#sheet>.del')?.remove(); { const d = sheetBody.querySelector('.del'); if (d) $('#sheet').append(d); } pinTop(); init && init(sheetBody); sheetBody.style.scrollPaddingTop = pinH() + 8 + 'px';
   stage = 'sheet'; body.classList.add('sh'); reposition(); Mascot.setFace(face); if (!was) { sheetEnd = document.activeElement; $('#sheet').focus({ preventScroll: true }); }
 }
 for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false }); // Safari 不理 user-scalable=no，兩指放大要在這裡擋
@@ -193,7 +193,10 @@ function padWire(b, get, set) {
     else { const [int, dec] = part.split('.'); if (dec !== undefined ? dec.length + k.length > 2 : int.length + k.length > 9) return no(); if (part === '0') v = v.slice(0, -1); if (k === '00' && (!part || part === '0')) k = '0'; v += k; }
     if (v === was && n !== '0' && n !== '00') return no(); FX.key(n); Mascot.nod(); set(v, k !== 'del'); };
   // 手指一碰到就輸入，不等放開；兩隻手指輪流按也不會漏。click 只留給鍵盤和螢幕報讀
-  const pad_ = $('#pad'), eye = new ResizeObserver(() => pad_.style.touchAction = sheetBody.scrollHeight > sheetBody.clientHeight + 2 ? 'pan-y' : 'none'); eye.observe($('#tf')); eye.observe(sheetBody); // 畫面放不下時，從鍵盤上也能往上滑
+  const pad_ = $('#pad'), box_ = $('#sheet'), over = () => sheetBody.scrollHeight > sheetBody.clientHeight + 1; let lv = 0, tall_ = 0;
+  // 放不下就一級一級收緊（style.css 的 .f1 到 .f5），只緊不鬆，打字時鍵盤才不會忽大忽小；畫面高度變了才重來。都收了還放不下，鍵盤也貼在最下面不會被切
+  const fit_ = () => { if (!pad_.isConnected || document.body.classList.contains('kb')) return; box_.classList.add('mz'); /* 量的時候先不要過場 */ if (screen_.clientHeight !== tall_) { tall_ = screen_.clientHeight; for (; lv; lv--) box_.classList.remove('f' + lv); } const was = lv; while (lv < 5 && over()) box_.classList.add('f' + ++lv); pad_.style.touchAction = over() ? 'pan-y' : 'none'; box_.classList.remove('mz'); if (lv !== was && stage === 'sheet') reposition(); };
+  const eye = new ResizeObserver(fit_); eye.observe($('#tf')); eye.observe(sheetBody); eye.observe(screen_); requestAnimationFrame(fit_); // 畫面放不下時，從鍵盤上也能往上滑
   pad_.querySelectorAll('button').forEach(q => { const n = q.dataset.n; let t0 = 0, held, was, hit = false;
     const up = () => { clearTimeout(held); if (!t0) return; setTimeout(() => q.classList.remove('dn'), Math.max(0, 110 - (Date.now() - t0))); t0 = 0; setTimeout(() => hit = false, 400); };
     q.onpointerdown = e => { if (e.button) return; const r = q.getBoundingClientRect(); q.style.setProperty('--x', e.clientX - r.left + 'px'); q.style.setProperty('--y', e.clientY - r.top + 'px'); q.classList.remove('rp'); void q.offsetWidth; q.classList.add('dn', 'rp'); t0 = Date.now(); if (!n) return; hit = true; was = get(); key(n); if (n === 'del') held = setTimeout(() => { if (get()) { FX.play('del'); set('', false); } }, 480); };

@@ -1743,8 +1743,6 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "先花再說派":"Spend now, think later",
 "存錢高手":"Savings pro",
 "準時繳費模範生":"Bill-paying star student",
-"這個月到這天":"Month so far",
-"平常一天":"Usual day",
 "花最多的月份":"Top month",
 "沒花錢":"No-spend days"};
 LEX = {
