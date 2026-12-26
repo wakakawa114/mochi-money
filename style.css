@@ -439,8 +439,8 @@ body[data-view=chat]:not(.kb) #toast{bottom:calc(var(--bot) + 176px)}body.kb[dat
 /* 底欄離螢幕底和左右一樣遠，跟 iPhone 內建的 App 一樣；沒有橫條的手機維持 14 */
 .full{--bot:max(14px,min(22px,env(safe-area-inset-bottom)))}
 /* 半透明的玻璃：上下的按鈕、分頁列、聊天框。後面的東西會透過來 */
-@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header>.round,#screen>.round,nav,#find,#msg,#send,.chip,#play,#aTop span{background:#ffffff94;-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 0 0 1px #ffffffb3,inset 0 1px 1px #fff,0 6px 20px #33406b1f}#chat::after{background:linear-gradient(#fffaf500,#fffaf566 45%,#fffaf5cc)}}
-@media(prefers-reduced-transparency:reduce){header>.round,#screen>.round,nav,#find,#msg,#send,.chip,#play,#aTop span{background:#fff}}
+@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header>.round,#screen>.round,nav,#find,#msg,#send,.chip,body #play,#aTop span{background:#ffffff94;-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 0 0 1px #ffffffb3,inset 0 1px 1px #fff,0 6px 20px #33406b1f}#chat::after{background:linear-gradient(#fffaf500,#fffaf566 45%,#fffaf5cc)}}
+@media(prefers-reduced-transparency:reduce){header>.round,#screen>.round,nav,#find,#msg,#send,.chip,body #play,#aTop span{background:#fff}}
 
 /* ---------- 設定 ---------- */
 /* 設定的手繪圖示（tools/set.html，畫法和記帳圖示同一支筆） */
@@ -479,7 +479,7 @@ body[data-view=chat]:not(.kb) #toast{bottom:calc(var(--bot) + 176px)}body.kb[dat
 .pick>select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 
 /* 打開時的動畫（intro.js）。.intro 拿掉的那一刻，字和按鈕用網頁版原本換頁的方式跳出來 */
-#rise{position:absolute;inset:0;overflow:hidden;background:#ffd9c4;contain:strict}#rise .sk{position:absolute;inset:0;clip-path:circle(0 at 50% 46%)}
+#rise{position:absolute;inset:0;overflow:hidden;background:var(--in0,var(--sky));contain:strict}#rise .sk{position:absolute;inset:0;clip-path:circle(0 at 50% 46%)}
 .dw{position:absolute;left:calc(50% - 450px*var(--k));top:var(--yo,0px);width:calc(900px*var(--k));height:calc(1500px*var(--k))}.dw .up{position:absolute;inset:0}
 .dw i{position:absolute;background-image:var(--skyi);background-size:var(--bg);background-repeat:no-repeat;will-change:transform}
 .dw .h1{transform:translateY(75vh)}.dw .h2{transform:translateY(60vh)}.dw .su{transform:translateY(46vh)}.dw .st{transform:scale(0) rotate(-90deg)}.dw .cl{opacity:0;transform:translateX(-150px)}.dw .r{transform:translateX(150px)}
@@ -489,8 +489,9 @@ body[data-view=chat]:not(.kb) #toast{bottom:calc(var(--bot) + 176px)}body.kb[dat
 .intro #home .b{transition:none;opacity:0;filter:blur(8px);transform:translateY(26px)}.intro #home #shadow{transform:scale(.3)}.intro #acts .b{transform:translate(calc((2 - var(--i))*34px),60px) scale(.4)}header{transition:opacity .35s}.intro :is(header,footer,#bubble){transition:none;opacity:0}
 .intro #ridge{visibility:hidden}
 
+/* 底色一定要和天空同色：iPhone 會記住剛打開那一刻頂端的顏色，狀態列就停在那個顏色。--in0 給 App 換成啟動畫面的顏色 */
 /* 第一個畫面出來之前先蓋住，才不會先閃一下首頁。intro.js 沒跑起來的話，2.5 秒後自己不見 */
-.pre #screen::after{content:"";position:absolute;inset:0;z-index:99;background:#ffd9c4;animation:unpre 0s 2.5s forwards}@keyframes unpre{to{visibility:hidden}}
+.pre #screen::after{content:"";position:absolute;inset:0;z-index:99;background:var(--in0,var(--sky));animation:unpre 0s 2.5s forwards}@keyframes unpre{to{visibility:hidden}}
 
 /* ---------- 打卡、換裝、徽章（gameui.js） ---------- */
 .sol{flex:none;display:block}
