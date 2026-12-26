@@ -136,6 +136,7 @@ function sheet(html, { face = 'normal', init } = {}) {
   clearTimeout(moodT); bubble(''); hold(''); sheetAgain = null; $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall'); $('#sheet').classList.toggle('gm', /^<div class="gh">/.test(html)); body.classList.toggle('yd', gameTab === 'yard' && /^<div class="gh">/.test(html)); dress(); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; $('#sheet>.del')?.remove(); { const d = sheetBody.querySelector('.del'); if (d) $('#sheet').append(d); } pinTop(); init && init(sheetBody); sheetBody.style.scrollPaddingTop = pinH() + 8 + 'px';
   stage = 'sheet'; body.classList.add('sh'); reposition(); Mascot.setFace(face); if (!was) { sheetEnd = document.activeElement; $('#sheet').focus({ preventScroll: true }); }
 }
+for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false }); // Safari 不理 user-scalable=no，兩指放大要在這裡擋
 for (const b of [$('#sheetBody'), $('#statBody'), $('#debtBody')]) b.addEventListener('scroll', () => b.classList.toggle('tight', b.scrollTop > 18), { passive: true });
 const sheetBody = $('#sheetBody'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 麻糬旁邊舉著的大圖，換項目時用那一類的動作登場
