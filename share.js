@@ -95,7 +95,7 @@ const shMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(
 
 // 一天的圖有三種樣式，先算下面要多高
 const dayH = (V, n, more) => V === 'slip' ? 70+n*122+250+(more?50:0) : V === 'note' ? [0,515,490,870,880,1210,1210][n]+(more?60:0):n*214+80+(more?60:0);
-function dayDraw(V, E) { const {g,rows,pics,hide,text,box,slabs,dot,at,shade,spark,dust,more,top,CX,INK,MUTE,PAPER,font,H}=E;
+function shDayDraw(V, E) { const {g,rows,pics,hide,text,box,slabs,dot,at,shade,spark,dust,more,top,CX,INK,MUTE,PAPER,font,H}=E;
  const A=rows.map((r,i)=>{const it=itemOf(r),up=r.amt>0;return {r,up,c:up?IN:it.c||CATS[r.cat].c,name:r.note||it.n,kind:CATS[r.cat].n,amt:hide?'':(up?'+':'')+cash(Math.abs(r.amt)),ink:up?'#12806f':INK,pic:pics[i],v:hide?1:Math.abs(r.amt) /* 藏了金額，大小就都一樣，不讓人猜 */}});
   if (V === 'slip'){const x=112,w=SHW-224,y=top+30,h=dayH(V, A.length, more)-20,z=20,N=Math.round(w/(z*2));
   const paper=()=>{g.beginPath();g.moveTo(x,y);for(let i=0;i<N;i++){g.lineTo(x+(i+.5)*w/N,y+z*.8);g.lineTo(x+(i+1)*w/N,y)}g.lineTo(x+w,y+h);for(let i=N;i>0;i--){g.lineTo(x+(i-.5)*w/N,y+h-z*.8);g.lineTo(x+(i-1)*w/N,y+h)}g.closePath();g.fillStyle='#fffefb';g.fill()};
@@ -185,7 +185,7 @@ async function drawShot(o, hide, talk = roast(o), V = shV) {
     o.bars.forEach((b, i) => { const x = IX + bw * i, mid = x + bw / 2; if (two) { const h = Math.max(bar(mid - 27, 25, b.inc, IN), bar(mid + 2, 25, b.out, OUT)); if (i === bs) sunny(mid - 14, base - h - 24, 13); } else { const w = Math.min(82, bw - 26), h = b.out ? pile(mid - w / 2, w, i, b.out) : 0; if (!b.out && !b.off && dayAdd(o.from, i) >= Stat.start()) sunny(mid, base - 30, 17); if (!hide && b.out) text(short(b.out, true), mid, base - h - 14, 26, { a: 'center', w: 620, max: bw - 4 }); } text(b.n, mid, base + 44, 28, { a: 'center', w: 560, c: b.off ? '#b9bdd0' : MUTE, max: bw - 4 }); });
     if (two) { let x = SHW - IX; for (const [c, t] of [[OUT, $t`支出`], [IN, $t`收入`]]) { x -= text(t, x, y + 12, 26, { a: 'right', w: 560, c: MUTE }) + 14; dot(x - 6, y + 3, 9, c); x -= 40; } } y += chartH; }
   if (chartH && rows.length) { g.fillStyle = '#33406b14'; g.fillRect(IX, y + 12, IW, 2); y += 34; }
-  if (o.k === 'd') dayDraw(V, { g, rows, pics, hide, text, box, slabs, dot, at, shade, spark, dust, more, top, CX, INK, MUTE, PAPER, font, H: cv.height });
+  if (o.k === 'd') shDayDraw(V, { g, rows, pics, hide, text, box, slabs, dot, at, shade, spark, dust, more, top, CX, INK, MUTE, PAPER, font, H: cv.height });
   else if (rows.length) { // 圓環：每一類占多少，中間是第一名。用填滿的，不用描線：iPhone 拿紙紋描線會變成一片白
     const ox = IX + 146, oy = y + donutH / 2, R = 118, all = o.top.reduce((a, q) => a + q.v, 0); let a0 = -Math.PI / 2; for (const q of o.top) { const a1 = a0 + q.v / all * Math.PI * 2, gap = o.top.length > 1 ? Math.min(.026, (a1 - a0) / 3) : 0; for (const c of [q.c, dust]) if (c) { g.beginPath(); g.arc(ox, oy, R + 25, a0 + gap, a1 - gap); g.arc(ox, oy, R - 25, a1 - gap, a0 + gap, true); g.closePath(); g.fillStyle = c; g.fill(); } a0 = a1; }
     g.drawImage(...pics[0], ox - 48, oy - 66, 96, 96); text(`${Math.round(o.top[0].pct)}%`, ox, oy + 64, 36, { a: 'center', w: 700 });
