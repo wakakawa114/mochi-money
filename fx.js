@@ -21,6 +21,12 @@ const FX = {
     for (const [m, v, l] of [[1, vol, len], [4, vol * .18, len * .35]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(a * m, t); if (b !== a) o.frequency.exponentialRampToValueAtTime(b * m, t + l * .6);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + l); o.connect(g).connect(FX.out); o.start(t); o.stop(t + l + .02); }
   },
+  // 數字鍵：每個數字一個音，越大越高，像敲木琴；很短很輕，按多快都跟得上
+  K: { 0: 440, 1: 523, 2: 587, 3: 659, 4: 784, 5: 880, 6: 1047, 7: 1175, 8: 1319, 9: 1568, '.': 698, '+': [659, 988], del: [494, 330] },
+  key(k) {
+    if (FX.can && FX.on('hap')) try { FX.buzz('tap'); } catch {}
+    if (!FX.on('snd')) return; FX.wake(); if (FX.ctx) try { (k === '00' ? [[FX.K[0], 0], [FX.K[0], .06]] : [[FX.K[k], 0]]).forEach(([f, at]) => FX.note([f, at, .11, .2])); } catch {}
+  },
   last: 0,
   play(k) {
     if (typeof document === 'undefined' || document.hidden) return; const now = Date.now();
@@ -28,8 +34,8 @@ const FX = {
     if (!FX.S[k] || !FX.on('snd') || now - FX.last < 90) return; FX.last = now; FX.wake(); if (FX.ctx) try { FX.S[k].forEach(FX.note); } catch {} // 同時觸發兩個只響第一個
   },
 };
-// 按數字、切換、選項目只輕輕震一下，不出聲；真的記好、刪掉、出錯才有聲音
-const FXTAP = '#pad button:not(.ok),#xg button,.pk button,.tabs button,.seg button,.picks button,.step button,#nav button,#eye,#mp_ button,.gl button,.chk input';
+// 切換、選項目只輕輕震一下，不出聲；真的記好、刪掉、出錯才有聲音。數字鍵另外走 FX.key
+const FXTAP = '#xg button,.pk button,.tabs button,.seg button,.picks button,.step button,#nav button,#eye,#mp_ button,.gl button,.chk input';
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('click', e => { FX.wake(); if (e.target.closest?.('.del,#ddel')) FX.play('del'); else if (e.target.closest?.(FXTAP)) FX.play('tap'); }, true);
   new MutationObserver(L => { if (L.some(m => m.target.nodeType === 1 && m.target.matches('.err,.hint.bad') && m.target.textContent)) FX.play('no'); }).observe(document.querySelector('#sheetBody'), { childList: true, subtree: true });

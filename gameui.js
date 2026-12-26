@@ -44,7 +44,7 @@ function dayDraw() {
   const m = gameM, N = Stat.days(m).n, lead = new Date(m + '-01T12:00').getDay(), first = Object.keys(G.days).sort()[0]?.slice(0, 7) || ym(new Date());
   const cell = d => { const k = G.days[d], q = k > 0 ? $t`有記帳` : k === 0 ? $t`有打卡` : Game.open(d) ? $t`可以補打卡` : ''; return `<button type="button" data-d="${d}" class="${d === t ? 'now' : ''} ${k === undefined && Game.open(d) && d !== t ? 'mk' : ''}" aria-pressed="${d === gameDay}" aria-label="${md(d)} ${q}" ${d > t ? 'disabled' : ''}><em>${+d.slice(8)}</em>${k > 0 ? SUN(30) : k === 0 ? CLOUD : ''}</button>`; };
   const road = Array.from({ length: 7 }, (_, i) => { const d = base + i + 1, v = Game.mile(d); return `<li class="${d <= n ? 'on' : ''} ${v ? 'gift' : ''}" ${d === n + 1 && !on ? 'aria-current="step"' : ''}>${d <= n ? SUN(34) : `<u>${v ? '+' + v : ''}</u>`}<small>${d}</small></li>`; }).join('');
-  const D = gameDay, L = D ? st().tx.filter(x => x.date === D && !x.sub && !x.debt && !x.inc) : [], can = D && D !== t && Game.open(D);
+  const D = gameDay, L = D ? st().tx.filter(x => x.date === D && !x.sub && !x.debt && !x.inc).sort(byDate) : [], can = D && D !== t && Game.open(D);
   $('#gb').innerHTML = `<div class="gday ${on ? 'on' : ''}"><strong>${n}</strong><span><b>${$t`天連續打卡`}</b><small>${$t`再 ${nx - n} 天，多拿 ${Game.mile(nx)} 個小太陽`}</small></span></div><ol class="road">${road}</ol>
   ${on ? rec ? `<p class="gok">${$t`今天記了 ${rec >= Game.MAX ? rec + '+' : rec} 筆，做得好！`}</p>` : `<button class="cta" id="gr">${$t`記一筆，再拿 ${Game.REC} 個小太陽`}</button>` : `<button class="cta" id="gc">${$t`打卡，拿 ${Game.STAMP} 個小太陽`}</button>`}
   ${monCard()}

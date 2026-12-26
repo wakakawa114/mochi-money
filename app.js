@@ -178,16 +178,27 @@ function favorites() { // 最近 90 天最常記的排前面，不足的用一�
 const segHtml = edit => `<div class="seg" role="group" aria-label="${edit ? $t`支出或收入` : $t`支出、收入或轉帳`}"><button type="button" data-i="">${$t`支出`}</button><button type="button" data-i="1">${$t`收入`}</button>${edit ? '' : `<button type="button" data-mv aria-pressed="false">${$t`轉帳`}</button>`}</div>`;
 const segWire = (b, now) => { b.querySelectorAll('.seg button').forEach(q => { q.setAttribute('aria-pressed', 'mv' in q.dataset); q.onclick = () => { if (!('mv' in q.dataset)) txSheet(now(), !!q.dataset.i); }; }); };
 // 數字鍵盤：記帳和轉帳共用
-const padHtml = edit => `<div id="pad">${['1', '2', '3', 'del', '4', '5', '6', '+', '7', '8', '9', 'ok', '.', '0', '00'].map(k => k === 'ok' ? `<button class="ok">${edit ? $t`儲存` : $t`記好`}</button>` : `<button type="button" data-n="${k}" ${k === 'del' ? `aria-label="${$t`刪除一個數字`}"` : k === '+' ? `aria-label="${$t`加上另一筆金額`}"` : ''}>${k === 'del' ? I.del : k}</button>`).join('')}</div>`;
-function padShow(out, v, pop) { // 每按一個數字，最後一個字會彈一下
+const padHtml = edit => `<div id="pad">${['1', '2', '3', 'del', '4', '5', '6', '+', '7', '8', '9', 'ok', '.', '0', '00'].map(k => k === 'ok' ? `<button class="ok">${I.face}<span>${edit ? $t`儲存` : $t`記好`}</span></button>` : `<button type="button" data-n="${k}" ${k === 'del' ? `class="fn" aria-label="${$t`刪除一個數字`}"` : k === '+' ? `class="fn" aria-label="${$t`加上另一筆金額`}"` : ''}>${k === 'del' ? I.del : k}</button>`).join('')}</div>`;
+// 新按的數字從下面跳上來，原本的數字滑到新位置讓開；有金額了「記好」才亮起來
+function padShow(out, v, pop) {
+  const digits = () => [...out.children].filter(e => /[\d.+]/.test(e.textContent) && !e.classList.contains('nil')), move = pop !== undefined && !calm, old = move ? digits().map(e => e.getBoundingClientRect().left) : [];
   const t = v.split('+').map(q => q && (+q.split('.')[0] || 0).toLocaleString('en-US') + (q.includes('.') ? '.' + q.split('.')[1] : '')).join('+');
-  out.innerHTML = t ? [...t].map((c, i) => `<b class="${pop && i === t.length - 1 ? 'pop' : ''}">${c}</b>`).join('') : '<b class="nil">0</b>'; out.style.fontSize = t.length > 9 ? Math.max(20, 430 / t.length) + 'px' : '';
+  out.innerHTML = t ? [...t].map(c => `<b>${c}</b>`).join('') : '<b class="nil">0</b>'; out.style.fontSize = t.length > 9 ? Math.max(20, 430 / t.length) + 'px' : ''; $('#pad .ok')?.classList.toggle('rdy', total(v) > 0);
+  if (pop !== undefined) digits().forEach((e, i) => { if (i >= old.length) { if (pop) { e.className = 'pop'; e.style.animationDelay = (i - old.length) * 40 + 'ms'; } return; } const d = old[i] - e.getBoundingClientRect().left; if (Math.abs(d) > .5) e.animate([{ transform: `translateX(${d}px)` }, { transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.2,.9,.3,1)' }); });
 }
 function padWire(b, get, set) {
-  const key = k => { let v = get(); const part = v.split('+').at(-1);
+  const no = () => { if (!calm) $('#xa').animate([0, -7, 6, -4, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 260 }); }; // 不能再輸入了：左右晃一下
+  const key = k => { let v = get(); const was = v, part = v.split('+').at(-1), n = k;
     if (k === 'del') v = v.slice(0, -1); else if (k === '+') { if (part && v.length < 22) v += '+'; } else if (k === '.') { if (!part.includes('.')) v += part ? '.' : '0.'; }
-    else { const [int, dec] = part.split('.'); if (dec !== undefined ? dec.length + k.length > 2 : int.length + k.length > 9) return; if (part === '0') v = v.slice(0, -1); if (k === '00' && (!part || part === '0')) k = '0'; v += k; } set(v, k !== 'del'); };
-  let held; b.querySelectorAll('#pad [data-n]').forEach(q => { q.onclick = () => key(q.dataset.n); if (q.dataset.n === 'del') { q.onpointerdown = () => held = setTimeout(() => set('', false), 550); q.onpointerup = q.onpointerleave = () => clearTimeout(held); } });
+    else { const [int, dec] = part.split('.'); if (dec !== undefined ? dec.length + k.length > 2 : int.length + k.length > 9) return no(); if (part === '0') v = v.slice(0, -1); if (k === '00' && (!part || part === '0')) k = '0'; v += k; }
+    if (v === was && n !== '0' && n !== '00') return no(); FX.key(n); Mascot.nod(); set(v, k !== 'del'); };
+  // 手指一碰到就輸入，不等放開；兩隻手指輪流按也不會漏。click 只留給鍵盤和螢幕報讀
+  const pad_ = $('#pad'), eye = new ResizeObserver(() => pad_.style.touchAction = sheetBody.scrollHeight > sheetBody.clientHeight + 2 ? 'pan-y' : 'none'); eye.observe($('#tf')); eye.observe(sheetBody); // 畫面放不下時，從鍵盤上也能往上滑
+  pad_.querySelectorAll('button').forEach(q => { const n = q.dataset.n; let t0 = 0, held, was, hit = false;
+    const up = () => { clearTimeout(held); if (!t0) return; setTimeout(() => q.classList.remove('dn'), Math.max(0, 110 - (Date.now() - t0))); t0 = 0; setTimeout(() => hit = false, 400); };
+    q.onpointerdown = e => { if (e.button) return; const r = q.getBoundingClientRect(); q.style.setProperty('--x', e.clientX - r.left + 'px'); q.style.setProperty('--y', e.clientY - r.top + 'px'); q.classList.remove('rp'); void q.offsetWidth; q.classList.add('dn', 'rp'); t0 = Date.now(); if (!n) return; hit = true; was = get(); key(n); if (n === 'del') held = setTimeout(() => { if (get()) { FX.play('del'); set('', false); } }, 480); };
+    q.onpointerup = q.onpointerleave = up; q.onpointercancel = () => { if (n && t0) set(was, false); up(); }; // 其實是要往上滑：把剛輸入的收回
+    if (n) q.onclick = () => { if (hit) hit = false; else key(n); }; });
   b.onkeydown = $('#sheet').onkeydown = e => { if (!$('#pad') || e.target.matches('#xn,#xd,select') || e.metaKey || e.ctrlKey) return; const k = e.key === 'Backspace' ? 'del' : e.key; if (/^(\d|\.|\+|del)$/.test(k)) { e.preventDefault(); e.stopPropagation(); key(k); } else if (k === 'Enter' && !e.target.matches('button')) { e.preventDefault(); e.stopPropagation(); $('#tf').requestSubmit(); } };
 }
 function txSheet(x = {}, income = x.amt > 0) {
@@ -223,7 +234,9 @@ function txSheet(x = {}, income = x.amt > 0) {
     b.querySelectorAll('[data-rp]').forEach(q => q.onclick = () => { rep = +q.dataset.rp; reps(); q.parentNode.scrollTo({ left: q.offsetLeft - q.parentNode.offsetLeft - (q.parentNode.clientWidth - q.offsetWidth) / 2, behavior: 'smooth' }); show(); });
     if ($('#xrs')) $('#xrs').onchange = e => { rep = +e.target.value; reps(); show(); }; b.querySelectorAll('[data-mg]').forEach(q => q.onclick = () => incSheet(!income));
     cur.onchange = () => show(); $('#xd').onchange = () => { date = $('#xd').value || today(); $('#xd').value = date; when(); show(); }; $('#xy').onclick = () => { date = $('#xd').value = daysAgo(1); when(); show(); };
-    padWire(b, () => v, (n, pop) => { v = n; show(pop); });
+    // 金額變大時麻糬會有反應，同一級只反應一次
+    let mood_ = ''; const react = () => { const a = total(v), n = a > 0 ? inBase(a, cur.value, income) : 0, j = !n ? '' : income ? Rates.conv(n, st().cur, 'TWD') >= 1e4 ? 'inc' : '' : jabKind(item, -n); if (j === mood_) return; mood_ = j; if (['inc', 'x', 'h', 'g'].includes(j)) Mascot.setFace(jabFace[j], 1500); };
+    padWire(b, () => v, (n, pop) => { v = n; show(pop); react(); });
     $('#xn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.isComposing) e.target.blur(); } };
     $('#tf').onsubmit = e => { e.preventDefault(); const a = total(v), c = cur.value; if (!(a > 0)) { hint.textContent = $t`先按金額`; hint.classList.add('bad'); Mascot.poke(); return; }
       const same = edit && a === amt0 && c === cur0 && income === wasIncome, base = same ? Math.abs(x.amt) : inBase(a, c, income), n = { amt: income ? base : -base, cat: ITEMS[item].cat, item, note: $('#xn').value.trim() || ITEMS[item].n, date, org: c === st().cur ? undefined : { cur: c, amt: a }, ...payOf(okPay(pay) ? pay : '') };
@@ -438,21 +451,23 @@ async function slideDel(r) {
   screen_.addEventListener('click', e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); return; } if (slidRow?.contains(e.target)) { e.stopPropagation(); e.preventDefault(); e.target.closest('.sdel') ? slideDel(slidRow) : slideBack(); } }, true); }
 const anyRow = (x, day = true) => 'who' in x ? lendRow(x, day) : 'from' in x ? moveRow(x, day) : txRow(x, day);
 /* 首頁：最近記的三筆，放不下就少放，麻糬才不會太小 */
-const madeAt = x => { const n = parseInt(x.id.slice(0, 8), 36); return n > 15e11 && n < Date.now() + 864e5 ? Math.floor(n / 1000) : 0; }; // 編號前 8 個字是記下來的時間；同一秒的看日期
+const madeAt = x => { const n = parseInt(String(x.id || '').slice(0, 8), 36); return n > 15e11 && n < Date.now() + 864e5 ? Math.floor(n / 1000) : 0; }; // 編號前 8 個字是記下來的時間；同一秒的看日期
+// 最近輸入的排最前面，首頁和「全部」都用這個。自動補記的（房貸、訂閱、固定收支）不是自己輸入的，照它的日期排，才不會一次塞滿最上面
+const newest = L => L.map((x, i) => { const m = madeAt(x), d = new Date(x.date + 'T12:00'); return [x, !m || (x.sub || x.debt || x.inc) && x.date < ymd(new Date(m * 1000)) ? d / 1000 : m, i]; }).sort((a, b) => b[1] - a[1] || byDate(a[0], b[0]) || b[2] - a[2]).map(q => q[0]);
 function recent() {
-  const t = today(), e = $('#rec'), L = [...st().tx, ...st().moves, ...st().lends].map((x, i) => [x, madeAt(x), i]).filter(q => q[0].date <= t).sort((a, b) => b[1] - a[1] || byDate(a[0], b[0]) || b[2] - a[2]).slice(0, 3).map(q => q[0]);
+  const t = today(), e = $('#rec'), L = newest([...st().tx, ...st().moves, ...st().lends].filter(x => x.date <= t)).slice(0, 3);
   if (slidRow && e.contains(slidRow)) slidRow = null; e.hidden = !L.length; if (!L.length) { e.innerHTML = ''; return; } e.innerHTML = `<div class="rh"><b>${$t`最近記的`}</b><button type="button">${$t`全部`}${I.next}</button></div>${L.map(x => anyRow(x, 'n')).join('')}`; e.querySelector('button').onclick = findSheet; wireTx(e); recFit();
 }
 function recFit() { // 三筆、兩筆、一筆、只有一筆不要標題，都放不下就整個收起來
   const e = $('#rec'), a = $('#aHome'), R = [...e.querySelectorAll('.row')]; if (!R.length) return; e.hidden = false; const put = (n, one) => { R.forEach((r, i) => r.hidden = i >= n); e.classList.toggle('one', one); };
   for (let n = R.length; n > 0; n--) { put(n, false); if (a.offsetHeight >= (n > 1 ? 158 : 130)) return; } put(1, true); if (a.offsetHeight < 112) e.hidden = true;
 }
-const byDate = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+const byDate = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : madeAt(b) - madeAt(a); // 同一天的，後輸入的在上面
 // 明細照日期分組，每天一個小計
 const byDay = L => { const D = new Map(); for (const x of L) D.set(x.date, [...(D.get(x.date) || []), x]); return [...D].map(([d, X]) => `<div class="day"><b>${dayName(d) === md(d) ? '' : dayName(d) + (ZH || LANG === 'ja' ? '　' : ' ')}${md(d)}${(w => ZH || LANG === 'ja' ? `（${w}）` : ` (${w})`)(WEEKSHORT[new Date(d + 'T12:00').getDay()])}</b><span>${money(fix(X.reduce((a, x) => a + x.amt, 0), st().cur))}</span></div>` + X.map(x => txRow(x, false)).join('')).join(''); };
 function findSheet() {
   sheet(`<h2>${$t`找一筆`}</h2>${field('fq', '', `type="search" placeholder="${$t`午餐、交通、120…`}" aria-label="${$t`搜尋`}" autocomplete="off"`)}${PIN}<div id="fr" style="min-height:300px;margin-top:8px"></div>`, { init(b) {
-    const up = () => { const q = $('#fq').value.trim().toLowerCase(), L = st().tx.filter(x => !q || x.note.toLowerCase().includes(q) || CATS[x.cat].n.includes(q) || itemOf(x).n.toLowerCase().includes(q) || String(Math.abs(x.amt)).includes(q) || (x.org && (String(x.org.amt).includes(q) || CUR[x.org.cur][1].includes(q) || x.org.cur.toLowerCase() === q)) || x.date.includes(q) || payName(x).toLowerCase().includes(q)), M = st().moves.filter(m => !q || [walName(m.from), walName(m.to), $t`轉帳`, moveKind(m), String(m.amt), m.date].some(z => z.toLowerCase().includes(q))), B = st().lends.filter(l => !q || [whoName(l.who), l.note, $t`誰欠我`, String(l.amt), l.date].some(z => z.toLowerCase().includes(q))), A = [...M, ...B, ...L].sort(byDate); $('#fr').innerHTML = (q && L.length ? `<div class="fsm"><span>${$t`${L.length} 筆，支出 ${money(L.reduce((a, x) => a + (x.amt < 0 ? -x.amt : 0), 0))}`}</span>${L.length > 2 ? spark(half(x => x.amt < 0 && L.includes(x), 12), OUT, $t`最近 12 個月`) : ''}</div>` : '') + (A.length && !localStorage.getItem('mochi-sw') ? `<p class="sub">${$t`往左滑可以刪除`}</p>` : '') + (A.slice(0, 60).map(x => anyRow(x)).join('') || `<p class="sub">${$t`找不到符合的紀錄。`}</p>`) + (A.length > 60 ? `<p class="sub">${$t`只顯示最近 60 筆，再多打幾個字縮小範圍。`}</p>` : ''); wireTx($('#fr')); };
+    const up = () => { const q = $('#fq').value.trim().toLowerCase(), L = st().tx.filter(x => !q || x.note.toLowerCase().includes(q) || CATS[x.cat].n.includes(q) || itemOf(x).n.toLowerCase().includes(q) || String(Math.abs(x.amt)).includes(q) || (x.org && (String(x.org.amt).includes(q) || CUR[x.org.cur][1].includes(q) || x.org.cur.toLowerCase() === q)) || x.date.includes(q) || payName(x).toLowerCase().includes(q)), M = st().moves.filter(m => !q || [walName(m.from), walName(m.to), $t`轉帳`, moveKind(m), String(m.amt), m.date].some(z => z.toLowerCase().includes(q))), B = st().lends.filter(l => !q || [whoName(l.who), l.note, $t`誰欠我`, String(l.amt), l.date].some(z => z.toLowerCase().includes(q))), A = newest([...L, ...M, ...B]); $('#fr').innerHTML = (q && L.length ? `<div class="fsm"><span>${$t`${L.length} 筆，支出 ${money(L.reduce((a, x) => a + (x.amt < 0 ? -x.amt : 0), 0))}`}</span>${L.length > 2 ? spark(half(x => x.amt < 0 && L.includes(x), 12), OUT, $t`最近 12 個月`) : ''}</div>` : '') + (A.length && !localStorage.getItem('mochi-sw') ? `<p class="sub">${$t`往左滑可以刪除`}</p>` : '') + (A.slice(0, 60).map(x => anyRow(x)).join('') || `<p class="sub">${$t`找不到符合的紀錄。`}</p>`) + (A.length > 60 ? `<p class="sub">${$t`只顯示最近 60 筆，再多打幾個字縮小範圍。`}</p>` : ''); wireTx($('#fr')); };
     $('#fq').oninput = e => { up(); if (e.isTrusted) b.scrollTop = 0; }; up(); // 刪除後重畫也走這裡，那時留在原位
     setTimeout(() => $('#fq')?.focus({ preventScroll: true }), 350); } });
 }

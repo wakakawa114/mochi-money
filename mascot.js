@@ -131,5 +131,6 @@ ${F}
   // 照目前的穿著拍一張，複製到別的 canvas（分享圖片用）；畫面上的下一格就會畫回原來的樣子
   function photo(n, f = 'normal') { if (!gl || !now_) return null; const c = document.createElement('canvas'), F = FACE[f]; c.width = c.height = n; cv.width = cv.height = n; gl.viewport(0, 0, n, n); gl.uniform1f(U.res, n); gl.uniform1f(U.t, .4); for (const [k, v] of Object.entries({ yaw: -.12, pitch: .03, roll: 0, d8: F.d8 * .3, happy: F.happy, sad: F.sad, blink: 0, look: F.look, mk: F.mk })) gl.uniform1f(U[k], v); gl.uniform2f(U.sq, F.sx, F.sy); gl.uniform3fv(U.shd, shade); gl.drawArrays(gl.TRIANGLES, 0, 3); c.getContext('2d').drawImage(cv, 0, 0); return c; }
   requestAnimationFrame(frame);
-  return { face: () => face, photo, shot, SIZE, el: cv, wear, tall: () => !!(LOOKS.hat[wish.hat] || LOOKS.ear[wish.ear]), setFace, place, snap, poke, tint: c => shade = c, look: (x, y) => look = [x, y], pos: () => ({ x: S.x.v, y: S.y.v, s: S.s.v }) };
+  const nod = () => { S.sx.vel = .9; S.sy.vel = -1.1; }; // 按數字時輕輕點一下
+  return { nod, face: () => face, photo, shot, SIZE, el: cv, wear, tall: () => !!(LOOKS.hat[wish.hat] || LOOKS.ear[wish.ear]), setFace, place, snap, poke, tint: c => shade = c, look: (x, y) => look = [x, y], pos: () => ({ x: S.x.v, y: S.y.v, s: S.s.v }) };
 })();
