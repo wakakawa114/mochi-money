@@ -1579,7 +1579,10 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "花這麼少？我連吐槽都沒東西講。":"¿Tan poco? No me dejas nada que criticar.",
 "不算誇張，但我會記在心裡。":"No es exagerado, pero llevo la cuenta.",
 "你的錢包說，它想申請離職。":"Tu cartera quiere presentar su renuncia.",
-"看到數字，我把眼睛閉起來了。":"Vi la cifra y cerré los ojos."};
+"看到數字，我把眼睛閉起來了。":"Vi la cifra y cerré los ojos.",
+"快遞費":"Envíos",
+"寄這一趟的錢，夠你自己送過去了。":"Por ese precio podías llevarlo en persona.",
+"東西坐車去玩，車票是你出的。":"Tu paquete se fue de viaje. El billete lo pagaste tú."};
 LEX = { // 認字前先去掉重音並轉小寫
   norm: s => s.toLowerCase().normalize('NFC').replace(/[\u00c0-\u017f]/g, c => c.normalize('NFD')[0]), tidy: s => s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'),
   trim: s => { let p; do { p = s; s = s.replace(/^(?:en|de|del|por|para|el|la|los|las|un|una|unos|unas|con|mi|y|al|a)\s+|\s+(?:en|de|del|por|para|el|la|los|las|un|una|con|y|a|al)$|^[\s,.!?¡¿:;-]+|[\s,.!?¡¿:;-]+$/gi, ''); } while (s !== p); return cap1(s); },
@@ -1594,7 +1597,7 @@ LEX = { // 認字前先去掉重音並轉小寫
   hi: /\bhola\b|\bbuen(?:os|as) (?:dias|tardes|noches)|\bbuenas\b/, thanks: /gracias/, last: /mes pasado/, year: /este ano/, week: /esta semana|semana pasada|ultim\S* (?:7|siete) dias/, earn: /ingres|\bgane\b|\bcobre\b|sueldo|nomina|salario/, trip: /viaje|vacacion/,
   items: { breakfast: 'desayuno|brunch|tostada|churros', lunch: 'almuerzo|\\bcomida\\b|\\btaper|menu del dia|bocadillo|hamburguesa|ensalada|ramen|tacos?\\b|\\bsushi', dinner: '\\bcena|pizza|restaurante|barbacoa|tapas', coffee: '\\bcafe|\\blatte|starbucks|cortado', drink: 'bebida|refresco|zumo|\\bjugo|\\bte\\b|batido', snack: 'antojo|merienda|\\btarta|pastel|postre|helado|chocolate|galleta|\\bdulces?\\b|\\bsnack', grocery: '\\bsuper\\b|supermercado|mercado(?!na)|mercadona|verdura|\\bfruta|carrefour|lidl|aldi|\\bpan\\b', food: '\\bcomer\\b|alimentacion',
     metro: '\\bmetro\\b|abono transporte', bus: 'autobus|\\bbus\\b|camion', taxi: '\\btaxi|\\buber\\b|cabify|\\bbolt\\b|\\bdidi\\b', gas: 'gasolina|combustible|diesel|\\brepost', park: 'parking|aparcamiento|estacionamiento', rail: '\\btren|renfe|\\bave\\b', plane: 'vuelo|avion|billete de avion', move: '\\btaller\\b|cambio de aceite|neumatico|lavado del? (?:coche|carro)|\\bitv\\b|mecanico|transporte',
-    clothes: '\\bropa|camisa|camiseta|pantalon|vestido|chaqueta|abrigo|falda|calcetin|\\bzara', shoes: 'zapat|zapatilla|\\bbotas?\\b|sandalia|\\btenis\\b', parcel: 'amazon|online|aliexpress|shein|\\btemu|mercado ?libre', gadget: 'auricular|\\bmovil\\b(?! )|ordenador|computador|portatil|cargador|celular|teclado|\\biphone', beauty: 'maquillaje|belleza|cosmetic|\\bcrema\\b|perfume|champu', shop: 'compras?\\b|\\bcompre\\b|\\bbolso',
+    clothes: '\\bropa|camisa|camiseta|pantalon|vestido|chaqueta|abrigo|falda|calcetin|\\bzara', shoes: 'zapat|zapatilla|\\bbotas?\\b|sandalia|\\btenis\\b', ship: '\\benvios?\\b(?! (?:de )?dinero)|mensajeria|paqueteria|paquete postal|\\bcorreos\\b|franqueo', parcel: 'amazon|online|aliexpress|shein|\\btemu|mercado ?libre', gadget: 'auricular|\\bmovil\\b(?! )|ordenador|computador|portatil|cargador|celular|teclado|\\biphone', beauty: 'maquillaje|belleza|cosmetic|\\bcrema\\b|perfume|champu', shop: 'compras?\\b|\\bcompre\\b|\\bbolso',
     rent: 'alquiler|\\brenta\\b|hipoteca|comunidad', water: '\\bagua\\b', power: '\\bluz\\b|electric|suministros', stove: '\\bgas\\b', net: 'internet|wifi|fibra', phone: 'telefono|factura del movil', daily: 'limpieza|detergente|papel higienico|lavanderia|hogar', sofa: 'mueble|\\bsofa\\b|\\bsilla|\\bmesa\\b|lampara|\\bikea', home: 'reparacion|fontanero|plomero',
     movie: '\\bcine|pelicula', game: '\\bjuegos?\\b|videojuego', sing: 'karaoke|concierto', travel: 'viaje|hotel|vacacion|airbnb|hostal', book: '\\blibros?\\b|novela|\\bcomic', ticket: 'entrada|museo|exposicion|teatro|\\bzoo\\b', party: 'fiesta|\\bbar\\b|cerveza|\\bvino|copas|\\bsalidas?\\b', fun: '\\bocio\\b|\\bhobby',
     doctor: 'medico|clinica|hospital|doctor', pill: 'farmacia|medicina|medicament|pastilla|vitamina', tooth: 'dentista|dental|\\bdiente|\\bmuela', gym: 'gimnasio|\\bgym\\b|\\byoga|pilates|deporte', health: '\\bsalud\\b',

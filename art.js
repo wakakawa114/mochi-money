@@ -2,7 +2,7 @@
 const CATS = {
   food:{n:'餐飲',c:'#ff985d',m:'hop',k:/早餐|午餐|晚餐|宵夜|餐|飯|麵|吃|咖啡|飲料|奶茶|便當|火鍋|零食|水果|超商|全聯|菜/},
   move:{n:'交通',c:'#8982ec',m:'drive',k:/捷運|公車|計程車|uber|高鐵|台鐵|火車|加油|充電(?!器|線|寶)|停車|油錢|過路費|etc(?![a-z])|修車|車.*保養|換機油|洗車|機票|悠遊|騎/i},
-  shop:{n:'購物',c:'#ff8bb6',m:'swing',k:/買|衣|鞋|褲|包包|蝦皮|momo|網購|3c|手機|耳機|充電[器線]|行動電源|化妝|保養品/i},
+  shop:{n:'購物',c:'#ff8bb6',m:'swing',k:/買|衣|鞋|褲|包包|(?<!搬)運費|快遞|郵資|郵寄|寄件|寄.{0,4}包裹|包裹|宅配(?:費|便(?!當))?(?![\u4e00-\u9fff])|店到店|蝦皮|momo|網購|3c|手機|耳機|充電[器線]|行動電源|化妝|保養品/i},
   home:{n:'居家',c:'#37bba2',m:'hop',k:/房租|水費|電費|水電|瓦斯|網路|電話費|家具|清潔|日用|衛生紙|管理費/},
   fun:{n:'娛樂',c:'#e8aa47',m:'wiggle',k:/電影|遊戲|ktv|唱歌|展覽|門票|旅|書|演唱會|酒|聚會/i},
   health:{n:'健康',c:'#57a8ee',m:'beat',k:/看醫生|診所|藥|牙|掛號|健身|保健|醫/},
@@ -15,7 +15,7 @@ const CATS = {
 const ITEMS = {
   breakfast:['food','早餐',/早餐|早午餐|蛋餅|吐司/], lunch:['food','午餐',/午餐|便當|飯/], dinner:['food','晚餐',/晚餐|宵夜|火鍋|麵|燒肉/], coffee:['food','咖啡',/咖啡|拿鐵/], drink:['food','飲料',/飲料|奶茶|手搖|果汁/], snack:['food','點心',/點心|零食|蛋糕|甜點|甜甜圈|冰/], grocery:['food','買菜',/菜|全聯|水果|超市/], food:['food','其他餐飲'],
   metro:['move','捷運',/捷運|悠遊/], bus:['move','公車',/公車|客運/], taxi:['move','計程車',/計程車|小黃|uber/i], gas:['move','加油',/加油|油錢/], charge:['move','充電',/充電/], park:['move','停車',/停車/], toll:['move','過路費',/過路費|etc(?![a-z])/i], rail:['move','高鐵火車',/高鐵|台鐵|火車/], plane:['move','機票',/機票|飛機/], move:['move','其他交通'],
-  clothes:['shop','衣服',/衣|褲|裙/], shoes:['shop','鞋子',/鞋/], parcel:['shop','網購',/網購|蝦皮|momo/i], gadget:['shop','3C',/3c|手機|耳機|電腦|充電[器線]|行動電源/i], beauty:['shop','美妝',/化妝|保養|美妝/], shop:['shop','其他購物'],
+  clothes:['shop','衣服',/衣|褲|裙/], shoes:['shop','鞋子',/鞋/], ship:['shop','快遞費',/(?<!搬)運費|快遞|郵資|郵寄|寄件|寄.{0,4}包裹|包裹|宅配(?:費|便(?!當))?(?![\u4e00-\u9fff])|店到店/], parcel:['shop','網購',/網購|蝦皮|momo/i], gadget:['shop','3C',/3c|手機|耳機|電腦|充電[器線]|行動電源/i], beauty:['shop','美妝',/化妝|保養|美妝/], shop:['shop','其他購物'],
   rent:['home','房租',/房租|管理費/], water:['home','水費',/水費/], power:['home','電費',/電費|水電/], stove:['home','瓦斯',/瓦斯/], net:['home','網路',/網路/], phone:['home','電話費',/電話/], daily:['home','日用品',/日用|衛生紙|清潔/], sofa:['home','家具',/沙發|家具/], home:['home','其他居家'],
   movie:['fun','電影',/電影/], game:['fun','遊戲',/遊戲|桌遊/], sing:['fun','唱歌',/唱歌|ktv|演唱會/i], travel:['fun','旅行',/旅/], book:['fun','書',/書/], ticket:['fun','展覽門票',/展|門票/], party:['fun','聚會',/聚|酒/], fun:['fun','其他娛樂'],
   doctor:['health','看醫生',/醫|診所|掛號/], pill:['health','藥品',/藥|保健/], tooth:['health','看牙',/牙/], gym:['health','健身',/健身|運動/], health:['health','其他健康'],
@@ -42,7 +42,7 @@ const ZH_ITEM = (text, cat) => Object.keys(ZH_RE).find(k => ITEMS[k].cat === cat
 const itemOf = x => Object.hasOwn(ITEMS, x.item || '') && ITEMS[x.item].cat === x.cat ? ITEMS[x.item] : ITEMS[matchItem(x.note || '', x.cat) || x.cat];
 
 // art.webp：每列 15 格；順序要和 tools/draw.html 一樣
-const SHEET = 'food breakfast lunch dinner coffee drink snack grocery metro bus taxi move gas park rail plane shop clothes shoes parcel gadget beauty home rent water power stove net phone daily sofa fun movie game sing travel book ticket party health doctor pill tooth gym sub other gift hongout hong pet school insure tax hair salary bonus side invest refund sell subsidy pocket pay split income overtime yearend commission business gain rentin pension family scholar lottery cashback taxback claim reimburse charge toll'.split(' ');
+const SHEET = 'food breakfast lunch dinner coffee drink snack grocery metro bus taxi move gas park rail plane shop clothes shoes parcel gadget beauty home rent water power stove net phone daily sofa fun movie game sing travel book ticket party health doctor pill tooth gym sub other gift hongout hong pet school insure tax hair salary bonus side invest refund sell subsidy pocket pay split income overtime yearend commission business gain rentin pension family scholar lottery cashback taxback claim reimburse charge toll ship'.split(' ');
 // 後來加的圖，直接用線條畫，顏色和顆粒跟 art.webp 一樣
 const SVGA = {
   debt: '<circle cx="42" cy="21" r="10.500" fill="#ffb648"/><circle cx="42" cy="21" r="10.500" fill="url(#grain)"/><path d="M27 13v13" stroke="#2d3860" stroke-width="2" stroke-linecap="round"/><path d="M27 12l12 4.500-12 4.500z" fill="#f0653f"/><path d="M4 50C12 44 19 27 27 25c7 1 12 18 29 25-1 3-3 4-6 4H10c-3 0-5-1-6-4z" fill="#8982ec"/><path d="M15 51c8-1 20-3 20-7s-12-3-11-8c.500-3 4-4 4-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M4 50C12 44 19 27 27 25c7 1 12 18 29 25-1 3-3 4-6 4H10c-3 0-5-1-6-4z" fill="url(#grain)"/>',

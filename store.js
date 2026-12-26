@@ -202,6 +202,8 @@ function parse(raw) {
   o.cat = Object.keys(CATS).reverse().find(k => CATS[k].k.test(q)) || 'other';
   // 具體關鍵字優先於「買」
   if (o.cat === 'shop') o.cat = ['food','move','home','fun','health'].find(k => CATS[k].k.test(q)) || 'shop';
+  // 寄東西的錢看「運費」，不看寄的是什麼（寄書運費、二手衣服運費）；退運費還是收入
+  if (ITEMS.ship.re.test(q) && (!['income', 'debt'].includes(o.cat) || matchItem(raw, 'income') === 'sell')) o.cat = 'shop', o.item = 'ship';
   if (o.cat === 'income' && L.give.test(q)) o.cat = 'other'; // 給出去的不是收入
   if (o.cat === 'other') o.item = matchItem(raw, 'other');
   o.item ||= matchItem(raw, o.cat) || o.cat;
