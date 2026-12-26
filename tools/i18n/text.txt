@@ -1696,3 +1696,12 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 記好、刪掉、打卡時有小小的聲音¦A small sound when you save, delete or check in¦記録・削除・チェックインのときに小さな音が鳴ります¦기록, 삭제, 출석할 때 작은 소리가 나요¦Un sonido suave al guardar, eliminar o fichar
 震動¦Vibration¦振動¦진동¦Vibración
 按數字、切換和記好時輕輕震一下¦A light tap when you type, switch and save¦入力・切り替え・記録のときに軽く振動します¦입력, 전환, 기록할 때 살짝 진동해요¦Un toque suave al escribir, cambiar y guardar
+總餘額¦Total balance¦残高の合計¦총 잔액¦Saldo total
+從 {0}開始記¦Tracking since {0}¦{0}から記録¦{0}부터 기록¦Desde {0:l}
+跟前一年底一樣¦Same as last year-end¦前年末と同じ¦작년 말과 같아요¦Igual que a fin del año previo
+跟上個月底一樣¦Same as last month-end¦先月末と同じ¦지난달 말과 같아요¦Igual que a fin del mes previo
+跟前一年底比¦vs. last year-end¦前年末比¦작년 말 대비¦vs. año previo
+跟上個月底比¦vs. last month-end¦先月末比¦지난달 말 대비¦vs. mes previo
+先留給帳單¦Set aside for bills¦支払い用に確保¦낼 돈으로 남겨 둠¦Reservado para pagos
+總餘額怎麼分¦What your balance is for¦残高の内訳¦총 잔액 나눠 보기¦Cómo se reparte tu saldo
+貸款和分期還有 {0} 沒還，沒算在裡面。¦Loans and installments of {0} are not included.¦ローンと分割の残り {0} は含みません。¦대출과 할부 {0}은 포함하지 않았어요.¦No incluye {0} de préstamos y plazos.

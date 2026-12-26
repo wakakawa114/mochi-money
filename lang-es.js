@@ -1695,7 +1695,16 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "音效":"Efectos de sonido",
 "記好、刪掉、打卡時有小小的聲音":"Un sonido suave al guardar, eliminar o fichar",
 "震動":"Vibración",
-"按數字、切換和記好時輕輕震一下":"Un toque suave al escribir, cambiar y guardar"};
+"按數字、切換和記好時輕輕震一下":"Un toque suave al escribir, cambiar y guardar",
+"總餘額":"Saldo total",
+"從 {0}開始記":"Desde {0:l}",
+"跟前一年底一樣":"Igual que a fin del año previo",
+"跟上個月底一樣":"Igual que a fin del mes previo",
+"跟前一年底比":"vs. año previo",
+"跟上個月底比":"vs. mes previo",
+"先留給帳單":"Reservado para pagos",
+"總餘額怎麼分":"Cómo se reparte tu saldo",
+"貸款和分期還有 {0} 沒還，沒算在裡面。":"No incluye {0} de préstamos y plazos."};
 LEX = { // 認字前先去掉重音並轉小寫
   norm: s => s.toLowerCase().normalize('NFC').replace(/[\u00c0-\u017f]/g, c => c.normalize('NFD')[0]), tidy: s => s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'),
   trim: s => { let p; do { p = s; s = s.replace(/^(?:en|de|del|por|para|el|la|los|las|un|una|unos|unas|con|mi|y|al|a)\s+|\s+(?:en|de|del|por|para|el|la|los|las|un|una|con|y|a|al)$|^[\s,.!?¡¿:;-]+|[\s,.!?¡¿:;-]+$/gi, ''); } while (s !== p); return cap1(s); },

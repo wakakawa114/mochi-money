@@ -1695,7 +1695,16 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "音效":"Sound effects",
 "記好、刪掉、打卡時有小小的聲音":"A small sound when you save, delete or check in",
 "震動":"Vibration",
-"按數字、切換和記好時輕輕震一下":"A light tap when you type, switch and save"};
+"按數字、切換和記好時輕輕震一下":"A light tap when you type, switch and save",
+"總餘額":"Total balance",
+"從 {0}開始記":"Tracking since {0}",
+"跟前一年底一樣":"Same as last year-end",
+"跟上個月底一樣":"Same as last month-end",
+"跟前一年底比":"vs. last year-end",
+"跟上個月底比":"vs. last month-end",
+"先留給帳單":"Set aside for bills",
+"總餘額怎麼分":"What your balance is for",
+"貸款和分期還有 {0} 沒還，沒算在裡面。":"Loans and installments of {0} are not included."};
 LEX = {
   norm: s => s.toLowerCase(), trim: s => { let p; do { p = s; s = s.replace(/^(?:for|on|at|the|a|an|my|some|of|in|and|from|with|to)\s+|\s+(?:for|on|at|the|a|of|in|was|is|and|from|to)$|^[\s,.!?:;-]+|[\s,.!?:;-]+$/gi, ''); } while (s !== p); return cap1(s); },
   words: { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },
