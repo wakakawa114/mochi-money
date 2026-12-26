@@ -1705,3 +1705,50 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 先留給帳單¦Set aside for bills¦支払い用に確保¦낼 돈으로 남겨 둠¦Reservado para pagos
 總餘額怎麼分¦What your balance is for¦残高の内訳¦총 잔액 나눠 보기¦Cómo se reparte tu saldo
 貸款和分期還有 {0} 沒還，沒算在裡面。¦Loans and installments of {0} are not included.¦ローンと分割の残り {0} は含みません。¦대출과 할부 {0}은 포함하지 않았어요.¦No incluye {0} de préstamos y plazos.
+下一個里程碑¦Next milestone¦次の目標¦다음 이정표¦Próxima meta
+一個月多 <b class="ok">{0}</b>，{1}就到¦Up <b class="ok">{0}</b> a month, there by {1}¦月に <b class="ok">{0}</b> 増、{1}に到達¦한 달에 <b class="ok">{0}</b> 늘어 {1}에 도착¦Subes <b class="ok">{0}</b> al mes, llegas en {1}
+一個月多 <b class="ok">{0}</b>¦Up <b class="ok">{0}</b> a month¦月に <b class="ok">{0}</b> 増¦한 달에 <b class="ok">{0}</b> 늘어요¦Subes <b class="ok">{0}</b> al mes
+一個月少 <b class="no">{0}</b>，先讓它停下來¦Down <b class="no">{0}</b> a month. Stop the leak first¦月に <b class="no">{0}</b> 減。まずは止めよう¦한 달에 <b class="no">{0}</b> 줄어요. 먼저 멈춰 봐요¦Bajas <b class="no">{0}</b> al mes. Primero, frénalo
+最近的餘額沒什麼變¦Your balance has barely moved lately¦最近の残高はほぼ横ばい¦최근 잔액은 거의 그대로예요¦Tu saldo casi no ha cambiado
+平均一個月花¦Spent a month¦月平均の支出¦월평균 지출¦Gasto al mes
+{0} 個整月的平均¦{0}-month average¦{0} か月の平均¦{0}개월 평균¦Media de {0} meses
+平均一個月留下¦Kept a month¦月平均の残り¦월평균 남은 돈¦Ahorro al mes
+還沒有記收入¦No income yet¦収入の記録なし¦수입 기록 없음¦Sin ingresos aún
+連續有留下錢¦Saving streak¦連続で黒字¦연속 흑자¦Racha de ahorro
+從 {0}開始¦Since {0}¦{0}から¦{0}부터¦Desde {0}
+下個月再試一次¦There’s next month¦来月また挑戦¦다음 달에 다시¦El mes que viene
+花最少的月份¦Lowest month¦最も使わない月¦가장 적게 쓴 달¦Mes más bajo
+這段時間的你¦You, lately¦この期間のあなた¦이 기간의 나¦Tú, en este tiempo
+每個月的日出¦Monthly sunrises¦毎月の日の出¦매달의 일출¦Amaneceres del mes
+{0}最亮，存下 {1}%¦{0} shone brightest: {1}% saved¦{0}が一番明るい、{1}% 貯金¦{0}이 가장 밝아요, {1}% 저축¦{0} brilló más: {1}% ahorrado
+太陽還沒出來¦The sun isn’t up yet¦太陽はまだ出ていない¦해가 아직 안 떴어요¦El sol aún no sale
+收入存下越多，太陽升得越高。¦The more income you keep, the higher the sun.¦収入を多く残すほど、太陽が高く昇ります。¦수입을 많이 남길수록 해가 높이 떠요.¦Cuanto más guardas, más alto sube el sol.
+類別排名賽¦Category race¦カテゴリ順位戦¦카테고리 순위전¦Carrera de categorías
+{0}一直是第一名¦{0} stayed on top¦{0}がずっと 1 位¦{0} 계속 1위¦{0}, siempre en cabeza
+{0}連續 {1} 個月第一¦{0} on top for {1} months¦{0}が {1} か月連続 1 位¦{0} {1}개월 연속 1위¦{0}, {1} meses en cabeza
+{0}衝上第一名¦{0} took the lead¦{0}が 1 位に浮上¦{0} 1위로 올라섬¦{0} toma la cabeza
+{0}從第 {1} 名追到第 {2} 名。¦{0} climbed from #{1} to #{2}.¦{0}が {1} 位から {2} 位に上昇。¦{0} {1}위에서 {2}위로 상승.¦{0} subió del n.º {1} al n.º {2}.
+花越多，排越前面。¦The more you spend, the higher it ranks.¦使うほど順位が上がります。¦많이 쓸수록 순위가 높아요.¦Cuanto más gastas, más arriba.
+花得越來越多，還是越來越少¦Rising or falling¦増えてる？減ってる？¦늘고 있을까, 줄고 있을까¦¿Sube o baja?
+{0}多了 {1}%¦{0} up {1}%¦{0}が {1}% 増¦{0} {1}% 증가¦{0}: {1}% más
+{0}少了 {1}%¦{0} down {1}%¦{0}が {1}% 減¦{0} {1}% 감소¦{0}: {1}% menos
+最近 {0} 個整月，跟再之前 {1} 個月的平均比。¦The last {0} full months vs the {1} before.¦直近 {0} か月と、その前の {1} か月の平均を比較。¦최근 {0}개월과 그 전 {1}개월의 평균 비교.¦Los últimos {0} meses completos frente a los {1} anteriores.
+上個月跟再前一個月比。¦Last month vs the month before.¦先月とその前の月を比較。¦지난달과 그 전달 비교.¦El mes pasado frente al anterior.
+美食贊助商¦Official food sponsor¦グルメのスポンサー¦맛집 후원자¦Patrocinador gourmet
+路上的金主¦Patron of the road¦移動の大スポンサー¦길 위의 후원자¦Mecenas del camino
+包裹收藏家¦Parcel collector¦荷物コレクター¦택배 수집가¦Coleccionista de paquetes
+居家改造王¦Home makeover king¦おうち改造王¦집 꾸미기 왕¦Rey de la reforma
+快樂投資人¦Investor in fun¦楽しさへの投資家¦즐거움 투자자¦Inversor en diversión
+養生派掌門¦Wellness grandmaster¦健康道の師範¦건강파 고수¦Maestro del bienestar
+訂閱收藏家¦Subscription collector¦サブスクコレクター¦구독 수집가¦Coleccionista de suscripciones
+還款勇者¦Debt slayer¦返済の勇者¦상환의 용사¦Héroe de las cuotas
+神祕消費者¦Mystery spender¦謎の消費者¦수수께끼 소비자¦Gastador misterioso
+只進不出大師¦Master of money in¦入金専門の達人¦들어오기만 하는 고수¦Maestro del solo entra
+錢包守護者¦Wallet guardian¦財布の守護者¦지갑 수호자¦Guardián de la cartera
+先花再說派¦Spend now, think later¦まず使う派¦일단 쓰고 보는 파¦Gasto primero, pienso luego
+存錢高手¦Savings pro¦貯金の達人¦저축 고수¦As del ahorro
+準時繳費模範生¦Bill-paying star student¦支払いの優等生¦납부 모범생¦Alumno modelo en pagos
+這個月到這天¦Month so far¦今月ここまで¦이달 누계¦Mes hasta hoy
+平常一天¦Usual day¦普段の 1 日¦평소 하루¦Día normal
+花最多的月份¦Top month¦最も使った月¦최다 지출 달¦Mes más alto
+沒花錢¦No-spend days¦使わなかった日¦무지출¦Sin gastar

@@ -48,6 +48,8 @@ Store.reset('demo');for(const q of [M,'2026-11','2026']){statP=q.length===4?'y':
 Store.reset('demo');{const v=Stat.balanceAt(today());near(v,Store.balance(),'總餘額');near(Store.spendable()+Store.pendingSum()+Store.hold()+Store.aside(),v,'怎麼分');for(const p of [M,'2026-11','2026']){const e=balEnd(p),t=e===M?today():e+'-31';near(walIds().reduce((a,k)=>a+walAt(k,e),0)-(e===M?Debt.owed(st()):Debt.owedAt(st(),t)),Stat.balanceAt(t),'帳戶 '+p);A.ok(balTop(p).includes(money(Stat.balanceAt(t))),p);A.ok(!/NaN|undefined|Infinity/.test(balTop(p)+balCut(p)),p)}
 A.ok(balCut(M).includes('先留給帳單'));A.ok(!balCut('2026-11').includes('先留給帳單'),'過去的月份算不出可花用');veil=true;for(const p of [M,'2026-11','2026'])A.ok(!/\\$[\\d,]*\\d/.test(balTop(p)+balCut(p)),'隱藏 '+p);veil=false}
 none({opening:500});A.ok(balTop(M).includes('NT$500'));none({});A.equal(balCut(M),'');
+// 走勢的新圖
+A.deepEqual(goals(145547),{a:100000,b:150000,c:200000});A.deepEqual(goals(3200),{a:3000,b:4000,c:5000});A.deepEqual(goals(80000),{a:80000,b:100000,c:120000});
 // 空的
 none({});for(const p of ['m','y'])for(const f of [paneSum,paneTrend,paneCal,paneHealth]){statP=p;for(const v of ['do','chart']){statView=v;A.ok(!/NaN|undefined|Infinity/.test(f(p==='y'?'2026':M)),f.name+p+v)}}
 console.log('ok stats');`);

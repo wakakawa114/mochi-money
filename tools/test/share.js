@@ -24,4 +24,9 @@ ld([...each('2026-12-01','2026-12-25',100),t('2026-12-25',-15000,'home','rent')]
 ld([t('2026-12-25',-150,'food','lunch')]);A.equal(rk('d','2026-12-25').k,'a0','剛開始記，沒有平常可以比');ld([t('2026-12-25',-9000,'shop','gadget')]);A.equal(rk('d','2026-12-25').k,'a3');ld([t('2026-12-25',900,'income','salary')]);A.equal(rk('d','2026-12-25').k,'inc');
 ld([...each('2026-09-01','2026-12-25',100)]);A.equal(rk('m','2026-12-25').k,'same','這個月還沒過完，跟之前的同一天比');A.equal(rk('w','2026-12-25').k,'same');A.equal(rk('m','2026-09-10').k,'a0');
 ld([...each('2026-09-01','2026-12-25',100),t('2026-12-05',500,'income','salary')]);A.equal(rk('m','2026-12-25').k,'minus');for(const k in ROAST)for(const q of ROAST[k])A.ok((typeof q==='function'?q(50,2):q).length>4);
+// 封號和三格重點
+ld([t('2026-12-25',-9000,'home','rent')]);A.equal(nick(Shot.data('d','2026-12-25')),'準時繳費模範生','房租不算封號');ld([t('2026-12-25',-300,'shop','gadget'),t('2026-12-25',-100,'food','lunch')]);A.equal(nick(Shot.data('m','2026-12-25')),'包裹收藏家');
+ld([t('2026-12-25',-300,'food','lunch'),t('2026-12-05',1000,'income','salary')]);A.equal(nick(Shot.data('m','2026-12-25')),'存錢高手');A.equal(nick(Shot.data('d','2026-12-24')),'錢包守護者');ld([t('2026-12-25',-3000,'food','lunch'),t('2026-12-05',1000,'income','salary')]);A.equal(nick(Shot.data('m','2026-12-25')),'先花再說派');
+ld([...each('2026-12-01','2026-12-25',100),t('2026-12-20',-900,'food','lunch')]);for(const k of 'dwmy'){const o=Shot.data(k,'2026-12-25');A.ok(keyFacts(o,false).length>1,k);for(const q of keyFacts(o,true))A.ok(!/\\d{3}|\\$/.test(q[2]),'藏金額時不能出現金額：'+q[2])}
+A.deepEqual(keyFacts(Shot.data('m','2026-12-25'),false).slice(0,2).map(q=>q[2]),['12/20','NT$136']);A.equal(keyFacts(Shot.data('d','2026-12-24'),false).every(q=>q[2]),true);
 console.log('ok 分享圖片的期間、數字和吐槽')`,{filename:'share'});
