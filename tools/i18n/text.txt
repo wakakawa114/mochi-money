@@ -1693,7 +1693,7 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 差 {0}¦by {0}¦差 {0}¦차이 {0}¦Dif.: {0}
 聲音和震動¦Sound and vibration¦音と振動¦소리와 진동¦Sonido y vibración
 音效¦Sound effects¦効果音¦효과음¦Efectos de sonido
-記好、刪掉、打卡時有小小的聲音¦A small sound when you save, delete or check in¦記録・削除・チェックインのときに小さな音が鳴ります¦기록, 삭제, 출석할 때 작은 소리가 나요¦Un sonido suave al guardar, eliminar o fichar
+按數字、記好、刪掉、打卡時有小小的聲音¦A small sound when you type, save, delete or check in¦入力・記録・削除・チェックインのときに小さな音が鳴ります¦입력, 기록, 삭제, 출석할 때 작은 소리가 나요¦Un sonido suave al escribir, guardar, eliminar o fichar
 震動¦Vibration¦振動¦진동¦Vibración
 按數字、切換和記好時輕輕震一下¦A light tap when you type, switch and save¦入力・切り替え・記録のときに軽く振動します¦입력, 전환, 기록할 때 살짝 진동해요¦Un toque suave al escribir, cambiar y guardar
 總餘額¦Total balance¦残高の合計¦총 잔액¦Saldo total
