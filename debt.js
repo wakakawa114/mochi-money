@@ -20,7 +20,7 @@ const Debt = {
   more(d, cur, extra) { const a = Debt.rows(d, cur).slice(d.paid), b = Debt.rows(d, cur, extra, d.paid).slice(d.paid), s = Q => Q.reduce((x, q) => x + q.it, 0); return { n0: a.length, n: b.length, save: fix(s(a) - s(b), cur) }; },
   // 信用卡：某一天刷的會算在哪一期
   cyc(c, date) { let m = date.slice(0, 7); if (date > dueDate(m, c.close)) m = addMonths(m, 1); const to = dueDate(m, c.close); return { m, to, from: Debt.add(dueDate(addMonths(m, -1), c.close), 1), due: dueDate(c.day > c.close ? m : addMonths(m, 1), c.day) }; },
-  spent(s, c, a, b) { return fix(s.tx.reduce((v, x) => v + (x.card === c.id && x.date >= a && x.date <= b ? -x.amt : 0), 0), s.cur); },
+  spent(s, c, a, b) { return fix([...s.tx, ...Lend.onCard(s, c.id).map(x => ({ ...x, card: c.id }))].reduce((v, x) => v + (x.card === c.id && x.date >= a && x.date <= b ? -x.amt : 0), 0), s.cur); },
   card(s, c, t = today()) {
     const now = Debt.cyc(c, t), last = Debt.cyc(c, Debt.add(now.from, -1)), paid = c.paidTo || '', bill = last.to > paid ? Math.max(0, Debt.spent(s, c, Debt.add(paid || '2000-01-01', 1), last.to)) : 0;
     const cur = Debt.spent(s, c, [now.from, Debt.add(paid || '2000-01-01', 1)].sort()[1], t); return { c, now, last, bill, cur, owed: fix(bill + cur, s.cur), late: bill > 0 && last.due < t, date: bill > 0 ? last.due : now.due, amt: bill > 0 ? bill : cur };
@@ -34,7 +34,7 @@ const Debt = {
   // 這個月還沒扣的
   pending(s) { const m = today().slice(0, 7), end = m + '-31', L = []; for (const d of Debt.loans(s)) { const q = Debt.see(d, s.cur); for (const r of q.L) { if (dueDate(r.m, d.day) > end) break; L.push({ d, v: r.v }); } } return L; },
   // 以前某一天還沒繳的卡費：不知道當時哪天繳的，當作都在繳款日繳
-  owedAt: (s, t) => fix(Debt.cards(s).reduce((a, c) => a + s.tx.reduce((v, x) => v + (x.card === c.id && x.date <= t && Debt.cyc(c, x.date).due > t ? -x.amt : 0), 0), 0), s.cur),
+  owedAt: (s, t) => fix(Debt.cards(s).reduce((a, c) => a + [...s.tx.filter(x => x.card === c.id), ...Lend.onCard(s, c.id)].reduce((v, x) => v + (x.date <= t && Debt.cyc(c, x.date).due > t ? -x.amt : 0), 0), 0), s.cur),
   owed: s => fix(Debt.cards(s).reduce((a, c) => a + Debt.card(s, c).owed, 0), s.cur),
   // 某一段日子裡要扣的：貸款、分期看還沒扣的期數，信用卡看繳款日
   due(s, a, b) {
@@ -50,5 +50,20 @@ const Debt = {
     return (Array.isArray(L) ? L : []).filter(d => d && typeof d === 'object' && int(d.day, 1, 31) && (d.kind === 'card' ? int(d.close, 1, 31) : ['loan', 'inst'].includes(d.kind) && num(d.total, 1e-9, 1e13) && num(d.pay, 1e-9, 1e13) && int(d.n, 1, 600) && num(d.rate, 0, 100) && int(d.paid, 0, 600) && ym_(d.first)))
       .map(d => { const o = { id: id(d.id), kind: d.kind, name: String(d.name || '').slice(0, 24), day: d.day, end: ym_(d.end) ? d.end : null, ...(d.own && { own: String(d.own).slice(0, 24) }) };
         return d.kind === 'card' ? { ...o, close: d.close, auto: !!d.auto, look: int(d.look, 0, 2) ? d.look : 0, paidTo: /^\d{4}-\d\d-\d\d$/.test(d.paidTo) ? d.paidTo : Debt.add(Debt.cyc(d, today()).from, -1) } : { ...o, t: Object.hasOwn(ITEMS, d.t || '') ? d.t : 'debt', total: d.total, n: d.n, rate: d.rate, pay: d.pay, first: d.first, paid: d.paid, c: /^#[0-9a-f]{6}$/i.test(d.c) ? d.c : '#8982ec', ...(d.card && { card: id(d.card) }) }; });
+  },
+};
+// 別人欠我的（Store.s.lends）：{ id, who, amt, date, note, wal 或 card:從哪裡付的, back:[{ id, date, amt, wal }] }。
+// 錢還是我的，所以不算支出，還回來也不算收入；沒還之前先從餘額拿掉。刷卡付的，卡費照樣要繳全部，所以也算進那張卡。
+const Lend = {
+  got: (l, t = '9999') => l.back.reduce((a, b) => a + (b.date <= t ? b.amt : 0), 0),
+  left: (l, c = Store.s.cur) => fix(Math.max(0, l.amt - Lend.got(l)), c),
+  out: (s, t = today()) => fix(s.lends.reduce((a, l) => a + (l.date <= t ? l.amt : 0) - Lend.got(l, t), 0), s.cur),
+  open: s => s.lends.filter(l => Lend.left(l, s.cur) > 0),
+  wal: (s, id, t) => s.lends.reduce((a, l) => a - (l.wal === id && l.date <= t ? l.amt : 0) + l.back.reduce((z, b) => z + (b.wal === id && b.date <= t ? b.amt : 0), 0), 0),
+  onCard: (s, id) => s.lends.filter(l => l.card === id).map(l => ({ date: l.date, amt: -l.amt })),
+  clean(L, safe, cur) {
+    const ok = v => typeof v === 'number' && isFinite(v) && v > 0, day = d => /^\d{4}-\d\d-\d\d$/.test(d), A = v => (Array.isArray(v) ? v : []).filter(q => q && typeof q === 'object');
+    return A(L).filter(l => ok(l.amt) && day(l.date)).map(l => { let room = l.amt; const back = A(l.back).filter(b => ok(b.amt) && day(b.date)).map(b => { const v = fix(Math.min(room, b.amt), cur); room = fix(room - v, cur); return { id: safe(b.id), date: b.date, amt: v, ...(b.wal && { wal: b.wal }) }; }).filter(b => b.amt > 0);
+      return { id: safe(l.id), who: String(l.who || '').trim().slice(0, 16), amt: l.amt, date: l.date, note: String(l.note || '').slice(0, 40), ...(l.card ? { card: safe(l.card) } : l.wal && { wal: l.wal }), back }; });
   },
 };

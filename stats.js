@@ -23,8 +23,8 @@ const Stat = {
   full: (m, n) => Stat.past(m, n).filter(Stat.whole),
   avgOut(m, n = 3, f) { const L = Stat.full(m, n); return L.length ? L.reduce((a, q) => a + Stat.add(Stat.tx(q, x => x.amt < 0 && (!f || f(x)))), 0) / L.length : 0; },
   fixed: x => x.amt < 0 && (x.inc || x.cat === 'sub' || x.cat === 'debt' || FIXED.includes(itemOf(x).k)),
-  want: x => x.amt < 0 && (['fun', 'shop', 'sub'].includes(x.cat) && !['book', 'daily'].includes(itemOf(x).k) || WANT.includes(itemOf(x).k) || x.cat === 'other' && !['pet', 'school', 'insure', 'tax', 'hair'].includes(itemOf(x).k)),
-  balanceAt: d => fix(st().opening + st().tx.reduce((a, x) => a + (x.date <= d ? x.amt : 0), 0), st().cur),
+  want: x => x.amt < 0 && (['fun', 'shop', 'sub'].includes(x.cat) && !['book', 'daily'].includes(itemOf(x).k) || WANT.includes(itemOf(x).k) || x.cat === 'other' && !itemOf(x).my && !['pet', 'school', 'insure', 'tax', 'hair'].includes(itemOf(x).k)),
+  balanceAt: d => fix(st().opening + st().tx.reduce((a, x) => a + (x.date <= d ? x.amt : 0), 0) - Lend.out(st(), d), st().cur),
   days(p) { const n = new Date(+p.slice(0, 4), +p.slice(5), 0).getDate(); return { n, past: Stat.now(p) ? +today().slice(8) : p > today() ? 0 : n }; },
   daily(p) { const D = {}; for (const x of Stat.tx(p, x => x.amt < 0)) D[x.date] = (D[x.date] || 0) - x.amt; return D; },
   // 月底預估：固定的算實際＋還沒扣的，其他照每天的平均往後推。這個月記不到一週就看最近 30 天的，剛開始記的先不估
@@ -107,7 +107,7 @@ document.body.insertAdjacentHTML?.('afterbegin', DEFS);
 const IN = '#1f9e8f', OUT = '#f0653f', REST = '#9a96aa';
 // 色塊撒一層細顆粒
 const slab = (x, y, w, h, c, o = 1) => { const b = `x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(5, w / 2.6, h / 2)}"`; return `<g opacity="${o}"><rect ${b} fill="${c}"/><rect ${b} fill="url(#grain)"/></g>`; };
-const short = v => { const a = Math.abs(v); if (!ZH && !(WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur)) && a >= 1e3) return (v < 0 ? '−' : '') + (a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : +(a / 1e3).toFixed(a < 1e4 ? 1 : 0) + 'k'); const z = WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur); return (v < 0 ? '−' : '') + (z && a >= 1e4 ? +(a / 1e4).toFixed(a < 1e5 ? 1 : 0) + WAN : !z && a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : !z && a >= 1e4 ? +(a / 1e3).toFixed(0) + 'k' : Math.round(a).toLocaleString('en-US')); };
+const short = (v, real) => { if (veil && !real) return ''; const a = Math.abs(v); if (!ZH && !(WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur)) && a >= 1e3) return (v < 0 ? '−' : '') + (a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : +(a / 1e3).toFixed(a < 1e4 ? 1 : 0) + 'k'); const z = WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur); return (v < 0 ? '−' : '') + (z && a >= 1e4 ? +(a / 1e4).toFixed(a < 1e5 ? 1 : 0) + WAN : !z && a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : !z && a >= 1e4 ? +(a / 1e3).toFixed(0) + 'k' : Math.round(a).toLocaleString('en-US')); };
 const niceMax = v => { const p = 10 ** Math.floor(Math.log10(v || 1)); return [1, 1.5, 2, 3, 4, 5, 7.5, 10].find(k => k * p >= v) * p; };
 const T = (x, y, t, a = '', o = '') => `<text x="${x}" y="${y}" ${a ? `text-anchor="${a}"` : ''} ${o}>${t}</text>`;
 

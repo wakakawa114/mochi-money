@@ -1583,3 +1583,92 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 運費¦Shipping¦送料¦택배비¦Envíos
 寄這一趟的錢，夠你自己送過去了。¦For that price you could have delivered it yourself.¦この送料なら、自分で届けに行けたね。¦이 돈이면 직접 갖다주고도 남겠어요.¦Por ese precio podías llevarlo en persona.
 東西坐車去玩，車票是你出的。¦Your parcel went on a trip. You bought the ticket.¦荷物が旅に出たよ。切符代は君持ちだけど。¦짐이 여행을 떠났어요. 차표는 당신이 냈고요.¦Tu paquete se fue de viaje. El billete lo pagaste tú.
+幫別人先付¦Paid for others¦立て替え¦대신 결제¦Pagado por otros
+改這個項目¦Edit this item¦この項目を編集¦이 항목 수정¦Editar esta partida
+新增收入項目¦New income item¦収入の項目を追加¦수입 항목 추가¦Nuevo tipo de ingreso
+新增支出項目¦New expense item¦支出の項目を追加¦지출 항목 추가¦Nuevo tipo de gasto
+例如：房客押金¦e.g. Tenant deposit¦例：敷金の預かり¦예: 보증금¦Ej.: Fianza
+例如：拜拜、保母費¦e.g. Babysitter¦例：お参り、習い事¦예: 돌봄비, 꽃¦Ej.: Niñera
+放在哪一類¦Category¦どの分類に入れる？¦어느 분류에 넣을까요?¦Categoría
+刪除這個項目¦Delete this item¦この項目を削除¦이 항목 삭제¦Eliminar esta partida
+以前記的 {0} 筆「{1}」也放進來¦Also move the {0} past “{1}” entries here¦これまでの「{1}」{0} 件もここに入れる¦전에 적은 “{1}” {0}건도 여기에 넣기¦Incluir también {0} apuntes anteriores de «{1}»
+先取個名字。¦Give it a name first.¦先に名前をつけてください。¦먼저 이름을 지어 주세요.¦Ponle un nombre primero.
+已刪除，記過的帳都還在¦Deleted. Your past entries are still here¦削除しました。記録は残っています¦삭제했어요. 기록은 그대로예요¦Eliminado. Tus apuntes siguen aquí
+自訂項目¦My items¦自分の項目¦나만의 항목¦Mis partidas
+記帳時找不到的，自己加一個。跟我聊天時說名字也認得。¦Can’t find what you need? Add your own. I’ll know the name in chat too.¦見つからない項目は自分で追加できます。チャットで名前を言ってもわかります。¦없는 항목은 직접 추가하세요. 채팅에서 이름을 말해도 알아들어요.¦¿No encuentras lo que buscas? Añádelo tú. En el chat también reconozco el nombre.
+＋ 新增支出項目¦＋ Add expense item¦＋ 支出の項目を追加¦＋ 지출 항목 추가¦＋ Añadir tipo de gasto
+＋ 新增收入項目¦＋ Add income item¦＋ 収入の項目を追加¦＋ 수입 항목 추가¦＋ Añadir tipo de ingreso
+朋友¦a friend¦友だち¦친구¦un amigo
+借給{0}¦Lent to {0}¦{0}に貸した¦{0}에게 빌려줌¦Prestado a {0}
+還清了¦Paid back¦返済済み¦다 갚음¦Devuelto
+還差 {0}¦{0} left¦残り {0}¦{0} 남음¦Faltan {0}
+還沒還¦Not paid back¦まだ返ってない¦아직 안 갚음¦Sin devolver
+{0}還錢¦Paid back by {0}¦{0}から返金¦{0} 갚음¦Devuelto por {0}
+{0} 天了¦{0} days¦{0} 日たった¦{0}일 지남¦{0} días
+分帳或誰欠我¦Split bill or who owes me¦割り勘か貸したお金¦더치페이 또는 받을 돈¦Dividir cuenta o quién me debe
+誰欠我¦Owed to me¦貸したお金¦받을 돈¦Me deben
+{0}還了 {1}，還差 {2}¦{0} paid back {1}, {2} left¦{0}から {1} 返金、残り {2}¦{0}: {1} 갚음, {2} 남음¦{0} devolvió {1}; faltan {2}
+{0}還清了，{1} 放進{2}¦All settled with {0}: {1} into {2}¦{0}は完済。{1} を{2}に入れました¦{0}: 모두 갚음. {1} → {2}¦{0} ya no debe nada: {1} en {2}
+{0}還清了 {1}¦All settled with {0}: {1}¦{0}は {1} を完済¦{0}: {1} 모두 갚음¦{0} devolvió todo: {1}
+誰欠我錢¦Who owes me¦貸したお金¦받을 돈¦Quién me debe
+不算支出，還回來也不算收入。¦Not counted as spending, or as income when it comes back.¦支出には入りません。返ってきても収入になりません。¦지출로 치지 않고, 돌려받아도 수입이 아니에요.¦No cuenta como gasto, ni como ingreso cuando te lo devuelven.
+借錢給別人，或是幫大家先付，記在這裡就不會忘。不算支出，還回來也不算收入。¦Lent someone money, or paid for the group? Note it here so you don’t forget. It isn’t spending, and it isn’t income when it comes back.¦貸したお金や立て替えた分は、ここに書いておけば忘れません。支出には入らず、返ってきても収入になりません。¦빌려준 돈이나 대신 낸 돈을 적어 두면 잊지 않아요. 지출이 아니고, 돌려받아도 수입이 아니에요.¦¿Prestaste dinero o pagaste por todos? Apúntalo aquí para no olvidarlo. No es gasto, ni ingreso cuando te lo devuelven.
+還了¦Paid¦返済¦갚음¦Pagó
+＋ 記一筆借出去的¦＋ Add money lent¦＋ 貸したお金を追加¦＋ 빌려준 돈 추가¦＋ Añadir préstamo
+還清的 {0} 筆¦{0} settled¦返済済み {0} 件¦다 갚은 {0}건¦{0} saldados
+{0}欠我¦{0} owes me¦{0}に貸した分¦{0}에게 받을 돈¦{0} me debe
+這次還了多少¦Amount paid back¦今回返ってきた額¦이번에 갚은 금액¦Cuánto devolvió
+放進哪裡¦Put it in¦入れる口座¦넣을 계좌¦Dónde lo guardas
+複製提醒訊息¦Copy a reminder¦お願いメッセージをコピー¦알림 메시지 복사¦Copiar recordatorio
+看所有人¦See everyone¦全員を見る¦모두 보기¦Ver a todos
+先輸入金額。¦Enter an amount first.¦先に金額を入力してください。¦먼저 금액을 입력하세요.¦Escribe primero el importe.
+比欠的還多，最多是 {0}。¦That’s more than they owe. The most is {0}.¦貸した額より多いです。最大 {0} です。¦받을 돈보다 많아요. 최대 {0}예요.¦Es más de lo que debe. El máximo es {0}.
+嗨，{0}的 {1} 有空再給我喔，謝謝！¦Hi! When you get a chance, could you send me the {1} for {0}? Thanks!¦{0}の {1}、時間のあるときにお願いします！¦안녕! {0} {1}, 시간 될 때 보내 줘. 고마워!¦¡Hola! Cuando puedas, pásame los {1} de {0}. ¡Gracias!
+嗨，之前的 {0} 有空再給我喔，謝謝！¦Hi! When you get a chance, could you send me the {0} from before? Thanks!¦この前の {0}、時間のあるときにお願いします！¦안녕! 지난번 {0}, 시간 될 때 보내 줘. 고마워!¦¡Hola! Cuando puedas, pásame los {0} del otro día. ¡Gracias!
+改這一筆¦Edit this one¦この記録を編集¦이 기록 수정¦Editar este apunte
+借給誰？¦Who did you lend to?¦誰に貸した？¦누구에게 빌려줬나요?¦¿A quién le prestaste?
+名字¦Name¦名前¦이름¦Nombre
+例如：小美¦e.g. Amy¦例：あや¦예: 민지¦Ej.: Ana
+為了什麼（可不填）¦What for (optional)¦何のお金？（任意）¦무슨 돈인가요? (선택)¦Motivo (opcional)
+已經還的¦Paid back so far¦返ってきた分¦지금까지 갚은 돈¦Ya devuelto
+拿掉¦Remove¦取り消す¦빼기¦Quitar
+記下來¦Save it¦記録する¦적어 두기¦Apuntar
+不用還了，算我請客¦Never mind, it’s on me¦もういいよ、おごりにする¦안 갚아도 돼, 내가 살게¦Déjalo, invito yo
+寫一下是誰，之後才知道跟誰要。¦Add a name so you know who to ask.¦誰に貸したか書いておきましょう。¦누구인지 적어 두어야 나중에 받을 수 있어요.¦Escribe quién es para saber a quién pedírselo.
+已經還了 {0}，金額不能比它少。¦{0} is already paid back, so it can’t be less than that.¦もう {0} 返ってきているので、それより少なくできません。¦이미 {0}를 갚아서 그보다 적을 수 없어요.¦Ya devolvió {0}; no puede ser menos.
+記好了，{0}欠你 {1}¦Saved: {0} owes you {1}¦記録しました：{0}に {1}¦적었어요: {0}에게 받을 돈 {1}¦Apuntado: {0} te debe {1}
+已拿掉¦Removed¦取り消しました¦뺐어요¦Quitado
+請{0}：{1}¦Treated {0}: {1}¦{0}におごり：{1}¦{0}에게 한턱: {1}¦Invité a {0}: {1}
+請{0}¦Treated {0}¦{0}におごり¦{0}에게 한턱¦Invité a {0}
+好，{0} 算成你的支出¦OK, {0} now counts as your spending¦わかりました。{0} を支出に入れました¦네, {0}를 지출로 옮겼어요¦Vale, {0} pasa a ser gasto tuyo
+誰付的錢¦Who paid¦誰が払った？¦누가 냈나요?¦Quién pagó
+我先付的¦I paid¦自分が払った¦내가 냄¦Pagué yo
+別人付的¦Someone else paid¦ほかの人が払った¦다른 사람이 냄¦Pagó otra persona
+跟誰分？（可不填）¦Split with (optional)¦誰と割る？（任意）¦누구와 나누나요? (선택)¦¿Con quién? (opcional)
+小美、阿明¦Amy, Ben¦あや、けん¦민지, 준호¦Ana, Luis
+你的 {0} 算支出，其他 {1} 等他們還。¦Your {0} counts as spending. The other {1} is owed to you.¦自分の {0} は支出に、残り {1} は返済待ちにします。¦내 몫 {0}는 지출로, 나머지 {1}는 받을 돈으로 적어요.¦Tus {0} cuentan como gasto. Los otros {1} te los deben.
+只記你的 {0}。¦Only your {0} is recorded.¦自分の {0} だけ記録します。¦내 몫 {0}만 적어요.¦Solo se apuntan tus {0}.
+記好了，還有 {0} 等他們還¦Saved. {0} is owed to you¦記録しました。{0} は返済待ちです¦적었어요. 받을 돈 {0}¦Apuntado. Te deben {0}
+看誰欠我錢¦See who owes me¦貸したお金を見る¦받을 돈 보기¦Ver quién me debe
+沒有人欠你錢。¦Nobody owes you money.¦貸しているお金はありません。¦받을 돈이 없어요.¦Nadie te debe dinero.
+記一筆借出去的¦Add money lent¦貸したお金を追加¦빌려준 돈 추가¦Añadir préstamo
+{0} 個人欠你，一共 {1}。¦People who owe you: {0}. Total: {1}.¦貸している相手は {0} 人、合計 {1} です。¦{0}명에게 모두 {1}를 받아야 해요.¦Personas que te deben: {0}. Total: {1}.
+我沒有{0}欠你錢的紀錄。¦I have no record of {0} owing you money.¦{0}に貸した記録がありません。¦{0}에게 빌려준 기록이 없어요.¦No tengo apuntado que {0} te deba dinero.
+記成收入¦Record as income¦収入として記録¦수입으로 적기¦Apuntar como ingreso
+好，{0}還了 {1}，還差 {2}。¦OK, {0} paid back {1}. {2} left.¦了解、{0}から {1} 返金。残り {2} です。¦네, {0}: {1} 갚음, {2} 남았어요.¦Vale, {0} devolvió {1}. Faltan {2}.
+好，{0}還了 {1}，都還清了。¦OK, {0} paid back {1}. All settled.¦了解、{0}から {1} 返金。全部返ってきました。¦네, {0}: {1} 갚음. 모두 정리됐어요.¦Vale, {0} devolvió {1}. Todo saldado.
+記好了，{0}欠你 {1}。不算支出，還了再跟我說。¦Got it: {0} owes you {1}. It’s not counted as spending. Tell me when it’s paid back.¦記録しました。{0}に {1} 貸しています。支出には入れません。返ってきたら教えてください。¦적었어요. {0}에게 받을 돈 {1}. 지출로 치지 않아요. 갚으면 알려 주세요.¦Apuntado: {0} te debe {1}. No cuenta como gasto. Avísame cuando te lo devuelva.
+顯示金額¦Show amounts¦金額を表示¦금액 보기¦Mostrar importes
+隱藏金額¦Hide amounts¦金額を隠す¦금액 숨기기¦Ocultar importes
+自訂¦Add own¦追加¦직접 추가¦Añadir
+我先付的，記誰還沒還¦I paid. Track who owes me¦立て替えた分を記録¦내가 냄, 받을 돈 적기¦Pagué yo: apuntar quién me debe
+還沒還你的¦Still owed to you¦まだ返ってきていないお金¦아직 못 받은 돈¦Aún te deben
+記帳¦Recording¦記録¦기록¦Apuntes
+{0} 個¦{0}¦{0} 個¦{0}개¦{0}
+自己取名字、挑圖示¦Pick your own name and icon¦名前とアイコンを自由に¦이름과 아이콘을 직접 골라요¦Elige nombre e icono
+首頁、統計和明細的金額變成圓點，首頁的眼睛也能切換¦Amounts on Home, Stats and lists become dots. The eye on Home does the same¦ホーム・統計・明細の金額を点にします。ホームの目のマークでも切り替えられます¦홈·통계·내역의 금액을 점으로 가려요. 홈의 눈 아이콘으로도 바꿀 수 있어요¦Los importes de Inicio, Estadísticas y listas se ven como puntos. También con el ojo de Inicio
+借出去¦Lent¦貸した¦빌려줌¦Prestado
+還回來¦Paid back¦返ってきた¦돌려받음¦Devuelto
+別人還沒還的 {0} 先不算¦Without the {0} still owed to you¦まだ返ってきていない {0} は除いています¦아직 못 받은 {0}는 뺐어요¦Sin contar {0} que te deben
+別人欠你的¦Owed to you¦貸しているお金¦받을 돈¦Te deben
+還回來就會加回可花用¦Added back when it’s returned¦返ってきたら使えるお金に戻ります¦돌려받으면 쓸 수 있는 돈에 더해져요¦Vuelve a lo disponible cuando te lo devuelvan

@@ -216,7 +216,7 @@ table{width:100%;border-collapse:collapse;font-size:13.500px;margin-top:6px;font
 .anim .bar u::before,.anim .io u::before{animation:wide .55s both}
 .kids{display:grid;gap:5px;margin:3px 6px 9px 28px;padding-left:12px;border-left:1px solid #33406b40}.kids>*{width:100%;text-align:start}.kids>button .i,.kids>button>svg:last-child{width:14px;height:14px;margin-left:-3px;color:var(--mute)}.kids>*{display:flex;align-items:center;gap:9px;font-size:14px}.kids .tile{width:30px}.kids strong{margin-left:auto;font-weight:580;font-variant-numeric:tabular-nums}
 .day{display:flex;justify-content:space-between;margin-top:14px;padding-bottom:4px;border-bottom:1px solid var(--hair);font-size:13px;color:var(--mute)}.day b{font-weight:600}
-@media(max-height:760px){.full #xg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:61px;grid-auto-rows:none;min-height:82px;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:14px}.full #pad{grid-auto-rows:44px}}
+@media(max-height:760px){.full #xg,.full #xg.many{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:61px;grid-auto-rows:none;min-height:82px;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:14px}.full #pad{grid-auto-rows:44px}}
 /* 真手機：滿版 */
 /* iPhone 主畫面 App 只在打開時取一次狀態列顏色，而且取的是 #screen 的底色，所以每一頁頂端都從 --sky（sky.js 決定）漸層下來 */
 body.full{display:block;background:var(--sky)}.full #chat::before,.full #stats::before,.full #debt::before{background:linear-gradient(var(--sky),#fffaf5 62%,#fffaf5 80%,#fffaf500)}.full #dim{background:linear-gradient(var(--sky),color-mix(in srgb,var(--sky) 62%,#0000) 90px)}.full #phone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none}.full #screen{border-radius:0;background:var(--sky)}.full #screen::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--sky),#fffaf5 110px)}.full #status,.full #glow{display:none}.full #island:not(.on){opacity:0}
@@ -343,7 +343,7 @@ footer{transition:opacity .3s,transform .3s,visibility 0s}[data-view=debt] foote
 @media(max-height:720px){.full #sheet.tall{max-height:calc(100% - 80px)}.full #pad{grid-auto-rows:40px}.full #xcd button,.full .rep{padding-block:5px}.full #xcd{margin-bottom:3px}}
 @supports (-webkit-touch-callout:none){input[type=date].nil::before{content:attr(data-ph);color:var(--mute);white-space:nowrap}}
 /* 往左滑刪除 */
-:is(.row[data-tx],.row[data-mo]){touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.row.sl{position:relative;transform:translateX(calc(var(--sx,0px)*-1));transition:transform .25s var(--ease)}.row.drag{transition:none}
+:is(.row[data-tx],.row[data-mo],.row[data-le]){touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.row.sl{position:relative;transform:translateX(calc(var(--sx,0px)*-1));transition:transform .25s var(--ease)}.row.drag{transition:none}
 .sdel{position:absolute;left:calc(100% + 8px);top:0;bottom:0;width:max(0px,calc(var(--sx,0px) - 8px));transition:width .25s var(--ease);overflow:hidden;display:grid;place-items:center;border-radius:16px;background:#d4442d;color:#fff}.drag .sdel{transition:none}.row .sdel b{font-size:14px;font-weight:650;color:#fff;overflow:visible;white-space:nowrap}.day+.row .sdel,.card .row .sdel{top:3px;bottom:3px}
 .card:has(.row.sl){overflow:hidden}
 /* 首頁最近記的 */
@@ -399,6 +399,16 @@ a.cta{display:grid;place-items:center;text-decoration:none}.cbye{margin-top:12px
 /* 從轉帳過來加帳戶：上面留著支出、收入、轉帳 */
 #sheet #sheetBody:has(#wa)>.seg+h2{margin-top:14px}@media(max-height:620px){#sheet #sheetBody:has(#wa)>.seg+h2{margin-top:10px}.seg+h2+.sub{display:none}#sheet .seg~form .wgen button{min-height:0;height:68px;padding-block:4px}#sheet .seg~form #wf button{padding-inline:11px;font-size:13px}#sheet .seg~form .wgen{margin-top:8px}}
 #sheet.tall #sheetBody>.hdtop{margin-inline:-18px;padding-inline:18px}[data-wide] .tall .wgen{margin-inline:-18px!important;padding-inline:18px!important}
+/* 自訂項目 */
+#xg button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}#xg.many{grid-template-columns:repeat(var(--n),61px);overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:14px}#mo_[hidden]{display:none}#xg .ad .tile{height:46px;width:46px;margin:5px 0;background:none;border:2px dashed #33406b38;color:var(--mute);display:grid;place-items:center}
+#mp_{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,56px);grid-auto-columns:56px;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -22px 0;padding:2px 22px}#mp_ button{display:grid;place-items:center;padding:0;border:1.500px solid #0000;border-radius:16px;background:var(--card)}#mp_ .art{width:42px;height:42px}#mp_ [aria-pressed=true]{border-color:var(--btn);background:var(--sel)}
+/* 隱藏金額：眼睛和「可花用」排在一起，整組置中 */
+#balw{position:relative}#balance>span{padding-inline-end:27px}#eyw{position:absolute;top:4px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:5px;pointer-events:none;font-size:14.500px;line-height:inherit;white-space:nowrap}#eyw span{visibility:hidden}#eye{pointer-events:auto;width:22px;height:22px;display:grid;place-items:center;color:var(--ink);opacity:.62;position:relative;padding:0}#eye::after{content:"";position:absolute;inset:-12px -14px -10px -8px}
+.veil :is(#mo,#mb,#wa):not(:focus){-webkit-text-security:disc}
+/* 誰欠我錢 */
+.tile.who{display:grid;place-items:center;height:42px;border-radius:50%;background:color-mix(in srgb,var(--k) 30%,#fff);font-weight:680;font-size:18px;color:var(--ink)}#rec .tile.who{height:34px;font-size:15px}.lw small,[data-wide] #sheet .lw small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sheetBody>.sub{text-wrap:balance}@media(max-width:350px){.lw{gap:8px;padding-inline:10px}.lw>button:first-child{gap:8px}.lw .pill{padding:8px 10px}.lw .tile,.lw .tile.who{width:32px;height:32px;font-size:15px}}.seg.sp{width:196px;margin-top:10px}[data-wide] .seg.sp{width:236px}.seg.sp button{white-space:nowrap}.seg.sp [data-l="1"][aria-pressed=true]{color:var(--blue)}
+.lw>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:start;padding:0}.lw>button:first-child>span:nth-child(2){flex:1;min-width:0}.lw strong{font-weight:640;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ldone{margin-top:18px}.ldone summary{color:var(--mute);font-size:14px;font-weight:600;padding:8px 4px}.lbs>div{display:flex;justify-content:space-between;align-items:center;padding:4px 2px;font-variant-numeric:tabular-nums}.lbs button{padding:8px 4px;font-weight:600;font-size:14px}#pwho[hidden]{display:none}
 /* ---------- 打卡、換裝、徽章（gameui.js） ---------- */
 .sol{flex:none;display:block}
 #play{position:absolute;z-index:3;top:var(--top);left:50%;translate:-50% 0;display:flex;height:44px;border-radius:99px;background:var(--card);box-shadow:var(--sh)}

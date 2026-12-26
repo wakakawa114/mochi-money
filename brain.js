@@ -59,8 +59,9 @@ const Brain = (() => {
   function topics(rest) {
     const L = A(rest), t = name1(rest), seen = st().tx, out = []; let left = t.replace(L.stop, ' ').replace(/[?？!！。.,，、¿¡:：「」"'“”]/g, ' ').replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim();
     const put = T => { if (!out.some(q => label(q) === label(T))) out.push(T); };
-    for (const i of Object.values(ITEMS)) if (i.k !== i.cat || i.cat === 'sub') { if (has(t, name1(i.n))) put(i.cat === i.k ? { cat: i.k } : { item: i.k }); }
-    for (const k in CATS) if (k !== 'other' && has(t, name1(CATS[k].n))) put({ cat: k });
+    let t0 = t; for (const i of Mine.all().sort((a, b) => b.n.length - a.n.length)) { const n = name1(i.n); if (has(t0, n)) { put({ item: i.k }); t0 = t0.replace(n, ' '); } } // 自訂的先認，認過的字不再當成內建項目
+    for (const i of Object.values(ITEMS)) if (!i.my && (i.k !== i.cat || i.cat === 'sub')) { if (has(t0, name1(i.n))) put(i.cat === i.k ? { cat: i.k } : { item: i.k }); }
+    for (const k in CATS) if (k !== 'other' && has(t0, name1(CATS[k].n))) put({ cat: k });
     if (out.length === 1) { const more = name1(rest).replace(name1(label(out[0])), ' ').replace(L.stop, ' ').trim(), k = more && Object.keys(CATS).map(k => matchItem(more, k)).find(i => i && ITEMS[i].k !== ITEMS[i].cat); if (k) put({ item: k }); }
     if (out.length) return { T: out[0], T2: out[1], left: '' };
     const names = [...new Set([...st().subs.map(b => b.name), ...seen.map(x => x.note || '')])].filter(n => has(t, name1(n))).sort((a, b) => b.length - a.length); if (names[0]) return { T: { note: names[0] }, left: '' };
@@ -176,7 +177,7 @@ function amend(raw) {
   const head = val ? raw.slice(0, at) : m ? raw.slice(0, m.index + m[0].length) : raw.replace(new RegExp(L.del.source, 'i'), ' '), tail = val ? raw.slice(at, at + val.length) : m ? raw.slice(m.index + m[0].length) : '', W = Brain.when(head), T = Brain.topics(W.rest).T, rec = L.recent.test(t), own = st().tx.filter(x => !x.sub && x.date <= today()), h = Brain.hit(T);
   if (m && !rec && !T && !W.P && !Brain.ctx?.tx) return null;
   let F = T || W.P ? own.filter(x => h(x) && (!W.P || x.date >= W.P.from && x.date <= W.P.to)).reverse().sort(byDate) : []; if (!F.length && (rec || !T && !W.P)) F = [own.find(x => x.id === Brain.ctx?.tx) || own.at(-1)].filter(Boolean); if (F.length > 1 && (rec || m && !W.P)) F = [F.find(x => x.id === Brain.ctx?.tx) || F[0]]; // 剛提到的那筆優先，不然就最近的一筆
-  const o = tail && parse(tail), D = tail && Brain.when(tail).P, set = {}; if (o) { if (o.amt > 0 && !(D && !parse(Brain.when(tail).rest).amt)) set.amt = o; if (D?.k === 'd') set.date = D.from; const k = Object.keys(CATS).map(c => matchItem(tail, c)).find(Boolean) || Object.values(ITEMS).find(i => Brain.nx(tail).includes(Brain.nx(i.n)))?.k; if (k) set.item = k; if (!Object.keys(set).length) return null; }
+  const o = tail && parse(tail), D = tail && Brain.when(tail).P, set = {}; if (o) { if (o.amt > 0 && !(D && !parse(Brain.when(tail).rest).amt)) set.amt = o; if (D?.k === 'd') set.date = D.from; const k = Mine.find(tail)?.k || Object.keys(CATS).map(c => matchItem(tail, c)).find(Boolean) || Object.values(ITEMS).find(i => Brain.nx(tail).includes(Brain.nx(i.n)))?.k; if (k) set.item = k; if (!Object.keys(set).length) return null; }
   return { del, F, set };
 }
 async function doAmend({ del, F, set }) {
@@ -200,7 +201,8 @@ function think(raw) {
   return { do: 'reply', o };
 }
 async function talk(raw) {
+  { const my = Mine.find(raw); if (my && /\d/.test(raw) && Mine.only(raw, my.n)) { const o = parse(raw); if (o.intent === 'log') return reply(o); } } // 「儲蓄險 3000」這種名字，不要被當成轉帳或還款
   if (await gameTalk(raw)) return;
-  const w = walThink(raw); if (w) return walTalk(w, raw); const g = debtThink(raw); if (g) return debtTalk(g); const i = incThink(raw); if (i) return incTalk(i); const r = think(raw); if (r.do === 'calc') { await bot(`${r.raw.replace(/[=?？\s]+$/, '')} = ${r.v.toLocaleString('en-US')}`); return chips([[$t`記成支出`, () => txSheet({ amt: -r.v })], $t`今天還能花多少？`]); }
+  const ld = lendThink(raw); if (ld) return lendTalk(ld); const w = walThink(raw); if (w) return walTalk(w, raw); const g = debtThink(raw); if (g) return debtTalk(g); const i = incThink(raw); if (i) return incTalk(i); const r = think(raw); if (r.do === 'calc') { await bot(`${r.raw.replace(/[=?？\s]+$/, '')} = ${r.v.toLocaleString('en-US')}`); return chips([[$t`記成支出`, () => txSheet({ amt: -r.v })], $t`今天還能花多少？`]); }
   if (r.do === 'many') return logMany(r.O); if (r.do === 'amend') return doAmend(r.a); if (r.do === 'goal') return goalReply(r.g); if (r.do === 'answer') return answer(r.q); return reply(r.o);
 }

@@ -1,7 +1,7 @@
 // 扣款日加進手機的行事曆：網頁 App 不能自己排通知，所以做成 .ics 檔，由行事曆 App 到時間提醒。資料不經過任何伺服器
 // 手機不會更新已經加過的事件，所以記下加過哪些（Store.s.cal = { 編號: { sig, name } }），之後只給新的和改過的
 function calItems() {
-  const s = st(), t = today(), L = [], amt = (v, c) => s.calA ? ' ' + money(v, c) : '';
+  const s = st(), t = today(), L = [], amt = (v, c) => s.calA ? ' ' + cash(v, c) : '';
   for (const b of Store.active()) L.push({ id: 's-' + b.id, icon: ic(b), name: b.name, title: (b.trial ? $t`${b.name} 試用到期，開始扣款` : $t`${b.name} 扣款`) + amt(b.price, b.cur), date: dueDate(b.next, b.day), day: b.day, every: b.every });
   for (const q of s.outs) L.push({ id: 'o-' + q.id, icon: tile(q.item), name: q.name, title: $t`${q.name} 扣款` + amt(q.amt, q.cur), date: dueDate(q.next, q.day), day: q.day, every: q.every });
   for (const d of Debt.loans(s)) { const q = seeDebt(d); if (!q.done) L.push({ id: 'd-' + d.id, icon: evIcon({ d }), name: d.name, title: $t`${d.name} 扣款` + amt(d.pay), date: q.date, day: d.day, every: 1, count: q.L.length, last: q.last }); }
