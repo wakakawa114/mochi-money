@@ -50,6 +50,8 @@ A.ok(balCut(M).includes('先留給帳單'));A.ok(!balCut('2026-11').includes('�
 none({});A.equal(balCut(M),'');
 // 走勢的新圖
 A.deepEqual(goals(145547),{a:100000,b:150000,c:200000});A.deepEqual(goals(3200),{a:3000,b:4000,c:5000});A.deepEqual(goals(80000),{a:80000,b:100000,c:120000});
+// 今天還能花的那句話，跟總覽同一個標準
+Store.reset('demo');for(const [u,w,no] of [[70,84,0],[77,70,0],[79,70,1],[101,97,1]]){const h=todayTop({...Stat.plan(),used:u,time:w,free:10,pool:100});A.equal(h.includes('撐不到月底'),!!no,u+'/'+w);A.equal(h.includes('撐得到月底'),!no)}
 // 空的
 none({});for(const p of ['m','y'])for(const f of [paneSum,paneTrend,paneCal,paneHealth]){statP=p;for(const v of ['do','chart']){statView=v;A.ok(!/NaN|undefined|Infinity/.test(f(p==='y'?'2026':M)),f.name+p+v)}}
 console.log('ok stats');`);

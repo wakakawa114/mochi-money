@@ -135,8 +135,8 @@
 今天多花了 {0}¦{0} over for today¦今日は{0}使いすぎました¦오늘은 {0} 더 썼어요¦Hoy te pasaste {0}
 到月底，一天可以花 {0}¦{0} a day until month end¦月末まで1日{0}使えます¦월말까지 하루 {0} 쓸 수 있어요¦{0} al día hasta fin de mes
 把想存的調低一點，或先緩一緩。¦Lower your savings goal a little, or slow down for now.¦貯金の目標を少し下げるか、しばらく控えめにしましょう。¦저축 목표를 조금 낮추거나 잠시 아껴 보세요.¦Baja un poco tu meta de ahorro o frena unos días.
-✓ 花得比日子慢¦✓ Slower than the month¦✓ ゆっくりペース¦✓ 천천히 쓰고 있어요¦✓ Vas a buen ritmo
-! 花得比日子快¦! Faster than the month¦! 早いペース¦! 빨리 쓰고 있어요¦! Vas demasiado rápido
+✓ 花得剛好，撐得到月底¦✓ On track to last the month¦✓ いいペース。月末まで持ちそう¦✓ 딱 좋아요. 월말까지 충분해요¦✓ Buen ritmo: llegas a fin de mes
+! 花太快了，可能撐不到月底¦! Too fast to last the month¦! 早すぎ。月末まで持たないかも¦! 너무 빨라요. 월말까지 모자랄 수 있어요¦! Así no llegas a fin de mes
 能花的 {0} 已經用完，這個月過了 {1}%¦Your {0} is used up; {1}% of the month has passed¦使える{0}は使い切りました。今月は{1}%過ぎました¦쓸 수 있는 돈 {0} 다 썼고, 이번 달은 {1}% 지났어요¦Ya gastaste tus {0}; ha pasado el {1}% del mes
 能花的用了 {0}%，這個月過了 {1}%¦{0}% used; {1}% of the month has passed¦使えるお金の{0}%を使い、今月は{1}%過ぎました¦쓸 수 있는 돈의 {0}%를 썼고, 이번 달은 {1}% 지났어요¦Has usado el {0}%; ha pasado el {1}% del mes
 每月預算¦Monthly budget¦毎月の予算¦월 예산¦Presupuesto mensual
