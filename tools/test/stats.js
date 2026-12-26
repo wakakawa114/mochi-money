@@ -43,11 +43,11 @@ A.ok(verdict(M)[1].includes('用完'));A.equal(glance(M)[0][4],'這個月花超�
 {const p=glance('2026-11');A.deepEqual(p.map(z=>z[0].split(':')[0]),['cal','tx','c','trend']);A.equal(p[0][3],money(whole(2400/21)),'從開始記那天算');A.equal(p[1][3],'NT$2,400');A.equal(p[3][3],'—');A.equal(verdict('2026-11'),null)}
 {const y=glance('2026');A.deepEqual(y.map(z=>z[0].split(':')[0]),['cal','tx','c','trend']);A.equal(y[1][3],'NT$40,000')}
 veil=true;for(const p of [M,'2026-11','2026'])A.ok(!/\\d,\\d|\\$\\d/.test(glance(p).flat().join()),'隱藏時四格也看不到');veil=false}
-Store.reset('demo');for(const q of [M,'2026-11','2026']){statP=q.length===4?'y':'m';A.equal((paneSum(q).match(/data-gl=/g)||[]).length,5,'總餘額和四格畫得出來 '+q)}statP='m';{const G=glance(M);A.equal(G.length,4);const E=Stat.coming(7).E.filter(e=>e.v<0);near(num0(G[1][3]),E.reduce((a,e)=>a-e.v,0),'還會扣')}function num0(s){return +s.replace(/[^\\d.]/g,'')}
+Store.reset('demo');for(const q of [M,'2026-11','2026']){statP=q.length===4?'y':'m';A.equal((paneSum(q).match(/data-gl=/g)||[]).length,4,'四格畫得出來 '+q);A.ok(paneSum(q).startsWith('<div class="card hero net">'),'最上面不放總餘額')}statP='m';{const G=glance(M);A.equal(G.length,4);const E=Stat.coming(7).E.filter(e=>e.v<0);near(num0(G[1][3]),E.reduce((a,e)=>a-e.v,0),'還會扣')}function num0(s){return +s.replace(/[^\\d.]/g,'')}
 // 總餘額：四種用途加起來、所有帳戶減卡費，都等於總餘額；跟走勢頁同一個數字；隱藏時看不到
-Store.reset('demo');{const v=Stat.balanceAt(today());near(v,Store.balance(),'總餘額');near(Store.spendable()+Store.pendingSum()+Store.hold()+Store.aside(),v,'怎麼分');for(const p of [M,'2026-11','2026']){const e=balEnd(p),t=e===M?today():e+'-31';near(walIds().reduce((a,k)=>a+walAt(k,e),0)-(e===M?Debt.owed(st()):Debt.owedAt(st(),t)),Stat.balanceAt(t),'帳戶 '+p);A.ok(balTop(p).includes(money(Stat.balanceAt(t))),p);A.ok(!/NaN|undefined|Infinity/.test(balTop(p)+balCut(p)),p)}
-A.ok(balCut(M).includes('先留給帳單'));A.ok(!balCut('2026-11').includes('先留給帳單'),'過去的月份算不出可花用');veil=true;for(const p of [M,'2026-11','2026'])A.ok(!/\\$[\\d,]*\\d/.test(balTop(p)+balCut(p)),'隱藏 '+p);veil=false}
-none({opening:500});A.ok(balTop(M).includes('NT$500'));none({});A.equal(balCut(M),'');
+Store.reset('demo');{const v=Stat.balanceAt(today());near(v,Store.balance(),'總餘額');near(Store.spendable()+Store.pendingSum()+Store.hold()+Store.aside(),v,'怎麼分');for(const p of [M,'2026-11','2026']){const e=balEnd(p),t=e===M?today():e+'-31';near(walIds().reduce((a,k)=>a+walAt(k,e),0)-(e===M?Debt.owed(st()):Debt.owedAt(st(),t)),Stat.balanceAt(t),'帳戶 '+p);A.ok(!/NaN|undefined|Infinity/.test(balCut(p)),p)}
+A.ok(balCut(M).includes('先留給帳單'));A.ok(!balCut('2026-11').includes('先留給帳單'),'過去的月份算不出可花用');veil=true;for(const p of [M,'2026-11','2026'])A.ok(!/\\$[\\d,]*\\d/.test(balCut(p)),'隱藏 '+p);veil=false}
+none({});A.equal(balCut(M),'');
 // 走勢的新圖
 A.deepEqual(goals(145547),{a:100000,b:150000,c:200000});A.deepEqual(goals(3200),{a:3000,b:4000,c:5000});A.deepEqual(goals(80000),{a:80000,b:100000,c:120000});
 // 空的
