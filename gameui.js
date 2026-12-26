@@ -63,7 +63,7 @@ function monCard() {
   return `<button type="button" class="mgift ${M.got ? 'got' : ''}" id="gm1">${z ? thumb(z.s, z.k) : `<i class="lk-i sun">${SUN(40)}</i>`}<span><small>${$t`${moName(n)}限定`}</small><b>${z ? lookName(z.id) : $t`${Game.AGAIN} 個小太陽`}</b>${M.got ? `<em>${$t`拿到了`}${next ? DOT + next : ''}</em>` : `<u style="--w:${w}%" role="img" aria-label="${M.n} / ${Game.FULL}"></u><em>${M.can ? $t`再打卡 ${M.left} 天就送你` : $t`這個月來不及了，明年還有` + (next ? DOT + next : '')}</em>`}</span>${I.next}</button>`;
 }
 function stampDay(d, btn) {
-  const from = box(btn), q = Game.check(d); if (!q) return; FX.play('party'); Mascot.setFace('happy', 2200); Mascot.poke(); burst(); dayDraw();
+  const from = box(btn), q = Game.check(d); if (!q) return; FX.play('party'); Mascot.setFace('love', 2200); Mascot.poke(); burst(); dayDraw();
   $(`#gb [data-d="${d}"] svg`)?.animate([{ transform: 'scale(2.6) rotate(-24deg)', opacity: 0 }, { transform: 'scale(.86)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: calm ? 1 : 460, easing: 'cubic-bezier(.3,1.3,.5,1)' }); const old = $('#gs b'); old.textContent = st().game.sun - q.sun;
   suns(q.sun, from, box($('#gs')), setSuns); if (calm) setSuns(); toast(sayPrize(q) || $t`打卡好了，拿到 ${q.sun} 個小太陽`);
 }

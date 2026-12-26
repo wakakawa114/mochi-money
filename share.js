@@ -57,7 +57,7 @@ const ROAST = {
   fixed: [$t`碰上大帳單，哭一下就好。`, $t`都是該付的，這次不怪你。`],
   a0: [$t`花得很收斂，我差點沒發現。`, $t`錢包說它很輕鬆。`, $t`花這麼少？我連吐槽都沒東西講。`], a1: [$t`不多不少，剛好讓我念一句。`, $t`錢包有在動，我有在看。`, $t`不算誇張，但我會記在心裡。`], a2: [$t`錢走得比我滾得還快。`, $t`手有點滑喔，我都看到了。`, $t`你的錢包說，它想申請離職。`], a3: [$t`我先假裝不認識你。`, $t`錢包已經下班了。`, $t`看到數字，我把眼睛閉起來了。`],
 };
-const roastFace = { inc: 'happy', low: 'happy', less: 'happy', a0: 'happy', over: 'wow', a2: 'wow', far: 'sad', minus: 'sad', a3: 'sad' };
+const roastFace = { inc: 'love', low: 'smug', less: 'wink', a0: 'happy', same: 'meh', a1: 'meh', over: 'mad', a2: 'meh', far: 'wow', minus: 'cry', a3: 'cry', fixed: 'sad' }, jabFace = { inc: 'love', m: 'smug', l: 'meh', x: 'wow', h: 'mad', g: 'cry' };
 function roast(o, turn = 0) {
   const t = today(), end = o.to > t ? t : o.to, n = dayDiff(o.from, end) + 1, plain = Stat.add(o.L.filter(x => x.amt < 0 && !Stat.fixed(x))), fx = o.out - plain; let k, r = null;
   if (o.k === 'd' || o.k === 'w') { const a = [dayAdd(o.from, -30), Stat.start()].sort()[1], m = dayDiff(a, o.from); if (m >= Stat.WEEK) { const u = Stat.add(st().tx.filter(x => x.amt < 0 && x.date >= a && x.date < o.from && !Stat.fixed(x))) / m; if (u > 0) r = plain / (u * n); } }
