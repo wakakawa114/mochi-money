@@ -1744,7 +1744,13 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "存錢高手":"Savings pro",
 "準時繳費模範生":"Bill-paying star student",
 "花最多的月份":"Top month",
-"沒花錢":"No-spend days"};
+"沒花錢":"No-spend days",
+"收據":"Receipt",
+"貼紙":"Stickers",
+"小路":"Path",
+"眼睛":"Eyes",
+"小眼睛":"Small eyes",
+"大眼睛":"Big eyes"};
 LEX = {
   norm: s => s.toLowerCase(), trim: s => { let p; do { p = s; s = s.replace(/^(?:for|on|at|the|a|an|my|some|of|in|and|from|with|to)\s+|\s+(?:for|on|at|the|a|of|in|was|is|and|from|to)$|^[\s,.!?:;-]+|[\s,.!?:;-]+$/gi, ''); } while (s !== p); return cap1(s); },
   words: { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },

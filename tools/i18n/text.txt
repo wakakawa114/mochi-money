@@ -1745,3 +1745,9 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 準時繳費模範生¦Bill-paying star student¦支払いの優等生¦납부 모범생¦Alumno modelo en pagos
 花最多的月份¦Top month¦最も使った月¦최다 지출 달¦Mes más alto
 沒花錢¦No-spend days¦使わなかった日¦무지출¦Sin gastar
+收據¦Receipt¦レシート¦영수증¦Recibo
+貼紙¦Stickers¦シール¦스티커¦Stickers
+小路¦Path¦小道¦오솔길¦Camino
+眼睛¦Eyes¦目¦눈¦Ojos
+小眼睛¦Small eyes¦小さい目¦작은 눈¦Ojos pequeños
+大眼睛¦Big eyes¦大きい目¦큰 눈¦Ojos grandes

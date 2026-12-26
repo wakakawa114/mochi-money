@@ -1,7 +1,7 @@
 // 打卡、換裝、小窩、徽章的面板，首頁的小太陽、衣架和擺設，還有聊天裡的說法。規則在 game.js，造型和擺設在 looks.js
 const SUN = s => `<svg class="sol" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><path fill="#f9a13e" d="${Array.from({ length: 20 }, (_, i) => { const a = Math.PI * i / 10, r = i % 2 ? 14 : 19; return `${i ? 'L' : 'M'}${(20 + Math.sin(a) * r).toFixed(1)} ${(20 - Math.cos(a) * r).toFixed(1)}`; }).join('')}Z" stroke="#f9a13e" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="12.500" fill="#ffd45c"/><path d="M29 28.700A12.500 12.500 0 0 1 9.500 26.800a14 14 0 0 0 19.500 1.900z" fill="#f7b13c" opacity=".7"/><g fill="#33406b"><ellipse cx="16" cy="19.500" rx="1.500" ry="2.300"/><ellipse cx="24" cy="19.500" rx="1.500" ry="2.300"/></g><g fill="#ff8f7a" opacity=".7"><ellipse cx="12.500" cy="23" rx="2" ry="1.200"/><ellipse cx="27.500" cy="23" rx="2" ry="1.200"/></g></svg>`;
 const CLOUD = '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#b9dcf5" d="M11 31a7.500 7.500 0 0 1-.8-15A10.500 10.500 0 0 1 30 14.500 8.500 8.500 0 0 1 30 31z"/><path fill="#7fb8e3" opacity=".6" d="M11 31a7.500 7.500 0 0 1-6.500-4c6 2.500 23 2.500 33.500-3.500A8.500 8.500 0 0 1 30 31z"/><g fill="#33406b"><ellipse cx="16.500" cy="21" rx="1.400" ry="2.200"/><ellipse cx="24" cy="21" rx="1.400" ry="2.200"/></g></svg>';
-const SLOTS = [['fla', $t`口味`], ['ear', $t`耳朵`], ['hat', $t`頭上`], ['fac', $t`臉上`], ['bod', $t`身上`]], lookAt = Object.keys(LOOKS).flatMap(s => Object.keys(LOOKS[s]).map(k => s + '.' + k));
+const SLOTS = [['fla', $t`口味`], ['ear', $t`耳朵`], ['hat', $t`頭上`], ['fac', $t`臉上`], ['bod', $t`身上`], ['eye', $t`眼睛`]], lookAt = Object.keys(LOOKS).flatMap(s => Object.keys(LOOKS[s]).map(k => s + '.' + k));
 const yardAt = Object.keys(YARD).flatMap(s => Object.keys(YARD[s]).map(k => s + '.' + k)), yardXY = (s, k) => { const n = yardAt.indexOf(s + '.' + k); return [n % 8 / 7 * 100 + '%', Math.floor(n / 8) / 3 * 100 + '%']; };
 const thumb = (s, k) => { const n = lookAt.indexOf(s + '.' + k), [x, y] = YARD[s] ? yardXY(s, k) : [n % 8 / 7 * 100 + '%', Math.floor(n / 8) / 11 * 100 + '%']; return `<i class="lk-i ${YARD[s] ? 'yd' : ''}" style="--x:${x};--y:${y}" aria-hidden="true"></i>`; };
 let gameTab = 'day', lookTab = 'fla', gameM = '', gameDay = '', prizes = [];
@@ -90,12 +90,12 @@ const anyOf = (L, s, bare) => { const K = Object.keys(L[s]).filter(k => Game.has
 // 換裝：每月限定從這個月排起，拿到一款才看得到下一款；別的分類只列已經拿到的限定
 function lookSheet() {
   const G = st().game, s = lookTab, mon = s === 'mon', m0 = +today().slice(5, 7);
-  const L = mon ? Array.from({ length: 12 }, (_, i) => (m0 + i - 1) % 12 + 1).flatMap(m => { const A = Game.MONS.filter(z => z.q.mon === m), n = A.filter(z => Game.has(z.s, z.k)).length; return A.slice(0, n + 1).reverse().map(z => [z.s, z.k]); }) : [...(s === 'fla' ? [] : [[s, '']]), ...Object.entries(LOOKS[s]).filter(([k, q]) => !q.mon || Game.has(s, k)).map(([k]) => [s, k])];
+  const L = mon ? Array.from({ length: 12 }, (_, i) => (m0 + i - 1) % 12 + 1).flatMap(m => { const A = Game.MONS.filter(z => z.q.mon === m), n = A.filter(z => Game.has(z.s, z.k)).length; return A.slice(0, n + 1).reverse().map(z => [z.s, z.k]); }) : [...(LOOKS[s].plain ? [] : [[s, '']]), ...Object.entries(LOOKS[s]).filter(([k, q]) => !q.mon || Game.has(s, k)).map(([k]) => [s, k])];
   sheet(`${gameHead()}${chipRow([['mon', $t`每月限定`], ...SLOTS], s)}${PIN}${mon ? `<p class="sub">${$t`當月打卡滿 ${Game.FULL} 天就送。錯過了明年還有，再拿一次會換新顏色。`}</p>` : ''}<div class="looks" id="lg"></div><div class="lbar" id="lb"></div>`, { init(b) {
     gameWire(b); chipWire(b, k => { lookTab = k; lookSheet(); });
-    lookGrid(b, { L, mon, none: thumb('fla', 'plain'), noneN: $t`不戴`, wornN: $t`穿著`, now: z => G.look[z] || (z === 'fla' ? 'plain' : ''), show(z, k) { Mascot.wear({ ...G.look, [z]: k }); Mascot.poke(); }, use(z, k) { Game.wear(z, k); Mascot.wear(G.look); Mascot.poke(); },
+    lookGrid(b, { L, mon, none: thumb('fla', 'plain'), noneN: $t`不戴`, wornN: $t`穿著`, now: z => G.look[z] || (LOOKS[z].plain ? 'plain' : ''), show(z, k) { Mascot.wear({ ...G.look, [z]: k }); Mascot.poke(); }, use(z, k) { Game.wear(z, k); Mascot.wear(G.look); Mascot.poke(); },
       small: mon ? (z, k, q, worn, have) => { const M = Game.month(); return `${moName(q.mon)}${worn ? `${DOT}${$t`穿著`}` : have ? `${DOT}${$t`已有`}` : q.mon === m0 && !M.got ? `${DOT}${M.n} / ${Game.FULL}` : ''}`; } : null,
-      mixN: $t`隨便搭一套`, mix() { for (const [z] of SLOTS) Game.wear(z, anyOf(LOOKS, z, z !== 'fla')); Mascot.wear(G.look); Mascot.poke(); Mascot.setFace('happy', 1200); } }); } });
+      mixN: $t`隨便搭一套`, mix() { for (const [z] of SLOTS) if (z !== 'eye') Game.wear(z, anyOf(LOOKS, z, z !== 'fla')); Mascot.wear(G.look); Mascot.poke(); Mascot.setFace('happy', 1200); } }); } });
 }
 
 /* ---------- 小窩 ---------- */

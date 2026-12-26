@@ -55,14 +55,14 @@ const LOOKS = (() => {
       solar: { n: '太陽冠', day: 365, d: '{vec3 o=p-vec3(0.,.02,-.24);float l=length(o.xy),k=abs(mod(atan(o.x,o.y)*2.2282,1.)*2.-1.);h=U(h,length(max(vec2(l-1.1-.27*k,abs(o.z)-.03),0.))*.7-.02,3.);h=U(h,length(max(vec2(l-1.13,abs(o.z-.05)-.04),0.))-.03,4.);}', c: col(3, '1.,.7,.34', '.95,.45,.22') + col(4, '1.,.88,.45', '.98,.66,.26') },
     },
     fac: {
-      blush: { n: '愛心腮紅', p: 0, f: '{vec2 o=(m.xy-vec2(.52,-.07))/.12;o.y=o.y*1.1-.75*sqrt(abs(o.x)+.02)+.35;c=mix(c,vec3(1.,.47,.5),.85*(1.-smoothstep(1.-w*9.,1.+w*9.,length(o))));}' },
-      freckle: { n: '雀斑', p: 40, f: '{vec2 o=m.xy-vec2(.46,-.07);float i=min(length(o),min(length(o-vec2(.085,.035)),length(o-vec2(.07,-.055))))-.02;c=mix(c,vec3(.85,.48,.4),.9*(1.-smoothstep(-w,w,i)));}' },
-      whisker: { n: '貓鬍鬚', p: 40, f: '{vec2 o=m.xy-vec2(.55,-.07);float i=1.;for(int j=-1;j<2;j++){float k=float(j);vec2 z=o-vec2(0.,k*.075);z=R(-k*.2)*z;i=min(i,length(vec2(max(abs(z.x-.1)-.11,0.),z.y))-.012);}c=mix(c,INK,.85*(1.-smoothstep(-w,w,i)));vec2 g=(q.xy-vec2(0.,.03))/vec2(.055,.038);c=mix(c,vec3(.95,.5,.5),1.-smoothstep(.8,1.2,length(g)));}' },
+      blush: { eye: 1, n: '愛心腮紅', p: 0, f: '{vec2 o=(m.xy-vec2(.42,-.07))/.11;o.y=o.y*1.1-.75*sqrt(abs(o.x)+.02)+.35;c=mix(c,vec3(1.,.47,.5),.85*(1.-smoothstep(1.-w*9.,1.+w*9.,length(o))));}' },
+      freckle: { eye: 1, n: '雀斑', p: 40, f: '{vec2 o=m.xy-vec2(.37,-.07);float i=min(length(o),min(length(o-vec2(.085,.035)),length(o-vec2(.07,-.055))))-.02;c=mix(c,vec3(.85,.48,.4),.9*(1.-smoothstep(-w,w,i)));}' },
+      whisker: { eye: 1, n: '貓鬍鬚', p: 40, f: '{vec2 o=m.xy-vec2(.42,-.08);float i=1.;for(int j=-1;j<2;j++){float k=float(j);vec2 z=o-vec2(0.,k*.075);z=R(-k*.2)*z;i=min(i,length(vec2(max(abs(z.x-.1)-.11,0.),z.y))-.012);}c=mix(c,INK,.85*(1.-smoothstep(-w,w,i)));vec2 g=(q.xy-vec2(0.,.03))/vec2(.055,.038);c=mix(c,vec3(.95,.5,.5),1.-smoothstep(.8,1.2,length(g)));}' },
       band: { n: 'OK 繃', p: 40, f: '{vec2 o=R(.5)*(q.xy-vec2(.42,.33));float i=length(max(abs(o)-vec2(.12,.025),0.))-.042;c=mix(c,vec3(1.,.76,.52),1.-smoothstep(-w,w,i));i=max(abs(o.x)-.05,abs(o.y)-.067);c=mix(c,vec3(1.,.9,.74),1.-smoothstep(-w,w,i));}' },
       nose: { n: '紅鼻子', p: 60, d: 'h=U(h,length(p-vec3(0.,.04,.7))-.09,7.);', c: col(7, '1.,.42,.36', '.78,.18,.24') },
-      glasses: { n: '圓眼鏡', p: 80, d: 'h=U(h,min(length(vec2(length(m.xy-vec2(.31,.1))-.2,p.z-.71))-.022,min(cap(m,vec3(0.,.13,.73),vec3(.12,.13,.72),.018,.018),cap(m,vec3(.5,.13,.68),vec3(.82,.16,.2),.02,.02))),7.);', c: col(7, ...NAVY) },
+      glasses: { eye: 1, n: '圓眼鏡', p: 80, d: 'h=U(h,min(length(vec2(length(m.xy-vec2(.215,.1))-.17,p.z-.73))-.02,min(cap(m,vec3(0.,.13,.75),vec3(.06,.13,.745),.018,.018),cap(m,vec3(.38,.13,.72),vec3(.82,.16,.2),.02,.02))),7.);', c: col(7, ...NAVY) },
       stache: { n: '大鬍子', p: 80, d: '{vec2 o=R(-.42)*(m.xy-vec2(.095,-.095));h=U(h,el(vec3(o,p.z-.67),vec3(.145,.07,.06)),7.);}', c: col(7, ...BROWN) },
-      shades: { n: '墨鏡', p: 120, d: 'h=U(h,min(el(m-vec3(.3,.09,.67),vec3(.225,.17,.07)),min(cap(m,vec3(0.,.12,.73),vec3(.1,.12,.72),.025,.025),cap(m,vec3(.48,.14,.64),vec3(.82,.18,.2),.024,.024))),7.);', c: col(7, '.3,.35,.55', '.16,.2,.36', 'K=mix(K,vec3(.75,.85,1.),1.-smoothstep(.02,.03+w,abs(q.x-s*.3+q.y*.5-.1)));') },
+      shades: { eye: 1, n: '墨鏡', p: 120, d: 'h=U(h,min(el(m-vec3(.22,.09,.69),vec3(.185,.15,.07)),min(cap(m,vec3(0.,.12,.74),vec3(.06,.12,.735),.024,.024),cap(m,vec3(.38,.14,.68),vec3(.82,.18,.2),.024,.024))),7.);', c: col(7, '.3,.35,.55', '.16,.2,.36', 'K=mix(K,vec3(.75,.85,1.),1.-smoothstep(.02,.03+w,abs(s*m.x-s*.22+q.y*.5-.1)));') },
     },
     bod: {
       bowtie: { n: '領結', p: 40, d: '{vec3 v=m-vec3(0.,-.36,.64);h=U(h,max(el(v-vec3(.17,0.,0.),vec3(.2,.17,.08)),abs(v.y)-.04-v.x*.5),9.);h=U(h,length(v)-.075,10.);}', c: col(9, ...BLUE) + col(10, '.32,.56,.88', '.16,.34,.66') },
@@ -74,6 +74,8 @@ const LOOKS = (() => {
       ring: { n: '游泳圈', p: 160, d: 'h=U(h,length(vec2((length(p.xz/vec2(.93,.74))-1.)*.74,p.y+.5+.16*p.z-.2*p.x*p.x))-.2,9.);', c: col(9, ...WHITE, 'float g=smoothstep(-.06,.06,sin(atan(q.x,q.z)*4.+.8));K=mix(K,vec3(1.,.56,.48),g);D=mix(D,vec3(.8,.3,.3),g);') },
       angel: { n: '天使翅膀', day: 200, d: '{vec3 o=vec3(m.x-.78,p.y-.02,p.z+.4);h=U(h,min(min(el(vec3(R(.75)*(o.xy-vec2(.3,.34)),o.z),vec3(.46,.15,.09)),el(vec3(R(.32)*(o.xy-vec2(.32,.13)),o.z-.03),vec3(.42,.14,.09))),min(el(vec3(R(-.1)*(o.xy-vec2(.26,-.07)),o.z-.06),vec3(.36,.13,.09)),el(vec3(R(-.5)*(o.xy-vec2(.18,-.24)),o.z-.09),vec3(.28,.11,.08)))),9.);}', c: col(9, '1.,1.,1.', '.6,.74,.97') },
     },
+    // 眼睛：畫在 mascot.js 的 EYES
+    eye: { plain: { n: '小眼睛', p: 0 }, big: { n: '大眼睛', p: 0 } },
   };
   // 每月限定：[月份, 放哪, 代號, 名字, 形狀, 三款的顏色]，拿到第一款之後，下一年同一個月拿第二款
   const zz = (n, a, b) => `(${a}+${b}*abs(mod(atan(o.x,o.z)*${n}./6.2832,1.)*2.-1.))`; // 一圈鋸齒

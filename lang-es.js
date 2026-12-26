@@ -1744,7 +1744,13 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "存錢高手":"As del ahorro",
 "準時繳費模範生":"Alumno modelo en pagos",
 "花最多的月份":"Mes más alto",
-"沒花錢":"Sin gastar"};
+"沒花錢":"Sin gastar",
+"收據":"Recibo",
+"貼紙":"Stickers",
+"小路":"Camino",
+"眼睛":"Ojos",
+"小眼睛":"Ojos pequeños",
+"大眼睛":"Ojos grandes"};
 LEX = { // 認字前先去掉重音並轉小寫
   norm: s => s.toLowerCase().normalize('NFC').replace(/[\u00c0-\u017f]/g, c => c.normalize('NFD')[0]), tidy: s => s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'),
   trim: s => { let p; do { p = s; s = s.replace(/^(?:en|de|del|por|para|el|la|los|las|un|una|unos|unas|con|mi|y|al|a)\s+|\s+(?:en|de|del|por|para|el|la|los|las|un|una|con|y|a|al)$|^[\s,.!?¡¿:;-]+|[\s,.!?¡¿:;-]+$/gi, ''); } while (s !== p); return cap1(s); },

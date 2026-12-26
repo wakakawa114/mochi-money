@@ -3,9 +3,49 @@ const Mascot = (() => {
   const SIZE = 320; // canvas 的 CSS 尺寸；身體寬約為 0.62 倍
   const cv = document.getElementById('mascot');
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+  // 臉有兩種（換裝裡的眼睛可以選），兩種都有全部的表情
+  // 其他表情用 look 編號：1 嚇到 2 傻眼 3 愛心眼 4 大哭 5 生氣 6 眨眼 7 睡著 8 癢到不行 9 得意；mk 是換過去的程度
+  const EYES = { /* 兩顆小橢圓，沒有嘴巴，表情都靠眼睛和眉毛 */ plain: `  vec2 ck=(vec2(m.x,q.y)-vec2(.4,-.06))/vec2(.122,.08);float pk=1.-smoothstep(.2,1.2,dot(ck,ck));c=mix(c,vec3(1.,.62,.62),.4*pk);
+  vec2 g=vec2(q.x-s*.2,q.y-.1),e=vec2(m.x-.2,g.y);
+  float open=dt(g,vec2(.058,.097*n1),w)*mix(1.,smoothstep(-w,w,.03-g.y-g.x*s*.6),sad);
+  c=mix(c,INK,mix(open,ar(e-vec2(0.,.05),-9.8,.079,.014,w),smoothstep(.35,.65,happy)));
+  if(mk>.01){vec3 z=c0;float I=0.;
+   if(look<1.5){z=mix(z,vec3(1.,.62,.62),.3*pk);I=dt(e,vec2(.06,.107*n1),w)+ar(e-vec2(.02,.197),-2.6,.075,.014,w);}
+   else if(look<2.5){z=mix(z,vec3(1.,.62,.62),.4*pk);I=dt(e,vec2(.061,.082),w)*(1.-smoothstep(-w,w,g.y-.012+.1*blink))+sg(e,vec2(-.07,.012),vec2(.075,.012),.014,w);}
+   else if(look<3.5){z=mix(z,vec3(1.,.55,.58),.6*pk);vec2 k=e/(.1+.006*sin(t*7.));k.y=k.y*1.08-.72*sqrt(abs(k.x)+.02)+.3;z=mix(z,vec3(1.,.4,.45),1.-smoothstep(1.-w*10.,1.+w*10.,length(k)));z=mix(z,vec3(1.),dt(g-vec2(-.037,.036),vec2(.018,.015),w));}
+   else if(look<4.5){z=mix(z,vec3(1.,.55,.58),.6*pk);I=ar(e-vec2(0.,-.01),6.5,.07,.016,w)+sg(e,vec2(-.075,.13),vec2(.04,.09),.013,w);float d=fract(t*.55);
+    z=mix(z,vec3(.62,.83,1.),(1.-smoothstep(.034-w,.034+w,abs(e.x-.008)))*smoothstep(-w,w,-.0-e.y+6.5*e.x*e.x)*smoothstep(-.33-w,-.33+w,e.y));z=mix(z,vec3(.62,.83,1.),dt(e-vec2(.008,-.33),vec2(.047,.036+.008*sin(t*6.)),w));z=mix(z,vec3(1.),.7*dt(e-vec2(.008,-.05-.25*d),vec2(.012,.028),w));}
+   else if(look<5.5){z=mix(z,vec3(1.,.45,.42),.75*pk);I=dt(e,vec2(.06,.092*n1),w)*(1.-smoothstep(-w,w,e.y-.028-.6*e.x))+sg(e,vec2(-.075,.004),vec2(.07,.094),.017,w);}
+   else if(look<6.5){z=mix(z,vec3(1.,.6,.6),.5*pk);if(s<0.)I=dt(e,vec2(.058,.097*n1),w);else I=ar(e-vec2(0.,.04),-9.,.079,.015,w);}
+   else if(look<7.5){z=mix(z,vec3(1.,.62,.62),.45*pk);I=ar(e-vec2(0.,-.03),6.,.07,.015,w);}
+   else if(look<8.5){z=mix(z,vec3(1.,.55,.55),.6*pk);I=max(sg(e,vec2(.065,.07),vec2(-.055,.0),.017,w),sg(e,vec2(.065,-.07),vec2(-.055,.0),.017,w));}
+   else{z=mix(z,vec3(1.,.62,.62),.45*pk);I=dt(g-vec2(.022,.0),vec2(.05,.085),w)*(1.-smoothstep(-w,w,g.y-.026+.1*blink))+sg(g,vec2(-.07,.026),vec2(.08,.026),.015,w);}
+   z=mix(z,INK,clamp(I,0.,1.));c=mix(c,z,mk);}
+`, /* 大橢圓、有亮點，還有嘴巴 */ big: `  vec2 ck=(vec2(m.x,q.y)-vec2(.46,-.1))/vec2(.122,.08);float pk=1.-smoothstep(.2,1.2,dot(ck,ck));c=mix(c,vec3(1.,.62,.62),.4*pk);
+  vec2 g=vec2(q.x-s*.27,q.y-.1),e=vec2(m.x-.27,g.y);
+  float open=dt(g,vec2(.09,.146*n1),w)*mix(1.,smoothstep(-w,w,.03-g.y-g.x*s*.6),sad);
+  c=mix(c,INK,mix(open,ar(e-vec2(0.,.05),-6.3,.09,.02,w),smoothstep(.35,.65,happy)));
+  c=mix(c,vec3(1.),dt(g-vec2(.02,.061-.09*sad),vec2(.034,.04),w)*open*(1.-happy)*(1.-smoothstep(.3,.6,blink)));
+  vec2 o=vec2(q.x,q.y+.085);c=mix(c,INK,ar(o,mix(4.,-3.2,sad),.085,.015,w)*(1.-happy));
+  vec4 y=om(o-vec2(0.,.016),vec2(.105,.115),w);c=mix(c,y.rgb,y.a*happy);
+  if(mk>.01){vec3 z=c0;float I=0.;vec4 M=vec4(0.);vec2 v=o;float lit=0.;
+   if(look<1.5){z=mix(z,vec3(1.,.62,.62),.3*pk);I=dt(e,vec2(.094,.16*n1),w)+ar(e-vec2(.02,.246),-2.6,.075,.014,w);lit=dt(g-vec2(.02,.067),vec2(.036,.042),w);M=vec4(.62,.2,.25,dt(o+vec2(0.,.035),vec2(.048,.062),w));}
+   else if(look<2.5){z=mix(z,vec3(1.,.62,.62),.4*pk);I=dt(e,vec2(.095,.124),w)*(1.-smoothstep(-w,w,g.y-.012+.1*blink))+sg(e,vec2(-.115,.012),vec2(.125,.012),.017,w)+sg(o,vec2(-.055,-.02),vec2(.065,.012),.015,w);}
+   else if(look<3.5){z=mix(z,vec3(1.,.55,.58),.6*pk);vec2 k=e/(.125+.008*sin(t*7.));k.y=k.y*1.08-.72*sqrt(abs(k.x)+.02)+.3;z=mix(z,vec3(1.,.4,.45),1.-smoothstep(1.-w*8.,1.+w*8.,length(k)));lit=0.;z=mix(z,vec3(1.),dt(g-vec2(-.045,.045),vec2(.024,.02),w));M=om(o-vec2(0.,.01),vec2(.095,.115),w);}
+   else if(look<4.5){z=mix(z,vec3(1.,.55,.58),.6*pk);I=ar(e-vec2(0.,-.01),4.5,.1,.02,w)+sg(e,vec2(-.1,.15),vec2(.05,.105),.014,w);float d=fract(t*.55);
+    z=mix(z,vec3(.62,.83,1.),(1.-smoothstep(.042-w,.042+w,abs(e.x-.012)))*smoothstep(-w,w,-.0-e.y+4.5*e.x*e.x)*smoothstep(-.33-w,-.33+w,e.y));z=mix(z,vec3(.62,.83,1.),dt(e-vec2(.012,-.33),vec2(.055,.04+.008*sin(t*6.)),w));z=mix(z,vec3(1.),.7*dt(e-vec2(.012,-.05-.25*d),vec2(.014,.03),w));
+    M=vec4(.62,.2,.25,dt(o+vec2(0.,.03),vec2(.075,.055),w)*smoothstep(-w,w,o.y+.075-.9*abs(o.x)*abs(o.x)*8.));}
+   else if(look<5.5){z=mix(z,vec3(1.,.45,.42),.75*pk);I=dt(e,vec2(.088,.132*n1),w)*(1.-smoothstep(-w,w,e.y-.035-.5*e.x))+sg(e,vec2(-.115,.0),vec2(.1,.105),.018,w)+ar(o+vec2(0.,.0),-6.5,.065,.016,w);lit=dt(g-vec2(-.02,.0),vec2(.022),w);}
+   else if(look<6.5){z=mix(z,vec3(1.,.6,.6),.5*pk);if(s<0.){I=dt(e,vec2(.09,.146*n1),w);lit=dt(g-vec2(.02,.061),vec2(.034,.04),w);}else I=ar(e-vec2(0.,.035),-5.,.105,.02,w);
+    vec2 k=o-vec2(.035,-.035);z=mix(z,vec3(1.,.55,.55),dt(k,vec2(.04,.052),w)*(1.-smoothstep(-w,w,k.y-.012)));I+=ar(o,4.,.09,.015,w);}
+   else if(look<7.5){z=mix(z,vec3(1.,.62,.62),.45*pk);I=ar(e-vec2(0.,-.03),4.,.095,.018,w);M=vec4(.62,.2,.25,dt(o+vec2(0.,.03),vec2(.028)*(1.+.25*sin(t*1.8)),w));}
+   else if(look<8.5){z=mix(z,vec3(1.,.55,.55),.6*pk);I=max(sg(e,vec2(.09,.085),vec2(-.075,.0),.02,w),sg(e,vec2(.09,-.085),vec2(-.075,.0),.02,w));M=om(o-vec2(0.,.01),vec2(.09,.1),w);}
+   else{z=mix(z,vec3(1.,.62,.62),.45*pk);I=dt(g-vec2(.05,.0),vec2(.066,.09),w)*(1.-smoothstep(-w,w,g.y-.03+.1*blink))+sg(g,vec2(-.115,.03),vec2(.125,.03),.018,w)+ar(o-vec2(.02,-.015),5.,.1,.016,w);}
+   z=mix(z,INK,clamp(I,0.,1.));z=mix(z,vec3(1.),clamp(lit,0.,1.)*(1.-smoothstep(.3,.6,blink)));z=mix(z,M.rgb,M.a);c=mix(c,z,mk);}
+` };
   // 身體之外的造型一件一段：'d(p)' 是形狀（p 是身體的座標，臉在 z 正面，半徑約 0.9），編號決定顏色。只把穿在身上的編進著色器，沒穿的不花效能
-  // 身體在一個壓扁的座標裡（高度 0.94 倍），造型跟著一起壓；臉和臉上的東西不壓，用 fp／fq（真正的比例，眼睛在 y 0.1）
-  const FS = L => { const w = WEAR(L), fc = LOOKS.fac[L?.fac], E = w.map(q => q.d ? q === fc ? `{vec3 p=fp,m=vec3(abs(fp.x),fp.yz);${q.d}}` : q.d : '').join('\n'), C = w.map(q => q.c ? q === fc ? `{vec3 q=fq,m=vec3(abs(fq.x),fq.yz);${q.c}}` : q.c : '').join('\n'), F = w.map(q => q.f || '').join('\n'); return `precision highp float;
+  // 身體在一個壓扁的座標裡（高度 0.94 倍），造型跟著一起壓；臉和臉上的東西不壓，用 fp／fq（真正的比例，眼睛在 x ±0.2、y 0.1）
+  const FS = L => { const w = WEAR(L), fc = LOOKS.fac[L?.fac], ws = fc?.eye && L?.eye === 'big' ? 'm.x=max(m.x-.075,0.);' : '', /* 大眼睛隔得比較開，眼鏡和腮紅跟著往外 */ E = w.map(q => q.d ? q === fc ? `{vec3 p=fp,m=vec3(abs(fp.x),fp.yz);${ws}${q.d}}` : q.d : '').join('\n'), C = w.map(q => q.c ? q === fc ? `{vec3 q=fq,m=vec3(abs(fq.x),fq.yz);${ws}${q.c}}` : q.c : '').join('\n'), F = w.map(q => q.f ? `{${q === fc ? ws : ''}${q.f}}` : '').join('\n'); return `precision highp float;
 uniform float res,t,yaw,pitch,roll,d8,happy,sad,blink,look,mk; uniform vec2 sq; uniform vec3 shd;
 mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float hs(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
@@ -46,30 +86,7 @@ ${C}
  vec3 c=mix(K,D,dk*smoothstep(0.,.8,.36-l+(hs(gl_FragCoord.xy)-.5)*.55));
  if(q.z>0.&&id<.5){q=fq;m=vec3(abs(q.x),q.yz);
   vec3 c0=c;float n1=1.-blink*.9;
-  vec2 ck=(vec2(m.x,q.y)-vec2(.5,-.06))/vec2(.122,.08);float pk=1.-smoothstep(.2,1.2,dot(ck,ck));c=mix(c,vec3(1.,.62,.62),.4*pk);
-  vec2 g=vec2(q.x-s*.31,q.y-.1),e=vec2(m.x-.31,g.y);
-  float open=dt(g,vec2(.105,.115*n1),w)*mix(1.,smoothstep(-w,w,.03-g.y-g.x*s*.6),sad);
-  c=mix(c,INK,mix(open,ar(e-vec2(0.,.045),-5.4,.105,.02,w),smoothstep(.35,.65,happy)));
-  c=mix(c,vec3(1.),dt(g-vec2(-.034,.044-.07*sad),vec2(.028),w)*open*(1.-happy)*(1.-smoothstep(.3,.6,blink)));
-  // 嘴巴：平常微笑，開心張開，難過往下彎
-  vec2 o=vec2(q.x,q.y+.065);c=mix(c,INK,ar(o,mix(4.,-3.2,sad),.085,.015,w)*(1.-happy));
-  vec4 y=om(o-vec2(0.,.016),vec2(.105,.115),w);c=mix(c,y.rgb,y.a*happy);
-  // 其他表情用 look 編號（FACE 的 look），mk 是換過去的程度
-  if(mk>.01){vec3 z=c0;float I=0.;vec4 M=vec4(0.);vec2 v=o;float lit=0.;
-   if(look<1.5){z=mix(z,vec3(1.,.62,.62),.3*pk);I=dt(e,vec2(.1,.13*n1),w)+ar(e-vec2(.02,.235),-2.6,.075,.014,w);lit=dt(g-vec2(-.032,.05),vec2(.032),w)+dt(g-vec2(.035,-.045),vec2(.016),w);M=vec4(.62,.2,.25,dt(o+vec2(0.,.035),vec2(.048,.062),w));}  // 1 嚇到
-   else if(look<2.5){z=mix(z,vec3(1.,.62,.62),.4*pk);I=dt(e,vec2(.105,.115),w)*(1.-smoothstep(-w,w,g.y-.012+.1*blink))+sg(e,vec2(-.115,.012),vec2(.125,.012),.017,w)+sg(o,vec2(-.055,-.02),vec2(.065,.012),.015,w);}  // 2 傻眼
-   else if(look<3.5){z=mix(z,vec3(1.,.55,.58),.6*pk);vec2 k=e/(.125+.008*sin(t*7.));k.y=k.y*1.08-.72*sqrt(abs(k.x)+.02)+.3;z=mix(z,vec3(1.,.4,.45),1.-smoothstep(1.-w*8.,1.+w*8.,length(k)));lit=0.;z=mix(z,vec3(1.),dt(g-vec2(-.045,.045),vec2(.024,.02),w));M=om(o-vec2(0.,.01),vec2(.095,.115),w);}  // 3 愛心眼
-   else if(look<4.5){z=mix(z,vec3(1.,.55,.58),.6*pk);I=ar(e-vec2(0.,-.01),4.5,.1,.02,w)+sg(e,vec2(-.1,.15),vec2(.05,.105),.014,w);float d=fract(t*.55);
-    z=mix(z,vec3(.62,.83,1.),(1.-smoothstep(.042-w,.042+w,abs(e.x-.012)))*smoothstep(-w,w,-.0-e.y+4.5*e.x*e.x)*smoothstep(-.33-w,-.33+w,e.y));z=mix(z,vec3(.62,.83,1.),dt(e-vec2(.012,-.33),vec2(.055,.04+.008*sin(t*6.)),w));z=mix(z,vec3(1.),.7*dt(e-vec2(.012,-.05-.25*d),vec2(.014,.03),w));
-    M=vec4(.62,.2,.25,dt(o+vec2(0.,.03),vec2(.075,.055),w)*smoothstep(-w,w,o.y+.075-.9*abs(o.x)*abs(o.x)*8.));}  // 4 大哭
-   else if(look<5.5){z=mix(z,vec3(1.,.45,.42),.75*pk);I=dt(e,vec2(.1,.108*n1),w)*(1.-smoothstep(-w,w,e.y-.035-.5*e.x))+sg(e,vec2(-.115,.0),vec2(.1,.105),.018,w)+ar(o+vec2(0.,.0),-6.5,.065,.016,w);lit=dt(g-vec2(-.02,.0),vec2(.022),w);}  // 5 生氣
-   else if(look<6.5){z=mix(z,vec3(1.,.6,.6),.5*pk);if(s<0.){I=dt(e,vec2(.105,.115*n1),w);lit=dt(g-vec2(-.034,.044),vec2(.028),w);}else I=ar(e-vec2(0.,.035),-5.,.105,.02,w);
-    vec2 k=o-vec2(.035,-.035);z=mix(z,vec3(1.,.55,.55),dt(k,vec2(.04,.052),w)*(1.-smoothstep(-w,w,k.y-.012)));I+=ar(o,4.,.09,.015,w);}  // 6 眨眼吐舌
-   else if(look<7.5){z=mix(z,vec3(1.,.62,.62),.45*pk);I=ar(e-vec2(0.,-.03),4.,.095,.018,w);M=vec4(.62,.2,.25,dt(o+vec2(0.,.03),vec2(.028)*(1.+.25*sin(t*1.8)),w));}  // 7 睡著
-   else if(look<8.5){z=mix(z,vec3(1.,.55,.55),.6*pk);I=max(sg(e,vec2(.09,.085),vec2(-.075,.0),.02,w),sg(e,vec2(.09,-.085),vec2(-.075,.0),.02,w));M=om(o-vec2(0.,.01),vec2(.09,.1),w);}  // 8 癢到不行
-   else{z=mix(z,vec3(1.,.62,.62),.45*pk);I=dt(g-vec2(.05,.0),vec2(.066,.09),w)*(1.-smoothstep(-w,w,g.y-.03+.1*blink))+sg(g,vec2(-.115,.03),vec2(.125,.03),.018,w)+ar(o-vec2(.02,-.015),5.,.1,.016,w);}  // 9 得意
-   z=mix(z,INK,clamp(I,0.,1.));z=mix(z,vec3(1.),clamp(lit,0.,1.)*(1.-smoothstep(.3,.6,blink)));z=mix(z,M.rgb,M.a);c=mix(c,z,mk);}
-${F}
+${EYES[LOOKS.eye[L?.eye] ? L.eye : 'plain']}${F}
  }
  gl_FragColor=vec4(min(c,1.)*al,al);
 }`; };
