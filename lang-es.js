@@ -1580,7 +1580,7 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "不算誇張，但我會記在心裡。":"No es exagerado, pero llevo la cuenta.",
 "你的錢包說，它想申請離職。":"Tu cartera quiere presentar su renuncia.",
 "看到數字，我把眼睛閉起來了。":"Vi la cifra y cerré los ojos.",
-"快遞費":"Envíos",
+"運費":"Envíos",
 "寄這一趟的錢，夠你自己送過去了。":"Por ese precio podías llevarlo en persona.",
 "東西坐車去玩，車票是你出的。":"Tu paquete se fue de viaje. El billete lo pagaste tú."};
 LEX = { // 認字前先去掉重音並轉小寫

@@ -1580,6 +1580,6 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 不算誇張，但我會記在心裡。¦Not outrageous, but I'm keeping score.¦大げさではないけど、心に刻んでおくね。¦심하진 않지만, 마음에 새겨 둘게요.¦No es exagerado, pero llevo la cuenta.
 你的錢包說，它想申請離職。¦Your wallet would like to resign.¦お財布が、辞表を出したいって。¦지갑이 사표 내고 싶대요.¦Tu cartera quiere presentar su renuncia.
 看到數字，我把眼睛閉起來了。¦I saw the number and closed my eyes.¦数字を見て、そっと目を閉じたよ。¦숫자를 보고 눈을 감아 버렸어요.¦Vi la cifra y cerré los ojos.
-快遞費¦Shipping¦送料¦택배비¦Envíos
+運費¦Shipping¦送料¦택배비¦Envíos
 寄這一趟的錢，夠你自己送過去了。¦For that price you could have delivered it yourself.¦この送料なら、自分で届けに行けたね。¦이 돈이면 직접 갖다주고도 남겠어요.¦Por ese precio podías llevarlo en persona.
 東西坐車去玩，車票是你出的。¦Your parcel went on a trip. You bought the ticket.¦荷物が旅に出たよ。切符代は君持ちだけど。¦짐이 여행을 떠났어요. 차표는 당신이 냈고요.¦Tu paquete se fue de viaje. El billete lo pagaste tú.

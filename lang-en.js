@@ -1580,7 +1580,7 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "不算誇張，但我會記在心裡。":"Not outrageous, but I'm keeping score.",
 "你的錢包說，它想申請離職。":"Your wallet would like to resign.",
 "看到數字，我把眼睛閉起來了。":"I saw the number and closed my eyes.",
-"快遞費":"Shipping",
+"運費":"Shipping",
 "寄這一趟的錢，夠你自己送過去了。":"For that price you could have delivered it yourself.",
 "東西坐車去玩，車票是你出的。":"Your parcel went on a trip. You bought the ticket."};
 LEX = {
