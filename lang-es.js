@@ -1764,7 +1764,6 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "已扣 {0}":"Cobrado {0}",
 "下一筆，{0}":"Próximo: {0:l}",
 "還沒扣":"Por cobrar",
-"正在聽，說完按 ↑":"Te escucho. ↑ envía",
 "取消語音輸入":"Cancelar dictado"};
 LEX = { // 認字前先去掉重音並轉小寫
   norm: s => s.toLowerCase().normalize('NFC').replace(/[\u00c0-\u017f]/g, c => c.normalize('NFD')[0]), tidy: s => s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'),

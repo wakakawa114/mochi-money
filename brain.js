@@ -164,7 +164,10 @@ async function answer(q) {
 // 一句話記好幾筆
 function many(raw) {
   const L = Brain.A(raw), s = raw.replace(/(\d),(?=\d{3}(?!\d))/g, '$1'), one = t => { const D = Brain.dateIn(t), o = parse(D ? D.rest : t); if (D) { o.date = D.date; o.day = dayName(D.date); } const N = !D && Brain.when(t); return o.intent === 'log' && o.amt > 0 && !(N.num && !parse(N.rest).amt) ? o : null; }, tryAll = P => { const O = P.map(p => p.trim()).filter(Boolean).map(one); return O.length > 1 && O.every(Boolean) ? O : null; };
-  let O = tryAll(s.split(new RegExp(L.and.source.replace(/\((?!\?)/g, '(?:'), 'gi'))); if (!O && cjkText(s)) { const M = [...s.matchAll(/[^\d\s]\D*?\d+(?:\.\d+)?\s*(?:元|塊錢?|塊|块钱?|块|圓|円|원)?/g)].map(m => m[0]); if (M.length > 1 && M.join('').replace(/\s/g, '') === s.replace(/\s/g, '')) { O = tryAll(M); if (O?.some(o => o.item === o.cat)) O = null; } }
+  // 照「字＋數字」切；每一段都要認得是什麼才算，「iPhone 15 手機殼 300」不能切
+  const byNum = s => { if (!cjkText(s)) return null; const M = [...s.matchAll(/[^\d\s]\D*?\d+(?:\.\d+)?\s*(?:元|塊錢?|塊|块钱?|块|圓|円|원)?/g)].map(m => m[0]); if (M.length < 2 || M.join('').replace(/\s/g, '') !== s.replace(/\s/g, '')) return null; const O = tryAll(M); return O && !O.some(o => o.item === o.cat) ? M : null; };
+  // 先照標點切，切出來的每一段再看裡面是不是還有好幾筆（語音常常有的地方有逗號、有的沒有）
+  const P = s.split(new RegExp(L.and.source.replace(/\((?!\?)/g, '(?:') + '|[。!！]|\\.(?=\\s|$)', 'gi')).flatMap(p => byNum(p) || [p]); let O = tryAll(P); if (!O) { const M = byNum(s); if (M) O = tryAll(M); }
   if (O) { let d; for (const o of O) { if (o.day) d = o; else if (d) { o.date = d.date; o.day = d.day; } } } return O;
 }
 const cjkText = s => /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(s);
