@@ -14,4 +14,6 @@ run('en', 'en-GB', () => { A.equal(cash(1234.5, 'GBP'), '£1,234.50'); A.equal(c
 // 目錄裡的名字都對得上，圖的數量也要跟 subs.webp 一樣
 run('zh-Hant', 'zh-TW', () => { const id = new Set(RAW.map(q => q[0])); A.equal(id.size, RAW.length); for (const q of Object.values(PRICES)) for (const k in q) A.ok(id.has(k), k); A.equal(SERVICES.length + GEN.length, 117); A.equal(findSvc('flowers 30'), undefined); A.equal(findSvc('HULU').id, 'Hulu'); });
 for (const [l, r] of [['zh-Hant', 'zh-TW'], ['zh-Hans', 'zh-CN'], ['ja', 'ja-JP'], ['ko', 'ko-KR'], ['es', 'es-ES'], ['es', 'es-MX'], ['en', 'en-US']]) run(l, r, () => { for (const n of POP) A.ok(SERVICES.some(s => s.id === n), n); A.ok(SERVICES.filter(s => s.pop < 99 && s.plans.some(p => p.price)).length >= (HOME === 'MXN' ? 1 : 6), LANG); });
+// 簡體：認字規則要看得懂簡體字，通用圖示要對。加了簡體的服務名字也不能讓這些字換不回來
+run('zh-Hans', 'zh-CN', () => { for (const [n, k] of Object.entries({ 音乐流媒体: 'music', 网盘扩容: 'cloud', 云备份: 'cloud', 电影之夜: 'film', 居家健身: 'gym', 游戏月卡: 'game', 学习: 'book', 软件: 'tool', 手机话费: 'phone' })) A.equal(genOf({ name: n }).k, k, n); for (const c of '乐云频网会盘车资书马读') A.notEqual(norm(c), c, c); A.equal(findSvc('百度网盘 25').id, '百度網盤'); A.equal(findSvc('QQ音乐').id, 'QQ音樂'); A.equal(findSvc('网易云音乐').id, '網易雲音樂'); });
 console.log('ok');
