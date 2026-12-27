@@ -875,10 +875,8 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 {0}，{1}要繳¦Due {0}, {1:l}¦{0}、{1}に支払い¦{0}, {1} 납부¦Vence el {0}, {1:l}
 {0}，{1}扣款¦Paid out {0}, {1:l}¦{0}、{1}に引き落とし¦{0}, {1} 출금¦Se cobra el {0}, {1:l}
 每月要還的會越來越少¦What you repay each month will shrink¦毎月の返済はだんだん減ります¦매달 갚을 돈이 점점 줄어요¦Cada mes pagarás menos
-{0}哪幾天要扣錢¦Payments in {0}¦{0}の支払い日¦{0} 출금일¦Pagos de {0:l}
 已繳清¦Paid¦支払い済み¦납부 완료¦Pagada
 繳卡費¦Card bill¦カードの支払い¦카드값¦Pago de tarjeta
-還有 {0} 筆沒扣，共 {1}。¦{0} {0#payment|payments} still to come, {1} in total.¦残り{0}件、合計{1}です。¦{0}건 남았고, 모두 {1}이에요.¦{0#Queda|Quedan} {0} {0#pago|pagos}, {1} en total.
 這個月沒有要扣的。¦Nothing to pay this month.¦今月の支払いはありません。¦이번 달은 나갈 돈이 없어요.¦Este mes no hay pagos.
 訂閱也一起算。¦Subscriptions included.¦サブスクも含みます。¦구독도 포함했어요.¦Incluye las suscripciones.
 分期¦Instalments¦分割払い¦할부¦A plazos
@@ -1765,3 +1763,22 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 下一筆，{0}¦Next: {0:l}¦次は{0}¦다음: {0}¦Próximo: {0:l}
 還沒扣¦Still to charge¦これから¦결제 예정¦Por cobrar
 取消語音輸入¦Cancel voice input¦音声入力をやめる¦음성 입력 취소¦Cancelar dictado
+騰訊視頻¦Tencent Video¦Tencent Video¦텐센트 비디오¦Tencent Video
+優酷¦Youku¦Youku¦유쿠¦Youku
+芒果TV¦Mango TV¦Mango TV¦망고TV¦Mango TV
+嗶哩嗶哩大會員¦Bilibili Premium¦Bilibili Premium¦빌리빌리 프리미엄¦Bilibili Premium
+QQ音樂¦QQ Music¦QQ Music¦QQ뮤직¦QQ Music
+網易雲音樂¦NetEase Cloud Music¦NetEase Cloud Music¦넷이즈 클라우드 뮤직¦NetEase Cloud Music
+酷狗音樂¦KuGou Music¦KuGou Music¦쿠거우 뮤직¦KuGou Music
+喜馬拉雅¦Ximalaya¦Ximalaya¦히말라야 FM¦Ximalaya
+百度網盤¦Baidu Netdisk¦Baidu Netdisk¦바이두 넷디스크¦Baidu Netdisk
+京東PLUS¦JD PLUS¦JD PLUS¦징둥 PLUS¦JD PLUS
+微信讀書¦WeRead¦WeRead¦위챗 독서¦WeRead
+知乎鹽選¦Zhihu Yanxuan¦Zhihu Yanxuan¦즈후 옌쉬안¦Zhihu Yanxuan
+含廣告¦With ads¦広告つき¦광고형¦Con anuncios
+黃金¦Gold¦ゴールド¦골드¦Oro
+白金¦Platinum¦プラチナ¦플래티넘¦Platino
+星鑽¦Diamond¦ダイヤモンド¦다이아몬드¦Diamante
+黑膠VIP¦Vinyl VIP¦Vinyl VIP¦바이닐 VIP¦Vinyl VIP
+大家常用¦Popular¦人気のサービス¦많이 쓰는 서비스¦Los más usados
+其他服務¦More services¦ほかのサービス¦다른 서비스¦Otros servicios

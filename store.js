@@ -185,8 +185,8 @@ const Store = (() => {
 })();
 // cash 永遠寫出真的數字：正在輸入的、要傳給別人的（分帳訊息、行事曆、分享圖）用它；其他都用 money，隱藏金額打開時會變成圓點
 let veil = false;
-const money = (n, c = Store.s.cur) => veil ? (n < -.004 ? '−' : '') + CUR[c][0] + '•••' : cash(n, c);
-const cash = (n, c = Store.s.cur) => { const a = Math.abs(n), r = Math.round(a * 100) / 100; return (n < -.004 ? '−' : '') + CUR[c][0] + r.toLocaleString('en-US', { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+const money = (n, c = Store.s.cur) => veil ? (n < -.004 ? '−' : '') + unit(c, '•••') : cash(n, c);
+const cash = (n, c = Store.s.cur) => (n < -.004 ? '−' : '') + unit(c, numf(Math.abs(n)));
 const fv = (m, months, rate) => { const r = rate / 1200; return r ? m * ((1 + r) ** months - 1) / r * (1 + r) : m * months; };
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
@@ -203,7 +203,7 @@ const ZH_LEX = {
 const ISO = Object.keys(CUR).filter(c => c !== 'TRY' && c !== 'MOP').map(c => [c, new RegExp(`(?<![a-z])${c}(?![a-z])`, 'i')]);
 function parse(raw) {
   const L = LEX?.people && !(LANG !== 'ja' && /[\u4e00-\u9fff]/.test(raw)) ? LEX : ZH_LEX; // 用別的語言時打中文也懂
-  let src = raw.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/(\d),(?=\d{3})/g, '$1').trim(); if (L.tidy) src = L.tidy(src);
+  let src = raw.replace(/\u2060/g, '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/(\d),(?=\d{3})/g, '$1').trim(); if (L.tidy) src = L.tidy(src);
   src = src.replace(/(\d+(?:\.\d+)?)\s*[萬万만]\s*(\d+)\s*[千천]/g, (_, a, b) => a * 1e4 + b * 1e3);
   let t = norm(src); const q = norm(raw), o = { raw, date: today() }; let m, near = -1;
   const cut = (i, n) => { t = t.slice(0, i) + ' '.repeat(n) + t.slice(i + n); }; // 認過的字換成等長空白，最後照位置取回原文當備註

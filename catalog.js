@@ -1,7 +1,8 @@
-// 主流訂閱目錄。價格是 2026-12 查到的台灣公開價，只當預填值；查不到可靠價格的方案不寫價格，讓使用者自己填。
+// 主流訂閱目錄。這裡寫的是 2026-12 查到的台灣公開價，其他地方的價格在 PRICES；只當預填值，查不到或說法不一的就不寫，讓使用者自己填。
+// 新的服務一律接在最後面：圖的順序跟這裡一樣，改了要重畫 subs.webp（tools/subs.html）。
 // [名稱, 分類, 顏色, 管理/退訂網址, 方案[名稱, 價格, 幣別, 幾個月繳一次], 別名]
 const SVC_CATS = ['影音', '音樂', 'AI', '雲端', '工作', '遊戲', '學習', '生活'];
-const SERVICES = [
+const RAW = [
   ['Netflix','影音','#d81f26','https://www.netflix.com/account',[['基本',290],['標準',380],['高級',460]],/網飛|奈飛/],
   ['YouTube Premium','影音','#f03a2e','https://www.youtube.com/paid_memberships',[['個人',199],['雙人',299],['家庭',479],['學生',119],['Lite',119]],/youtube|yt premium/i],
   ['Disney+','影音','#1b4fc4','https://www.disneyplus.com/account',[['標準',285],['高級',335],['標準年繳',2790,'TWD',12],['高級年繳',3280,'TWD',12]],/disney|迪士尼/i],
@@ -54,9 +55,93 @@ const SERVICES = [
   ['Strava','生活','#fc5200','https://www.strava.com/settings/profile',[]],
   ['健身房','生活','#7c7df2','',[],/健身房|world gym|健身工廠/i],
   ['X Premium','生活','#2b2f36','https://x.com/settings/',[],/twitter|x premium/i],
-].map(([id, cat, color, url, plans, re]) => ({ id, name: tr(id), cat, color, re, tw: /動畫瘋|MyVideo|friDay|CATCHPLAY|LiTV|KKBOX|Readmoo|pandapro/.test(id), url: LANG !== 'zh-Hant' && /\/tw\b/.test(url) ? new URL(url).origin + '/' : url,
-  plans: plans.map(([n, price, cur = 'TWD', every = 1]) => ({ n: tr(n), price: cur === 'TWD' && LANG !== 'zh-Hant' ? null : price, cur, every })) })); // 台灣售價只給繁體中文預填
-const findSvc = t => SERVICES.find(s => t.toLowerCase().includes(s.name.toLowerCase())) || SERVICES.find(s => s.re?.test(t) || LEX?.svc?.[s.id]?.test(t));
+  // 日本
+  ['U-NEXT','影音','#2b2f3a','https://video.unext.jp/',[],/u-?next|ユーネクスト/i],
+  ['ABEMA','影音','#33ab5f','https://abema.tv/',[],/アベマ/],
+  ['dアニメストア','影音','#e8542f','https://animestore.docomo.ne.jp/',[],/dアニメ/i],
+  ['Hulu','影音','#1fb86c','https://www.hulu.com/account',[],/フールー/],
+  ['DMM TV','影音','#30343c','https://tv.dmm.com/',[],/dmm/i],
+  ['Lemino','影音','#e6b012','https://lemino.docomo.ne.jp/',[],/レミノ/],
+  ['FOD','影音','#e5522d','https://fod.fujitv.co.jp/'],
+  ['LINE MUSIC','音樂','#19b955','https://music.line.me/',[],/ラインミュージック/],
+  ['LYPプレミアム','生活','#19b955','https://premium.yahoo.co.jp/',[],/lyp/i],
+  ['dマガジン','學習','#d6313f','https://magazine.docomo.ne.jp/'],
+  ['ニコニコプレミアム','影音','#6b7280','https://www.nicovideo.jp/',[],/ニコニコ|ニコ動/],
+  // 韓國
+  ['TVING','影音','#ee2c3c','https://www.tving.com/',[],/티빙/],
+  ['Wavve','影音','#2467f0','https://www.wavve.com/',[],/웨이브/],
+  ['쿠팡 와우','生活','#c0763f','https://www.coupang.com/',[],/쿠팡|coupang/i],
+  ['왓챠','影音','#f0457f','https://watcha.com/',[],/watcha/i],
+  ['라프텔','影音','#7a5cf0','https://laftel.net/',[],/laftel/i],
+  ['멜론','音樂','#26b24b','https://www.melon.com/',[],/melon/i],
+  ['지니뮤직','音樂','#2f8fe0','https://www.genie.co.kr/',[],/지니 ?뮤직|genie/i],
+  ['FLO','音樂','#2ba6a0','https://www.music-flo.com/',[],/플로(?![가-힣])/],
+  ['네이버플러스 멤버십','生活','#1fb457','https://nid.naver.com/membership/my',[],/네이버 ?플러스|네이버 ?멤버십/],
+  ['배민클럽','生活','#2ac1bc','https://www.baemin.com/',[],/배민/],
+  ['밀리의서재','學習','#e8b21a','https://www.millie.co.kr/',[],/밀리의? ?서재/],
+  ['네이버 MYBOX','雲端','#1fb457','https://mybox.naver.com/',[],/마이박스|mybox/i],
+  // 中國
+  ['騰訊視頻','影音','#2a8df0','https://v.qq.com/',[],/[腾騰][讯訊][视視][频頻]/],
+  ['優酷','影音','#1e9df0','https://www.youku.com/',[],/[优優]酷|youku/i],
+  ['芒果TV','影音','#f58a1f','https://www.mgtv.com/',[],/芒果 ?tv/i],
+  ['嗶哩嗶哩大會員','影音','#f0719a','https://account.bilibili.com/',[],/bilibili|[哔嗶]哩|[b逼]站|大[会會][员員]/i],
+  ['QQ音樂','音樂','#e6b916','https://y.qq.com/',[],/qq ?音[乐樂]|[绿綠][钻鑽]/i],
+  ['網易雲音樂','音樂','#dc3a35','https://music.163.com/',[],/[网網]易[云雲]|黑[胶膠]vip/i],
+  ['酷狗音樂','音樂','#2b8ae8','https://www.kugou.com/',[],/酷狗/],
+  ['喜馬拉雅','學習','#ee5a3c','https://www.ximalaya.com/',[],/喜[马馬]拉雅/],
+  ['百度網盤','雲端','#3a86f5','https://pan.baidu.com/',[],/百度[网網][盘盤]|百度[云雲]/],
+  ['WPS','工作','#dd3b34','https://account.wps.cn/'],
+  ['京東PLUS','生活','#d92f2a','https://plus.jd.com/',[],/京[东東] ?plus/i],
+  ['88VIP','生活','#c79a3c','https://www.taobao.com/'],
+  ['微信讀書','學習','#3c8fe0','https://weread.qq.com/',[],/微信[读讀][书書]/],
+  ['知乎鹽選','學習','#2478e5','https://www.zhihu.com/',[],/知乎|[盐鹽][选選]/],
+  // 西班牙和拉丁美洲
+  ['Movistar Plus+','影音','#2a93d5','https://www.movistarplus.es/',[],/movistar/i],
+  ['Filmin','影音','#2ba79a','https://www.filmin.es/'],
+  ['DAZN','影音','#d9b71e','https://www.dazn.com/'],
+  ['SkyShowtime','影音','#7d62e8','https://www.skyshowtime.com/',[],/sky ?showtime/i],
+  ['atresplayer','影音','#f0652b','https://www.atresplayer.com/',[],/atres ?player/i],
+  ['ViX','影音','#f2762e','https://vix.com/'],
+  ['Meli+','生活','#e3b71c','https://www.mercadolibre.com/',[],/meli ?\+|mercado ?libre/i],
+  ['Rappi Pro','生活','#f4552f','https://www.rappi.com/',[],/rappi/i],
+  ['Glovo Prime','生活','#e8b013','https://glovoapp.com/',[],/glovo/i],
+  // 美國
+  ['Paramount+','影音','#2467e0','https://www.paramountplus.com/account/',[],/paramount/i],
+  ['Peacock','影音','#8a63e6','https://www.peacocktv.com/account',[],/peacock/i],
+  ['ESPN','影音','#e0672c','https://www.espn.com/'],
+  ['The New York Times','學習','#565d70','https://myaccount.nytimes.com/',[],/nyt\b|new york times/i],
+  ['Audible','學習','#ef8b22','https://www.audible.com/account',[],/オーディブル|오디블/],
+  ['Walmart+','生活','#2a77d8','https://www.walmart.com/plus',[],/walmart/i],
+  ['DashPass','生活','#ea4a2a','https://www.doordash.com/',[],/dash ?pass|door ?dash/i],
+  ['Instacart+','生活','#f0812b','https://www.instacart.com/',[],/instacart/i],
+];
+// 各地的公開價（2026-12 查的）。照第一次使用的預設幣別拿，不是那個地方的人就不預填
+const PRICES = {
+  JPY: { Netflix: [['含廣告',990],['標準',1790],['高級',2590]], 'Prime Video': [['月繳',600],['年繳',5900,,12]], 'U-NEXT': [['月費',2189]], ABEMA: [['含廣告',680],['高級',1180]], 'Disney+': [['標準',1250],['高級',1670],['標準年繳',12500,,12],['高級年繳',16700,,12]], Hulu: [['月費',1320]], 'dアニメストア': [['月費',660]], 'DMM TV': [['月費',550]], Lemino: [['月費',1540]], FOD: [['月費',976]], DAZN: [['Standard',4200]],
+    'YouTube Premium': [['個人',1280],['家庭',2280],['學生',780],['Lite',780],['個人年繳',12800,,12]], Spotify: [['個人',1080],['家庭',1880],['學生',580]], 'Apple Music': [['個人',1180],['學生',680]], 'LINE MUSIC': [['個人',980],['家庭',1680],['學生',480]], 'LYPプレミアム': [['月費',508]], 'iCloud+': [['50GB',180],['200GB',540],['2TB',1800],['6TB',5500],['12TB',11000]], 'Nintendo Switch Online': [['個人年繳',3000,,12],['家庭年繳',5800,,12],['個人',400]], 'PlayStation Plus': [['Essential',850],['年繳',6800,,12]] },
+  KRW: { Netflix: [['含廣告',7000],['標準',13500],['高級',17000]], TVING: [['含廣告',5500],['基本',9500],['標準',13500],['高級',17000]], Wavve: [['含廣告',5500],['基本',7900],['標準',10900],['高級',13900]], 'Disney+': [['含廣告',7000],['標準',11500],['高級',16500]], '쿠팡 와우': [['月費',7890]], '왓챠': [['基本',7900],['高級',12900]], '라프텔': [['月費',9900]], 'YouTube Premium': [['個人',14900]], Spotify: [['個人',11990]], '네이버플러스 멤버십': [['月繳',4900],['年繳',46800,,12]], '밀리의서재': [['月繳',11900],['年繳',119000,,12]], 'iCloud+': [['50GB',1100],['200GB',4400],['2TB',14000],['6TB',44000],['12TB',88000]] },
+  CNY: { '騰訊視頻': [['VIP',25]], '愛奇藝': [['黃金',25],['白金',35],['星鑽',45]], '優酷': [['VIP',25]], '嗶哩嗶哩大會員': [['月費',15],['年繳',168,,12]], '網易雲音樂': [['黑膠VIP',15]], 'iCloud+': [['50GB',6],['200GB',21],['2TB',68],['6TB',198],['12TB',398]] },
+  EUR: { Netflix: [['含廣告',8.99],['標準',14.99],['高級',21.99]], 'Prime Video': [['月繳',4.99],['年繳',49.9,,12]], 'Movistar Plus+': [['Cine y Series',4.99],['Cine, Series y Deportes',9.99],['年繳',99.9,,12]], 'HBO Max': [['含廣告',6.99],['標準',10.99],['高級',15.99]], 'Disney+': [['含廣告',6.99],['標準',10.99],['高級',15.99]], SkyShowtime: [['含廣告',5.99]], Filmin: [['月繳',9.99],['年繳',99,,12]], atresplayer: [['月繳',4.99],['年繳',49.99,,12]], DAZN: [['Premium',31.99]], 'Apple TV': [['月費',9.99]], Spotify: [['個人',11.99],['雙人',16.99],['家庭',20.99],['學生',6.49]], 'YouTube Premium': [['個人',15.99],['家庭',29.99],['Lite',8.99]], 'Microsoft 365': [['個人年繳',99,,12]] },
+  USD: { Netflix: [['含廣告',8.99],['標準',19.99],['高級',26.99]], 'Prime Video': [['Prime Video',8.99],['Amazon Prime',14.99],['年繳',139,,12]], 'Disney+': [['含廣告',12.49],['高級',21.49],['高級年繳',214.99,,12]], Hulu: [['含廣告',12.49],['高級',21.49]], 'HBO Max': [['含廣告',10.99],['標準',18.49],['高級',22.99]], Peacock: [['Select',8.99],['Premium',12.99],['Premium Plus',19.99]], 'Paramount+': [['Essential',8.99],['Premium',13.99]], 'Apple TV': [['月費',14.99]], ESPN: [['Unlimited',31.99]], Crunchyroll: [['Fan',9.99],['Mega Fan',13.99],['Ultimate Fan',17.99]], 'YouTube Premium': [['個人',15.99],['家庭',26.99],['學生',8.99],['Lite',8.99]], Spotify: [['個人',12.99]], 'YouTube Music': [['個人',11.99]], 'iCloud+': [['50GB',.99],['200GB',2.99],['2TB',9.99],['6TB',29.99],['12TB',59.99]], Audible: [['Standard',8.99],['Premium',14.95]], 'Walmart+': [['月繳',12.95],['年繳',98,,12]], 'Instacart+': [['月繳',9.99],['年繳',99,,12]], DashPass: [['年繳',96,,12]] },
+  MXN: { 'iCloud+': [['50GB',17],['200GB',49],['2TB',179],['6TB',499],['12TB',999]] },
+  GBP: { 'iCloud+': [['50GB',.99],['200GB',2.99],['2TB',8.99],['6TB',26.99],['12TB',54.99]] },
+};
+// 每種語言最多人用的，排在清單最前面；西文分西班牙和拉丁美洲。只有這裡、或沒寫在 ONLY 的才會直接列出來，其他的要搜尋才會出現
+const LATAM = LANG === 'es' && !['EUR', 'GBP'].includes(HOME);
+const POP = {
+  'zh-Hant': ['Netflix','YouTube Premium','Disney+','Spotify','Apple Music','KKBOX','iCloud+','Google One','ChatGPT','巴哈姆特動畫瘋','HBO Max','MyVideo','friDay影音','CATCHPLAY+','LiTV','愛奇藝','Nintendo Switch Online','PlayStation Plus','Uber One','pandapro','Readmoo 讀墨','Kobo Plus','健身房'],
+  'zh-Hans': ['騰訊視頻','愛奇藝','優酷','芒果TV','嗶哩嗶哩大會員','QQ音樂','網易雲音樂','酷狗音樂','喜馬拉雅','百度網盤','WPS','京東PLUS','88VIP','微信讀書','知乎鹽選','iCloud+','Apple Music','Microsoft 365','健身房'],
+  ja: ['Netflix','Prime Video','U-NEXT','YouTube Premium','ABEMA','Disney+','Hulu','dアニメストア','DMM TV','Lemino','FOD','DAZN','ニコニコプレミアム','Spotify','Apple Music','LINE MUSIC','LYPプレミアム','iCloud+','Nintendo Switch Online','PlayStation Plus','Kindle Unlimited','dマガジン','Audible','ChatGPT','健身房'],
+  ko: ['Netflix','YouTube Premium','TVING','쿠팡 와우','네이버플러스 멤버십','Wavve','Disney+','왓챠','라프텔','멜론','지니뮤직','FLO','Spotify','YouTube Music','배민클럽','밀리의서재','네이버 MYBOX','iCloud+','ChatGPT','健身房'],
+  es: LATAM ? ['Netflix','Disney+','HBO Max','Prime Video','ViX','Paramount+','Crunchyroll','DAZN','Spotify','YouTube Premium','Apple Music','Meli+','Rappi Pro','Uber One','iCloud+','Google One','ChatGPT','健身房'] : ['Netflix','Prime Video','Movistar Plus+','HBO Max','Disney+','DAZN','SkyShowtime','Filmin','atresplayer','Apple TV','Spotify','YouTube Premium','Glovo Prime','Uber One','Audible','iCloud+','PlayStation Plus','Microsoft 365','ChatGPT','健身房'],
+  en: ['Netflix','Prime Video','YouTube Premium','Disney+','Hulu','HBO Max','Peacock','Paramount+','Apple TV','ESPN','Crunchyroll','Spotify','Apple Music','iCloud+','Google One','ChatGPT','Walmart+','DashPass','Instacart+','Uber One','Audible','The New York Times','Xbox Game Pass','健身房'],
+}[LANG];
+const ONLY = new Set(RAW.slice(RAW.findIndex(q => q[0] === 'U-NEXT')).map(q => q[0]).concat('巴哈姆特動畫瘋', 'MyVideo', 'friDay影音', 'CATCHPLAY+', 'LiTV', 'KKBOX', 'Readmoo 讀墨', 'pandapro', '愛奇藝')); // 只在某些地方有的
+const SERVICES = RAW.map(([id, cat, color, url, plans = [], re]) => { const here = LANG === 'es' || HOME !== 'EUR' ? PRICES[HOME]?.[id] : null; return { id, name: tr(id), cat, color, re, pop: POP.indexOf(id) + 1 || 99, far: ONLY.has(id) && !POP.includes(id), url: LANG !== 'zh-Hant' && /\/tw\b/.test(url) ? new URL(url).origin + '/' : id === 'Hulu' && LANG === 'ja' ? 'https://www.hulu.jp/' : id === '愛奇藝' && LANG === 'zh-Hans' ? 'https://www.iqiyi.com/' : url,
+  plans: here ? here.map(([n, price, cur = HOME, every = 1]) => ({ n: tr(n), price, cur, every })) : plans.map(([n, price, cur = 'TWD', every = 1]) => ({ n: tr(n), price: cur === 'TWD' && LANG !== 'zh-Hant' ? null : price, cur, every })) }; }); // 台灣售價只給繁體中文預填
+// 短的英文名字要整個字才算，不然 flowers 會認成 FLO
+const named = (t, n) => /^[\w+]{1,5}$/.test(n) ? new RegExp('(?<![a-z0-9])' + n.replace(/\+/g, '\\+') + '(?![a-z0-9])').test(t) : t.includes(n);
+const findSvc = t => SERVICES.find(s => named(t.toLowerCase(), s.name.toLowerCase())) || SERVICES.find(s => s.re?.test(t) || LEX?.svc?.[s.id]?.test(t));
 // 清單以外的訂閱用通用圖：[代號, 名稱, 從名稱猜]。圖都在 subs.webp，順序是 SERVICES 接著 GEN，原稿在 tools/subs.html
 const GEN = [['card','會員'],['film','影音',/影|片|劇|動畫|tv|video/i],['music','音樂',/音樂|歌|podcast|music/i],['cloud','雲端',/雲|硬碟|備份|cloud|drive/i],['ai','AI',/\bai\b|ai |助理|機器人/i],['game','遊戲',/遊戲|電玩|game/i],['gym','健身',/健身|運動|瑜珈|gym/i],['news','新聞',/報|新聞|雜誌|news/i],['book','學習',/書|課|學|教/],['phone','電信',/電信|網路|門號|手機/],['tool','工具',/工具|軟體|app|主機|網域/i]].map(([k, n, re]) => ({ k, n: tr(n), re }));
 const genOf = b => GEN.find(q => q.k === b.icon) || GEN.find(q => q.re?.test(norm(b.name))) || GEN.find(q => LEX?.gen?.[q.k]?.test(b.name)) || GEN[0];

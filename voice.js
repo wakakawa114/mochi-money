@@ -1,7 +1,7 @@
 // 聊天的語音輸入：按麥克風開始聽，那顆鍵變成停止，框裡只有時間和聲波；按停止才把聽到的字放進輸入框，看過再自己送出。按 ✕ 取消。
 // 停頓不會自己結束；點輸入框就停下來出字、打開鍵盤。App 也走這裡，用原生的 SpeechRecognition 換掉瀏覽器的。
 const VBARS = 34;
-let vrec = null, vhow = '', vwas = '', vtext = '', vat = 0, vtick, vtry = 0, vlv = 0, vreal = false;
+let vrec = null, vhow = '', vwas = '', vtext = '', vat = 0, vtick = 0, vlog = [], vsm = 0, vtry = 0, vlv = 0, vreal = false;
 const vjoin = (a, b) => a && b ? a.replace(/[\s,，、]+$/, '') + (/[。.!?！？]$/.test(a) ? ZH || LANG === 'ja' ? '' : ' ' : COMMA) + b : a || b;
 // 說完一段（isFinal）停一下再說的，中間用逗號隔開，「午餐一百二」「咖啡六十」才會記成兩筆；還沒定的那幾段本來就連在一起
 const vread = R => { let a = '', now = ''; for (const x of R) if (x.isFinal) { a = vjoin(a, (now + x[0].transcript).trim()); now = ''; } else now += x[0].transcript; return vjoin(a, now.trim()); };
@@ -18,9 +18,11 @@ function msgKeys() {
   c.innerHTML = on ? I.x : I.cam; c.ariaLabel = on ? $t`取消語音輸入` : $t`拍收據記帳`; m.placeholder = on ? '' : $t`跟麻糬說…`; msgFit();
 }
 const hearLevel = v => { vreal = true; vlv = Math.max(0, Math.min(1, v)); }; // App 有真的音量就叫這個，0～1
-function vwave() {
-  const s = Math.floor((Date.now() - vat) / 1000), W = $('#wave'), B = W.querySelectorAll('i'); W.querySelector('b').textContent = Math.floor(s / 60) + ':' + pad(s % 60); if (calm) return;
-  for (let i = 0; i < B.length - 1; i++) B[i].style.height = B[i + 1].style.height; B[B.length - 1].style.height = 3 + 15 * vlv * (vreal ? 1 : .35 + .65 * Math.random()) + 'px'; if (!vreal) vlv = vlv < .08 ? 0 : vlv * .86;
+// 聲波跟著螢幕更新率一格一格往左流，120 Hz 的螢幕就畫 120 次
+function vwave(t) {
+  vtick = requestAnimationFrame(vwave); const s = Math.floor((Date.now() - vat) / 1000), W = $('#wave'), B = W.querySelectorAll('i'), b = W.querySelector('b'), q = Math.floor(s / 60) + ':' + pad(s % 60), d = Math.min(100, t - (vlog.at(-1)?.[0] ?? t)); if (b.textContent !== q) b.textContent = q; if (calm) return;
+  if (!vreal) vlv = vlv < .02 ? 0 : vlv * .5 ** (d / 410); vsm += (vlv - vsm) * (1 - Math.exp(-d / 55)); vlog.push([t, vsm * (vreal ? 1 : .35 + .65 * Math.abs(Math.sin(t / 83) * Math.cos(t / 131)))]);
+  let k = vlog.length - 1; for (let i = B.length - 1; i >= 0; i--) { const w = t - (B.length - 1 - i) * 70; while (k > 0 && vlog[k][0] > w) k--; const a = vlog[k], c = vlog[k + 1] || a, v = a[0] > w ? 0 : a[1] + (c[1] - a[1]) * (c[0] > a[0] ? Math.min(1, (w - a[0]) / (c[0] - a[0])) : 0); B[i].style.height = (3 + 15 * v).toFixed(2) + 'px'; } while (vlog.length > 2 && vlog[1][0] < t - B.length * 70) vlog.shift();
 }
 function vstart() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, r = vrec = new SR(), before = vjoin(vwas, vtext); vwas = before; vtext = ''; let got = false;
@@ -39,7 +41,7 @@ function hearStart() {
   if (vrec) return; if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) return toast($t`這個瀏覽器不支援語音輸入`);
   const m = $('#msg'); m.blur(); vwas = m.value.trim(); vback = vwas; vtext = ''; vhow = ''; vtry = 0; vlv = 0; vreal = false; vat = Date.now();
   try { vstart(); } catch { vrec = null; return toast($t`沒聽清楚，再試一次`); }
-  m.value = ''; body.classList.add('hear'); $('#wave').innerHTML = '<b>0:00</b>' + '<i></i>'.repeat(VBARS); clearInterval(vtick); vtick = setInterval(vwave, 90); msgKeys();
+  m.value = ''; body.classList.add('hear'); $('#wave').innerHTML = '<b>0:00</b>' + '<i></i>'.repeat(VBARS); cancelAnimationFrame(vtick); vlog = []; vsm = 0; vtick = requestAnimationFrame(vwave); msgKeys();
 }
 let vback = '';
 // how：stop 聽完剩下的再出字、keep 馬上停，出目前聽到的字、drop 取消
@@ -50,7 +52,7 @@ function hearEnd(how) {
   $('#send').disabled = true; body.classList.add('hearw'); try { r.stop(); } catch { return hearDone(); } setTimeout(() => { if (vrec === r) hearDone(); }, 1800); // 收尾卡住也要出字
 }
 function hearDone() {
-  const how = vhow, m = $('#msg'), t = vjoin(vwas, vtext); vrec = null; vhow = ''; clearInterval(vtick); body.classList.remove('hear', 'hearw'); $('#send').disabled = false;
+  const how = vhow, m = $('#msg'), t = vjoin(vwas, vtext); vrec = null; vhow = ''; cancelAnimationFrame(vtick); body.classList.remove('hear', 'hearw'); $('#send').disabled = false;
   m.value = how === 'drop' ? vback : t; msgKeys(); m.scrollTop = m.scrollHeight; if (how === 'stop' && t === vback) toast($t`沒聽清楚，再試一次`);
 }
 function msgSend() { const m = $('#msg'), v = m.value.trim().replace(/\s*\n\s*/g, COMMA); if (!v) return false; m.value = ''; msgKeys(); ask(v); return true; }

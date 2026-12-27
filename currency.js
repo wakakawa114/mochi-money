@@ -34,10 +34,20 @@ const CUR = {
   BRL: ['R$', '巴西雷亞爾', 2, 5.6588],
 };
 for (const c in CUR) CUR[c][1] = tr(CUR[c][1]);
-if (LANG === 'en' || LANG === 'es') CUR.USD[0] = '$'; if (LANG === 'zh-Hans') { CUR.CNY[0] = '¥'; CUR.JPY[0] = 'JP¥'; }
 // 換算時拿來對照的另一種錢；第一次使用時的預設幣別
 const otherCur = c => c !== 'USD' ? 'USD' : ({ 'zh-Hant': 'TWD', 'zh-Hans': 'CNY', ja: 'JPY', ko: 'KRW' })[LANG] || 'EUR';
 const HOME = { 'zh-Hant': 'TWD', 'zh-Hans': 'CNY', ja: 'JPY', ko: 'KRW' }[LANG] || (r => ({ US: 'USD', GB: 'GBP', AU: 'AUD', NZ: 'NZD', CA: 'CAD', SG: 'SGD', IN: 'INR', PH: 'PHP', MY: 'MYR', HK: 'HKD', ZA: 'ZAR', IE: 'EUR', ES: 'EUR', MX: 'MXN' })[r] || (LANG === 'es' && !r ? 'EUR' : 'USD'))((navigator.language || '').split('-')[1]?.toUpperCase());
+// 每種語言習慣的寫法：1,200円、1,200원、12,50 €（西班牙：數字在前、逗號是小數點）、$12.50（墨西哥、美國）、NT$1,200、¥12.50
+const SPAIN = LANG === 'es' && HOME === 'EUR', REGION = (navigator.language || '').split('-')[1]?.toUpperCase();
+const LOC = SPAIN ? 'es-ES' : LANG === 'es' ? (/^es-/i.test(navigator.language || '') ? navigator.language : 'es-MX') : LANG === 'en' && REGION === 'IN' ? 'en-IN' : 'en-US';
+if (LANG === 'zh-Hans') { CUR.CNY[0] = '¥'; CUR.JPY[0] = 'JP¥'; } if (LANG === 'ja') { CUR.JPY[0] = '円'; CUR.USD[0] = '$'; } if (LANG === 'ko') CUR.KRW[0] = '원';
+if (LANG === 'en' || LANG === 'es') { if (['MXN', 'AUD', 'NZD', 'CAD', 'SGD'].includes(HOME)) CUR[HOME][0] = '$'; else CUR.USD[0] = '$'; } // 當地的錢直接寫 $，美元才加 US
+const after = c => SPAIN || c === 'JPY' && LANG === 'ja' || c === 'KRW' && LANG === 'ko' || ['PLN', 'CZK', 'VND'].includes(c); // 單位寫在數字後面的
+const unit = (c, t) => after(c) ? t + (LANG === 'ja' && c === 'JPY' ? '\u2060' : LANG === 'ko' && c === 'KRW' ? '' : '\u00a0') + CUR[c][0].trim() : CUR[c][0] + t; // \u2060：不要在數字和円中間換行
+const numf = (n, d) => { const a = Math.abs(n), r = Math.round(a * 100) / 100; return (n < -.004 ? '−' : '') + r.toLocaleString(LOC, { useGrouping: 'always', minimumFractionDigits: d ?? (r % 1 ? 2 : 0), maximumFractionDigits: d ?? 2 }); };
+const DEC = numf(1.5, 1)[1], dec = t => String(t ?? '').replace('.', DEC); // 小數點；dec 把數字放進輸入框
+// 讀輸入框的數字：最後一個符號後面只有一兩位就是小數點，12,50 和 1.234,50 都看得懂
+const num = v => { let t = String(v ?? '').replace(/[\s\u00a0\u2060]/g, ''); if (/^[−-]?\d+,\d{1,2}$/.test(t) || DEC === ',' && t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (DEC === ',' && /^[−-]?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); const n = parseFloat(t.replace(/,/g, '').replace('−', '-')); return isFinite(n) ? n : NaN; };
 const Rates = (() => { // 只下載公開匯率，不會送出任何帳目
   const KEY = 'mochi-rates', num = v => typeof v === 'number' && isFinite(v) && v > 0; let t = 0, r = {};
   const take = o => { if (!o || !num(o.t)) return; t = o.t; for (const k in CUR) if (num(o.r?.[k])) r[k] = o.r[k]; };

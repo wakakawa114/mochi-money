@@ -102,12 +102,12 @@ const Stat = {
 };
 
 /* ---------- 圖表共用 ---------- */
-const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp?v=558646" width="128" height="128"/></pattern></defs></svg>';
+const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp?v=e71bb3" width="128" height="128"/></pattern></defs></svg>';
 document.body.insertAdjacentHTML?.('afterbegin', DEFS);
 const IN = '#1f9e8f', OUT = '#f0653f', REST = '#9a96aa';
 // 色塊撒一層細顆粒
 const slab = (x, y, w, h, c, o = 1) => { const b = `x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(5, w / 2.6, h / 2)}"`; return `<g opacity="${o}"><rect ${b} fill="${c}"/><rect ${b} fill="url(#grain)"/></g>`; };
-const short = (v, real) => { if (veil && !real) return ''; const a = Math.abs(v); if (!ZH && !(WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur)) && a >= 1e3) return (v < 0 ? '−' : '') + (a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : +(a / 1e3).toFixed(a < 1e4 ? 1 : 0) + 'k'); const z = WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur); return (v < 0 ? '−' : '') + (z && a >= 1e4 ? +(a / 1e4).toFixed(a < 1e5 ? 1 : 0) + WAN : !z && a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : !z && a >= 1e4 ? +(a / 1e3).toFixed(0) + 'k' : Math.round(a).toLocaleString('en-US')); };
+const short = (v, real) => { if (veil && !real) return ''; const a = Math.abs(v); if (!ZH && !(WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur)) && a >= 1e3) return (v < 0 ? '−' : '') + (a >= 1e6 ? dec(+(a / 1e6).toFixed(1)) + 'M' : dec(+(a / 1e3).toFixed(a < 1e4 ? 1 : 0)) + 'k'); const z = WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur); return (v < 0 ? '−' : '') + (z && a >= 1e4 ? dec(+(a / 1e4).toFixed(a < 1e5 ? 1 : 0)) + WAN : !z && a >= 1e6 ? dec(+(a / 1e6).toFixed(1)) + 'M' : !z && a >= 1e4 ? dec(+(a / 1e3).toFixed(0)) + 'k' : numf(Math.round(a))); };
 const niceMax = v => { const p = 10 ** Math.floor(Math.log10(v || 1)); return [1, 1.5, 2, 3, 4, 5, 7.5, 10].find(k => k * p >= v) * p; };
 const T = (x, y, t, a = '', o = '') => `<text x="${x}" y="${y}" ${a ? `text-anchor="${a}"` : ''} ${o}>${t}</text>`;
 
