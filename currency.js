@@ -46,8 +46,8 @@ const after = c => SPAIN || c === 'JPY' && LANG === 'ja' || c === 'KRW' && LANG 
 const unit = (c, t) => after(c) ? t + (LANG === 'ja' && c === 'JPY' ? '\u2060' : LANG === 'ko' && c === 'KRW' ? '' : '\u00a0') + CUR[c][0].trim() : CUR[c][0] + t; // \u2060：不要在數字和円中間換行
 const numf = (n, d) => { const a = Math.abs(n), r = Math.round(a * 100) / 100; return (n < -.004 ? '−' : '') + r.toLocaleString(LOC, { useGrouping: 'always', minimumFractionDigits: d ?? (r % 1 ? 2 : 0), maximumFractionDigits: d ?? 2 }); };
 const DEC = numf(1.5, 1)[1], dec = t => String(t ?? '').replace('.', DEC); // 小數點；dec 把數字放進輸入框
-// 讀輸入框的數字：最後一個符號後面只有一兩位就是小數點，12,50 和 1.234,50 都看得懂
-const num = v => { let t = String(v ?? '').replace(/[\s\u00a0\u2060]/g, ''); if (/^[−-]?\d+,\d{1,2}$/.test(t) || DEC === ',' && t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (DEC === ',' && /^[−-]?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); const n = parseFloat(t.replace(/,/g, '').replace('−', '-')); return isFinite(n) ? n : NaN; };
+// 讀輸入框的數字（可以連加，120+35）：最後一個符號後面只有一兩位就是小數點，12,50 和 1.234,50 都看得懂
+const num = v => { let t = String(v ?? '').replace(/[\s\u00a0\u2060]/g, ''); if (/\d\+/.test(t)) return Math.round(t.split('+').reduce((a, q) => a + (num(q) || 0), 0) * 100) / 100; if (/^[−-]?\d+,\d{1,2}$/.test(t) || DEC === ',' && t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (DEC === ',' && /^[−-]?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); const n = parseFloat(t.replace(/,/g, '').replace('−', '-')); return isFinite(n) ? n : NaN; };
 const Rates = (() => { // 只下載公開匯率，不會送出任何帳目
   const KEY = 'mochi-rates', num = v => typeof v === 'number' && isFinite(v) && v > 0; let t = 0, r = {};
   const take = o => { if (!o || !num(o.t)) return; t = o.t; for (const k in CUR) if (num(o.r?.[k])) r[k] = o.r[k]; };

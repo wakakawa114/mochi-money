@@ -314,6 +314,7 @@
 多一人¦One more¦1人増やす¦한 명 늘리기¦Uno más
 每人¦Each¦1人あたり¦한 사람당¦Cada uno
 複製分帳訊息¦Copy the split message¦割り勘メッセージをコピー¦정산 메시지 복사¦Copiar mensaje
+好了¦Done¦OK¦완료¦Listo
 複製訊息¦Copy text¦内容をコピー¦메시지 복사¦Copiar texto
 記下我的那份¦Record my share¦自分の分を記録¦내 몫 기록하기¦Guardar mi parte
 {0} 人¦{0} {0#person|people}¦{0}人¦{0}명¦{0} {0#persona|personas}

@@ -144,7 +144,7 @@ function pinTop() {
 }
 const pinH = () => sheetBody.querySelector('.hdtop')?.offsetHeight || 0;
 function sheet(html, { face = 'normal', init } = {}) {
-  clearTimeout(moodT); bubble(''); hold(''); sheetAgain = null; $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall', 'f1', 'f2', 'f3', 'f4', 'f5'); $('#sheet').classList.toggle('gm', /^<div class="gh">/.test(html)); body.classList.toggle('yd', gameTab === 'yard' && /^<div class="gh">/.test(html)); dress(); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; $('#sheet>.del')?.remove(); { const d = sheetBody.querySelector('.del'); if (d) $('#sheet').append(d); } pinTop(); init && init(sheetBody); sheetBody.style.scrollPaddingTop = pinH() + 8 + 'px';
+  clearTimeout(moodT); bubble(''); hold(''); sheetAgain = null; $('#toast').classList.remove('on'); $('#sheet').classList.remove('tall', 'ap', 'f1', 'f2', 'f3', 'f4', 'f5'); $('#sheet').classList.toggle('gm', /^<div class="gh">/.test(html)); body.classList.toggle('yd', gameTab === 'yard' && /^<div class="gh">/.test(html)); dress(); const was = stage === 'sheet'; sheetBody.innerHTML = html; sheetBody.scrollTop = 0; $('#sheet>.del')?.remove(); { const d = sheetBody.querySelector('.del'); if (d) $('#sheet').append(d); } pinTop(); init && init(sheetBody); sheetBody.style.scrollPaddingTop = pinH() + 8 + 'px';
   stage = 'sheet'; body.classList.add('sh'); reposition(); Mascot.setFace(face); if (!was) { sheetEnd = document.activeElement; $('#sheet').focus({ preventScroll: true }); }
 }
 for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false }); // Safari 不理 user-scalable=no，兩指放大要在這裡擋
@@ -173,10 +173,10 @@ const field = (id, label, attrs) => `<label class="f">${label}<input id="${id}" 
 const symbol = c => CUR[c][0].trim();
 // 選幣別的小標籤：單位寫在後面的，標籤也放在數字後面
 const curTag = (e, c) => { e.textContent = symbol(c); e.closest('.amt,.hsum').classList.toggle('aft', after(c)); };
-const amtRow = (id, label, val, cur) => `<div class="amt ${after(cur) ? 'aft' : ''}"><label class="cur"><span>${symbol(cur)}</span><select id="${id}c" aria-label="${$t`幣別`}">${curOptions(cur)}</select></label><input id="${id}" inputmode="decimal" placeholder="0" aria-label="${label}" autocomplete="off" value="${dec(val)}"></div><p class="sub hint" id="${id}h"></p>`;
+const amtRow = (id, label, val, cur) => `<div class="amt ${after(cur) ? 'aft' : ''}"><label class="cur"><span>${symbol(cur)}</span><select id="${id}c" aria-label="${$t`幣別`}">${curOptions(cur)}</select></label><input id="${id}" readonly inputmode="none" placeholder="0" aria-label="${label}" autocomplete="off" value="${dec(val)}"></div><p class="sub hint" id="${id}h"></p>`;
 const inBase = (a, c, income) => income ? fix(Rates.conv(a, c, st().cur), st().cur) : Store.toBase(a, c);
 const about = (v, income) => st().fee && !income ? $t`約 ${cash(v)}（含 ${st().fee}% 手續費）` : $t`約 ${cash(v)}`;
-function wireAmt(id, extra, income) { const i = $('#' + id), c = $('#' + id + 'c'), up = () => { curTag(c.previousElementSibling, c.value); const a = num(i.value); $('#' + id + 'h').textContent = [c.value !== st().cur && a > 0 ? about(inBase(a, c.value, income), income) : '', extra ? extra(a > 0 ? a : 0, c.value) : ''].filter(Boolean).join(DOT); }; i.oninput = c.onchange = up; up(); return up; }
+function wireAmt(id, extra, income) { const i = $('#' + id), c = $('#' + id + 'c'), up = () => { curTag(c.previousElementSibling, c.value); const a = num(i.value); $('#' + id + 'h').textContent = [c.value !== st().cur && a > 0 ? about(inBase(a, c.value, income), income) : '', extra ? extra(a > 0 ? a : 0, c.value) : ''].filter(Boolean).join(DOT); }; i.oninput = c.onchange = up; amtPad(i); up(); return up; }
 let lastCur = null; // 出國時不用每次重選幣別
 const dayName = d => ({ 0: $t`今天`, 1: $t`昨天`, 2: $t`前天` })[dayDiff(d, today())] || md(d);
 // 金額可以連加：120+35
@@ -190,16 +190,17 @@ function favorites() { // 最近 90 天最常記的排前面，不足的用一�
 const segHtml = edit => `<div class="seg" role="group" aria-label="${edit ? $t`支出或收入` : $t`支出、收入或轉帳`}"><button type="button" data-i="">${$t`支出`}</button><button type="button" data-i="1">${$t`收入`}</button>${edit ? '' : `<button type="button" data-mv aria-pressed="false">${$t`轉帳`}</button>`}</div>`;
 const segWire = (b, now) => { b.querySelectorAll('.seg button').forEach(q => { q.setAttribute('aria-pressed', 'mv' in q.dataset); q.onclick = () => { if (!('mv' in q.dataset)) txSheet(now(), !!q.dataset.i); }; }); };
 // 數字鍵盤：記帳和轉帳共用
-const padHtml = edit => `<div id="pad">${['1', '2', '3', 'del', '4', '5', '6', '+', '7', '8', '9', 'ok', '.', '0', '00'].map(k => k === 'ok' ? `<button class="ok">${I.face}<span>${edit ? $t`儲存` : $t`記好`}</span></button>` : `<button type="button" data-n="${k}" ${k === 'del' ? `class="fn" aria-label="${$t`刪除一個數字`}"` : k === '+' ? `class="fn" aria-label="${$t`加上另一筆金額`}"` : ''}>${k === 'del' ? I.del : k === '.' ? DEC : k}</button>`).join('')}</div>`;
+const padHtml = (edit, done) => `<div id="pad">${['1', '2', '3', 'del', '4', '5', '6', '+', '7', '8', '9', 'ok', '.', '0', '00'].map(k => k === 'ok' ? `<button class="ok"${done ? ' type="button"' : ''}>${I.face}<span>${done ? $t`好了` : edit ? $t`儲存` : $t`記好`}</span></button>` : `<button type="button" data-n="${k}" ${k === 'del' ? `class="fn" aria-label="${$t`刪除一個數字`}"` : k === '+' ? `class="fn" aria-label="${$t`加上另一筆金額`}"` : ''}>${k === 'del' ? I.del : k === '.' ? DEC : k}</button>`).join('')}</div>`;
 // 新按的數字從下面跳上來，原本的數字滑到新位置讓開；有金額了「記好」才亮起來
+const padText = v => v.split('+').map(q => q && numf(+q.split('.')[0] || 0) + (q.includes('.') ? DEC + q.split('.')[1] : '')).join('+');
 function padShow(out, v, pop) {
   const digits = () => [...out.children].filter(e => (/[\d+]/.test(e.textContent) || e.textContent === DEC) && !e.classList.contains('nil')), move = pop !== undefined && !calm, old = move ? digits().map(e => e.getBoundingClientRect().left) : [];
-  const t = v.split('+').map(q => q && numf(+q.split('.')[0] || 0) + (q.includes('.') ? DEC + q.split('.')[1] : '')).join('+');
+  const t = padText(v);
   out.innerHTML = t ? [...t].map(c => `<b>${c}</b>`).join('') : '<b class="nil">0</b>'; out.style.fontSize = t.length > 9 ? Math.max(20, 430 / t.length) + 'px' : ''; $('#pad .ok')?.classList.toggle('rdy', total(v) > 0);
   if (pop !== undefined) digits().forEach((e, i) => { if (i >= old.length) { if (pop) { e.className = 'pop'; e.style.animationDelay = (i - old.length) * 40 + 'ms'; } return; } const d = old[i] - e.getBoundingClientRect().left; if (Math.abs(d) > .5) e.animate([{ transform: `translateX(${d}px)` }, { transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.2,.9,.3,1)' }); });
 }
 function padWire(b, get, set) {
-  const no = () => { if (!calm) $('#xa').animate([0, -7, 6, -4, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 260 }); }; // 不能再輸入了：左右晃一下
+  const no = () => { if (!calm) b.querySelector('#xa,.amt input').animate([0, -7, 6, -4, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 260 }); }; // 不能再輸入了：左右晃一下
   const key = k => { let v = get(); const was = v, part = v.split('+').at(-1), n = k;
     if (k === 'del') v = v.slice(0, -1); else if (k === '+') { if (part && v.length < 22) v += '+'; } else if (k === '.') { if (!part.includes('.')) v += part ? '.' : '0.'; }
     else { const [int, dec] = part.split('.'); if (dec !== undefined ? dec.length + k.length > 2 : int.length + k.length > 9) return no(); if (part === '0') v = v.slice(0, -1); if (k === '00' && (!part || part === '0')) k = '0'; v += k; }
@@ -207,14 +208,22 @@ function padWire(b, get, set) {
   // 手指一碰到就輸入，不等放開；兩隻手指輪流按也不會漏。click 只留給鍵盤和螢幕報讀
   const pad_ = $('#pad'), box_ = $('#sheet'), over = () => sheetBody.scrollHeight > sheetBody.clientHeight + 1; let lv = 0, tall_ = 0;
   // 放不下就一級一級收緊（style.css 的 .f1 到 .f5），只緊不鬆，打字時鍵盤才不會忽大忽小；畫面高度變了才重來。都收了還放不下，鍵盤也貼在最下面不會被切
-  const fit_ = () => { if (!pad_.isConnected || document.body.classList.contains('kb')) return; box_.classList.add('mz'); /* 量的時候先不要過場 */ if (screen_.clientHeight !== tall_) { tall_ = screen_.clientHeight; for (; lv; lv--) box_.classList.remove('f' + lv); } const was = lv; while (lv < 5 && over()) box_.classList.add('f' + ++lv); pad_.style.touchAction = over() ? 'pan-y' : 'none'; box_.classList.remove('mz'); if (lv !== was && stage === 'sheet') reposition(); };
-  const eye = new ResizeObserver(fit_); eye.observe($('#tf')); eye.observe(sheetBody); eye.observe(screen_); requestAnimationFrame(fit_); // 畫面放不下時，從鍵盤上也能往上滑
+  const fit_ = () => { if (!pad_.isConnected || document.body.classList.contains('kb')) return; if (box_.classList.contains('ap')) { pad_.style.touchAction = over() ? 'pan-y' : 'none'; return; } box_.classList.add('mz'); /* 量的時候先不要過場 */ if (screen_.clientHeight !== tall_) { tall_ = screen_.clientHeight; for (; lv; lv--) box_.classList.remove('f' + lv); } const was = lv; while (lv < 5 && over()) box_.classList.add('f' + ++lv); pad_.style.touchAction = over() ? 'pan-y' : 'none'; box_.classList.remove('mz'); if (lv !== was && stage === 'sheet') reposition(); };
+  const eye = new ResizeObserver(fit_); eye.observe(b.querySelector('form')); eye.observe(sheetBody); eye.observe(screen_); requestAnimationFrame(fit_); // 畫面放不下時，從鍵盤上也能往上滑
   pad_.querySelectorAll('button').forEach(q => { const n = q.dataset.n; let t0 = 0, held, was, hit = false;
     const up = () => { clearTimeout(held); if (!t0) return; setTimeout(() => q.classList.remove('dn'), Math.max(0, 110 - (Date.now() - t0))); t0 = 0; setTimeout(() => hit = false, 400); };
     q.onpointerdown = e => { if (e.button) return; const r = q.getBoundingClientRect(); q.style.setProperty('--x', e.clientX - r.left + 'px'); q.style.setProperty('--y', e.clientY - r.top + 'px'); q.classList.remove('rp'); void q.offsetWidth; q.classList.add('dn', 'rp'); t0 = Date.now(); if (!n) return; hit = true; was = get(); key(n); if (n === 'del') held = setTimeout(() => { if (get()) { FX.play('del'); set('', false); } }, 480); };
     q.onpointerup = q.onpointerleave = up; q.onpointercancel = () => { if (n && t0) set(was, false); up(); }; // 其實是要往上滑：把剛輸入的收回
     if (n) q.onclick = () => { if (hit) hit = false; else key(n); }; });
-  b.onkeydown = $('#sheet').onkeydown = e => { if (!$('#pad') || e.target.matches('#xn,#xd,select') || e.metaKey || e.ctrlKey) return; const k = e.key === 'Backspace' ? 'del' : e.key === ',' ? '.' : e.key; if (/^(\d|\.|\+|del)$/.test(k)) { e.preventDefault(); e.stopPropagation(); key(k); } else if (k === 'Enter' && !e.target.matches('button')) { e.preventDefault(); e.stopPropagation(); $('#tf').requestSubmit(); } };
+  b.onkeydown = $('#sheet').onkeydown = e => { if (!$('#pad') || e.target.matches('#xn,#xd,select') || e.metaKey || e.ctrlKey) return; const k = e.key === 'Backspace' ? 'del' : e.key === ',' ? '.' : e.key; if (/^(\d|\.|\+|del)$/.test(k)) { e.preventDefault(); e.stopPropagation(); key(k); } else if (k === 'Enter' && !e.target.matches('button')) { e.preventDefault(); e.stopPropagation(); b.querySelector('form').requestSubmit(); } };
+}
+// 其他面板的金額：點了才升起同一個鍵盤，不叫出手機的（太高，整頁會被擠掉）。按「好了」或去填別格就收起來
+function amtPad(i) {
+  const b = $('#sheetBody'), box_ = $('#sheet'), grp = numf(1000)[1], raw = () => i.value.split(grp).join('').split(DEC).join('.');
+  const put = v => { const t = padText(v); i.value = t; i.style.fontSize = t.length > 9 ? Math.max(20, 400 / t.length) + 'px' : ''; $('#pad .ok')?.classList.toggle('rdy', total(v) > 0); i.dispatchEvent(new Event('input', { bubbles: true })); };
+  const close = () => { if (!box_.classList.contains('ap')) return; box_.classList.remove('ap'); $('#pad')?.remove(); b.onkeydown = box_.onkeydown = null; const v = raw(); if (v.includes('+')) put(String(total(v) || '')); i.blur(); };
+  const open = () => { if (box_.classList.contains('ap')) return; document.activeElement?.blur?.(); box_.classList.add('ap'); b.insertAdjacentHTML('beforeend', padHtml(false, true)); padWire(b, raw, put); $('#pad .ok').onclick = close; put(raw()); box_.focus({ preventScroll: true }); requestAnimationFrame(() => { const r = i.getBoundingClientRect(), q = b.getBoundingClientRect(), p = $('#pad')?.getBoundingClientRect(); if (p && (r.top < q.top + 40 || r.bottom > p.top)) b.scrollTop += r.top - q.top - 60; }); };
+  i.onmousedown = e => { e.preventDefault(); open(); }; i.onfocus = open; i.closest('form').addEventListener('focusin', e => { if (i.isConnected && e.target !== i && e.target.matches('input,select,textarea') && !e.target.closest('.amt')) close(); });
 }
 function txSheet(x = {}, income = x.amt > 0) {
   const edit = !!x.id, amt0 = edit ? x.org?.amt || Math.abs(x.amt) : Math.abs(x.amt || 0), cur0 = edit ? x.org?.cur || st().cur : x.cur || !income && lastCur || st().cur, wasIncome = income;
