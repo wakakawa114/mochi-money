@@ -15,9 +15,9 @@ const I = {
   minus: svg('<path d="M5 12h14"/>'), plus: svg('<path d="M12 5v14M5 12h14"/>'), up: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
   split: svg(`<g ${fill}><circle cx="8" cy="8.500" r="3.300"/><circle cx="16.500" cy="8" r="3.500"/><path d="M1.500 18.500c0-3.500 3-5.500 6.300-5.500 1 0 2 .2 2.800.6-1.600 1.200-2.500 2.900-2.500 4.900zM9.600 18.500c0-3.700 3-6 6.700-6s6.400 2.300 6.400 6z"/></g>`, 27),
   card: svg(`<path ${fill} d="M5 5h14a3 3 0 0 1 3 3v.8H2V8a3 3 0 0 1 3-3zM2 11.200h20V16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3zm3 3v2h3.500v-2z"/>`, 25),
-  home: svg(`<path d="M3 11.500L12 4l9 7.500"/><path ${fill} fill-rule="evenodd" d="M5.500 12L12 6.700l6.500 5.300v6a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zm5 3v3.500h3V15z"/>`, 25),
+  home: svg(`<path ${fill} fill-rule="evenodd" d="M12 2.900c.9 0 1.700.3 2.400.9l5.900 5c1.100 1 1.700 2.100 1.700 3.600v4c0 2.900-1.800 4.600-4.700 4.600H6.700C3.800 21 2 19.300 2 16.400v-4c0-1.500.6-2.600 1.700-3.600l5.900-5c.7-.6 1.500-.9 2.400-.9zM12 12.300a2.700 2.700 0 0 0-2.700 2.700v3a.9.9 0 0 0 .9.900h3.600a.9.9 0 0 0 .9-.9v-3a2.700 2.700 0 0 0-2.700-2.700z"/>`, 26),
   face: svg(`<path transform="translate(0 -1) scale(1 1.06)" ${fill} fill-rule="evenodd" d="M1.800 14.300c0-3.600 1.700-5.900 4.700-6.300C7.500 5.500 9.500 4.200 12 4.200s4.500 1.300 5.500 3.800c3 .4 4.700 2.700 4.700 6.300 0 4.100-4.100 6.200-10.200 6.200S1.800 18.400 1.800 14.300zM9.500 10.900c-.9 0-1.400.8-1.400 1.900s.5 1.900 1.400 1.900 1.400-.8 1.400-1.900-.5-1.900-1.400-1.900zM14.500 10.900c-.9 0-1.400.8-1.400 1.900s.5 1.900 1.400 1.900 1.400-.8 1.400-1.900-.5-1.900-1.400-1.900z"/>`, 27),
-  stats: svg(`<g ${fill}><rect x="3" y="11" width="5" height="9" rx="1.700"/><rect x="9.500" y="8" width="5" height="12" rx="1.700"/><rect x="16" y="4.500" width="5" height="15.500" rx="1.700"/></g>`),
+  stats: svg(`<path ${fill} d="M9.900 4.700c.7-.1 1.200.4 1.200 1.100v5.100a2 2 0 0 0 2 2h5.100c.7 0 1.200.5 1.100 1.200A8.700 8.700 0 1 1 9.900 4.700z"/><path ${fill} d="M14.200 2.800c3.700.5 6.500 3.300 7 7 .1.700-.4 1.200-1.100 1.200h-5a2 2 0 0 1-2-2V3.900c0-.7.5-1.200 1.100-1.100z"/>`, 26),
   globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9s.5-6 3.500-9z"/>'), find: svg('<circle cx="10.500" cy="10.500" r="6.300"/><path d="M15.300 15.300L20 20"/>'), mic: svg(`<rect ${fill} x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11.500a6 6 0 0 0 12 0M12 17.500V21"/>`),
 };
 localizePage();
@@ -89,13 +89,13 @@ let toastT; function toast(t, undo) { const e = $('#toast'); e.textContent = t; 
 const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.load(JSON.parse(j)); refresh(); toast($t`已復原`); }; };
 
 /* ---------- 切換畫面 ---------- */
-// 底部選到哪一頁，那個圖示就動一下：屋頂跳起來、麻糬壓扁再彈起、長條一根一根長出來；底色像麻糬一樣拉長再彈回
+// 底部選到哪一頁，那個圖示就動一下：小屋跳一下、麻糬壓扁再彈起、圓餅把一片彈出來；底色像麻糬一樣拉長再彈回
 function navPop(v, move = true) {
   const s = $(`nav [data-v=${v}] svg`); if (!s || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const go_ = (e, K, duration, delay = 0) => e.animate(K.map(k => ({ transform: k })), { duration, delay, easing: 'ease-in-out', fill: 'backwards' });
   if (move) $('#thumb').animate([{ scale: '1 1' }, { scale: '1.22 .84', offset: .3 }, { scale: '.94 1.06', offset: .65 }, { scale: '1 1' }], { duration: 480, easing: 'ease-in-out' });
-  if (v === 'home') { go_(s, ['none', 'translateY(1.5px) scale(1.1,.86)', 'translateY(-4px) scale(.96,1.06)', 'scale(1.05,.95)', 'none'], 520); go_(s.children[0], ['none', 'none', 'translateY(-3.5px)', 'translateY(.6px)', 'none'], 560); }
+  if (v === 'home') { go_(s, ['none', 'translateY(1.5px) scale(1.1,.86)', 'translateY(-4px) scale(.96,1.06)', 'scale(1.05,.95)', 'none'], 520); }
   else if (v === 'chat') go_(s, ['none', 'scale(1.2,.72)', 'translateY(-4px) scale(.88,1.16)', 'scale(1.08,.92)', 'none'], 480);
-  else [...s.querySelectorAll('rect')].forEach((q, i) => go_(q, ['scaleY(.15)', 'scaleY(1.18)', 'scaleY(.94)', 'none'], 420, i * 90));
+  else { go_(s.children[0], ['none', 'scale(1.06,.9)', 'scale(.96,1.05)', 'none'], 460); go_(s.children[1], ['translate(-2.5px,2.5px) scale(.7)', 'translate(3px,-3px) scale(1.08)', 'translate(-.6px,.6px)', 'none'], 520, 60); }
 }
 function go(v) {
   if (v === view) return; const was = view; view = v; body.dataset.view = v; bubble(''); veiled(); if (hidden() && v === 'home') refresh(); // 聊天時首頁可能用真的數字重畫過
