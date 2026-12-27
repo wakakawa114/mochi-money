@@ -1743,3 +1743,21 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 這個月還沒用¦Not used this month¦今月はまだ使っていない¦이번 달엔 아직 안 씀¦Sin uso este mes
 比上個月底多 {0}¦{0} more than last month-end¦先月末より {0} 多い¦지난달 말보다 {0} 많아요¦{0} más que a fin de mes pasado
 比上個月底少 {0}¦{0} less than last month-end¦先月末より {0} 少ない¦지난달 말보다 {0} 적어요¦{0} menos que a fin de mes pasado
+拍收據記帳¦Log a receipt photo¦レシートを撮って記録¦영수증 찍어 기록¦Apuntar un recibo con foto
+收據照片¦Receipt photo¦レシートの写真¦영수증 사진¦Foto del recibo
+我看看…¦Let me see…¦見てみるね…¦어디 볼게요…¦A ver…
+第一次要先下載辨識工具，之後就很快。¦Downloading the reader. It's only slow the first time.¦初回だけ読み取り用のデータをダウンロードします。次からはすぐです。¦처음 한 번만 인식 도구를 내려받아요. 다음부터는 빨라요.¦La primera vez descargo el lector; después irá rápido.
+再拍一張¦Another photo¦もう1枚¦한 장 더¦Otra foto
+自己記一筆¦Enter it myself¦自分で入力¦직접 입력¦Apuntarlo a mano
+辨識工具沒有下載成功，連上網路再試一次。¦The reader didn't download. Connect to the internet and try again.¦読み取り用のデータをダウンロードできませんでした。ネットにつないでもう一度試してください。¦인식 도구를 내려받지 못했어요. 인터넷에 연결하고 다시 해 보세요.¦No se pudo descargar el lector. Conéctate a internet y prueba otra vez.
+這張照片我打不開，換一張試試。¦I can't open this photo. Try another one.¦この写真は開けませんでした。別の写真で試してください。¦이 사진은 열 수 없어요. 다른 사진으로 해 보세요.¦No puedo abrir esta foto. Prueba con otra.
+看不出這是什麼收據。拍近一點、亮一點，整張都拍到比較好認。¦I can't read this receipt. Try closer, in better light, with the whole receipt in view.¦レシートを読み取れませんでした。明るい場所で近づいて、全体が入るように撮ってみてください。¦영수증을 읽지 못했어요. 밝은 곳에서 가까이, 전체가 나오게 찍어 주세요.¦No consigo leer este recibo. Acércate, con más luz y que salga entero.
+是{0}的收據，可是我看不清楚總共多少，幫我填一下。¦It's from {0}, but I can't make out the total. Could you fill it in?¦{0}のレシートですが、合計が読めませんでした。入力してください。¦{0} 영수증인데 합계가 잘 안 보여요. 직접 넣어 주세요.¦Es de {0}, pero no veo bien el total. ¿Me lo pones tú?
+{0}，一共 {1}。那天已經有一筆一樣的金額了，沒記過再按。¦{0}, {1} in total. There's already an entry for that amount on that day, so only save it if it's new.¦{0}、合計 {1}。その日に同じ金額の記録があります。まだなら記録してください。¦{0}, 합계 {1}. 그날 같은 금액이 이미 있어요. 기록한 적 없을 때만 눌러 주세요.¦{0}, {1} en total. Ese día ya hay un apunte igual; apúntalo solo si es nuevo.
+{0}，一共 {1}。對的話按記下來。¦{0}, {1} in total. If that's right, tap Save it.¦{0}、合計 {1}。合っていれば「記録する」を押してください。¦{0}, 합계 {1}. 맞으면 '적어 두기'를 눌러 주세요.¦{0}, {1} en total. Si está bien, toca Apuntar.
+{0}，好像是 {1}，總額我不太確定，看一下對不對。¦{0}, maybe {1}. I'm not sure about the total, so please check.¦{0}、たぶん {1}。合計に自信がないので確認してください。¦{0}, {1} 같아요. 합계가 확실하지 않으니 확인해 주세요.¦{0}, quizá {1}. No estoy seguro del total, compruébalo.
+還有 {0} 樣¦{0} more¦ほか{0}点¦{0}개 더¦{0} más
+分類¦Category¦カテゴリ¦분류¦Categoría
+付款¦Paid with¦支払い¦결제¦Pago
+改一下¦Edit¦直す¦수정¦Editar
+填金額¦Enter amount¦金額を入力¦금액 입력¦Poner importe

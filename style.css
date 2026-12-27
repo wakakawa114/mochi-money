@@ -428,14 +428,14 @@ html{touch-action:pan-x pan-y}
 .rdg text.fg{font-size:13px}.mh strong.lng{font-size:29px;line-height:43px}.mf>.lg{justify-content:center;margin:0 0 6px}
 /* ---------- 聊天頁也留著分頁列，輸入框在它上面；打字時才讓給鍵盤 ---------- */
 .kb[data-view=chat] #nav{opacity:0;visibility:hidden;transition:none}
-body:not(.kb) #compose{bottom:calc(100% + 12px)}#msg{height:44px;padding:0 17px}#send{width:44px;height:44px}#form{gap:8px}#chips{padding-block:10px;gap:8px}.chip{height:36px;padding:0 14px}
+body:not(.kb) #compose{bottom:calc(100% + 12px)}#msg{height:44px;padding:0 17px}#send,#cam{width:44px;height:44px}#form{gap:8px}#chips{padding-block:10px;gap:8px}.chip{height:36px;padding:0 14px}
 body[data-view=chat]:not(.kb) #chat::after{height:calc(var(--bot) + 160px)}body[data-view=chat]:not(.kb) #log{padding-bottom:calc(var(--bot) + 182px)}body.kb #log{padding-bottom:calc(var(--bot) + 112px)}
 body[data-view=chat]:not(.kb) #toast{bottom:calc(var(--bot) + 176px)}body.kb[data-view=chat] #toast{bottom:calc(var(--bot) + 106px)}
 /* 底欄離螢幕底和左右一樣遠，跟 iPhone 內建的 App 一樣；沒有橫條的手機維持 14 */
 .full{--bot:max(14px,min(22px,env(safe-area-inset-bottom)))}
 /* 半透明的玻璃：上下的按鈕、分頁列、聊天框。後面的東西會透過來 */
-@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header>.round,#screen>.round,nav,#find,#msg,#send,.chip,body #play,#aTop span{background:#ffffff94;-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 0 0 1px #ffffffb3,inset 0 1px 1px #fff,0 6px 20px #33406b1f}#chat::after{background:linear-gradient(#fffaf500,#fffaf566 45%,#fffaf5cc)}}
-@media(prefers-reduced-transparency:reduce){header>.round,#screen>.round,nav,#find,#msg,#send,.chip,body #play,#aTop span{background:#fff}}
+@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header>.round,#screen>.round,nav,#find,#msg,#send,#cam,.chip,body #play,#aTop span{background:#ffffff94;-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 0 0 1px #ffffffb3,inset 0 1px 1px #fff,0 6px 20px #33406b1f}#chat::after{background:linear-gradient(#fffaf500,#fffaf566 45%,#fffaf5cc)}}
+@media(prefers-reduced-transparency:reduce){header>.round,#screen>.round,nav,#find,#msg,#send,#cam,.chip,body #play,#aTop span{background:#fff}}
 
 /* ---------- 設定 ---------- */
 /* 設定的手繪圖示（tools/set.html，畫法和記帳圖示同一支筆） */
@@ -506,6 +506,13 @@ body[data-view=chat]:not(.kb) #toast{bottom:calc(var(--bot) + 176px)}body.kb[dat
 @media(max-width:350px){.wv-h em{font-size:36px}.wv{padding:0 9px}.wv-f{margin-inline:-9px;padding-inline:16px}.wv-c{padding-inline:12px;column-gap:9px}.wv-c strong{font-size:16px}.wv-f p{font-size:14px}.wv-f p b{font-size:19px}.wv-f>div button{font-size:13.5px}.wv-w{margin-inline:0}.wv-s{padding-inline:13px 9px}.wv-r b{font-size:14px}.wv-r strong{font-size:14.5px}}
 
 #tfr{--fx:var(--h1)}[data-sky=dawn] #tfr,[data-sky=dusk] #tfr{--fx:var(--h2)}
+/* ---------- 聊天裡的收據（rcui.js） ---------- */
+.ph{align-self:flex-end;max-width:104px;max-height:150px;object-fit:cover;border:4px solid #fff;border-radius:18px 18px 5px 18px;box-shadow:var(--sh);flex:none;animation:say .5s both var(--ease)}
+.rcw{min-width:150px}.rcw i{display:block;height:5px;margin-top:8px;border-radius:3px;background:linear-gradient(#f0653f,#f0653f) 0/calc(var(--p)*100%) 100% no-repeat #f6e6da;transition:background-size .3s}
+.rc{padding:15px 16px 14px;width:100%}.rc-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center}.rc-h b{display:block;font-size:16.5px;line-height:1.3;overflow-wrap:anywhere}.rc-h small{color:var(--mute);font-size:13px}.rc-h strong{font-size:23px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}.rc-h strong small{display:block;font-weight:500;letter-spacing:0;white-space:normal}
+.rc ul{list-style:none;margin:13px 0 0;padding:11px 0 0;border-top:2px dashed #ead9cc;display:grid;gap:6px;font-size:14px}.rc li{display:flex;justify-content:space-between;gap:12px;color:#4f587e}.rc li span{min-width:0;overflow-wrap:anywhere}.rc li b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.rc-m{padding:9px 0 0;color:var(--mute);font-size:13.5px;font-weight:600}
+.rc-p{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.rc-p label{position:relative;display:flex;align-items:center;gap:6px;min-height:36px;max-width:100%;padding:0 8px 0 13px;border-radius:18px;background:#fff0e4;font-size:14px}.rc-p span{color:#6c7394;flex:none}.rc-p b{font-weight:650;min-width:0;overflow-wrap:anywhere}.rc-p select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.rc-p label:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.rc-b{display:flex;gap:9px;margin-top:14px;align-items:center}.rc-b .cta{flex:1;margin:0;min-width:0}.rc-b .cta+.cta{flex:1.6}.rc-b>span{flex:1;font-weight:650;color:#12806f}.rc.ok .rc-p svg{display:none}.rc.ok .rc-p label{padding-right:13px}
 /* ---------- 打卡、換裝、徽章（gameui.js） ---------- */
 .sol{flex:none;display:block}
 #play{position:absolute;z-index:3;top:var(--top);left:50%;translate:-50% 0;display:flex;height:44px;border-radius:99px;background:var(--card);box-shadow:var(--sh)}
