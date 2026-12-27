@@ -177,11 +177,10 @@ const amtRow = (id, label, val, cur) => `<div class="amt ${after(cur) ? 'aft' : 
 const inBase = (a, c, income) => income ? fix(Rates.conv(a, c, st().cur), st().cur) : Store.toBase(a, c);
 const about = (v, income) => st().fee && !income ? $t`約 ${cash(v)}（含 ${st().fee}% 手續費）` : $t`約 ${cash(v)}`;
 // 金額太長就縮小到放得下，最後一個字才不會被切到
-const pen_ = document.createElement('canvas').getContext('2d');
-function amtFit(i) { // 系統字體越小字距越寬，不能照比例算，要一級一級量
-  i.style.fontSize = ''; const s = getComputedStyle(i), row = i.parentElement, max = parseFloat(s.fontSize), ls = (parseFloat(s.letterSpacing) || 0) / max, room = Math.min(240, row.clientWidth - row.querySelector('.cur').offsetWidth - 8) - 9; // 9：游標和一點餘裕
-  if (!row.clientWidth) return; let f = max; const wide = () => { pen_.font = `${s.fontWeight} ${f}px ${s.fontFamily}`; return pen_.measureText(i.value).width + i.value.length * ls * f > room; };
-  while (f > 16 && wide()) f--; if (f < max) i.style.fontSize = f + 'px';
+function amtFit(i) { // 用畫面上真的文字量：畫布在 Android 量出來會偏窄；系統字體越小字距越寬，也不能照比例算
+  i.style.fontSize = ''; const s = getComputedStyle(i), row = i.parentElement, max = parseFloat(s.fontSize), room = Math.min(240, row.clientWidth - row.querySelector('.cur').offsetWidth - 8) - 9; // 9：游標和一點餘裕
+  if (!row.clientWidth || !i.value) return; const e = el('i', '', i.value); e.style.cssText = `position:absolute;visibility:hidden;white-space:pre;transition:none!important;font-style:normal;font-family:${s.fontFamily};font-weight:${s.fontWeight};letter-spacing:-.04em;font-size:${max}px`; row.append(e);
+  let f = max; while (f > 16 && e.offsetWidth > room) e.style.fontSize = --f + 'px'; e.remove(); if (f < max) i.style.fontSize = f + 'px';
 }
 function wireAmt(id, extra, income) { const i = $('#' + id), c = $('#' + id + 'c'), up = () => { curTag(c.previousElementSibling, c.value); amtFit(i); const a = num(i.value); $('#' + id + 'h').textContent = [c.value !== st().cur && a > 0 ? about(inBase(a, c.value, income), income) : '', extra ? extra(a > 0 ? a : 0, c.value) : ''].filter(Boolean).join(DOT); }; i.oninput = c.onchange = up; amtPad(i); up(); return up; }
 let lastCur = null; // 出國時不用每次重選幣別
