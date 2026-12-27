@@ -33,4 +33,5 @@ const T=[
 ];
 let ok=0,bad=0;for(const [name,txt,cur,want] of T)for(const deg of [0,4,-5,2.5]){const o=Rcpt.read(txt?lay(txt,deg):[],{cur,now:'2026-12-27'});const got={...o,n:o.items.length};const E=Object.keys(want).filter(k=>got[k]!==want[k]);if(E.length){bad++;console.log(`✗ ${name}（歪 ${deg} 度）`,E.map(k=>`${k}：${JSON.stringify(got[k])}，要 ${JSON.stringify(want[k])}`).join('；'),JSON.stringify(o.items))}else ok++}
 for(const [a,b] of [['1,234',1234],['1.234,50',1234.5],['1,234.50',1234.5],['27.14',27.14],['1,89',1.89],['2.311',2311],['500',500]])if(Rcpt.val(a)!==b){bad++;console.log('✗ val',a,Rcpt.val(a))}else ok++;
+for(const [a,b] of [['KFC 200','meal'],["McDonald's 150",'meal'],['麥當勞 150','meal'],['星巴克 150','coffee'],['7-ELEVEN 60','food'],['kfcx 1',''],['香油錢 200','']])if(Rcpt.shop(a)!==b){bad++;console.log('✗ shop',a,Rcpt.shop(a))}else ok++;
 console.log(bad?`✗ 收據 ${bad} 個不對`:`ok 收據 ${ok}`);process.exit(bad?1:0);

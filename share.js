@@ -96,7 +96,7 @@ const shMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(
 // 一天的圖有三種樣式，先算下面要多高
 const dayH = (V, n, more) => V === 'slip' ? 70+n*122+250+(more?50:0) : V === 'note' ? [0,515,490,870,880,1210,1210][n]+(more?60:0):n*214+80+(more?60:0);
 function shDayDraw(V, E) { const {g,rows,pics,hide,text,box,slabs,dot,at,shade,spark,dust,more,top,CX,INK,MUTE,PAPER,font,H}=E;
- const A=rows.map((r,i)=>{const it=itemOf(r),up=r.amt>0;return {r,up,c:up?IN:it.c||CATS[r.cat].c,name:r.note||it.n,kind:CATS[r.cat].n,amt:hide?'':(up?'+':'')+cash(Math.abs(r.amt)),ink:up?'#12806f':INK,pic:pics[i],v:hide?1:Math.abs(r.amt) /* 藏了金額，大小就都一樣，不讓人猜 */}});
+ const A=rows.map((r,i)=>{const it=itemOf(r),up=r.amt>0;return {r,up,c:up?IN:it.c||CATS[r.cat].c,name:nameText(r),kind:CATS[r.cat].n,amt:hide?'':(up?'+':'')+cash(Math.abs(r.amt)),ink:up?'#12806f':INK,pic:pics[i],v:hide?1:Math.abs(r.amt) /* 藏了金額，大小就都一樣，不讓人猜 */}});
   if (V === 'slip'){const x=112,w=SHW-224,y=top+30,h=dayH(V, A.length, more)-20,z=20,N=Math.round(w/(z*2));
   const paper=()=>{g.beginPath();g.moveTo(x,y);for(let i=0;i<N;i++){g.lineTo(x+(i+.5)*w/N,y+z*.8);g.lineTo(x+(i+1)*w/N,y)}g.lineTo(x+w,y+h);for(let i=N;i>0;i--){g.lineTo(x+(i-.5)*w/N,y+h-z*.8);g.lineTo(x+(i-1)*w/N,y+h)}g.closePath();g.fillStyle='#fffefb';g.fill()};
   shade(paper,36,14,'#33406b33');

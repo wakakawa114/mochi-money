@@ -224,6 +224,8 @@ function parse(raw) {
   if (o.cat === 'income' && L.give.test(q)) o.cat = 'other'; // 給出去的不是收入
   if (o.cat === 'other') o.item = matchItem(raw, 'other');
   o.item ||= matchItem(raw, o.cat) || o.cat;
+  // 只說了店名：照店家歸類，吃飯的店看現在是哪一餐（下午兩點到五點、或補記別天的，就記成餐飲）
+  if (o.item === 'other' && typeof Rcpt !== 'undefined') { const k = Rcpt.shop(raw), meal = k === 'meal' && o.date === today() ? MEAL() : ''; if (k) { o.item = k !== 'meal' ? k : meal && meal !== 'drink' ? meal : 'food'; o.cat = ITEMS[o.item].cat; } }
   // 使用者自己加的項目最優先；只有「保母退款」這種明明是收入的才不算進支出項目
   const my = Mine.find(raw); if (my && !(o.cat === 'income' && my.cat !== 'income' && !CATS.income.k.test(norm(my.n)))) { o.cat = my.cat; o.item = my.k; } const exact = my && o.item === my.k && o.amt > 0 && Mine.only(raw, my.n);
   o.span = L.last.test(q) ? 'last' : L.year.test(q) ? 'year' : L.week.test(q) ? 'week' : ''; o.earn = L.earn.test(q); o.trip = L.trip.test(q);

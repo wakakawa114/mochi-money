@@ -53,6 +53,12 @@ const matchItemIn = (text, cat) => (q => Object.values(ITEMS).find(i => i.cat ==
 const matchItem = (text, cat) => Mine.find(text, cat)?.k || matchItemIn(text, cat);
 const ZH_ITEM = (text, cat) => Object.keys(ZH_RE).find(k => ITEMS[k].cat === cat && ZH_RE[k]?.test(text)); // 中文原文的規則，換語言時用
 // 舊的帳沒有存項目，就從備註認出來
+// 這筆算在哪個項目底下：備註只是補充，不會變成新的項目。訂閱、還款和「其他」這種籠統的項目才看備註
+const byNote = x => !!(x.sub || x.debt) || itemOf(x).k === x.cat;
+const thing = x => byNote(x) ? 'note:' + (x.note || itemOf(x).n) : 'item:' + itemOf(x).k;
+// 標題拆成 [項目, 備註]；備註就是項目、或已經寫到項目名字時只留一個
+const nameOf = x => { const n = x.note || '', i = itemOf(x).n; return !n || n === i ? [i, ''] : byNote(x) || Mine.low(n).includes(Mine.low(i)) ? [n, ''] : [i, n]; };
+const nameText = x => nameOf(x).filter(Boolean).join(' ');
 const itemOf = x => Object.hasOwn(ITEMS, x.item || '') && ITEMS[x.item].cat === x.cat ? ITEMS[x.item] : ITEMS[matchItem(x.note || '', x.cat) || x.cat];
 
 // art.webp：每列 15 格；順序要和 tools/draw.html 一樣

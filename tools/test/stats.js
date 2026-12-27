@@ -52,6 +52,12 @@ none({});A.equal(balCut(M),'');
 A.deepEqual(goals(145547),{a:100000,b:150000,c:200000});A.deepEqual(goals(3200),{a:3000,b:4000,c:5000});A.deepEqual(goals(80000),{a:80000,b:100000,c:120000});
 // 今天還能花的那句話，跟總覽同一個標準
 Store.reset('demo');for(const [u,w,no] of [[70,84,0],[77,70,0],[79,70,1],[101,97,1]]){const h=todayTop({...Stat.plan(),used:u,time:w,free:10,pool:100});A.equal(h.includes('撐不到月底'),!!no,u+'/'+w);A.equal(h.includes('撐得到月底'),!no)}
+// 備註只是補充：晚餐寫了 KFC 還是晚餐
+{const D=(d,note,o)=>t(d,100,{item:'dinner',note,...o});none({opening:9000,tx:[D('2026-12-01','晚餐'),D('2026-12-02','KFC'),D('2026-12-03','McDonald'),D('2026-12-04','KFC晚餐'),t('2026-12-05',50,{cat:'other',item:'other',note:'香油錢'}),t('2026-12-06',50,{cat:'other',item:'other',note:'香油錢'}),t('2026-12-07',50,{cat:'other',item:'other',note:'別的'})]});
+const T=Stat.top(M);A.deepEqual(T.map(q=>[q.k,q.name,q.n,q.v]),[['item:dinner','晚餐',4,400],['note:香油錢','香油錢',2,100]]);A.ok(topCard(M).includes('data-tr="item:dinner"'));
+A.deepEqual(st().tx.slice(0,5).map(nameText),['晚餐','晚餐 KFC','晚餐 McDonald','KFC晚餐','香油錢'])}
+// 每個月固定的帳，備註寫月份也認得；同一個月有兩份就照備註分
+{const R=(d,note)=>t(d,9000,{cat:'home',item:'rent',note});none({opening:99000,tx:[R('2026-10-05','10 月房租'),R('2026-11-05','11 月房租')]});A.equal(Stat.regular().length,1);none({opening:99000,tx:[R('2026-10-05','店面'),R('2026-10-08','家裡'),R('2026-11-05','店面'),R('2026-11-08','家裡')]});A.equal(Stat.regular().length,2)}
 // 空的
 none({});for(const p of ['m','y'])for(const f of [paneSum,paneTrend,paneCal,paneHealth]){statP=p;for(const v of ['do','chart']){statView=v;A.ok(!/NaN|undefined|Infinity/.test(f(p==='y'?'2026':M)),f.name+p+v)}}
 console.log('ok stats');`);
