@@ -39,7 +39,7 @@ const Rcpt = (() => {
     const H = middle(B.map(q => q.h)) || 1, a = tilt(B, H), c = Math.cos(-a), s = Math.sin(-a);
     for (const q of B) { q.x = q.x0 * c - q.y0 * s; q.X = q.x1 * c - q.y1 * s; q.y = ((q.x0 + q.x1) * s + (q.y0 + q.y1) * c) / 2; }
     const R = []; for (const q of B.sort((m, n) => m.y - n.y)) { const r = R.findLast(r => Math.abs(r.y - q.y) < Math.min(Math.max(q.h, H * .8), r.h, H * 1.4) * .55 && !r.P.some(p => Math.min(p.X, q.X) - Math.max(p.x, q.x) > H * .6)); if (r) { r.P.push(q); r.y = r.P.reduce((m, p) => m + p.y, 0) / r.P.length; r.h = Math.max(r.h, q.h); } else R.push({ y: q.y, h: q.h, P: [q] }); }
-    return R.sort((m, n) => m.y - n.y).map(r => { r.P.sort((m, n) => m.x - n.x); const t = r.P.map(p => p.t).join('  '); return { t, k: low(t), y: r.y, h: r.h, x: r.P[0].x, X: Math.max(...r.P.map(p => p.X)) }; });
+    return R.sort((m, n) => m.y - n.y).map(r => { r.P.sort((m, n) => m.x - n.x); const t = r.P.map(p => p.t).join('  ').replace(/((?<!\d)\d{1,3})(?:,\s+|\s*,\.|\s*\.,)\s*(?=\d{3}(?!\d))/g, '$1,'); return { t, k: low(t), y: r.y, h: r.h, x: r.P[0].x, X: Math.max(...r.P.map(p => p.X)) }; });
   }
   const nums = t => [...t.matchAll(ANY)].map(m => ({ v: (m[1] || m[3] ? -1 : 1) * val(m[4]), i: m.index, raw: m[4], sym: m[2] })).filter(q => q.raw.replace(/\D/g, '').length < 9);
   const tail = t => { const m = t.match(AMT); if (!m || m[4].replace(/\D/g, '').length > 8) return null; return { v: (m[1] || m[3] || m[5] ? -1 : 1) * val(m[4]), i: m.index, sure: !!(m[2] || /[.,]\d{2}$/.test(m[4]) || /^(?:円|元|원|€|eur|tx)$/i.test(m[6] || '')) }; };
@@ -64,7 +64,7 @@ const Rcpt = (() => {
   function read(L, { cur = 'TWD', now, mdy = cur === 'USD' } = {}) {
     const R = rows(L), all = R.map(r => r.k).join('\n'), out = { shop: '', kind: '', date: '', time: '', total: 0, sure: 0, items: [], pay: '', last4: '', cur, n: R.length }; if (!R.length) return out;
     // 幣別：看得出是哪一國的才換，只有「$」不算
-    out.cur = /nt\$|統一編號|電子發票|賣方|隨機碼/.test(all) ? 'TWD' : /hk\$/.test(all) ? 'HKD' : /₩|합계|영수증|\d원/.test(all) ? 'KRW' : /[\u3040-\u30ff]{3}|\d円|領収/.test(all) ? 'JPY' : /€|\beur\b|\biva\b/.test(all) ? 'EUR' : /£/.test(all) ? 'GBP' : /\bs\.?tax\b|sales tax|,\s*[a-z]{2}\s+\d{5}\b/.test(all) && /\$/.test(all) ? 'USD' : /[总额]|微信|支付宝/.test(all) && /[总价实应单]/.test(all) ? 'CNY' : cur;
+    out.cur = /nt\$|統一編號|電子發票|賣方|隨機碼|統一超商|全聯福利|全家便利|萊爾富|(?<!\d)1\d\d\s?年\s?\d{1,2}\s?-\s?\d{1,2}\s?月/.test(all) ? 'TWD' : /hk\$/.test(all) ? 'HKD' : /₩|합계|영수증|\d원/.test(all) ? 'KRW' : /[\u3040-\u30ff]{3}|\d円|領収/.test(all) ? 'JPY' : /[台臺][北中南]|新北市|桃園市|高雄/.test(all) ? 'TWD' : /\$/.test(all) && /\brfc\b|m[eé]xico|\bcdmx\b/.test(all) ? 'MXN' : /€|\beur\b/.test(all) || /\biva\b/.test(all) && cur !== 'MXN' && !/\$/.test(all) ? 'EUR' : /£/.test(all) ? 'GBP' : /\bs\.?tax\b|sales tax|,\s*[a-z]{2}\s+\d{5}\b/.test(all) && /\$/.test(all) ? 'USD' : /[总额]|微信|支付宝/.test(all) && /[总价实应单]/.test(all) ? 'CNY' : cur;
     out.date = when(R, now, mdy || out.cur === 'USD'); out.time = all.replace(/(\/\d\d|\/20\d\d|-\d\d)(?=\d\d:\d\d)/g, '$1 ').match(/(?<!\d)([01]?\d|2[0-3])[:時时]\s?([0-5]\d)/)?.slice(1).map(q => q.padStart(2, '0')).join(':') || '';
     if (/\d\s*pm\b/.test(all) && out.time && +out.time.slice(0, 2) < 12) out.time = +out.time.slice(0, 2) + 12 + out.time.slice(2);
     // 總額：先找「應付、お会計」這種最後要付的，再找「合計」；沒有才用其他數字推
@@ -89,6 +89,8 @@ const Rcpt = (() => {
     out.total = Math.max(0, Math.round(out.total * 100) / 100);
     if (out.items.length > 2) out.items = out.items.filter(q => !near(q[1], out.total)); // 字讀錯的總計行
     const p = paid.find(p => near(p.v, out.total)) || paid.find(p => p.k !== 'cash') || paid[0]; if (p) { out.pay = p.k; out.last4 = p.last4; }
+    if (out.cur === cur && !/^(CNY|HKD|MOP)$/.test(cur) && out.total % 1 && /微信|支付[宝寶]/.test(all)) out.cur = 'CNY'; // 台灣、日本也收微信和支付寶，但不會有零頭
+    if (out.cur === cur && /^(TWD|JPY|KRW|CNY|HKD)$/.test(cur) && !/\$/.test(all) && /\btarjeta\b|\befectivo\b|\biva\b|\bgracias\b/.test(all)) out.cur = 'EUR';
     if (out.cur === cur && /^(TWD|JPY|KRW)$/.test(cur) && out.total % 1 && /\$\s*\d/.test(all)) out.cur = 'USD'; // 台幣不會有零頭
     // 店名：最上面幾行裡字最大的
     const slim = t => t.toLowerCase().replace(/[^\p{L}\d]/gu, ''), like = (a, b) => { const m = a.length, n = b.length; if (n < 5 || Math.abs(m - n) > 2) return false; let p = [...Array(n + 1).keys()]; for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; } return p[n] <= (n > 6 ? 2 : 1); };

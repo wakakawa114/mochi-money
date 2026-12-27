@@ -24,6 +24,10 @@ const T=[
 ['只有總額',`# 小吃店\n總計|120`,'TWD',{total:120,sure:1,date:'',kind:'food'}],
 ['刷卡簽單',`# 春水堂\n2026/12/09 12:01\nVISA ****8821\n交易金額|NT$680`,'TWD',{total:680,pay:'card',last4:'8821'}],
 ['還沒到的日期不要',`# 書局\n2027/05/01\n筆|20\n總計|20`,'TWD',{date:'',total:20}],
+['微信付的，台幣帳',`# 永輝超市\n2026-12-15 10:20:11\n草果|12.80\n鮮奶|15.90\n合計|28.70\n優惠|-3.00\n實付|25.70\n微信支付|25.70`,'TWD',{cur:'CNY',total:25.7}],
+['台灣，支付寶付的',`# 某某商行\n2026/12/11\n茶|30\n餅乾|45\n合計|75\n支付寶|75`,'TWD',{cur:'TWD',total:75}],['台灣，韓元帳',`# 統一超商\n電子票語明\n115 年 11-12 月\nAB-12345678\n飯糰|35 TX\n拿鐵|55 TX\n小計|90`,'KRW',{cur:'TWD',total:90}],
+['西班牙，韓元帳',`# MERCADONA S.A.\nC/ Mayor 12, Madrid\n05/12/2026 18:44\nLECHE ENTERA|1,05\nPAN DE MOLDE|1,35\nTOTAL|2,40\nTARJETA BANCARIA|2,40`,'KRW',{cur:'EUR',total:2.4}],['墨西哥',`# OXXO\nCalle 5, CDMX\nCoca 600ml|$22.00\nTOTAL|$22.00\nEFECTIVO|$50.00\nCAMBIO|$28.00\nIVA|$3.03`,'MXN',{cur:'MXN',total:22}],
+['千分位中間有空格',`# 스타벅스 강남점\n2026-12-22 13:05\n아메리카노|4, 500\n치즈케이크|6,900\n합계|11,.400\n신용카드|11,400`,'TWD',{cur:'KRW',total:11400,sure:2,n:2}],
 ['不是收據',`今天天氣很好\n我們去海邊玩`,'TWD',{total:0}],['空的','','TWD',{total:0,shop:'',n:0}],
 ];
 let ok=0,bad=0;for(const [name,txt,cur,want] of T)for(const deg of [0,4,-5,2.5]){const o=Rcpt.read(txt?lay(txt,deg):[],{cur,now:'2026-12-27'});const got={...o,n:o.items.length};const E=Object.keys(want).filter(k=>got[k]!==want[k]);if(E.length){bad++;console.log(`✗ ${name}（歪 ${deg} 度）`,E.map(k=>`${k}：${JSON.stringify(got[k])}，要 ${JSON.stringify(want[k])}`).join('；'),JSON.stringify(o.items))}else ok++}

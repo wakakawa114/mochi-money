@@ -23,19 +23,32 @@ function rcClean(cv) {
   for (let y = 0; y < H; y++) { const a = Math.max(0, y - r), b = Math.min(H, y + r + 1); for (let x = 0; x < W; x++) { const l = Math.max(0, x - r), q = Math.min(W, x + r + 1), m = (I2[b * (W + 1) + q] - I2[a * (W + 1) + q] - I2[b * (W + 1) + l] + I2[a * (W + 1) + l]) / ((b - a) * (q - l)), v = Math.max(0, Math.min(255, (g[y * W + x] / Math.max(m, 1) - .62) * 760)), i = (y * W + x) * 4; d[i] = d[i + 1] = d[i + 2] = v; } }
   c.putImageData(im, 0, 0); return cv;
 }
+// 出國拿到的收據：看起來不像猜的那幾種字，就換別的語言再認一次，明顯比較準才換。上次換成功的先試
+// 語言不對時，認不準的字（low）大多超過三成，文字的把握度（word）也低；對的話大多不到兩成
+const RC_ALL = ['kor', 'jpn', 'chi_tra', 'chi_sim', 'spa'], rcPoor = q => q.n > 12 && (q.low > 28 || q.word < 53), rcFine = q => q.low <= 33 && q.word >= 65; let rcLast = '';
 let rcScan = async (cv, say) => {
-  const Ls = rcLangs(), key = Ls.join('+'); if (rcKey !== key) { rcWork?.terminate(); rcWork = null; }
+  const Ls = rcLangs(); rcClean(cv); const first = await rcWith(Ls, cv, say); let best = first; if (!rcPoor(first)) return first.out;
+  for (const l of RC_ALL.filter(l => !Ls.includes(l)).sort((a, b) => (b === rcLast) - (a === rcLast)).slice(0, 3)) {
+    say('again', 0); let r; try { r = await rcWith([l], cv, (s, p) => say('again', p)); } catch { break; } // 沒網路下載不了，就用第一次的
+    if (r.word - r.low > best.word - best.low + (best === first ? 15 : 0)) { best = r; rcLast = l; } if (best !== first && rcFine(best)) break;
+  }
+  return best.out;
+};
+async function rcWith(Ls, cv, say) {
+  const key = Ls.join('+'); if (rcKey !== key) { rcWork?.terminate(); rcWork = null; }
   if (!rcWork) {
     const F = await ocrGet(Ls, say), js = b => URL.createObjectURL(new Blob(b, { type: 'text/javascript' })); if (!window.Tesseract) await new Promise((ok, no) => { const s = el('script'); s.src = js([F[OCR_F[0]]]); s.onload = ok; s.onerror = no; document.head.append(s); });
     // 文字資料也用存好的那份：它要下載時改給它這個（直接把資料傳進去的話，它會弄丟語言名稱）
     const own = `{const U=${JSON.stringify(Object.fromEntries(Ls.map(l => [l, URL.createObjectURL(F[l + '.traineddata.gz'])])))},f=self.fetch.bind(self);self.fetch=(u,o)=>f(U[(String(u).match(/(\\w+)\\.traineddata/)||[])[1]]||u,o)}`;
     rcWork = await Tesseract.createWorker(Ls, 1, { workerPath: js([own, F[OCR_F[1]], '\n;', F[OCR_F[2]]]), corePath: 'x.js', langPath: 'ocr', workerBlobURL: false, cacheMethod: 'none', gzip: true, logger: m => m.status.startsWith('recogniz') && say('read', m.progress), errorHandler: () => {} }); rcKey = key; await rcWork.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
   }
-  const { data } = await rcWork.recognize(rcClean(cv), { rotateAuto: true }, { blocks: true, text: false }), out = [];
+  const { data } = await rcWork.recognize(cv, { rotateAuto: true }, { blocks: true, text: false }), out = [];
   for (const b of data.blocks || []) for (const p of b.paragraphs) for (const l of p.lines) { let q = null; const h = l.bbox.y1 - l.bbox.y0;
     for (const w of l.words) { if (w.confidence < 12 || !w.text.trim()) continue; const y = (w.bbox.y0 + w.bbox.y1) / 2; if (q && w.bbox.x0 - q.x1 < h * 1.3) { q.t += ' ' + w.text; q.x1 = w.bbox.x1; q.y1 = y; } else out.push(q = { t: w.text, x0: w.bbox.x0, y0: y, x1: w.bbox.x1, y1: y, h }); } }
-  for (const q of out) q.y0 = q.y1 = (q.y0 + q.y1) / 2; return out;
-};
+  for (const q of out) q.y0 = q.y1 = (q.y0 + q.y1) / 2;
+  const W = (data.blocks || []).flatMap(b => b.paragraphs).flatMap(p => p.lines).flatMap(l => l.words).filter(w => w.text.trim()), T = W.filter(w => /\p{L}/u.test(w.text) && !/\d/.test(w.text)), n = T.reduce((a, w) => a + w.text.length, 0);
+  return { out, n, low: W.filter(w => w.confidence < 50).length / (W.length || 1) * 100, word: T.reduce((a, w) => a + w.confidence * w.text.length, 0) / (n || 1) };
+}
 async function rcCanvas(src, max) { // 照片轉成合適的大小，也順便照拍攝方向轉正
   const u = typeof src === 'string' ? src : URL.createObjectURL(src), i = new Image(); try { i.src = u; await i.decode(); const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), cv = el('canvas'); cv.width = Math.max(1, Math.round(i.naturalWidth * k)); cv.height = Math.max(1, Math.round(i.naturalHeight * k)); cv.getContext('2d').drawImage(i, 0, 0, cv.width, cv.height); return cv; } finally { if (u !== src) URL.revokeObjectURL(u); }
 }
@@ -48,7 +61,7 @@ async function rcOne(src) {
   if (view !== 'chat') go('chat'); log.classList.add('go'); chips([]); let cv; cv = await rcCanvas(src, RC_PIC);
   const th = await rcCanvas(cv.toDataURL('image/jpeg', .8), 420), ph = el('img', 'ph'); ph.alt = $t`收據照片`; ph.src = th.toDataURL('image/jpeg', .8); add(ph);
   const w = add(el('div', 'bot rcw', `<span>${$t`我看看…`}</span><i></i>`)), bar = w.querySelector('i'); Mascot.look(.2, .25); w.style.setProperty('--p', 0);
-  const L = await rcScan(cv, (s, p) => { w.firstChild.textContent = s === 'load' ? $t`第一次要先下載辨識工具，之後就很快。` : $t`我看看…`; w.style.setProperty('--p', p || 0); });
+  const L = await rcScan(cv, (s, p) => { w.firstChild.textContent = s === 'load' ? $t`第一次要先下載辨識工具，之後就很快。` : s === 'again' ? $t`好像是別國的字，換一種語言再看看…` : $t`我看看…`; w.style.setProperty('--p', p || 0); });
   w.remove(); Mascot.look(0, 0); const o = Rcpt.read(L, { cur: st().cur, now: today(), mdy: LANG === 'en' && !['GBP', 'EUR', 'AUD', 'NZD'].includes(st().cur) });
   if (!o.total && !o.shop || o.n < 2) { Mascot.setFace('sad', 1800); await bot($t`看不出這是什麼收據。拍近一點、亮一點，整張都拍到比較好認。`); return rcAgain(); }
   const cur = CUR[o.cur] ? o.cur : st().cur, name = o.shop || $t`收據`, amt = money(o.total, cur), dup = o.total && st().tx.find(x => x.date === (o.date || today()) && x.amt < 0 && Math.abs((x.org?.cur === cur ? x.org.amt : cur === st().cur ? -x.amt : 0) - o.total) < .01);
