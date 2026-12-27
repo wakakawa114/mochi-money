@@ -492,7 +492,7 @@ const madeAt = x => { const n = parseInt(String(x.id || '').slice(0, 8), 36); re
 const newest = L => L.map((x, i) => { const m = madeAt(x), d = new Date(x.date + 'T12:00'); return [x, !m || (x.sub || x.debt || x.inc) && x.date < ymd(new Date(m * 1000)) ? d / 1000 : m, i]; }).sort((a, b) => b[1] - a[1] || byDate(a[0], b[0]) || b[2] - a[2]).map(q => q[0]);
 function recent() {
   const t = today(), e = $('#rec'), L = newest([...st().tx, ...st().moves, ...st().lends].filter(x => x.date <= t)).slice(0, 3);
-  if (slidRow && e.contains(slidRow)) slidRow = null; e.hidden = !L.length; if (!L.length) { e.innerHTML = ''; return; } e.innerHTML = `<div class="rh"><b>${$t`最近記的`}</b><button type="button">${$t`全部`}${I.next}</button></div>${L.map(x => anyRow(x, 'n')).join('')}`; e.querySelector('button').onclick = findSheet; wireTx(e); recFit();
+  if (slidRow && e.contains(slidRow)) slidRow = null; e.hidden = !L.length; if (!L.length) { e.innerHTML = ''; return; } e.innerHTML = `<div class="rh"><b>${$t`最近記的`}</b><button type="button">${$t`全部`}${I.next}</button></div>${L.map(x => anyRow(x, 'n')).join('')}`; e.querySelector('button').onclick = () => findSheet(true); wireTx(e); recFit();
 }
 function recFit() { // 三筆、兩筆、一筆、只有一筆不要標題，都放不下就整個收起來
   const e = $('#rec'), a = $('#aHome'), R = [...e.querySelectorAll('.row')]; if (!R.length) return; e.hidden = false; const put = (n, one) => { R.forEach((r, i) => r.hidden = i >= n); e.classList.toggle('one', one); };
@@ -501,11 +501,12 @@ function recFit() { // 三筆、兩筆、一筆、只有一筆不要標題，都
 const byDate = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : madeAt(b) - madeAt(a); // 同一天的，後輸入的在上面
 // 明細照日期分組，每天一個小計
 const byDay = L => { const D = new Map(); for (const x of L) D.set(x.date, [...(D.get(x.date) || []), x]); return [...D].map(([d, X]) => `<div class="day"><b>${dayName(d) === md(d) ? '' : dayName(d) + (ZH || LANG === 'ja' ? '　' : ' ')}${md(d)}${(w => ZH || LANG === 'ja' ? `（${w}）` : ` (${w})`)(WEEKSHORT[new Date(d + 'T12:00').getDay()])}</b><span>${money(fix(X.reduce((a, x) => a + x.amt, 0), st().cur))}</span></div>` + X.map(x => txRow(x, false)).join('')).join(''); };
-function findSheet() {
+// look：從「全部」進來是要看清單，不跳鍵盤；按放大鏡才直接打字
+function findSheet(look) {
   sheet(`<h2>${$t`找一筆`}</h2>${field('fq', '', `type="search" placeholder="${$t`午餐、交通、120…`}" aria-label="${$t`搜尋`}" autocomplete="off"`)}${PIN}<div id="fr" style="min-height:300px;margin-top:8px"></div>`, { init(b) {
     const up = () => { const q = $('#fq').value.trim().toLowerCase(), L = st().tx.filter(x => !q || x.note.toLowerCase().includes(q) || CATS[x.cat].n.includes(q) || itemOf(x).n.toLowerCase().includes(q) || String(Math.abs(x.amt)).includes(q) || (x.org && (String(x.org.amt).includes(q) || CUR[x.org.cur][1].includes(q) || x.org.cur.toLowerCase() === q)) || x.date.includes(q) || payName(x).toLowerCase().includes(q)), M = st().moves.filter(m => !q || [walName(m.from), walName(m.to), $t`轉帳`, moveKind(m), String(m.amt), m.date].some(z => z.toLowerCase().includes(q))), B = st().lends.filter(l => !q || [whoName(l.who), l.note, $t`誰欠我`, String(l.amt), l.date].some(z => z.toLowerCase().includes(q))), A = newest([...L, ...M, ...B]); $('#fr').innerHTML = (q && L.length ? `<div class="fsm"><span>${$t`${L.length} 筆，支出 ${money(L.reduce((a, x) => a + (x.amt < 0 ? -x.amt : 0), 0))}`}</span>${L.length > 2 ? spark(half(x => x.amt < 0 && L.includes(x), 12), OUT, $t`最近 12 個月`) : ''}</div>` : '') + (A.length && !localStorage.getItem('mochi-sw') ? `<p class="sub">${$t`往左滑可以刪除`}</p>` : '') + (A.slice(0, 60).map(x => anyRow(x)).join('') || `<p class="sub">${$t`找不到符合的紀錄。`}</p>`) + (A.length > 60 ? `<p class="sub">${$t`只顯示最近 60 筆，再多打幾個字縮小範圍。`}</p>` : ''); wireTx($('#fr')); };
     $('#fq').oninput = e => { up(); if (e.isTrusted) b.scrollTop = 0; }; up(); // 刪除後重畫也走這裡，那時留在原位
-    setTimeout(() => $('#fq')?.focus({ preventScroll: true }), 350); } });
+    if (look !== true) setTimeout(() => $('#fq')?.focus({ preventScroll: true }), 350); } });
 }
 // 20 筆以上、30 天沒備份就提醒。按了又沒存的話，紅點和首頁提醒先收起來 7 天，鈴鐺裡還是看得到
 const needBackup = all => { const s = st(); return !s.demo && s.tx.length >= 20 && (!s.backup || dayDiff(s.backup, today()) >= 30) && (all || !(s.later > today())); };
