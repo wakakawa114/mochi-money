@@ -1698,11 +1698,10 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 平均留下 {0}¦Avg. kept {0}¦平均 {0} の黒字¦평균 {0} 남음¦Media: +{0}
 平均透支 {0}¦Avg. over by {0}¦平均 {0} の赤字¦평균 {0} 초과¦Media: −{0}
 平均花 {0}¦Avg. spent {0}¦平均 {0} の支出¦평균 {0} 지출¦Media: {0}
-平均每個月自己決定的¦Yours to decide, per month¦月平均の自由に決められる支出¦한 달 평균 내가 정하는 지출¦Lo que decides tú al mes
-另外 {0} 是固定要付的¦Plus {0} in fixed costs¦ほかに固定費が {0}¦고정비는 따로 {0}¦Más {0} de gastos fijos
-自己決定的¦Yours to decide¦自由に決められる¦내가 정하는 지출¦Lo decides tú
-固定要付的¦Fixed¦固定費¦고정비¦Fijo
-{0}自己花得最多，比平均多 <b class="no">{1}</b>¦{0} was the highest, <b class="no">{1}</b> above average¦{0}が最多、平均より <b class="no">{1}</b> 多め¦{0}에 가장 많이, 평균보다 <b class="no">{1}</b> 더¦{0} fue el más alto: <b class="no">{1}</b> sobre la media
+平均每個月日常花費¦Everyday spending per month¦月平均の日々の支出¦한 달 평균 일상 지출¦Gasto del día a día al mes
+另外還有固定支出 {0}¦Plus {0} in fixed costs¦ほかに固定費が {0}¦고정비는 따로 {0}¦Más {0} de gastos fijos
+日常花費¦Everyday¦日々の支出¦일상 지출¦Día a día
+{0}日常花費最多，比平均多 <b class="no">{1}</b>¦{0} was the highest, <b class="no">{1}</b> above average¦{0}が最多、平均より <b class="no">{1}</b> 多め¦{0}에 가장 많이, 평균보다 <b class="no">{1}</b> 더¦{0} fue el más alto: <b class="no">{1}</b> sobre la media
 每個月都差不多。¦About the same every month.¦どの月もほぼ同じです。¦매달 비슷해요.¦Casi igual todos los meses.
 美食贊助商¦Official food sponsor¦グルメのスポンサー¦맛집 후원자¦Patrocinador gourmet
 路上的金主¦Patron of the road¦移動の大スポンサー¦길 위의 후원자¦Mecenas del camino
