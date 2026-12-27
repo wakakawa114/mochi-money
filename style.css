@@ -544,6 +544,7 @@ body{-webkit-user-select:none;user-select:none}input,textarea,select,.me,.bot:no
 @media(max-height:600px){.spf .rc-b .cta{min-height:46px}.spf .hint:not(:empty){margin-bottom:2px}.spf .card{padding-block:4px 7px}}
 #sheet.ap{--kt:#ffe4d5;--ke:#eec3ac;--kf:#ffcfb8;--kp:var(--btn);--kd:#c7462a}#sheet.ap:not(.tall) #sheetBody{--pb:24px;border-radius:0 0 34px 34px}#sheet.ap:not(.tall) #pad{margin-inline:-22px}#sheet.ap #pad{animation:apu .28s var(--ease);box-shadow:0 -8px 18px #33406b12}@keyframes apu{from{transform:translateY(60%)}}
 .ap .amt input{background:linear-gradient(var(--blue),var(--blue)) 100% 50%/3px 74% no-repeat;padding-right:7px;animation:apc 1.1s steps(1) infinite}@keyframes apc{50%{background-size:0 74%}}.ap .spf .rc-b{display:none}
+.amt .cur{flex:none}.amt input{transition:none!important}
 @media(max-height:800px){#sheet.tall.ap{max-height:calc(100% - 54px)}}
 /* ---------- 打卡、換裝、徽章（gameui.js） ---------- */
 .sol{flex:none;display:block}

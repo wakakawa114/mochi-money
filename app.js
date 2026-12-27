@@ -176,7 +176,14 @@ const curTag = (e, c) => { e.textContent = symbol(c); e.closest('.amt,.hsum').cl
 const amtRow = (id, label, val, cur) => `<div class="amt ${after(cur) ? 'aft' : ''}"><label class="cur"><span>${symbol(cur)}</span><select id="${id}c" aria-label="${$t`幣別`}">${curOptions(cur)}</select></label><input id="${id}" readonly inputmode="none" placeholder="0" aria-label="${label}" autocomplete="off" value="${dec(val)}"></div><p class="sub hint" id="${id}h"></p>`;
 const inBase = (a, c, income) => income ? fix(Rates.conv(a, c, st().cur), st().cur) : Store.toBase(a, c);
 const about = (v, income) => st().fee && !income ? $t`約 ${cash(v)}（含 ${st().fee}% 手續費）` : $t`約 ${cash(v)}`;
-function wireAmt(id, extra, income) { const i = $('#' + id), c = $('#' + id + 'c'), up = () => { curTag(c.previousElementSibling, c.value); const a = num(i.value); $('#' + id + 'h').textContent = [c.value !== st().cur && a > 0 ? about(inBase(a, c.value, income), income) : '', extra ? extra(a > 0 ? a : 0, c.value) : ''].filter(Boolean).join(DOT); }; i.oninput = c.onchange = up; amtPad(i); up(); return up; }
+// 金額太長就縮小到放得下，最後一個字才不會被切到
+const pen_ = document.createElement('canvas').getContext('2d');
+function amtFit(i) { // 系統字體越小字距越寬，不能照比例算，要一級一級量
+  i.style.fontSize = ''; const s = getComputedStyle(i), row = i.parentElement, max = parseFloat(s.fontSize), ls = (parseFloat(s.letterSpacing) || 0) / max, room = Math.min(240, row.clientWidth - row.querySelector('.cur').offsetWidth - 8) - 9; // 9：游標和一點餘裕
+  if (!row.clientWidth) return; let f = max; const wide = () => { pen_.font = `${s.fontWeight} ${f}px ${s.fontFamily}`; return pen_.measureText(i.value).width + i.value.length * ls * f > room; };
+  while (f > 16 && wide()) f--; if (f < max) i.style.fontSize = f + 'px';
+}
+function wireAmt(id, extra, income) { const i = $('#' + id), c = $('#' + id + 'c'), up = () => { curTag(c.previousElementSibling, c.value); amtFit(i); const a = num(i.value); $('#' + id + 'h').textContent = [c.value !== st().cur && a > 0 ? about(inBase(a, c.value, income), income) : '', extra ? extra(a > 0 ? a : 0, c.value) : ''].filter(Boolean).join(DOT); }; i.oninput = c.onchange = up; amtPad(i); up(); return up; }
 let lastCur = null; // 出國時不用每次重選幣別
 const dayName = d => ({ 0: $t`今天`, 1: $t`昨天`, 2: $t`前天` })[dayDiff(d, today())] || md(d);
 // 金額可以連加：120+35
@@ -220,7 +227,7 @@ function padWire(b, get, set) {
 // 其他面板的金額：點了才升起同一個鍵盤，不叫出手機的（太高，整頁會被擠掉）。按「好了」或去填別格就收起來
 function amtPad(i) {
   const b = $('#sheetBody'), box_ = $('#sheet'), grp = numf(1000)[1], raw = () => i.value.split(grp).join('').split(DEC).join('.');
-  const put = v => { const t = padText(v); i.value = t; i.style.fontSize = t.length > 9 ? Math.max(20, 400 / t.length) + 'px' : ''; $('#pad .ok')?.classList.toggle('rdy', total(v) > 0); i.dispatchEvent(new Event('input', { bubbles: true })); };
+  const put = v => { const t = padText(v); i.value = t; $('#pad .ok')?.classList.toggle('rdy', total(v) > 0); i.dispatchEvent(new Event('input', { bubbles: true })); };
   const close = () => { if (!box_.classList.contains('ap')) return; box_.classList.remove('ap'); $('#pad')?.remove(); b.onkeydown = box_.onkeydown = null; const v = raw(); if (v.includes('+')) put(String(total(v) || '')); i.blur(); };
   const open = () => { if (box_.classList.contains('ap')) return; document.activeElement?.blur?.(); box_.classList.add('ap'); b.insertAdjacentHTML('beforeend', padHtml(false, true)); padWire(b, raw, put); $('#pad .ok').onclick = close; put(raw()); box_.focus({ preventScroll: true }); requestAnimationFrame(() => { const r = i.getBoundingClientRect(), q = b.getBoundingClientRect(), p = $('#pad')?.getBoundingClientRect(); if (p && (r.top < q.top + 40 || r.bottom > p.top)) b.scrollTop += r.top - q.top - 60; }); };
   i.onmousedown = e => { e.preventDefault(); open(); }; i.onfocus = open; i.closest('form').addEventListener('focusin', e => { if (i.isConnected && e.target !== i && e.target.matches('input,select,textarea') && !e.target.closest('.amt')) close(); });
