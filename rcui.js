@@ -67,4 +67,4 @@ function rcCard(o, cur) {
   if (ok) ok.onclick = () => { if (tx) return; const v = inBase(o.total, cur), x = Store.addTx({ amt: -v, cat: ITEMS[item].cat, item, note: (o.shop || ITEMS[item].n).slice(0, 40), date, org: cur === st().cur ? undefined : { cur, amt: o.total }, ...payOf(pay) }); saved(x); FX.play('out'); Mascot.setFace('happy', 1500); refresh(); const n = capNote(item); if (n) bot($t`記好了，${n}。`); };
   show(); return c;
 }
-$('#cam').innerHTML = I.cam; $('#cam').onclick = () => rcPick();
+$('#cam').innerHTML = I.cam;

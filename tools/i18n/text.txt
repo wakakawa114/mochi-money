@@ -1764,3 +1764,5 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 已扣 {0}¦{0} charged¦引き落とし済み {0}¦결제됨 {0}¦Cobrado {0}
 下一筆，{0}¦Next: {0:l}¦次は{0}¦다음: {0}¦Próximo: {0:l}
 還沒扣¦Still to charge¦これから¦결제 예정¦Por cobrar
+正在聽，說完按 ↑¦Listening. ↑ to send¦聞いています。↑で送信¦듣고 있어요. ↑로 보내기¦Te escucho. ↑ envía
+取消語音輸入¦Cancel voice input¦音声入力をやめる¦음성 입력 취소¦Cancelar dictado

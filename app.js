@@ -7,6 +7,7 @@ const I = {
   bin: svg('<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7M10.200 11v5M13.800 11v5"/>', 20),
   hanger: svg('<path d="M12 9.500V8.300a2.200 2.200 0 1 0-2.200-2.200M12 9.500l8.700 6.300a1.500 1.500 0 0 1-.9 2.700H4.200a1.500 1.500 0 0 1-.9-2.700z"/>', 23),
   gear: thin('<path d="M4 8h7"/><path d="M11.2 8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0"/><path d="M17 8h3"/><path d="M4 16h3"/><path d="M7.2 16a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0"/><path d="M13 16h7"/>'), del: svg('<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11.500 9.500l5 5M16.500 9.500l-5 5"/>', 26), back: svg('<path d="M15 5l-7 7 7 7"/>', 22), next: svg('<path d="M9 5l7 7-7 7"/>', 20), prev: svg('<path d="M15 5l-7 7 7 7"/>', 20),
+  x: thin('<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>'),
   cam: thin('<path d="M4 9.2a2.200 2.200 0 0 1 2.200-2.200h1.500l1.400-2.100h5.800L16.300 7h1.500A2.200 2.200 0 0 1 20 9.200v7.600a2.200 2.200 0 0 1-2.200 2.200H6.200A2.200 2.200 0 0 1 4 16.800z"/><path d="M8.800 12.800a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0"/>'),
   bell: thin('<path d="M12 3.8c3.6 0 5.9 2.5 5.9 5.9 0 3.5.8 5 2 6.5.5.7.1 1.5-.7 1.5H4.8c-.8 0-1.200-.8-.7-1.500 1.200-1.500 2-3 2-6.500 0-3.400 2.300-5.900 5.900-5.900zM10 20.600c1.200.8 2.800.8 4 0"/>'),
   share: svg('<path d="M12 14.500V3.500M8 7.200l4-3.900 4 3.900M7.500 10.500H6.300A1.800 1.800 0 0 0 4.500 12.300v6.200a1.800 1.800 0 0 0 1.800 1.800h11.400a1.800 1.800 0 0 0 1.800-1.800v-6.200a1.800 1.800 0 0 0-1.800-1.800h-1.200"/>', 23),
@@ -34,10 +35,10 @@ let maxH = 0, lastW = 0;
 // 還款表單很長，鍵盤打開後把正在填的那格捲到看得到的地方
 function showField() { const e = document.activeElement; if (!body.classList.contains('kb') || !e?.matches('#df input,#df select,#sheetBody input,#sheetBody select')) return; const s = $('#sheetBody'); if (s.contains(e)) { const r = e.getBoundingClientRect(), q = s.getBoundingClientRect(); if (e.closest('.hdtop')) return; if (r.bottom > q.bottom - 12 || r.top < q.top + pinH() + 24) s.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } else { const b = $('#debtBody'), r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); b.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } }
 function fit() {
-  const vv = window.visualViewport, full = innerWidth <= 500 || (body.classList.contains('full') && document.activeElement?.matches('input')) || innerHeight <= 480; body.classList.toggle('full', full);
+  const vv = window.visualViewport, full = innerWidth <= 500 || (body.classList.contains('full') && document.activeElement?.matches('input,textarea')) || innerHeight <= 480; body.classList.toggle('full', full);
   // 鍵盤打開時（不論 iOS 有沒有縮小版面）用可視範圍決定 App 高度
   const vh = vv ? vv.height : innerHeight; if (innerWidth !== lastW) { lastW = innerWidth; maxH = 0; } maxH = Math.max(maxH, vh);
-  const kb = full && vv && document.activeElement?.matches('input,select') && vv.scale < 1.05 && maxH - vh > 120; body.classList.toggle('kb', !!kb); if (kb) requestAnimationFrame(showField);
+  const kb = full && vv && document.activeElement?.matches('input,select,textarea') && vv.scale < 1.05 && maxH - vh > 120; body.classList.toggle('kb', !!kb); if (kb) requestAnimationFrame(showField);
   phone.style.height = kb ? vv.height + 'px' : ''; phone.style.top = kb ? vv.offsetTop + 'px' : '';
   window.PHONE_SCALE = full ? 1 : Math.min(1.15, (innerHeight - 24) / 868);
   phone.style.transform = full ? '' : `scale(${PHONE_SCALE})`; recFit(); reposition(true);
@@ -612,10 +613,6 @@ document.addEventListener('click', e => { const b = e.target.closest?.('#menu,#b
   const g = q.querySelector('svg'); g?.animate(K, { duration, easing }); parts?.(g, duration); });
 let napT, nap = false; function awake() { clearTimeout(napT); if (nap) { nap = false; if (Mascot.face() === 'sleep') Mascot.setFace('wow', 700); } napT = setTimeout(() => { if (view === 'home' && !stage && !document.hidden && Mascot.face() === 'normal') { nap = true; Mascot.setFace('sleep'); } }, 45000); }
 for (const k of ['pointerdown', 'keydown']) addEventListener(k, awake, { capture: true, passive: true }); awake();
-$('#msg').oninput = () => { const t = !!$('#msg').value.trim(); $('#send').innerHTML = t ? I.up : I.mic; $('#send').classList.toggle('go', t); $('#send').ariaLabel = t ? $t`送出` : $t`語音輸入`; };
-let rec; $('#form').onsubmit = e => { e.preventDefault(); const v = $('#msg').value.trim(); if (v) { $('#msg').value = ''; $('#msg').oninput(); return ask(v); }
-  if (document.activeElement === $('#msg')) return; if (rec) return rec.stop(); const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast($t`這個瀏覽器不支援語音輸入`);
-  rec = new SR(); rec.lang = { 'zh-Hant': 'zh-TW', 'zh-Hans': 'zh-CN', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR', es: 'es-ES' }[LANG]; rec.interimResults = true; const b = $('#send'); b.classList.add('rec'); rec.onresult = q => { $('#msg').value = [...q.results].map(r => r[0].transcript).join(''); }; rec.onerror = q => toast(q.error === 'service-not-allowed' ? $t`這裡不能用語音，改按鍵盤上的麥克風` : q.error === 'not-allowed' ? $t`需要允許麥克風才能語音輸入` : $t`沒聽清楚，再試一次`); rec.onend = () => { rec = null; b.classList.remove('rec'); $('#msg').oninput(); const t = $('#msg').value.trim(); if (t) { $('#msg').value = ''; $('#msg').oninput(); ask(t); } }; try { rec.start(); } catch { rec = null; b.classList.remove('rec'); } };
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = screen_.getBoundingClientRect(), p = Mascot.pos(), x = (e.clientX - b.left) / PHONE_SCALE - p.x, y = (e.clientY - b.top) / PHONE_SCALE - p.y; Mascot.look(Math.max(-.5, Math.min(.5, -x / 420)), Math.max(-.35, Math.min(.35, y / 700))); });
 // 天空該換色時，在首頁閒著才換；主畫面 App 要重開頁面，狀態列才會一起變
 const reSky = () => { if (skyNow() === document.documentElement.dataset.sky && !skyOld || stage || view !== 'home') return; skyOld = false; APP ? location.reload() : setSky(); };

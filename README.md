@@ -89,6 +89,7 @@ iPhone：用 Safari 打開 → 分享 → 加入主畫面。
 
 ## 拍收據記帳
 
+- 聊天的語音輸入在 `voice.js`：`hearStart()` 開始聽、`hearEnd('send' | 'keep' | 'drop')` 結束（送出／停下留著字／取消），正在聽時 body 有 `hear`。停頓不會自己送。App 換掉 `window.SpeechRecognition`，用 `hearLevel(0～1)` 給真的音量，被打斷時先叫 `onerror({error:'aborted'})` 再 `onend()`。
 - 聊天輸入框左邊的相機（`#cam`）→ `rcui.js`：`rcPick()` 選照片、`rcRead(照片或 data URL)` 辨識並出一張卡片，按「記下來」才入帳。照片只在手機裡看，不上傳、不存。
 - `receipt.js` 的 `Rcpt.read()` 只有計算：把每一行字和位置變成店名、日期、總額、品項、怎麼付、幣別。會先把歪的照片轉正；總額會用加總、小計＋稅、付款金額核對，`sure` 是 2（核對過）、1（有看到總計）、0（猜的，會請使用者看一下）。認得的店在 `SHOPS`，看品項猜分類在 `KIND`。
 - 網頁版用 `ocr/` 的 Tesseract，第一次用才下載（約 3 到 6 MB），存在 `mochi-ocr-1` 快取，之後離線能用；換工具時改 `rcui.js` 的 `OCR_V`。語言看介面、幣別、時區（`rcLangs`），中日韓不要再加英文，會把中文讀成英文。

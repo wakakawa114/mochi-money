@@ -1763,7 +1763,9 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "{0} 筆，共 {1}":"{0} {0#charge|charges}, {1} total",
 "已扣 {0}":"{0} charged",
 "下一筆，{0}":"Next: {0:l}",
-"還沒扣":"Still to charge"};
+"還沒扣":"Still to charge",
+"正在聽，說完按 ↑":"Listening. ↑ to send",
+"取消語音輸入":"Cancel voice input"};
 LEX = {
   norm: s => s.toLowerCase(), trim: s => { let p; do { p = s; s = s.replace(/^(?:for|on|at|the|a|an|my|some|of|in|and|from|with|to)\s+|\s+(?:for|on|at|the|a|of|in|was|is|and|from|to)$|^[\s,.!?:;-]+|[\s,.!?:;-]+$/gi, ''); } while (s !== p); return cap1(s); },
   words: { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },

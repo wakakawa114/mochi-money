@@ -3,7 +3,7 @@
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 body{font:500 15px/1.45 -apple-system,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:#fff3ea;-webkit-font-smoothing:antialiased;display:grid;place-items:center}
-button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button,input,select,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2.500px solid var(--blue);outline-offset:2px}#sheet:focus{outline:0}
 #glow{position:fixed;inset:0;background:radial-gradient(60vw 70vh at 50% 35%,var(--sky),#fff6ee 70%);transition:opacity .8s;opacity:0}
 [data-view=home] #glow{opacity:1}
@@ -59,7 +59,7 @@ body:not([data-view=chat]) #compose{opacity:0;filter:blur(8px);visibility:hidden
 #chips{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:14px 22px 52px;margin:0 -22px -40px}
 .chip{flex:none;background:#fff;border-radius:22px;padding:11px 16px;font-weight:620;font-size:14.500px;box-shadow:var(--sh);transition:transform .3s var(--ease);animation:pop .5s both var(--ease)}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.4)}}
-.rec{background:#f0653f!important;color:#fff;animation:rec 1.100s infinite alternate}@keyframes rec{to{box-shadow:0 0 0 10px #f0653f26}}
+
 /* 聊天 */
 #log{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--top) + 88px) 22px calc(var(--bot) + 136px);display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
 #chat::before,#stats::before,#debt::before{content:"";position:absolute;z-index:2;inset:0 0 auto;height:calc(var(--top) + 96px);background:linear-gradient(#fffaf5 80%,#fffaf500);pointer-events:none}
@@ -514,8 +514,12 @@ body[data-view=chat]:not(.kb) #toast{bottom:calc(var(--bot) + 176px)}body.kb[dat
 .rc ul{list-style:none;margin:13px 0 0;padding:11px 0 0;border-top:2px dashed #ead9cc;display:grid;gap:6px;font-size:14px}.rc li{display:flex;justify-content:space-between;gap:12px;color:#4f587e}.rc li span{min-width:0;overflow-wrap:anywhere}.rc li b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.rc-m{padding:9px 0 0;color:var(--mute);font-size:13.5px;font-weight:600}
 .rc-p{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.rc-p label{position:relative;display:flex;align-items:center;gap:6px;min-height:36px;max-width:100%;padding:0 8px 0 13px;border-radius:18px;background:#fff0e4;font-size:14px}.rc-p span{color:#6c7394;flex:none}.rc-p b{font-weight:650;min-width:0;overflow-wrap:anywhere}.rc-p select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.rc-p label:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .rc-b{display:flex;gap:9px;margin-top:14px;align-items:center}.rc-b .cta{flex:1;margin:0;min-width:0}.rc-b .cta+.cta{flex:1.6}.rc-b>span{flex:1;font-weight:650;color:#12806f}.rc.ok .rc-p svg{display:none}.rc.ok .rc-p label{padding-right:13px}
-/* 語音鍵收在輸入框裡面的右邊；有字的時候變成橘色的送出鍵。不用 #form 定位，App 會拿它算位置 */
-#msg{min-width:0;padding-right:54px}#form #send{position:relative;z-index:1;margin-left:-52px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}#form #send::before{content:"";position:absolute;inset:5px;border-radius:50%;z-index:-1;transition:background .2s}#form #send.go{color:#fff}#form #send.go::before{background:var(--btn)}#form #send.rec{color:#fff;background:none!important;animation:none}#form #send.rec::before{background:var(--btn);animation:mic 1s infinite alternate}@keyframes mic{to{box-shadow:0 0 0 6px #f0653f33}}
+/* 語音鍵收在輸入框裡面的右下角；有字的時候變成橘色的送出鍵 */
+#form{align-items:flex-end}#msg{min-width:0;padding:0 54px 0 17px;border:solid #0000;border-width:11px 0;box-shadow:0 0 0 1px #ffffffb3,0 6px 20px #33406b1f;line-height:22px;border-radius:22px;resize:none;display:block;scrollbar-width:none;overscroll-behavior:contain}
+#form #send{position:relative;z-index:1;margin-left:-52px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}#form #send::before{content:"";position:absolute;inset:5px;border-radius:50%;z-index:-1;transition:background .2s}#form #send.go{color:#fff}#form #send.go::before{background:var(--btn)}#send:disabled{opacity:.55}
+/* 輸入框的上下留白用透明的邊，字往上捲時才不會貼到框邊。正在聽：上面是聽到的字，下面一排是時間和聲波 */
+#wave{display:none}.hear #msg{padding:0 17px;border-bottom-width:42px;box-shadow:0 0 0 1.5px #f0653f80,0 6px 20px #33406b1f}.hear #wave{position:absolute;left:69px;right:54px;bottom:11px;height:20px;display:flex;align-items:center;gap:3px;z-index:1;pointer-events:none;overflow:hidden}#wave b{min-width:33px;font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}#wave i{flex:1 1 0;max-width:3px;height:3px;border-radius:2px;background:var(--btn);transition:height .09s linear}.hear #msg::placeholder{white-space:nowrap}.hear #chips,.kb.mrow #chips{visibility:hidden}.hear #cam{color:var(--ink)}
+body[data-view=chat]:not(.kb) #log{padding-bottom:calc(var(--bot) + 182px + var(--mh,0px))}body.kb #log{padding-bottom:calc(var(--bot) + 112px + var(--mh,0px))}body[data-view=chat]:not(.kb) #toast{bottom:calc(var(--bot) + 176px + var(--mh,0px))}body.kb[data-view=chat] #toast{bottom:calc(var(--bot) + 106px + var(--mh,0px))}
 /* 長按不選字：圖表、按鈕、清單都不會跳出選取框。聊天的話和輸入框還是可以選來複製 */
 body{-webkit-user-select:none;user-select:none}input,textarea,select,.me,.bot:not(.typing){-webkit-user-select:text;user-select:text}
 /* ---------- 訂閱月曆：正方形的格子，扣款日用那個服務的顏色 */
