@@ -505,6 +505,7 @@ body[data-view=chat]:not(.kb) #toast{bottom:calc(var(--bot) + 176px)}body.kb[dat
 .wv.anim .wv-c{animation:wvin .55s both cubic-bezier(.25,1.25,.45,1);animation-delay:calc(.12s + var(--i)*70ms)}@keyframes wvin{from{transform:translateY(54px)}}.wv.anim .wv-k{animation:wvk .4s both cubic-bezier(.3,1.6,.5,1) .5s}@keyframes wvk{from{transform:translateY(-14px) scale(.6);opacity:0}}
 @media(max-width:350px){.wv-h em{font-size:36px}.wv{padding:0 9px}.wv-f{margin-inline:-9px;padding-inline:16px}.wv-c{padding-inline:12px;column-gap:9px}.wv-c strong{font-size:16px}.wv-f p{font-size:14px}.wv-f p b{font-size:19px}.wv-f>div button{font-size:13.5px}.wv-w{margin-inline:0}.wv-s{padding-inline:13px 9px}.wv-r b{font-size:14px}.wv-r strong{font-size:14.5px}}
 
+#tfr{--fx:var(--h1)}[data-sky=dawn] #tfr,[data-sky=dusk] #tfr{--fx:var(--h2)}
 /* ---------- 打卡、換裝、徽章（gameui.js） ---------- */
 .sol{flex:none;display:block}
 #play{position:absolute;z-index:3;top:var(--top);left:50%;translate:-50% 0;display:flex;height:44px;border-radius:99px;background:var(--card);box-shadow:var(--sh)}
