@@ -46,7 +46,7 @@ const Mascot = (() => {
   // 身體之外的造型一件一段：'d(p)' 是形狀（p 是身體的座標，臉在 z 正面，半徑約 0.9），編號決定顏色。只把穿在身上的編進著色器，沒穿的不花效能
   // 身體在一個壓扁的座標裡（高度 0.94 倍），造型跟著一起壓；臉和臉上的東西不壓，用 fp／fq（真正的比例，眼睛在 x ±0.2、y 0.1）
   const FS = L => { const w = WEAR(L), fc = LOOKS.fac[L?.fac], ws = fc?.eye && L?.eye === 'big' ? 'm.x=max(m.x-.075,0.);' : '', /* 大眼睛隔得比較開，眼鏡和腮紅跟著往外 */ E = w.map(q => q.d ? q === fc ? `{vec3 p=fp,m=vec3(abs(fp.x),fp.yz);${ws}${q.d}}` : q.d : '').join('\n'), C = w.map(q => q.c ? q === fc ? `{vec3 q=fq,m=vec3(abs(fq.x),fq.yz);${ws}${q.c}}` : q.c : '').join('\n'), F = w.map(q => q.f ? `{${q === fc ? ws : ''}${q.f}}` : '').join('\n'); return `precision highp float;
-uniform float res,t,yaw,pitch,roll,d8,happy,sad,blink,look,mk; uniform vec2 sq; uniform vec3 shd;
+uniform float res,t,yaw,pitch,roll,d8,happy,sad,blink,look,mk,ids; uniform vec2 sq; uniform vec3 shd;
 mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float hs(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
 vec3 loc(vec3 p){p.xy=R(roll)*p.xy;p.xy/=sq;p.yz=R(pitch)*p.yz;p.xz=R(yaw)*p.xz;return p/vec3(1.01,.94,1.);}
@@ -88,9 +88,10 @@ ${C}
   vec3 c0=c;float n1=1.-blink*.9;
 ${EYES[LOOKS.eye[L?.eye] ? L.eye : 'plain']}${F}
  }
+ if(ids>.5){gl_FragColor=al<.5?vec4(0):vec4(floor(id+.5)*16./255.,0.,0.,1.);return;}
  gl_FragColor=vec4(min(c,1.)*al,al);
 }`; };
-  const NAMES = ['res','t','yaw','pitch','roll','d8','happy','sad','blink','look','mk','sq','shd'], ext = gl && gl.getExtension('KHR_parallel_shader_compile'), PR = {}, keyOf = L => Object.keys(LOOKS).map(s => LOOKS[s][L?.[s]] && L[s] !== 'plain' ? L[s] : '').join();
+  const NAMES = ['res','t','yaw','pitch','roll','d8','happy','sad','blink','look','mk','sq','shd','ids'], ext = gl && gl.getExtension('KHR_parallel_shader_compile'), PR = {}, keyOf = L => Object.keys(LOOKS).map(s => LOOKS[s][L?.[s]] && L[s] !== 'plain' ? L[s] : '').join();
   let U = {}, now_ = null, want = '', wish = {};
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   // 一套造型一個著色器，第一次穿才編；手機支援的話在背景編好才換上，畫面不會頓
@@ -145,8 +146,8 @@ ${EYES[LOOKS.eye[L?.eye] ? L.eye : 'plain']}${F}
   }
   // 拍一張固定姿勢的（tools/looks.html 做縮圖用）
   function shot(L) { wear(L, true); sizePx(); gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(U.res, cv.width); gl.uniform1f(U.t, .4); for (const [k, v] of Object.entries({ yaw: -.2, pitch: .04, roll: 0, d8: 0, happy: 0, sad: 0, blink: 0, look: 0, mk: 0 })) gl.uniform1f(U[k], v); gl.uniform2f(U.sq, 1, 1); gl.uniform3fv(U.shd, shade); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-  // 照目前的穿著拍一張，複製到別的 canvas（分享圖片用）；畫面上的下一格就會畫回原來的樣子
-  function photo(n, f = 'normal') { if (!gl || !now_) return null; const c = document.createElement('canvas'), F = FACE[f]; c.width = c.height = n; cv.width = cv.height = n; gl.viewport(0, 0, n, n); gl.uniform1f(U.res, n); gl.uniform1f(U.t, .4); for (const [k, v] of Object.entries({ yaw: -.12, pitch: .03, roll: 0, d8: F.d8 * .3, happy: F.happy, sad: F.sad, blink: 0, look: F.look, mk: F.mk })) gl.uniform1f(U[k], v); gl.uniform2f(U.sq, 1 + (F.sx - 1) * .2, 1 + (F.sy - 1) * .2); /* 不會動的圖裡壓扁只會看起來矮，留一點點就好 */ gl.uniform3fv(U.shd, shade); gl.drawArrays(gl.TRIANGLES, 0, 3); c.getContext('2d').drawImage(cv, 0, 0); return c; }
+  // 照目前的穿著拍一張（o.ids：不拍顏色，拍每一塊的編號，doodle.js 描線用），複製到別的 canvas（分享圖片用）；畫面上的下一格就會畫回原來的樣子
+  function photo(n, f = 'normal', o = {}) { if (!gl || !now_) return null; const c = document.createElement('canvas'), F = FACE[f]; c.width = c.height = n; cv.width = cv.height = n; gl.viewport(0, 0, n, n); gl.uniform1f(U.res, n); gl.uniform1f(U.t, .4); for (const [k, v] of Object.entries({ yaw: -.12, pitch: .03, roll: 0, d8: F.d8 * .3, happy: F.happy, sad: F.sad, blink: 0, look: F.look, mk: F.mk, ids: 0, ...o })) gl.uniform1f(U[k], v); gl.uniform2f(U.sq, 1 + (F.sx - 1) * .2, 1 + (F.sy - 1) * .2); /* 不會動的圖裡壓扁只會看起來矮，留一點點就好 */ gl.uniform3fv(U.shd, shade); gl.drawArrays(gl.TRIANGLES, 0, 3); c.getContext('2d').drawImage(cv, 0, 0); gl.uniform1f(U.ids, 0); return c; }
   requestAnimationFrame(frame);
   const nod = () => { S.sx.vel = .9; S.sy.vel = -1.1; }; // 按數字時輕輕點一下
   return { nod, face: () => face, photo, shot, SIZE, el: cv, wear, tall: () => !!(LOOKS.hat[wish.hat] || LOOKS.ear[wish.ear]), setFace, place, snap, poke, tint: c => shade = c, look: (x, y) => look = [x, y], pos: () => ({ x: S.x.v, y: S.y.v, s: S.s.v }) };
