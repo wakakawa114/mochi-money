@@ -170,7 +170,6 @@ $('#dim').onclick = shut; addEventListener('keydown', e => e.key === 'Escape' &&
   g.onpointerup = g.onpointercancel = () => { y0 = null; s.style.transition = ''; s.style.removeProperty('--drag'); if (dy > 80) shut(); }; }
 
 const field = (id, label, attrs) => `<label class="f">${label}<input id="${id}" ${attrs}></label>`;
-const symbol = c => CUR[c][0].trim();
 // 選幣別的小標籤：單位寫在後面的，標籤也放在數字後面
 const curTag = (e, c) => { e.textContent = symbol(c); e.closest('.amt,.hsum').classList.toggle('aft', after(c)); };
 const amtRow = (id, label, val, cur) => `<div class="amt ${after(cur) ? 'aft' : ''}"><label class="cur"><span>${symbol(cur)}</span><select id="${id}c" aria-label="${$t`幣別`}">${curOptions(cur)}</select></label><input id="${id}" readonly inputmode="none" placeholder="0" aria-label="${label}" autocomplete="off" value="${dec(val)}"></div><p class="sub hint" id="${id}h"></p>`;
@@ -558,7 +557,7 @@ function bellSheet() {
 const rateLine = () => { const c = st().cur, a = otherCur(c); return c === 'USD' ? `1 ${CUR.USD[1]} ≈ ${+Rates.of(a).toFixed(2)} ${CUR[a][1]}` : `1 ${CUR[a][1]} ≈ ${+(1 / Rates.conv(1, c, a)).toPrecision(5)} ${CUR[c][1]}`; };
 function clearChat() { chartCard = reviewCard = null; log.querySelectorAll('.me,.bot,.card').forEach(e => e.remove()); log.classList.remove('go'); }
 // 設定：一組一張卡，左邊手繪圖示和名稱、右邊內容，改了就存。圖示 set.webp 的順序和 tools/set.html 一樣
-const SETIC = 'name lang cur open bud fee rate fx bell isl exp imp csv pic demo wipe my hide lock snd hap cloud ai'.split(' ');
+const SETIC = 'name lang cur open bud fee rate fx bell isl exp imp csv pic demo wipe my hide lock snd hap cloud ai unit'.split(' ');
 const setIc = k => { const n = SETIC.indexOf(k); return `<i class="si" style="--x:${n % 8 / 7 * 100}%;--y:${(n >> 3) * 50}%" aria-hidden="true"></i>`; };
 const setTx = (label, small) => `<div class="st">${label}${small ? `<small>${small}</small>` : ''}</div>`;
 const setPut = (k, label, ctl, small, cls = '') => `<label class="sr ${cls}">${setIc(k)}${setTx(label, small)}${ctl}</label>`; // 右邊是欄位
@@ -568,10 +567,11 @@ const setAct = (k, label, small) => `<div class="sr ${k === 'wipe' ? 'bad' : ''}
 const setBox = (g, title, rows, foot) => `${title ? `<h3>${title}</h3>` : ''}<div class="sg" data-g="${g}">${rows}</div>${foot ? `<p class="ft">${foot}</p>` : ''}`;
 const setBack = () => { const b = el('button', 'sback', I.back + $t`設定`); b.type = 'button'; b.onclick = () => menuSheet(); const t = $('#sheetBody .hdtop'); if (!t) return; t.prepend(b); const g = document.createRange(); g.selectNodeContents(t.querySelector('h2')); if (g.getBoundingClientRect().left < b.getBoundingClientRect().right + 6) b.classList.add('own'); }; // 從設定點進去的面板，左上角可以回來；標題太長就自己一行
 let skyOld = false; // 換了天空，但狀態列還是舊的顏色
+const unitName = k => k === 'word' ? $t`文字` : k || ZH ? $t`符號` : $t`自動`;
 function menuSheet() {
   const s = st(), at = sheetBody.querySelector('.set') ? sheetBody.scrollTop : 0, o = otherCur(s.cur), rl = document.querySelector('[data-wide]') ? rateLine().replace(CUR[o][1], o).replace(CUR[s.cur][1], s.cur) : rateLine(), inp = (id, v, more = 'inputmode="decimal"') => `<input id="${id}" value="${v}" enterkeyhint="done" autocomplete="off" ${more}>`;
   sheet(`<h2>${$t`設定`}</h2><div class="set">${s.demo ? `<div class="sd"><p>${$t`現在看到的是示範資料。`}</p><button type="button" class="cta" data-a="wipe">${$t`開始記我的帳`}</button></div>` : ''}
-  ${setBox('base', $t`基本@@設定`, setPut('name', $t`怎麼稱呼你`, inp('mn', esc(s.name), `maxlength="12" placeholder="${$t`不設定`}"`)) + setPut('lang', $t`語言`, `<select id="lg">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}" lang="${k}" ${k === LANG ? 'selected' : ''}>${n}</option>`).join('')}</select>`, LANG === 'en' ? '' : 'Language') + setPut('cur', $t`主要貨幣`, `<span class="sv_">${s.cur}</span><select id="mc">${curOptions(s.cur)}</select>`, CUR[s.cur][1], 'pick'))}
+  ${setBox('base', $t`基本@@設定`, setPut('name', $t`怎麼稱呼你`, inp('mn', esc(s.name), `maxlength="12" placeholder="${$t`不設定`}"`)) + setPut('lang', $t`語言`, `<select id="lg">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}" lang="${k}" ${k === LANG ? 'selected' : ''}>${n}</option>`).join('')}</select>`, LANG === 'en' ? '' : 'Language') + setPut('cur', $t`主要貨幣`, `<span class="sv_">${s.cur}</span><select id="mc">${curOptions(s.cur)}</select>`, CUR[s.cur][1], 'pick') + (WORDS ? setPut('unit', $t`金額單位`, `<span class="sv_">${unitName(UNIT.m)}</span><select id="mu">${(ZH ? ['', 'word'] : ['', 'sym', 'word']).map(k => `<option value="${k}" ${k === UNIT.m ? 'selected' : ''}>${unitName(k)}</option>`).join('')}</select>`, `${cash(1200)}${DOT}${cash(50, o)}`, 'pick') : ''))}
   ${setBox('money', $t`錢怎麼算`, setPut('open', $t`起始餘額`, inp('mo', dec(s.opening))) + setPut('bud', $t`每月預算`, inp('mb', dec(s.budget || ''), `inputmode="decimal" placeholder="${$t`不設定`}"`)) + setPut('fee', $t`海外刷卡手續費 %`, inp('mfee', dec(s.fee))) + setPut('rate', $t`試算年利率 %`, inp('mr', dec(s.rate))), $t`起始餘額是開始記帳時手上有的錢。`)}
   ${setBox('fx', $t`匯率`, `<div class="sr">${setIc('fx')}<div class="st"><b id="rt">${rl}</b><small>${rateNote()}</small></div><button type="button" class="pill lite" id="rr">${$t`更新`}</button></div>`, '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>')}
   ${setBox('log', $t`記帳`, setGo('my', 'my_', $t`自訂項目`, s.items.length ? $t`${s.items.length} 個` : $t`自己取名字、挑圖示`))}
@@ -586,7 +586,7 @@ function menuSheet() {
     $('#sheet').classList.add('tall'); b.scrollTop = at;
     b.querySelectorAll('.set input').forEach(i => i.onkeydown = e => e.key === 'Enter' && i.blur());
     b.querySelector('.set').onchange = e => { // 看不懂或超出範圍的數字就放回原來的
-      const i = e.target, n = num(i.value), k = i.id; if (k === 'mc') return i.value !== s.cur && curSheet(i.value); if (!['mn', 'mo', 'mb', 'mfee', 'mr'].includes(k)) return;
+      const i = e.target, n = num(i.value), k = i.id; if (k === 'mc') return i.value !== s.cur && curSheet(i.value); if (k === 'mu') { UNIT.m = s.unit = i.value; Store.save(); refresh(); return menuSheet(); } if (!['mn', 'mo', 'mb', 'mfee', 'mr'].includes(k)) return;
       if (k === 'mn') s.name = i.value.trim(); if (k === 'mo' && isFinite(n)) s.opening = n; if (k === 'mb') s.budget = n > 0 ? n : 0; if (k === 'mfee' && n >= 0 && n <= 10) s.fee = n; if (k === 'mr' && n >= 0 && n <= 30) s.rate = n;
       i.value = { mn: s.name, mo: dec(s.opening), mb: dec(s.budget || ''), mfee: dec(s.fee), mr: dec(s.rate) }[k]; Store.save(); refresh(); };
     $('#lg').onchange = e => { const v = e.target.value; Store.forLang(); try { localStorage.setItem('mochi-lang', v); } catch {} location.reload(); };

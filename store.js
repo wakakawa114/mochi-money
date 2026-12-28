@@ -13,7 +13,7 @@ const Store = (() => {
   const KEY = 'mochi-money-v1';
   const IDLE_DAYS = 45;
   let s;
-  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', mainT:'', cal:{}, calR:0, calA:false, items:[], lends:[], later:'', game:null, demo:false });
+  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', mainT:'', cal:{}, calR:0, calA:false, items:[], lends:[], later:'', game:null, unit:'', demo:false });
   // 帳戶（wals）是從全部的錢裡分出來的：{ id, name, t:圖示, open:開帳時有多少 }，剩下的都算主要帳戶（main 是它的名字，沒取就叫銀行存款；mainT 是哪一種，空的就是銀行）。
   // 儲蓄（save）是先放著的，不算進可花用。
   // 帳上的 wal 是從哪個帳戶進出；轉帳（moves）{ id, date, from, to, amt } 不是收支，from/to 空白是主要帳戶。有 card 的是繳卡費（debt.js）。舊資料沒有這些，全部算在主要帳戶
@@ -104,6 +104,7 @@ const Store = (() => {
     for (const b of [...o.subs, ...o.outs]) if (b.card != null) b.card = safe(b.card);
     tidy(o, safe);
     for (const b of o.subs) { if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2'; if (b.icon != null && !GEN.some(q => q.k === b.icon)) delete b.icon; }
+    o.unit = o.unit === 'word' || o.unit === 'sym' && !ZH ? o.unit : ''; UNIT.m = o.unit;
     Game.clean(o); return localize(o);
   }
   let raw = null; try { raw = localStorage.getItem(KEY); s = JSON.parse(raw); } catch {}
@@ -177,7 +178,7 @@ const Store = (() => {
       for (const w of wals) { const q = s.wals.find(q => q.t === w.t && q.name === w.name), v = isFinite(w.have) ? w.have : 0; if (!q) { s.wals.push({ id:uid(), name:w.name, t:w.t, open:v }); s.opening = fix(s.opening + v, s.cur); } else if (isFinite(w.have)) { const d = fix(v - api.wal(q.id), s.cur); q.open = fix(q.open + d, s.cur); s.opening = fix(s.opening + d, s.cur); } } // 留下來的帳戶同名就用同一個
       if (isFinite(have)) s.opening = fix(s.opening + have - api.wal(''), s.cur); save();
     },
-    reset(kind) { const keep = { cur:s.cur, name:s.name, rate:s.rate, fee:s.fee, lang:LANG }; s = kind === 'demo' ? upgrade(Object.assign(demo(), { game:s.game, items:s.items })) : upgrade(Object.assign(blank(), keep)); sync(); save(); },
+    reset(kind) { const keep = { cur:s.cur, name:s.name, rate:s.rate, fee:s.fee, unit:s.unit, lang:LANG }; s = kind === 'demo' ? upgrade(Object.assign(demo(), { game:s.game, items:s.items, unit:s.unit })) : upgrade(Object.assign(blank(), keep)); sync(); save(); },
     forLang() { if (LANG === 'zh-Hant') return; const M = new Map(autoNames().reverse().map(w => [tr(w), w])); for (const x of s.tx) { const i = itemOf(x); if (x.note === i.n && x.own !== x.note) x.note = i.zh; } rename(s, M); s.lang = 'zh-Hant'; save(); },
     load(o) { if (!valid(o)) return false; if (!o.game) o.game = s.game; s = upgrade(o); sync(); save(); return true; },
   };
@@ -192,7 +193,7 @@ const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 
 // 聊天語意解析（規則式，不連網）。每種語言一組規則，格式都和 ZH_LEX 一樣，其他語言的在 lang-*.js
 const ZH_LEX = {
-  words: { 一:1, 二:2, 兩:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9, 十:10 }, people: /(\d+|[一二兩三四五六七八九十])\s*個?人/, cur: CUR_WORDS,
+  words: { 一:1, 二:2, 兩:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9, 十:10 }, people: /(\d+|[一二兩三四五六七八九十])\s*個?人(?!民)/, cur: CUR_WORDS,
   rel: [[/大前天/, 3], [/前天/, 2], [/昨天|昨晚/, 1], [/今天/, 0]], num: /(?<n>\d+(?:\.\d+)?)\s*(?<mul>萬|千|k(?![a-z]))?\s*(?<w>元|塊錢|塊|圓)?/gi,
   strip: /NT\$|\$|花了|花費|支出|記一筆|記帳|幫我記|幫我|，|,|。/gi, splitWords: /分帳|平分|均分|分攤|怎麼分|個|分$|AA/gi, give: /包.*紅包|給.*(紅包|零用錢)|紅包給|付.*薪/,
   conv: /多少|等於|換算|匯率|換成/, budget: /預算/, cancel: /取消|退訂|不用了/, sub: /訂閱|訂了|新增|加入|開通/, addsub: /(新增|加入|加)\S*訂閱/, split: /分帳|平分|均分|分攤|\bAA\b|怎麼分/i,

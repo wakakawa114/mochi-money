@@ -42,8 +42,12 @@ const SPAIN = LANG === 'es' && HOME === 'EUR', REGION = (navigator.language || '
 const LOC = SPAIN ? 'es-ES' : LANG === 'es' ? (/^es-/i.test(navigator.language || '') ? navigator.language : 'es-MX') : LANG === 'en' && REGION === 'IN' ? 'en-IN' : 'en-US';
 if (LANG === 'zh-Hans') { CUR.CNY[0] = '¥'; CUR.JPY[0] = 'JP¥'; } if (LANG === 'ja') { CUR.JPY[0] = '円'; CUR.USD[0] = '$'; } if (LANG === 'ko') CUR.KRW[0] = '원';
 if (LANG === 'en' || LANG === 'es') { if (['MXN', 'AUD', 'NZD', 'CAD', 'SGD'].includes(HOME)) CUR[HOME][0] = '$'; else CUR.USD[0] = '$'; } // 當地的錢直接寫 $，美元才加 US
-const after = c => SPAIN || c === 'JPY' && LANG === 'ja' || c === 'KRW' && LANG === 'ko' || ['PLN', 'CZK', 'VND'].includes(c); // 單位寫在數字後面的
-const unit = (c, t) => after(c) ? t + (LANG === 'ja' && c === 'JPY' ? '\u2060' : LANG === 'ko' && c === 'KRW' ? '' : '\u00a0') + CUR[c][0].trim() : CUR[c][0] + t; // \u2060：不要在數字和円中間換行
+// 使用者可以選單位的寫法：'' 照語言的習慣、'sym' 都用符號、'word' 都用文字。文字：自己的錢寫「元」，外幣寫出是哪一種，才不會搞混
+const UNIT = { m: '' }, WORDS = { 'zh-Hant': { TWD: '台幣', SGD: '新幣', MYR: '令吉', NZD: '紐幣' }, 'zh-Hans': { TWD: '台币', SGD: '新币', MYR: '令吉', NZD: '纽币' }, ja: { JPY: '円' }, ko: { KRW: '원' } }[LANG];
+const word = c => UNIT.m !== 'word' || !WORDS ? '' : ZH && c === Store.s.cur && ['TWD', 'CNY', 'HKD', 'MOP'].includes(c) ? '元' : WORDS[c] || CUR[c][1];
+const symbol = c => word(c) || UNIT.m === 'sym' && { JPY: ZH ? '' : '¥', KRW: '₩' }[c] || CUR[c][0].trim();
+const after = c => !!word(c) || SPAIN || UNIT.m !== 'sym' && ( c === 'JPY' && LANG === 'ja' || c === 'KRW' && LANG === 'ko') || ['PLN', 'CZK', 'VND'].includes(c); // 單位寫在數字後面的
+const unit = (c, t) => after(c) ? t + (LANG === 'ja' && (c === 'JPY' || word(c)) ? '\u2060' : LANG === 'ko' && (c === 'KRW' || word(c)) ? '' : '\u00a0') + (ZH && word(c) ? [...word(c)].join('\u2060') : symbol(c)) : symbol(c) + (/ $/.test(CUR[c][0]) ? ' ' : '') + t; // \u2060：不要在數字和円、日和圓中間換行
 const numf = (n, d) => { const a = Math.abs(n), r = Math.round(a * 100) / 100; return (n < -.004 ? '−' : '') + r.toLocaleString(LOC, { useGrouping: 'always', minimumFractionDigits: d ?? (r % 1 ? 2 : 0), maximumFractionDigits: d ?? 2 }); };
 const DEC = numf(1.5, 1)[1], dec = t => String(t ?? '').replace('.', DEC); // 小數點；dec 把數字放進輸入框
 // 讀輸入框的數字（可以連加，120+35）：最後一個符號後面只有一兩位就是小數點，12,50 和 1.234,50 都看得懂
@@ -63,4 +67,4 @@ const Rates = (() => { // 只下載公開匯率，不會送出任何帳目
 })();
 const fix = (n, c) => { const p = 10 ** CUR[c][2]; return Math.round((n + Number.EPSILON) * p) / p; };
 const curOptions = sel => { const k = Object.keys(CUR), o = c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${CUR[c][1]} ${c}</option>`; return `<optgroup label="${tr('常用')}">${k.slice(0, 8).map(o).join('')}</optgroup><optgroup label="${tr('其他')}">${k.slice(8).map(o).join('')}</optgroup>`; };
-const CUR_WORDS = [['TWD', /新?[台臺]幣|TWD|NTD/i], ['USD', /美金|美元|USD/i], ['JPY', /日[圓元幣]|円|JPY/i], ['EUR', /歐元|EUR/i], ['CNY', /人民幣|RMB|CNY/i], ['HKD', /港幣|港元|HKD/i], ['KRW', /韓[元幣圜]|KRW/i], ['GBP', /英鎊|GBP/i], ['SGD', /新加坡幣|新幣|坡幣|SGD/i], ['MYR', /馬幣|令吉|MYR/i], ['THB', /泰[銖幣]|THB/i], ['VND', /越南盾|越盾|VND/i], ['IDR', /印尼盾|IDR/i], ['PHP', /菲律賓披索|披索|PHP/i], ['MOP', /澳門幣|MOP/i], ['AUD', /澳幣|澳元|AUD/i], ['NZD', /紐幣|NZD/i], ['CAD', /加幣|加元|CAD/i], ['CHF', /瑞士法郎|瑞郎|CHF/i]];
+const CUR_WORDS = [['TWD', /新?[台臺]幣|TWD|NTD/i], ['USD', /美金|美元|USD/i], ['JPY', /日[圓元幣]|円|JPY/i], ['EUR', /歐元|EUR/i], ['CNY', /人民幣|RMB|CNY/i], ['HKD', /港幣|港元|HKD/i], ['KRW', /韓[元幣圜]|KRW/i], ['GBP', /英鎊|GBP/i], ['SGD', /新加坡幣|新幣|坡幣|SGD/i], ['MYR', /馬幣|令吉|MYR/i], ['THB', /泰[銖幣]|THB/i], ['VND', /越南盾|越盾|VND/i], ['IDR', /印尼盾|IDR/i], ['PHP', /菲律賓[披比]索|(?<!墨西哥)披索|PHP/i], ['MOP', /澳門幣|MOP/i], ['AUD', /澳幣|澳元|AUD/i], ['NZD', /紐幣|NZD/i], ['CAD', /加幣|加元|CAD/i], ['CHF', /瑞士法郎|瑞郎|CHF/i]];
