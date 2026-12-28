@@ -95,14 +95,14 @@ const shMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(
 
 // 一天的圖有三種樣式，先算下面要多高
 const dayH = (V, n, more) => V === 'slip' ? 70+n*122+250+(more?50:0) : V === 'note' ? [0,515,490,870,880,1210,1210][n]+(more?60:0):n*214+80+(more?60:0);
-function shDayDraw(V, E) { const {g,rows,pics,hide,text,box,slabs,dot,at,shade,spark,dust,more,top,CX,INK,MUTE,PAPER,font,H}=E;
- const A=rows.map((r,i)=>{const it=itemOf(r),up=r.amt>0;return {r,up,c:up?IN:it.c||CATS[r.cat].c,name:nameText(r),kind:CATS[r.cat].n,amt:hide?'':(up?'+':'')+cash(Math.abs(r.amt)),ink:up?'#12806f':INK,pic:pics[i],v:hide?1:Math.abs(r.amt) /* 藏了金額，大小就都一樣，不讓人猜 */}});
+function shDayDraw(V, E) { const {g,rows,pics,hide,text,named,box,slabs,dot,at,shade,spark,dust,more,top,CX,INK,MUTE,PAPER,font,H}=E;
+ const A=rows.map((r,i)=>{const it=itemOf(r),up=r.amt>0;return {r,up,c:up?IN:it.c||CATS[r.cat].c,name:nameOf(r),kind:CATS[r.cat].n,amt:hide?'':(up?'+':'')+cash(Math.abs(r.amt)),ink:up?'#12806f':INK,pic:pics[i],v:hide?1:Math.abs(r.amt) /* 藏了金額，大小就都一樣，不讓人猜 */}});
   if (V === 'slip'){const x=112,w=SHW-224,y=top+30,h=dayH(V, A.length, more)-20,z=20,N=Math.round(w/(z*2));
   const paper=()=>{g.beginPath();g.moveTo(x,y);for(let i=0;i<N;i++){g.lineTo(x+(i+.5)*w/N,y+z*.8);g.lineTo(x+(i+1)*w/N,y)}g.lineTo(x+w,y+h);for(let i=N;i>0;i--){g.lineTo(x+(i-.5)*w/N,y+h-z*.8);g.lineTo(x+(i-1)*w/N,y+h)}g.closePath();g.fillStyle='#fffefb';g.fill()};
   shade(paper,36,14,'#33406b33');
   at(CX,y+2,-3,()=>{g.globalAlpha=.86;slabs(-95,-26,190,52,4,'#ffc65c')});
   let yy=y+62;const L=x+46,R=x+w-46;
-  A.forEach((a,i)=>{const m=yy+61;g.drawImage(...a.pic,L-6,m-46,92,92);const aw=text(a.amt||a.kind,R,m+15,hide?32:42,{a:'right',w:hide?540:680,c:hide?MUTE:a.ink,max:300});const nw=text(a.name,L+106,m+13,38,{w:620,max:R-L-106-aw-70});
+  A.forEach((a,i)=>{const m=yy+61;g.drawImage(...a.pic,L-6,m-46,92,92);const aw=text(a.amt||a.kind,R,m+15,hide?32:42,{a:'right',w:hide?540:680,c:hide?MUTE:a.ink,max:300});const nw=named(a.name,L+106,m+13,38,{w:620,max:R-L-106-aw-70});
    g.fillStyle='#33406b38';for(let q=L+106+nw+22;q<R-aw-16;q+=17){g.beginPath();g.arc(q,m+8,2.6,0,7);g.fill()}yy+=122});
   if(more){text($t`還有 ${more} 筆`,CX,yy+26,28,{a:'center',w:540,c:MUTE});yy+=50}
   yy+=16;g.setLineDash([14,12]);g.lineWidth=3;g.strokeStyle='#33406b40';g.beginPath();g.moveTo(L,yy);g.lineTo(R,yy);g.stroke();g.setLineDash([]);
@@ -118,7 +118,7 @@ function shDayDraw(V, E) { const {g,rows,pics,hide,text,box,slabs,dot,at,shade,s
    const s=document.createElement('canvas');s.width=s.height=Math.ceil(k+40);const q=s.getContext('2d');q.drawImage(...a.pic,20,20,k,k);q.globalCompositeOperation='source-in';q.fillStyle='#fff';q.fillRect(0,0,s.width,s.height);
    const d=document.createElement('canvas');d.width=d.height=s.width;const e=d.getContext('2d');for(let j=0;j<28;j++)e.drawImage(s,Math.cos(j/28*6.283)*13,Math.sin(j/28*6.283)*13);e.drawImage(...a.pic,20,20,k,k);
    at(cx,cy,tilt,()=>shade(()=>g.drawImage(d,-d.width/2,-d.width/2),14,7,'#33406b3d'));
-   const ty=cy+k*.5+44;const nw=text(a.name,cx,ty,34,{a:'center',w:600,max:400});
+   const ty=cy+k*.5+44;named(a.name,cx,ty,34,{a:'center',w:600,max:400});
    if(a.amt){const f=i?48:62;g.font=`720 ${f}px ${font}`;const aw=g.measureText(a.amt).width;g.save();g.globalAlpha=.55;at(cx,ty+f*.86,-1.2,()=>box(-aw/2-14,-f*.1,aw+28,f*.36,6,shMix(a.c,'#ffffff',.55)));g.restore();text(a.amt,cx,ty+f*1.02,f,{a:'center',w:720,c:a.ink})}else text(a.kind,cx,ty+42,28,{a:'center',w:540,c:MUTE})});
   if(more)text($t`還有 ${more} 筆`,CX,y+h-34,28,{a:'center',w:540,c:MUTE});
  }
@@ -128,7 +128,7 @@ function shDayDraw(V, E) { const {g,rows,pics,hide,text,box,slabs,dot,at,shade,s
   const X=i=>i%2?760:320,Y=i=>y0+100+i*rowH,path=()=>{g.beginPath();g.moveTo(CX,y0-18);g.bezierCurveTo(CX,y0+40,X(0),y0+20,X(0),Y(0));for(let i=1;i<n;i++)g.bezierCurveTo(X(i-1),Y(i-1)+130,X(i),Y(i)-130,X(i),Y(i));g.bezierCurveTo(X(n-1),Y(n-1)+130,CX,Y(n-1)+110,CX,Y(n-1)+230)};
   g.lineCap='round';path();g.lineWidth=74;g.strokeStyle='#fff6e6';g.stroke();path();g.lineWidth=5;g.setLineDash([16,22]);g.strokeStyle='#e7c79a';g.stroke();g.setLineDash([]);
   A.forEach((a,i)=>{const x=X(i),y=Y(i),q=i%2?-1:1,R=i?80:92;shade(()=>dot(x,y,R,'#fff'),24,9);dot(x,y,R-10,shMix(a.c,PAPER,.22));const k=R*1.24;g.drawImage(...a.pic,x-k/2,y-k/2,k,k);
-   const tx=x+q*(R+30),al=q>0?'left':'right',f=i?50:60;text(a.name,tx,y-8,36,{a:al,w:620,max:430});text(a.amt||a.kind,tx,y+(a.amt?f*.95:36),a.amt?f:30,{a:al,w:a.amt?720:540,c:a.amt?a.ink:MUTE,max:430})});
+   const tx=x+q*(R+30),al=q>0?'left':'right',f=i?50:60;named(a.name,tx,y-8,36,{a:al,w:620,max:430});text(a.amt||a.kind,tx,y+(a.amt?f*.95:36),a.amt?f:30,{a:al,w:a.amt?720:540,c:a.amt?a.ink:MUTE,max:430})});
   if(more)text($t`還有 ${more} 筆`,n%2?CX+60:CX-60,Y(n-1)+196,28,{a:n%2?'left':'right',w:560,c:INK});
  }
 }
@@ -140,6 +140,11 @@ async function drawShot(o, hide, talk = roast(o), V = shV) {
   const lead = new Date(o.from + 'T12:00').getDay(), weeks = o.k === 'm' ? Math.ceil((lead + +o.to.slice(8)) / 7) : 0, chartH = o.k === 'm' ? 62 + weeks * 80 : o.k === 'd' ? 0 : 380, rowH = 79, listH = rows.length * rowH, top = 1016, FH = FK.length ? 172 : 0, donutH = rows.length ? Math.max(listH, 316) : 0, cardH = o.k === 'd' ? dayH(V, rows.length, more) : 36 + FH + chartH + (chartH && rows.length ? 34 : 0) + donutH + 40;
   cv.width = SHW; cv.height = top + cardH + 236;
   const text = (t, x, y, size, { w = 600, c = INK, a = 'left', max = 0 } = {}) => { const set = () => g.font = `${w} ${size}px ${font}`; g.textAlign = a; g.fillStyle = c; set(); while (max && g.measureText(t).width > max && size > SHF) { size -= 2; set(); } if (max && g.measureText(t).width > max) { let q = [...t]; while (q.length > 1 && g.measureText(q.join('') + '…').width > max) q.pop(); t = q.join('').trimEnd() + '…'; } g.fillText(t, x, y); return g.measureText(t).width; };
+  // 項目和備註分開寫：項目的字每一筆都一樣大，備註小一號、淡一點，放不下就省略
+  const named = ([n, note], x, y, size, { a = 'left', w = 600, max }) => {
+    const wide = (t, z, k) => { g.font = `${k} ${z}px ${font}`; return g.measureText(t).width; }, cut = (t, z, k, m) => { if (wide(t, z, k) <= m) return t; const q = [...t]; while (q.length && wide(q.join('').trimEnd() + '…', z, k) > m) q.pop(); return q.length ? q.join('').trimEnd() + '…' : ''; };
+    const z = Math.max(SHF, Math.round(size * .78)), gap = size * .28, A = cut(n, size, w, max), aw = wide(A, size, w), left = max - aw - gap; const B = note && left > z * 2 ? cut(note, z, 500, left) : ''; const all = B ? aw + gap + wide(B, z, 500) : aw, x0 = a === 'center' ? x - all / 2 : a === 'right' ? x - all : x;
+    text(A, x0, y, size, { w }); if (B) text(B, x0 + aw + gap, y, z, { w: 500, c: MUTE }); return all; };
   const box = (x, y, w, h, r, c) => { g.beginPath(); r = Math.max(0, Math.min(r, w / 2, h / 2)); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = c; g.fill(); };
   const dust = g.createPattern(grain, 'repeat'), slabs = (x, y, w, h, r, c) => { box(x, y, w, h, r, c); if (dust) { g.fillStyle = dust; g.fill(); } };
   g.fillStyle = PAPER; g.fillRect(0, 0, SHW, cv.height); { const h = sky.height * SHW / sky.width; g.fillStyle = SKIES[skyNow()][1]; g.fillRect(0, 0, SHW, 60); g.drawImage(sky, 0, -76, SHW, h); }
@@ -186,7 +191,7 @@ async function drawShot(o, hide, talk = roast(o), V = shV) {
     o.bars.forEach((b, i) => { const x = IX + bw * i, mid = x + bw / 2; if (two) { const h = Math.max(bar(mid - 27, 25, b.inc, IN), bar(mid + 2, 25, b.out, OUT)); if (i === bs) sunny(mid - 14, base - h - 24, 13); } else { const w = Math.min(82, bw - 26), h = b.out ? pile(mid - w / 2, w, i, b.out) : 0; if (!b.out && !b.off && dayAdd(o.from, i) >= Stat.start()) sunny(mid, base - 30, 17); if (!hide && b.out) text(short(b.out, true), mid, base - h - 14, 26, { a: 'center', w: 620, max: bw - 4 }); } text(b.n, mid, base + 44, 28, { a: 'center', w: 560, c: b.off ? '#b9bdd0' : MUTE, max: bw - 4 }); });
     if (two) { let x = SHW - IX; for (const [c, t] of [[OUT, $t`支出`], [IN, $t`收入`]]) { x -= text(t, x, y + 12, 26, { a: 'right', w: 560, c: MUTE }) + 14; dot(x - 6, y + 3, 9, c); x -= 40; } } y += chartH; }
   if (chartH && rows.length) { g.fillStyle = '#33406b14'; g.fillRect(IX, y + 12, IW, 2); y += 34; }
-  if (o.k === 'd') shDayDraw(V, { g, rows, pics, hide, text, box, slabs, dot, at, shade, spark, dust, more, top, CX, INK, MUTE, PAPER, font, H: cv.height });
+  if (o.k === 'd') shDayDraw(V, { g, rows, pics, hide, text, named, box, slabs, dot, at, shade, spark, dust, more, top, CX, INK, MUTE, PAPER, font, H: cv.height });
   else if (rows.length) { // 圓環：每一類占多少，中間是第一名。用填滿的，不用描線：iPhone 拿紙紋描線會變成一片白
     const ox = IX + 146, oy = y + donutH / 2, R = 118, all = o.top.reduce((a, q) => a + q.v, 0); let a0 = -Math.PI / 2; for (const q of o.top) { const a1 = a0 + q.v / all * Math.PI * 2, gap = o.top.length > 1 ? Math.min(.026, (a1 - a0) / 3) : 0; for (const c of [q.c, dust]) if (c) { g.beginPath(); g.arc(ox, oy, R + 25, a0 + gap, a1 - gap); g.arc(ox, oy, R - 25, a1 - gap, a0 + gap, true); g.closePath(); g.fillStyle = c; g.fill(); } a0 = a1; }
     g.drawImage(...pics[0], ox - 48, oy - 66, 96, 96); text(`${Math.round(o.top[0].pct)}%`, ox, oy + 64, 36, { a: 'center', w: 700 });
