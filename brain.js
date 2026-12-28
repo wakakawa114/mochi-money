@@ -1,4 +1,4 @@
-// 聊天的「查帳」腦袋：把一句話拆成 期間 + 對象 + 想知道什麼，直接用紀錄算出答案。不連網，資料不離開手機。
+// 聊天的「查帳」腦袋：把一句話拆成 期間 + 對象 + 想知道什麼，直接用紀錄算出答案。這裡不連網；使用者打開 AI 時，聽不懂的才交給 ai.js。
 // 每種語言一組規則（LEX.ask），格式和 ZH_ASK 一樣；聽不懂的才交給 store.js 的 parse()。
 const ZN = '一二兩三四五六七八九', ZD = '[一二三四五六日天]', ZW = '(?:週|周|星期|禮拜)';
 const ZH_ASK = {
@@ -206,7 +206,7 @@ function think(raw) {
 }
 async function talk(raw) {
   { const my = Mine.find(raw); if (my && /\d/.test(raw) && Mine.only(raw, my.n)) { const o = parse(raw); if (o.intent === 'log') return reply(o); } } // 「儲蓄險 3000」這種名字，不要被當成轉帳或還款
-  if (await gameTalk(raw)) return;
-  const ld = lendThink(raw); if (ld) return lendTalk(ld); const w = walThink(raw); if (w) return walTalk(w, raw); const g = debtThink(raw); if (g) return debtTalk(g); const i = incThink(raw); if (i) return incTalk(i); const r = think(raw); if (r.do === 'calc') { await bot(`${r.raw.replace(/[=?？\s]+$/, '')} = ${numf(r.v)}`); return chips([[$t`記成支出`, () => txSheet({ amt: -r.v })], $t`今天還能花多少？`]); }
+  if (await gameTalk(raw)) return; const p = AI.live; if (p && AI_YES.test(Brain.nx(raw).trim())) return p.yes(); if (p && AI_NO.test(Brain.nx(raw).trim())) return p.no();
+  const ld = lendThink(raw); if (ld) return lendTalk(ld); const w = walThink(raw); if (w) return walTalk(w, raw); const g = debtThink(raw); if (g) return debtTalk(g); const i = incThink(raw); if (i) return incTalk(i); const r = think(raw); if (AI.on && AI.want(raw, r) && await aiTalk(raw)) return; if (r.do === 'calc') { await bot(`${r.raw.replace(/[=?？\s]+$/, '')} = ${numf(r.v)}`); return chips([[$t`記成支出`, () => txSheet({ amt: -r.v })], $t`今天還能花多少？`]); }
   if (r.do === 'many') return logMany(r.O); if (r.do === 'amend') return doAmend(r.a); if (r.do === 'goal') return goalReply(r.g); if (r.do === 'answer') return answer(r.q); return reply(r.o);
 }

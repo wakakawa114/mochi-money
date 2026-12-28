@@ -407,7 +407,7 @@ function chips(a) { const c = $('#chips'); c.replaceChildren(...a.map((x, i) => 
 const say = t => { log.classList.add('go'); const e = el('div', 'me'); e.textContent = t; add(e); };
 async function bot(t) { log.classList.add('go'); const d = add(el('div', 'bot typing', '<i></i><i></i><i></i>')); Mascot.look(-.25, -.2); await wait(650); d.remove(); Mascot.look(0, 0); const e = el('div', 'bot'); e.textContent = t; add(e); await wait(200); return e; }
 let queue = Promise.resolve();
-function ask(t, q) { say(t); chips([]); queue = queue.then(() => q ? answer(q) : talk(t)).catch(e => { console.error(e); return bot($t`我卡住了，請換個說法再試一次。`); }); }
+function ask(t, q) { say(t); chips([]); queue = queue.then(() => { AI.hear(t); return q ? answer(q) : talk(t); }).catch(e => { console.error(e); return bot($t`我卡住了，請換個說法再試一次。`); }); }
 const MORE = [$t`今天還能花多少？`, $t`錢都花去哪了？`, $t`怎麼省比較有感？`, $t`接下來要付什麼？`];
 const openStats = t => { statTab = t; statM = ym(new Date()); statP = 'm'; go('stats'); };
 const nice = n => { const p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.max(1, Math.round(n / p) * p); };
@@ -558,7 +558,7 @@ function bellSheet() {
 const rateLine = () => { const c = st().cur, a = otherCur(c); return c === 'USD' ? `1 ${CUR.USD[1]} ≈ ${+Rates.of(a).toFixed(2)} ${CUR[a][1]}` : `1 ${CUR[a][1]} ≈ ${+(1 / Rates.conv(1, c, a)).toPrecision(5)} ${CUR[c][1]}`; };
 function clearChat() { chartCard = reviewCard = null; log.querySelectorAll('.me,.bot,.card').forEach(e => e.remove()); log.classList.remove('go'); }
 // 設定：一組一張卡，左邊手繪圖示和名稱、右邊內容，改了就存。圖示 set.webp 的順序和 tools/set.html 一樣
-const SETIC = 'name lang cur open bud fee rate fx bell isl exp imp csv pic demo wipe my hide lock snd hap cloud'.split(' ');
+const SETIC = 'name lang cur open bud fee rate fx bell isl exp imp csv pic demo wipe my hide lock snd hap cloud ai'.split(' ');
 const setIc = k => { const n = SETIC.indexOf(k); return `<i class="si" style="--x:${n % 8 / 7 * 100}%;--y:${(n >> 3) * 50}%" aria-hidden="true"></i>`; };
 const setTx = (label, small) => `<div class="st">${label}${small ? `<small>${small}</small>` : ''}</div>`;
 const setPut = (k, label, ctl, small, cls = '') => `<label class="sr ${cls}">${setIc(k)}${setTx(label, small)}${ctl}</label>`; // 右邊是欄位
@@ -580,6 +580,7 @@ function menuSheet() {
   ${setBox('bell', $t`手機通知`, setGo('bell', 'cal_', $t`扣款日加進行事曆`, calLine()))}
   ${setBox('sky', $t`首頁天空`, `<div id="skp">${[['', $t`自動`], ...Object.entries(SKIES).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button type="button" data-sky="${k}" class="${skyPick() === k ? 'on' : ''}"><i></i>${n}</button>`).join('')}</div>`)}
   ${setBox('cloud', $t`自動備份`, setGo('cloud', 'cl_', $t`存到伺服器`, Cloud.on ? cloudSay() : $t`換手機、誤刪，帳都找得回來`).replace(I.next, `<span class="sv_">${Cloud.on ? $t`開` : $t`關`}</span>${I.next}`))}
+  ${setBox('ai', $t`聊天`, setGo('ai', 'ai_', $t`AI 幫忙聽懂`, $t`說得複雜一點也沒關係`).replace(I.next, `<span class="sv_">${AI.on ? $t`開` : $t`關`}</span>${I.next}`))}
   ${setBox('data', $t`資料`, setAct('exp', $t`備份`, $t`點一下存一份，換手機也能還原`) + setAct('imp', $t`還原備份`, $t`整份換成備份裡的帳`) + setAct('csv', $t`匯出 CSV`, $t`可以用 Numbers 或 Excel 打開`) + setAct('pic', $t`分享成圖片`), Cloud.on ? '' : $t`帳目只存在這個瀏覽器。清除瀏覽資料會一起刪掉，請定期備份。`)}
   ${s.demo ? '' : setBox('wipe', '', setAct('demo', $t`載入示範`, $t`會蓋掉現在的帳`) + setAct('wipe', $t`清空所有資料`))}</div><input type="file" id="mf" accept=".json,application/json" hidden>`, { init(b) {
     $('#sheet').classList.add('tall'); b.scrollTop = at;
@@ -592,7 +593,7 @@ function menuSheet() {
     $('#rr').onclick = async e => { const q = e.currentTarget; q.disabled = true; q.textContent = $t`更新中`; try { await Rates.refresh(true); menuSheet(); toast($t`匯率已更新`); } catch { q.disabled = false; q.textContent = $t`更新`; toast($t`連不上匯率服務，先用上次的`); } };
     const flip = (id, now, set) => { const q = $(id); if (q) q.onclick = () => { set(!now()); q.ariaChecked = now(); }; };
     flip('#mhide', hidden, hideMoney); flip('#msnd', () => FX.on('snd'), v => { FX.set('snd', v); FX.play('ok'); }); flip('#mhap', () => FX.on('hap'), v => { FX.set('hap', v); FX.play('tap'); });
-    $('#cl_').onclick = cloudSheet; $('#cal_').onclick = () => { calSheet(); setBack(); }; $('#my_').onclick = () => { itemsSheet(); setBack(); };
+    $('#cl_').onclick = cloudSheet; $('#ai_').onclick = aiSheet; $('#cal_').onclick = () => { calSheet(); setBack(); }; $('#my_').onclick = () => { itemsSheet(); setBack(); };
     const safe = t => '"' + (/^[=+\-@]/.test(t) ? "'" : '') + t.replace(/"/g, '""') + '"';
     const arm = (q, f) => { if (q.dataset.ok) return f(); const t = q.textContent; q.dataset.ok = 1; q.textContent = $t`再按一次：會覆蓋目前所有資料`; setTimeout(() => { delete q.dataset.ok; q.textContent = t; }, 3500); };
     $('#skp').onclick = e => { const z = e.target.closest('[data-sky]'); if (!z) return; try { localStorage.setItem('mochi-sky', z.dataset.sky); } catch {} $('#skp').querySelectorAll('button').forEach(q => q.classList.toggle('on', q === z)); setSky(); skyOld = APP; };

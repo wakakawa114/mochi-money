@@ -830,8 +830,8 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 哪類花最多？¦Which category costs most?¦どのカテゴリが多い？¦어떤 분류가 가장 많아?¦¿Qué categoría pesa más?
 哪天花最多？¦Which day was biggest?¦いちばん使った日は？¦가장 많이 쓴 날은?¦¿Qué día gasté más?
 照這樣月底會剩多少？¦At this pace, what's left at month end?¦このペースだと月末は？¦이대로면 월말에 얼마 남아?¦A este ritmo, ¿cómo acabo el mes?
-記好 {0} 筆，支出一共 {1}。¦Saved {0} entries, {1} in spending.¦{0}件記録しました。支出は合計{1}です。¦{0}건 적었어요. 지출은 모두 {1}이에요.¦{0} registros guardados, {1} en gastos.
-記好 {0} 筆了。¦Saved {0} entries.¦{0}件記録しました。¦{0}건 적었어요.¦{0} registros guardados.
+記好 {0} 筆，支出一共 {1}。¦Saved {0} {0#entry|entries}, {1} in spending.¦{0}件記録しました。支出は合計{1}です。¦{0}건 적었어요. 지출은 모두 {1}이에요.¦{0} registros guardados, {1} en gastos.
+記好 {0} 筆了。¦Saved {0} {0#entry|entries}.¦{0}件記録しました。¦{0}건 적었어요.¦{0} registros guardados.
 全部復原¦Undo all¦すべて元に戻す¦모두 되돌리기¦Deshacer todo
 好，都拿掉了。¦OK, all removed.¦はい、すべて取り消しました。¦네, 모두 지웠어요.¦Listo, todos quitados.
 找不到這筆紀錄。¦I couldn't find that entry.¦その記録は見つかりません。¦그 기록을 못 찾았어요.¦No encuentro ese registro.
@@ -1841,3 +1841,35 @@ QQ音樂¦QQ Music¦QQ Music¦QQ뮤직¦QQ Music
 開¦On¦オン¦켜짐¦Sí
 關¦Off¦オフ¦꺼짐¦No
 上次備份 {0}¦Last backup: {0}¦前回の保存 {0}¦마지막 백업 {0}¦Última copia: {0}
+聊天¦Chat¦チャット¦채팅¦Chat
+AI 幫忙聽懂¦AI helper¦AIおたすけ¦AI 도우미¦Ayuda con IA
+說得複雜一點也沒關係¦For longer, messier messages¦長めの話も聞き取れます¦길게 말해도 알아들어요¦Para mensajes más largos
+說得亂一點也沒關係。¦Messy messages are fine too.¦長い話でも大丈夫です。¦두서없이 길게 말해도 괜찮아요.¦También entiende mensajes largos o desordenados.
+聽不懂的才問 AI¦AI only when I'm stuck¦わからないときだけAIに聞く¦못 알아들을 때만 AI에게¦Solo pregunto si no entiendo
+簡單的記帳和查帳照舊，不用連網¦Simple entries and questions still work offline¦簡単な記録や質問は今までどおりオフラインで¦간단한 기록과 질문은 그대로 오프라인으로¦Lo sencillo sigue funcionando sin conexión
+只送出需要的¦Only what's needed is sent¦必要な分だけ送ります¦필요한 것만 보내요¦Solo se envía lo necesario
+那句話、前幾句對話、花費的總數、類別和項目的名稱。單筆紀錄不會送¦Your message, the last few messages, totals, and category and item names. Never single entries¦その一言、直前の会話、支出の合計、カテゴリと項目の名前。1件ごとの記録は送りません¦그 말과 바로 앞 대화, 지출 합계, 분류와 항목 이름. 개별 기록은 보내지 않아요¦Tu mensaje, los últimos mensajes, totales y nombres de categorías y conceptos. Nunca movimientos sueltos
+經過伺服器交給 Google Gemini¦Goes to Google Gemini via our server¦サーバー経由でGoogle Geminiへ¦서버를 거쳐 Google Gemini로¦Va a Google Gemini por el servidor
+我們不保存。Google 不拿去訓練，可能短暫留存來防止濫用¦We don't keep it. Google doesn't train on it, but may hold it briefly to prevent abuse¦こちらでは保存しません。Googleは学習に使いませんが、不正防止のため短期間保管することがあります¦저희는 저장하지 않아요. Google은 학습에 쓰지 않지만 악용 방지를 위해 잠시 보관할 수 있어요¦No lo guardamos. Google no entrena con ello, pero puede conservarlo un tiempo breve para evitar abusos
+記帳一定先問你¦Always asks before saving¦記録の前に必ず確認¦기록 전에 꼭 물어봐요¦Siempre pregunta antes de guardar
+按了才會記，加總都由麻糬自己算¦Nothing is saved until you tap. The app does the sums¦タップするまで記録せず、合計はアプリが計算¦눌러야 기록되고, 합계는 앱이 계산해요¦Nada se guarda hasta que tocas. La app hace las sumas
+換通行碼¦Change passcode¦パスコードを変更¦암호 바꾸기¦Cambiar código
+關掉 AI¦Turn off AI¦AIをオフにする¦AI 끄기¦Desactivar la IA
+AI 關掉了¦AI is off¦AIをオフにしました¦AI를 껐어요¦IA desactivada
+AI 通行碼¦AI passcode¦AIパスコード¦AI 암호¦Código de IA
+打開 AI¦Turn on AI¦AIをオンにする¦AI 켜기¦Activar la IA
+通行碼是 10 個字，看看有沒有打錯。¦The passcode has 10 characters. Check for typos.¦パスコードは10文字です。もう一度ご確認ください。¦암호는 10자예요. 오타가 없는지 확인해 주세요.¦El código tiene 10 caracteres. Revisa si hay errores.
+正在確認…¦Checking…¦確認中…¦확인 중…¦Comprobando…
+這組通行碼不對，看看有沒有打錯。¦That passcode isn't right. Check for typos.¦パスコードが違います。もう一度ご確認ください。¦암호가 맞지 않아요. 오타가 없는지 확인해 주세요.¦Ese código no es correcto. Revisa si hay errores.
+AI 打開了¦AI is on¦AIをオンにしました¦AI를 켰어요¦IA activada
+AI 通行碼不對，到設定裡重新輸入。¦Wrong AI passcode. Enter it again in Settings.¦AIパスコードが違います。設定で入力し直してください。¦AI 암호가 맞지 않아요. 설정에서 다시 입력해 주세요.¦Código de IA incorrecto. Escríbelo de nuevo en Ajustes.
+問得太快了，等一下再試。¦Too many questions at once. Try again shortly.¦少し間をあけてからもう一度どうぞ。¦너무 빨라요. 잠시 후 다시 해 주세요.¦Demasiadas preguntas seguidas. Espera un momento.
+今天的 AI 用完了，明天再問。¦Today's AI limit is used up. Try again tomorrow.¦今日のAIの上限に達しました。また明日どうぞ。¦오늘 AI 사용량을 다 썼어요. 내일 다시 물어봐 주세요.¦Se acabó el límite de IA de hoy. Vuelve mañana.
+Gemini 的額度用完了，要到 Google 那邊加值。¦Gemini credit has run out. Top it up with Google.¦Geminiの残高がありません。Googleでチャージしてください。¦Gemini 크레딧이 떨어졌어요. Google에서 충전해 주세요.¦Se acabó el saldo de Gemini. Recárgalo en Google.
+伺服器上的 AI 還沒準備好。¦The AI on the server isn't ready yet.¦サーバーのAIはまだ準備中です。¦서버의 AI가 아직 준비되지 않았어요.¦La IA del servidor aún no está lista.
+連不上 AI，先用平常的方式回答。¦Can't reach the AI, so here's my usual answer.¦AIにつながらないので、いつもの方法で答えます。¦AI에 연결되지 않아 평소처럼 답할게요.¦No llego a la IA; respondo como siempre.
+AI 這次沒答好，先用平常的方式回答。¦The AI didn't get it, so here's my usual answer.¦AIがうまく答えられなかったので、いつもの方法で答えます。¦AI가 제대로 답하지 못해 평소처럼 답할게요.¦La IA no acertó; respondo como siempre.
+我這樣記對嗎？¦Is this right?¦これで合っていますか？¦이렇게 적으면 될까요?¦¿Lo apunto así?
+不用記¦Don't save¦記録しない¦기록 안 함¦No guardar
+記下這 {0} 筆¦Save {0} {0#entry|entries}¦{0}件を記録¦{0}건 기록¦Guardar {0}
+好，這次不記。¦Okay, not saving that.¦わかりました。記録しません。¦알겠어요. 기록하지 않을게요.¦Vale, no lo guardo.
