@@ -33,7 +33,7 @@ const RAW = [
   ['Google One','雲端','#3f86f2','https://one.google.com/settings',[]],
   ['Dropbox','雲端','#0f62f5','https://www.dropbox.com/account/plan',[]],
   ['Microsoft 365','工作','#e3542c','https://account.microsoft.com/services',[['個人年繳',3090,'TWD',12],['家用月繳',419],['家用年繳',4190,'TWD',12]],/office|m365|微軟/i],
-  ['Canva','工作','#17b3c0','https://www.canva.com/settings/',[['Pro 年繳',3600,'TWD',12]]],
+  ['Canva','工作','#8b83ea','https://www.canva.com/settings/',[['Pro 年繳',3600,'TWD',12]]],
   ['Adobe Creative Cloud','工作','#e1251b','https://account.adobe.com/plans',[],/adobe|photoshop|lightroom/i],
   ['Notion','工作','#3a3a3a','https://www.notion.so/',[]],
   ['Figma','工作','#a259ff','https://www.figma.com/',[]],
@@ -113,7 +113,7 @@ const RAW = [
   ['Audible','學習','#ef8b22','https://www.audible.com/account',[],/オーディブル|오디블/],
   ['Walmart+','生活','#2a77d8','https://www.walmart.com/plus',[],/walmart/i],
   ['DashPass','生活','#ea4a2a','https://www.doordash.com/',[],/dash ?pass|door ?dash/i],
-  ['Instacart+','生活','#f0812b','https://www.instacart.com/',[],/instacart/i],
+  ['Instacart+','生活','#3fae6d','https://www.instacart.com/',[],/instacart/i],
 ];
 // 各地的公開價（2026-12 查的）。照第一次使用的預設幣別拿，不是那個地方的人就不預填
 const PRICES = {

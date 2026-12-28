@@ -6,6 +6,6 @@ const skyAt = h => h < 5 || h >= 19 ? 'night' : h < 8 ? 'dawn' : h < 16 ? 'day' 
 const skyNow = () => skyPick() || skyAt(new Date().getHours());
 function setSky() {
   const k = skyNow(), d = document.documentElement; d.dataset.sky = k; d.style.setProperty('--sky', SKIES[k][1]); d.style.setProperty('--h1', SKIES[k][3]); d.style.setProperty('--h2', SKIES[k][4]);
-  document.querySelector('meta[name=theme-color]').content = SKIES[k][1]; if (typeof Mascot !== 'undefined') Mascot.tint(SKIES[k][2]);
+  document.querySelector('meta[name=theme-color]').content = SKIES[k][1]; document.querySelectorAll('image.hl').forEach(e => e.setAttribute('href', landSrc())); if (typeof Mascot !== 'undefined') Mascot.tint(SKIES[k][2]);
 }
 setSky();

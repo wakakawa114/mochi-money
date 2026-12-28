@@ -49,14 +49,14 @@ const walRow = (k, v) => `<button class="row" data-wal="${k}">${walTile(k)}<div>
 // 每種帳戶的卡面花紋，畫在右半邊，不搶字
 const WPAT = {
   bank: '<circle cx="292" cy="16" r="58"/><circle cx="292" cy="16" r="38"/><circle cx="222" cy="78" r="34"/>',
-  cash: '<g fill="none" stroke="#fff" stroke-width="3"><ellipse cx="262" cy="34" rx="62" ry="26"/><ellipse cx="262" cy="34" rx="46" ry="38"/><ellipse cx="262" cy="34" rx="26" ry="48"/></g><circle cx="262" cy="34" r="13"/>',
-  pass: '<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M214 66C240 60 250 8 330 2"/><path d="M238 84C262 76 276 34 334 26"/><path d="M190 48C216 42 222 -6 300 -12"/></g>',
+  cash: '<g fill="none" stroke="url(#g-br)" stroke-width="5"><ellipse cx="262" cy="34" rx="62" ry="26"/><ellipse cx="262" cy="34" rx="46" ry="38"/><ellipse cx="262" cy="34" rx="26" ry="48"/></g><circle cx="262" cy="34" r="13"/>',
+  pass: '<g fill="none" stroke="url(#g-br)" stroke-width="10" stroke-linecap="round"><path d="M214 66C240 60 250 8 330 2"/><path d="M238 84C262 76 276 34 334 26"/><path d="M190 48C216 42 222 -6 300 -12"/></g>',
   epay: '<path d="M206 8h14v14h-14zM228 8h14v14h-14zM250 30h14v14h-14zM206 30h14v14h-14zM272 8h14v14h-14zM294 30h14v14h-14zM228 52h14v14h-14zM272 52h14v14h-14zM294 8h14v14h-14zM250 74h14v14h-14z"/>',
   save: '<g><ellipse cx="282" cy="58" rx="30" ry="9"/><ellipse cx="282" cy="44" rx="30" ry="9"/><ellipse cx="282" cy="30" rx="30" ry="9"/><ellipse cx="222" cy="58" rx="24" ry="8"/><ellipse cx="222" cy="45" rx="24" ry="8"/></g>',
 };
 const walSpent = id => { const m = ym(new Date()), t = today(); return -Stat.add(st().tx.filter(x => x.amt < 0 && x.date.startsWith(m) && x.date <= t && (id ? x.wal === id : !x.wal && !x.card))); };
 function walCard(k, i) {
-  const v = Store.wal(k), s = Math.abs(walSpent(k)), many = st().wals.length > 5; return `<button type="button" class="wv-c" data-wal="${k}" style="--k:${walColor(k)};--i:${i}"><svg class="wv-p" viewBox="0 0 320 112" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">${WPAT[walT(k)] || WPAT.bank}</svg>${art(walIcon(k))}<b>${esc(walName(k))}</b><strong class="${v < 0 ? 'no' : ''}">${money(v)}</strong>${many ? '' : `<small>${isSave(k) ? $t`先放著的` : s ? $t`這個月花 ${money(s)}` : k ? $t`這個月還沒用` : $t`沒選帳戶的都算這裡`}</small>`}</button>`;
+  const v = Store.wal(k), s = Math.abs(walSpent(k)), many = st().wals.length > 5; return `<button type="button" class="wv-c" data-wal="${k}" style="--k:${walColor(k)};--i:${i}"><svg class="wv-p" fill="url(#g-br)" viewBox="0 0 320 112" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">${WPAT[walT(k)] || WPAT.bank}</svg>${art(walIcon(k))}<b>${esc(walName(k))}</b><strong class="${v < 0 ? 'no' : ''}">${money(v)}</strong>${many ? '' : `<small>${isSave(k) ? $t`先放著的` : s ? $t`這個月花 ${money(s)}` : k ? $t`這個月還沒用` : $t`沒選帳戶的都算這裡`}</small>`}</button>`;
 }
 function walPurse(all, anim) {
   const L = walIds(), one = L.length < 2, m = addMonths(ym(new Date()), -1), d = Stat.first() <= m ? fix(all - L.reduce((a, k) => a + walAt(k, m), 0), st().cur) : 0;
