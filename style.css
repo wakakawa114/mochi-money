@@ -547,7 +547,7 @@ body{-webkit-user-select:none;user-select:none}input,textarea,select,.me,.bot:no
 .amt .cur{flex:none}.amt input{transition:none!important}
 @media(max-height:800px){#sheet.tall.ap{max-height:calc(100% - 54px)}}
 /* 自動備份（cloud.js） */
-.cdw{margin:12px 0 4px}h2+.sg:has(+.cdw){margin-top:14px}.cdw .row b{white-space:normal;line-height:1.3}.cdw .row .no{color:#cf3f2a}.cdw+.sg,.cdw~.sg+.sg{margin-top:14px}#cg:disabled{opacity:.42}
+.cdw{margin:12px 0 4px}.hdtop+.sg:has(+.cdw){margin-top:14px}.cdw .row b{white-space:normal;line-height:1.3}.cdw .row .no{color:#cf3f2a}.cdw+.sg,.cdw~.sg+.sg{margin-top:14px}#cg:disabled{opacity:.42}
 .cdx{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 4px;padding:16px;background:var(--card);border-radius:20px;box-shadow:inset 0 0 0 1.500px #33406b1f;-webkit-user-select:text;user-select:text}.cdx span{font:700 23px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}.cdx span:last-child{grid-column:1/-1}
 .f textarea{width:100%;border:0;border-radius:15px;background:var(--card);padding:11px 14px;font:600 18px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.05em;text-transform:uppercase;resize:none;color:var(--ink);box-shadow:inset 0 0 0 1px #33406b1f}#cz .row+.row{border-top:1px solid #33406b14}#cz .row:disabled{opacity:.5}
 
