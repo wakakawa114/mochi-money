@@ -1,8 +1,8 @@
-/* 手繪小動圖：每天早安的卡片用（morn.js）。墨線加淡彩，全部用筆刷即時畫，沒有圖檔。
-   每一筆有四個微微不同的版本輪流播，線就會像手繪動畫那樣輕輕抖；一秒 12 張。
+/* 手繪的圖：每天早安的卡片用（morn.js）。墨線加淡彩，全部用筆刷即時畫，沒有圖檔。
+   會動的有插圖（make）和小圖（icon），每一筆有四個微微不同的版本輪流播，線就會像手繪動畫那樣輕輕抖；一秒 12 張。長條圖（week、rows）是靜止的，數字和字由 morn.js 用文字寫
    麻糬穿著現在的打扮：Mascot.photo 多拍一張「哪一塊是什麼」，沿著每塊的邊描墨線，再把顏色淡淡地疊上去，所以新加的裝扮不用另外畫 */
 const Doodle = (() => {
-  const W = 340, H = 150, N = 48, INK = '#2f3352', TAU = 2 * Math.PI; let B = 0; // B：現在是第幾個版本
+  const W = 340, H = 150, N = 48, INK = '#2f3352', TAU = 2 * Math.PI; let B = 0, K = 1; // B：現在是第幾個版本；K：線多粗，縮小畫的時候要粗一點
   const rnd = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const hash = (i, s) => { let x = Math.imul(i | 0, 374761393) + Math.imul(s | 0, 668265263) | 0; x = Math.imul(x ^ x >>> 13, 1274126177); return ((x ^ x >>> 16) >>> 0) / 2147483648 - 1; };
   const nz = (x, s) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i, s) * (1 - u) + hash(i + 1, s) * u; };
@@ -18,7 +18,7 @@ const Doodle = (() => {
   // 一筆墨線：粗細會變，頭尾收尖。a 是固定的歪、b 是每個版本不一樣的抖
   function ink(c, P, s, w = 2, { col = INK, a = .7, b = .42, closed, tip = .25 } = {}) {
     let L = wob(curve(P, closed), s, a, b); if (closed) L = [...L, ...L.slice(0, 5)]; const n = L.length, l = [], r = [];
-    for (let i = 0; i < n; i++) { const p = L[Math.max(0, i - 1)], q = L[Math.min(n - 1, i + 1)], d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = -(q[1] - p[1]) / d, y = (q[0] - p[0]) / d, k = w / 2 * Math.min(1, tip + (1 - tip) * Math.min(i, n - 1 - i) / 7) * (.86 + .42 * nz(i / 16, s + 77) + .12 * nz(i / 2.2, s + B * 13)), j = .1 * nz(i * 1.7, s + B * 7 + 3); l.push([L[i][0] + x * (k + j), L[i][1] + y * (k + j)]); r.push([L[i][0] - x * (k - j), L[i][1] - y * (k - j)]); }
+    for (let i = 0; i < n; i++) { const p = L[Math.max(0, i - 1)], q = L[Math.min(n - 1, i + 1)], d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = -(q[1] - p[1]) / d, y = (q[0] - p[0]) / d, k = w * K / 2 * Math.min(1, tip + (1 - tip) * Math.min(i, n - 1 - i) / 7) * (.86 + .42 * nz(i / 16, s + 77) + .12 * nz(i / 2.2, s + B * 13)), j = .1 * nz(i * 1.7, s + B * 7 + 3); l.push([L[i][0] + x * (k + j), L[i][1] + y * (k + j)]); r.push([L[i][0] - x * (k - j), L[i][1] - y * (k - j)]); }
     c.fillStyle = col; path(c, [...l, ...r.reverse()]); c.fill();
   }
   const flat = (c, P, s, col, a = .4, b = .4) => { c.fillStyle = col; path(c, wob(curve(P, 1), s, a, b)); c.fill(); };
@@ -31,13 +31,6 @@ const Doodle = (() => {
   const quad = (P, n = 7) => P.flatMap((p, i) => { const q = P[(i + 1) % P.length]; return Array.from({ length: n }, (_, k) => [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); }), ray = (x, y, a, r0, r1) => [r0, (r0 + r1) / 2, r1].map(r => [x + Math.cos(a) * r, y + Math.sin(a) * r]);
 
   /* ---------- 旁邊的東西，都畫在 100×100 裡；T 是 0 到 1 的進度 ---------- */
-  const CUP = [[20, 38], [21, 53], [27, 69], [38, 79], [48, 80.5], [58, 79], [69, 69], [75, 53], [76, 38]], CUPW = [...CUP], CUPF = CUP.map(([x, y]) => [48 + (x - 48) * .93, y * .95 + 4]), HAND = [[75, 44], [84, 41], [91, 46], [90, 57], [82, 65], [70, 66]], HIN = [[75.5, 50], [82, 48], [85, 52], [83, 58], [73, 60.5]], RIM = oval(48, 38, 28.3, 5.8, 14), COF = oval(48, 39, 23, 4.6), DISH = [[11, 85], [24, 90.5], [48, 92.5], [73, 90.5], [87, 84.5]], DISH2 = [[30, 85.5], [48, 87], [63, 85.8]], HATCH = [[62, 58, 6], [60, 64, 5.4], [56.5, 69.5, 4.2]].map(([x, y, k]) => [[x, y], [x + k, y - k]]);
-  function cup(c, T) {
-    flat(c, CUPW, 2, '#fff', .7); flat(c, RIM, 3, '#fff');
-    water(c, CUPF, 4, '#ef7a58', { al: .9, dx: 2.6, dy: 1.4 }); water(c, COF, 7, '#8a5136', { dx: .8, dy: .6 });
-    [[35, 20], [48, 27], [61, 19]].forEach(([x, h], i) => ink(c, Array.from({ length: 8 }, (_, q) => { const u = q / 7; return [x + Math.sin(u * 5.2 - T * TAU * 2 + i * 1.9) * (1.2 + u * 4.2) + u * 2.5, 29 - u * h - 1.5 * Math.sin(T * TAU + i)]; }), 20 + i, 1.9, { b: .5, tip: .12 }));
-    ink(c, CUP, 2, 2.5); ink(c, RIM, 3, 2, { closed: 1 }); ink(c, HAND, 5, 2.4); ink(c, HIN, 6, 1.7); ink(c, DISH, 8, 2.4); ink(c, DISH2, 14, 1.5); HATCH.forEach((P, i) => ink(c, P, 88 + i * 3, 1.3));
-  }
   const line = (a, b) => [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b], FLAP = quad([[15, 44], [50, 19], [85, 43]]), POCK = quad([[15, 44], [50, 67], [85, 43], [85, 84], [16, 84]]), ENV = [[[[15, 44], [32, 31], [49, 19]], 41], [[[50, 18.5], [67, 31], [85, 43]], 42]], ENV2 = [[line([15, 43], [16, 85]), 46], [line([14.5, 84], [86, 84.5]), 47], [line([85, 42], [85, 85.5]), 48], [[[15, 44], [33, 56], [50, 67], [67, 55.5], [85, 43]], 49], [line([18, 82], [38, 64]), 54, 1.5], [line([82, 82], [63, 64]), 55, 1.5]];
   function bill(c, T) { // 信跳出來、停一下、再縮回去
     flat(c, FLAP, 31, '#fff');
@@ -52,7 +45,29 @@ const Doodle = (() => {
     if (!hit) coin(c, 50 + [-5, 6, 0][i], 5 + f * f * 53, 6.9, k * 9 + i, 130 + i * 7); else if (hit < .75) [-2.5, -1.9, -1.25, -.65].forEach((a, j) => ink(c, ray(50, 40, a, 20 + hit * 7, 26 + hit), 90 + j, 1.9, { col: '#e08a1e' }));
     ink(c, JAR, 62, 2.5); ink(c, LID, 63, 2.2, { closed: 1 }); for (const [P, s] of JAR2) ink(c, P, s, 1.5); ink(c, SOIL, 65, 2.2);
   }
-  const THING = { sun: cup, bill, pay };
+  const POT = [[18, 26], [14, 32], [13, 48], [15, 70], [21, 80], [41, 81.5], [61, 80], [67, 70], [69, 48], [68, 32], [64, 26]].map(([x, y]) => [x + 9, y + 6]), LIP = oval(50, 31, 23.5, 4.4, 14);
+  function jar(c, T, v) { // 這個月能花的還剩多少：v 是 0 到 1
+    const y = 85 - 48 * cl(v, .05, 1), w = Math.sin(T * TAU) * .8, L = [[23.5, y + w], [36, y + 1.4 - w], [50, y + w], [64, y + 1.4 - w], [76.6, y + w]]; flat(c, POT, 61, '#fffdf9'); water(c, POT, 61, '#cfe6ec', { dx: 1, dy: .8 });
+    c.save(); path(c, wob(curve(POT, 1), 62, .7, 0)); c.clip(); water(c, [...L, [80, 92], [20, 92]], 64, '#f3b93f', { al: 1.25, a: .3 }); c.restore(); ink(c, L, 65, 1.6, { a: .3 }); ink(c, POT, 62, 2.2); ink(c, LIP, 63, 2, { closed: 1 });
+  }
+  function pair(c, T, v) { const m = Math.max(...v) || 1; v.forEach((q, i) => post(c, 22 + i * 32, 82, 23, Math.max(3, q / m * 62), i ? '#6fbfae' : '#e3dcd6', 520 + i * 6, 2.2)); ink(c, [[12, 82], [50, 82.6], [88, 82]], 540, 2.2); } // 之前的、現在的
+  const THING = { bill, pay, jar, pair };
+
+  /* ---------- 長條 ---------- */
+  function post(c, x, y, w, h, col, s, lw = 1.9) { // 站著的：下緣切平，貼著地
+    const r = Math.min(5, h / 2, w * .22), b = y + 3, t = y - h, P = [[x, b], [x, b - h * .33], [x, b - h * .66], [x, t + r], [x + r * .5, t + .6], [x + w * .35, t], [x + w * .65, t], [x + w - r * .5, t + .6], [x + w, t + r], [x + w, b - h * .66], [x + w, b - h * .33], [x + w, b]];
+    c.save(); c.beginPath(); c.rect(x - 12, t - 20, w + 24, h + 20.6); c.clip(); flat(c, P, s, '#fffdf9', .4, .2); water(c, P, s, col, { dx: 1.4, dy: .4, a: .6 }); ink(c, P, s + 1, lw, { a: .45, b: .3 }); c.restore();
+  }
+  function beam(c, x, y, w, h, col, s, lw = 1.7) { // 躺著的：左邊切平
+    const n = Math.max(3, Math.round(w / 16)), E = (a, b, q) => Array.from({ length: n + 1 }, (_, i) => [a + (b - a) * i / n, q]), P = [...E(x - 6, x + w - 4, y), [x + w - .8, y + 1.2], [x + w, y + 4], [x + w, y + h - 4], [x + w - .8, y + h - 1.2], ...E(x + w - 4, x - 6, y + h)];
+    c.save(); c.beginPath(); c.rect(x, y - 6, w + 20, h + 12); c.clip(); flat(c, P, s, '#fffdf9', .3, .2); water(c, P, s, col, { dx: 1.2, dy: .6, a: .5 }); ink(c, P, s + 1, lw, { a: .35, b: .25 }); c.restore();
+  }
+  const HOT = '#f0653f', CALM = '#f6c9a8', dpr = () => Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+  const sheet_ = (w, h) => { const e = document.createElement('canvas'), z = dpr(); e.width = Math.round(w * z); e.height = Math.round(h * z); e.style.width = w + 'px'; e.style.height = h + 'px'; e.setAttribute('aria-hidden', 'true'); const c = e.getContext('2d'); c.scale(z, z); B = 0; K = 1; return [e, c]; };
+  // 最近幾天，最後一根是昨天
+  function week(V) { const w = 140, h = 53, [e, c] = sheet_(w, h), m = Math.max(...V) || 1, g = (w - 5) / V.length; V.forEach((v, i) => v > 0 && post(c, 4 + i * g, h - 3, 13, Math.max(3, v / m * 42), i === V.length - 1 ? HOT : CALM, 700 + i * 4, 1.6)); ink(c, [[0, h - 3], [w / 2, h - 2.4], [w - 1, h - 3]], 760, 1.9); return e; }
+  // 一樣一條，w 是最長那條的寬、g 是一排多高
+  function rows(V, w, g) { const [e, c] = sheet_(w + 6, V.length * g + 2), b = Math.min(13, g - 6), m = Math.max(...V) || 1, h = V.length * g + 2; V.forEach((v, i) => beam(c, 2, i * g + 1 + (g - b) / 2, Math.max(4, v / m * w), b, i ? CALM : HOT, 800 + i * 5)); ink(c, [[2, 1], [2.4, h / 2], [2, h - 1]], 880, 1.9); return e; }
 
   /* ---------- 麻糬：從拍下來的照片描線 ---------- */
   const U = 420 / 149.6; // 照片 420 點寬等於 149.6 格，中心在 (50, 50)
@@ -80,25 +95,39 @@ const Doodle = (() => {
   }
 
   /* ---------- 整張 ---------- */
-  const SKY = [[18, 70], [30, 34], [78, 18], [150, 24], [228, 14], [292, 28], [322, 62], [312, 104], [250, 118], [150, 122], [60, 116]], LAND = [[-8, 132], [60, 126], [150, 130], [240, 125], [348, 131], [348, 158], [170, 160], [-8, 158]], LOW = [[26, 92], [60, 78], [130, 84], [210, 76], [300, 84], [316, 100], [260, 119], [150, 123], [62, 117]], HILL = [[6, 131], [70, 127], [150, 130], [240, 126], [334, 130]], CLOUD = [[-22, 47.5], [-28, 43], [-25, 36], [-17, 34.5], [-12, 35.5], [-9, 29], [-1, 25], [8, 27.5], [13, 35], [22, 35], [28, 41], [24, 47], [8, 48], [-12, 47.5]];
+  const AIRY = [[18, 70], [30, 34], [78, 18], [150, 24], [228, 14], [292, 28], [322, 62], [312, 104], [250, 118], [150, 122], [60, 116]], LAND = [[-8, 132], [60, 126], [150, 130], [240, 125], [348, 131], [348, 158], [170, 160], [-8, 158]], LOW = [[26, 92], [60, 78], [130, 84], [210, 76], [300, 84], [316, 100], [260, 119], [150, 123], [62, 117]], HILL = [[6, 131], [70, 127], [150, 130], [240, 126], [334, 130]], CLOUD = [[-22, 47.5], [-28, 43], [-25, 36], [-17, 34.5], [-12, 35.5], [-9, 29], [-1, 25], [8, 27.5], [13, 35], [22, 35], [28, 41], [24, 47], [8, 48], [-12, 47.5]];
   let paper; const grain = c => { if (!paper) { paper = document.createElement('canvas'); paper.width = paper.height = 256; const g = paper.getContext('2d'), d = g.createImageData(256, 256), R = rnd(9); for (let i = 0; i < d.data.length; i += 4) { const v = 200 + R() * 55; d.data[i] = d.data[i + 1] = v; d.data[i + 2] = v - 4; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); } c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .22; c.fillStyle = c.createPattern(paper, 'repeat'); c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); };
   // 天色跟首頁一樣（sky.js 的 skyNow，設定裡固定了就照固定的）：上面、下面、地、太陽、太陽在哪
   const AIR = { dawn: ['#f8c8c4', '#fddca6', '#a9dccf', '#f58f56', 46, 113, 21], day: ['#bfe1f1', '#e3f1ea', '#b3d99b', '#f7c04a', 62, 42, 17], dusk: ['#d3bdec', '#fcbd97', '#bfaee0', '#f0704a', 306, 108, 21], night: ['#a3a8ea', '#c3cbf6', '#9cc4dc', '#f6cf6a', 62, 42, 17] };
-  const arc = (x, y, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [x + Math.cos(t) * r, y + Math.sin(t) * r]; }), TIP = [77.6, 48.8], TOP = [65, 25.3], MOON = [TOP, TOP, ...arc(62, 42, 17, -1.7, -5.55, 10), TIP, TIP, ...arc(69.5, 38, 13.5, 1.25, 4.05, 6)], STAR = [[108, 32, 6], [152, 40, 4], [198, 28, 5.5], [226, 50, 3.6], [308, 72, 5], [36, 84, 4]];
-  const ground = (c, sky) => { const [a, b, land, sun, x, y, z] = AIR[sky]; c.fillStyle = '#fff8ee'; c.fillRect(0, 0, W, H); water(c, SKY, 201, a, { al: .85, a: 3 }); water(c, LOW, 206, b, { al: .8, a: 3 }); if (sky === 'night') { water(c, MOON, 202, sun, { dx: 1.6, dy: 1.6, a: .5 }); ink(c, MOON, 203, 2.1, { closed: 1, a: .3, b: .3 }); } else { water(c, oval(x, y, z), 202, sun, { dx: 2, dy: 2 }); ink(c, oval(x, y, z + .5), 203, 2.1, { closed: 1 }); }
+  const arc = (x, y, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [x + Math.cos(t) * r, y + Math.sin(t) * r]; }), TIP = [77.6, 48.8], TOP = [65, 25.3], MOON0 = [TOP, TOP, ...arc(62, 42, 17, -1.7, -5.55, 10), TIP, TIP, ...arc(69.5, 38, 13.5, 1.25, 4.05, 6)], STAR = [[108, 32, 6], [152, 40, 4], [198, 28, 5.5], [226, 50, 3.6], [308, 72, 5], [36, 84, 4]];
+  const drop = h => (H - h) * .8, high = (y, h) => y < 90 ? y + drop(h) : y; // 圖變矮的時候，天上的東西往下挪
+  const ground = (c, sky, h) => { const [a, b, land, sun, x, y0, z] = AIR[sky], y = high(y0, h), top = H - h + 5, SKY = AIRY.map(([x, y]) => [x, 122 - (122 - y) * (122 - top) / 108]), MOON = MOON0.map(([x, q]) => [x, q + drop(h)]); c.fillStyle = '#fff8ee'; c.fillRect(0, 0, W, H); water(c, SKY, 201, a, { al: .85, a: 3 }); water(c, LOW, 206, b, { al: .8, a: 3 }); if (sky === 'night') { water(c, MOON, 202, sun, { dx: 1.6, dy: 1.6, a: .5 }); ink(c, MOON, 203, 2.1, { closed: 1, a: .3, b: .3 }); } else { water(c, oval(x, y, z), 202, sun, { dx: 2, dy: 2 }); ink(c, oval(x, y, z + .5), 203, 2.1, { closed: 1 }); }
     if (y > 90) flat(c, LAND, 230, '#fff8ee', 1); /* 低低的太陽有一半在山後面 */ water(c, LAND, 230, land, { a: 1 }); ink(c, HILL, 231, 2.2); for (const x of [24, 40, 306, 320]) ink(c, [[x, 129], [x + 1.5, 125], [x + 4, 121]], 240 + x, 1.5); };
-  function air(c, sky, T) { // 會動的：太陽的光、晚上的星星
-    const [, , , , x, y, z] = AIR[sky]; if (sky === 'night') return STAR.forEach(([x, y, r], i) => { const k = r * (.72 + .28 * Math.sin(T * TAU * 2 + i * 2.1)); for (const a of [0, TAU / 4]) ink(c, [[x - Math.cos(a) * k, y - Math.sin(a) * k], [x, y], [x + Math.cos(a) * k, y + Math.sin(a) * k]], 260 + i * 5 + a, 2.6, { a: .2, b: .25, tip: .1, col: '#fff6cf' }); });
-    const n = y > 90 ? 6 : 9; for (let j = 0; j < n; j++) ink(c, ray(x, y, y > 90 ? -Math.PI + (j + .35) / n * Math.PI + Math.sin(T * TAU) * .05 : j / n * TAU + T * TAU / n, z + 6 + j % 2 * 1.5, z + 13), 210 + j, 1.9);
+  function air(c, sky, T, h) { // 會動的：太陽的光、晚上的星星
+    const [, , , , x, y0, z] = AIR[sky], y = high(y0, h); if (sky === 'night') return STAR.forEach(([x, q, r], i) => { const y = q + drop(h); const k = r * (.72 + .28 * Math.sin(T * TAU * 2 + i * 2.1)); for (const a of [0, TAU / 4]) ink(c, [[x - Math.cos(a) * k, y - Math.sin(a) * k], [x, y], [x + Math.cos(a) * k, y + Math.sin(a) * k]], 260 + i * 5 + a, 2.6, { a: .2, b: .25, tip: .1, col: '#fff6cf' }); });
+    const n = y0 > 90 ? 6 : 9; for (let j = 0; j < n; j++) ink(c, ray(x, y, y0 > 90 ? -Math.PI + (j + .35) / n * Math.PI + Math.sin(T * TAU) * .05 : j / n * TAU + T * TAU / n, z + 6 + j % 2 * 1.5, z + 13), 210 + j, 1.9);
   }
-  function play(cv, k) {
-    const s = cv.width / W, c = cv.getContext('2d'), G = {}, me = (() => { try { return sit(k === 'pay' ? 'happy' : 'normal'); } catch { return null; } })(); let seen = true, i = 12, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const draw = () => { const T = i % N / N; B = (i >> 1) % 4; const sky = AIR[skyNow()] ? skyNow() : 'day', g0 = sky + B; if (!G[g0]) { if (!Object.keys(G).some(q => q.startsWith(sky))) for (const q in G) delete G[q]; const g = document.createElement('canvas'); g.width = cv.width; g.height = cv.height; const q = g.getContext('2d'); q.scale(s, s); ground(q, sky); G[g0] = g; } /* 不動的背景四個版本各畫一次就好，天色變了才重畫 */ c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(G[g0], 0, 0); c.setTransform(s, 0, 0, s, 0, 0);
-      air(c, sky, T); c.save(); c.translate(268 + Math.sin(T * TAU) * 4, 0); flat(c, CLOUD, 222, '#fff', .7); ink(c, CLOUD, 222, 2, { closed: 1 }); c.restore();
-      c.save(); c.translate(96, 45); c.scale(.95, .95); mochi(c, T, me); c.restore(); c.save(); c.translate(196, 47); c.scale(.88, .88); THING[k](c, T); c.restore(); grain(c); };
-    draw(); if (still) return; const eye = new IntersectionObserver(L => seen = L.at(-1).isIntersecting); eye.observe(cv); // 看不到的時候不畫
-    const tick = () => { if (!cv.isConnected) return eye.disconnect(); const on = seen && view === 'chat' && !document.hidden; if (on) { i++; draw(); } setTimeout(tick, on ? 83 : 400); }; setTimeout(tick, 83);
+  // 會動的共用：看得到、在聊天頁、沒退到背景才畫；開了「減少動態效果」就只畫一張
+  function run(cv, draw) {
+    let seen = true, i = 12; const go = () => { B = (i >> 1) % 4; K = 1; draw(i % N / N); }; cv.again = go; go(); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const eye = new IntersectionObserver(L => seen = L.at(-1).isIntersecting); eye.observe(cv); const tick = () => { if (!cv.isConnected) return eye.disconnect(); const on = seen && view === 'chat' && !document.hidden; if (on) { i++; go(); } setTimeout(tick, on ? 83 : 400); }; setTimeout(tick, 83);
   }
-  // 放一張會動的圖，回傳 canvas；k 是 sun 平常、bill 有帳單、pay 發薪日
-  return { make(k) { const cv = document.createElement('canvas'), z = Math.min(2.6, Math.max(2, (window.devicePixelRatio || 1))); cv.width = W * z; cv.height = H * z; cv.setAttribute('aria-hidden', 'true'); setTimeout(() => play(cv, THING[k] ? k : 'sun')); return cv; } };
+  function play(cv, face) {
+    const c = cv.getContext('2d'), G = {}, me = (() => { try { return sit(face); } catch { return null; } })();
+    run(cv, T => {
+      const s = cv.width / W, h = cv.height / s, sky = AIR[skyNow()] ? skyNow() : 'day', g0 = sky + B + '.' + cv.height, z = cl(.62 + (h - 84) * .0071, .5, .92); // z：麻糬多大
+      if (!G[g0]) { if (!Object.keys(G).some(q => q.startsWith(sky) && q.endsWith('.' + cv.height))) for (const q in G) delete G[q]; const g = document.createElement('canvas'); g.width = cv.width; g.height = cv.height; const q = g.getContext('2d'); q.scale(s, s); q.translate(0, h - H); ground(q, sky, h); G[g0] = g; } /* 不動的背景四個版本各畫一次就好，天色或高度變了才重畫 */
+      c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(G[g0], 0, 0); c.setTransform(s, 0, 0, s, 0, (h - H) * s);
+      air(c, sky, T, h); c.save(); c.translate(268 + Math.sin(T * TAU) * 4, drop(h)); flat(c, CLOUD, 222, '#fff', .7); ink(c, CLOUD, 222, 2, { closed: 1 }); c.restore();
+      c.save(); c.translate(170 - 50 * z, 134 - 90 * z); c.scale(z, z); mochi(c, T, me); c.restore(); grain(c);
+    });
+  }
+  const blank = () => { const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); return cv; };
+  return {
+    week, rows,
+    // 上面的插圖：h 是高（寬固定當 340），face 是表情。放進畫面後可以再用 fit 改高度
+    make(h = 118, face = 'normal') { const cv = blank(), z = Math.min(2.6, dpr()); cv.width = W * z; cv.height = Math.round(h * z); setTimeout(() => play(cv, face)); return cv; },
+    fit(cv, h) { const z = cv.width / W, q = Math.round(h * z); if (q !== cv.height) { cv.height = q; cv.again?.(); } },
+    // 小圖：bill 帳單、pay 進帳、jar 還剩多少（v：0～1）、pair 之前和現在（v：[之前, 現在]）
+    icon(k, v) { const cv = blank(), z = dpr(), w = 42, h = 40; cv.width = w * z; cv.height = h * z; cv.style.cssText = `width:${w}px;height:${h}px`; setTimeout(() => { const c = cv.getContext('2d'); run(cv, T => { const s = z * .48; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(s, 0, 0, s, -6.2 * s, -10 * s); K = 1.35; THING[k](c, T, v); }); }); return cv; } };
 })();

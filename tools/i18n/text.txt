@@ -1956,25 +1956,33 @@ AI 這次沒有答案，先看我算的就好。¦The AI has no answer this time
 今天開始一起記帳，花了什麼隨手跟我說。¦Day one! Tell me whatever you spend as you go.¦今日から一緒に記録しましょう。使ったら気軽に教えてください。¦오늘부터 같이 기록해요. 쓴 돈은 편하게 말해 주세요.¦¡Empezamos hoy! Cuéntame lo que vayas gastando.
 昨天還沒有記帳，想到什麼就補一下。¦Nothing was logged yesterday. Add anything you remember.¦昨日の記録がまだありません。思い出したら足してください。¦어제 기록이 아직 없어요. 생각나는 게 있으면 추가해 주세요.¦Ayer no anotaste nada. Añade lo que recuerdes.
 昨天沒有花錢，厲害！¦You spent nothing yesterday. Impressive!¦昨日は使っていません。すごい！¦어제는 한 푼도 안 썼어요. 대단해요!¦Ayer no gastaste nada. ¡Genial!
-昨天花了 {0}，比平常多一些。¦You spent {0} yesterday, a bit more than usual.¦昨日は{0}使いました。いつもより少し多めです。¦어제 {0} 썼어요. 평소보다 조금 많아요.¦Ayer gastaste {0}, algo más de lo normal.
-昨天花了 {0}，比平常少。¦You spent {0} yesterday, less than usual.¦昨日は{0}使いました。いつもより少なめです。¦어제 {0} 썼어요. 평소보다 적어요.¦Ayer gastaste {0}, menos de lo normal.
 昨天花了 {0}。¦You spent {0} yesterday.¦昨日は{0}使いました。¦어제 {0} 썼어요.¦Ayer gastaste {0}.
 這個月可以花的已經用完了，今天先緩一緩。¦This month's spending money is used up, so go easy today.¦今月使えるお金はもう使い切りました。今日はひと休みしましょう。¦이번 달 쓸 돈을 다 썼어요. 오늘은 잠깐 쉬어 가요.¦Ya usaste el dinero de este mes. Hoy, con calma.
-接下來要付的¦Coming up¦これからの支払い¦곧 나갈 돈¦Próximos pagos
-{0}要付 {1}，{2}。¦{0:u}: {1}, {2}.¦{0}は{1}、{2}の支払いです。¦{0} {1} {2} 나가요.¦{0:u}: {1}, {2}.
-快進帳了¦Money coming in¦もうすぐ入金¦곧 들어올 돈¦Pronto entra dinero
-{0}有 {1}，{2}。¦{0:u}: {1}, {2}.¦{0}は{1}、{2}の入金です。¦{0} {1} {2} 들어와요.¦{0:u}: {1}, {2}.
 {0}比上個月多¦{0}: more than last month¦{0}は先月より多め¦{0} 지난달보다 많아요¦{0}: más que el mes pasado
 {0}比上個月省¦{0}: less than last month¦{0}は先月より少なめ¦{0} 지난달보다 아꼈어요¦{0}: menos que el mes pasado
-這個月到今天 {0}，上個月同一天是 {1}。¦{0} so far this month, {1} by this day last month.¦今月はここまで{0}、先月の同じ日は{1}でした。¦이번 달은 지금까지 {0}, 지난달 같은 날엔 {1}이었어요.¦Llevas {0} este mes; el pasado, a estas alturas, {1}.
-上週花了 {0}，再上一週是 {1}。¦{0} last week, {1} the week before.¦先週は{0}、その前の週は{1}でした。¦지난주엔 {0}, 그 전주엔 {1} 썼어요.¦La semana pasada, {0}; la anterior, {1}.
-到昨天花了 {0}，上週同一天是 {1}。¦{0} through yesterday, {1} by the same day last week.¦昨日までに{0}、先週の同じ日は{1}でした。¦어제까지 {0}, 지난주 같은 날엔 {1}이었어요.¦Hasta ayer, {0}; la semana pasada, a estas alturas, {1}.
-這個月的預算¦This month's budget¦今月の予算¦이번 달 예산¦Presupuesto del mes
-已經超過 {0}，還有 {1} 天。¦{0} over, with {1} {1#day|days} to go.¦{0}オーバー、残り{1}日です。¦{0} 넘었고 {1}일 남았어요.¦Te pasaste {0} y {1#queda|quedan} {1} {1#día|días}.
-還剩 {0}，還有 {1} 天。¦{0} left for {1} {1#day|days}.¦残り{0}、あと{1}日です。¦{0} 남았고 {1}일 남았어요.¦Quedan {0} para {1} {1#día|días}.
 昨天記了 {0} 筆。¦You logged {0} {0#entry|entries} yesterday.¦昨日は{0}件記録しました。¦어제 {0}건 기록했어요.¦Ayer anotaste {0} {0#movimiento|movimientos}.
 今天要付 {0}。¦Due today: {0}.¦今日の支払い：{0}。¦오늘 나갈 돈: {0}.¦Hoy se paga: {0}.
 點開看今天的早安。¦Tap to read today's note.¦タップして今日のひとことを読む。¦눌러서 오늘의 인사를 확인해 보세요.¦Toca para leer la nota de hoy.
+{0}要付 {1} 筆¦Due {0:l}: {1} {1#bill|bills}¦{0}の支払い {1}件¦{0} 낼 돈 {1}건¦{0:u}: {1} {1#pago|pagos}
+{0}進帳 {1} 筆¦{1} coming in {0:l}¦{0}の入金 {1}件¦{0} 들어올 돈 {1}건¦{0:u}: {1} {1#ingreso|ingresos}
+{0}付 {1}¦Due {0:l}: {1}¦{0}の支払い {1}¦{0} 낼 돈 {1}¦{0:u} se paga: {1}
+{0}進帳 {1}¦In {0:l}: {1}¦{0}の入金 {1}¦{0} 들어올 돈 {1}¦{0:u} entra: {1}
+昨天只有固定支出。¦Only fixed costs yesterday.¦昨日は固定費だけでした。¦어제는 고정비만 있었어요.¦Ayer solo hubo gastos fijos.
+比平常多很多。¦A lot more than usual.¦いつもよりかなり多めです。¦평소보다 훨씬 많아요.¦Mucho más de lo normal.
+比平常多一些。¦A bit more than usual.¦いつもより少し多めです。¦평소보다 조금 많아요.¦Algo más de lo normal.
+比平常少，不錯。¦Less than usual, nice.¦いつもより少なめ、いい感じです。¦평소보다 적어요. 좋아요!¦Menos de lo normal, muy bien.
+跟平常差不多。¦About the same as usual.¦いつもとほぼ同じです。¦평소와 비슷해요.¦Más o menos lo normal.
+昨天的都記好了。¦Yesterday is all logged.¦昨日の分は記録済みです。¦어제 건 다 기록했어요.¦Lo de ayer ya está anotado.
+花最多的是{0}。¦Most went to {0:l}.¦いちばん使ったのは{0}です。¦가장 많이 쓴 건 {0}예요.¦Lo que más: {0:l}.
+{0}有 {1}進帳。¦{1} comes in {0:l}.¦{0}は{1}の入金があります。¦{0} {1} 들어와요.¦{0:u} entra {1:l}.
+昨天花了¦Spent yesterday¦昨日使った額¦어제 쓴 돈¦Ayer gastaste
+還沒有紀錄¦Nothing logged¦記録なし¦기록 없음¦Sin anotar
+固定支出另計 {0}¦Plus fixed costs {0}¦ほかに固定費 {0}¦고정비 별도 {0}¦Más fijos: {0}
+平常一天 {0}¦Usually {0} a day¦ふだんは1日{0}¦평소 하루 {0}¦Lo normal: {0}
+每天問一次 Gemini，說得比較具體¦Asks Gemini once a day for more specific words¦1日1回Geminiに聞いて、より具体的に書きます¦하루에 한 번 Gemini에게 물어 더 구체적으로 써요¦Pregunta a Gemini una vez al día y concreta más
+花費的總數、昨天每個項目的名稱和金額、快到期的帳單和收入的名稱，還有常買項目的次數。你的名字不會送¦Spending totals, the name and amount of each item from yesterday, names of bills and income due soon, and how often you buy frequent items. Never your name¦支出の合計、昨日の項目ごとの名前と金額、近い支払いと収入の名前、よく買うものの回数。あなたの名前は送りません¦지출 합계, 어제 쓴 항목마다의 이름과 금액, 곧 나갈 돈과 들어올 돈의 이름, 자주 사는 항목의 횟수. 이름은 보내지 않아요¦Los totales, el nombre y el importe de cada gasto de ayer, los nombres de pagos e ingresos cercanos y cuántas veces compras lo habitual. Tu nombre nunca
+圖表一樣有，文字比較簡單，不用連網¦Same charts, simpler words, works offline¦グラフは同じ、文章はシンプル。通信も不要です¦그래프는 그대로, 글은 더 간단하고 인터넷이 없어도 돼요¦Los mismos gráficos, texto más sencillo y sin conexión
+每天早安另外會送昨天每個項目的名稱和金額，還有快到期的帳單名稱。¦The morning note also sends the name and amount of each item from yesterday and the names of bills due soon.¦毎朝のひとことでは、昨日の項目ごとの名前と金額、近い支払いの名前も送ります。¦매일 아침 인사는 어제 쓴 항목마다의 이름과 금액, 곧 나갈 돈의 이름도 보내요.¦La nota de la mañana también envía el nombre y el importe de cada gasto de ayer y los nombres de los pagos cercanos.
 每天早安¦Morning note¦毎朝のひとこと¦매일 아침 인사¦Nota de la mañana
 每天早上寫一張小卡給你。¦A little card for you every morning.¦毎朝、カードを1枚お届け。¦매일 아침 작은 카드를 써 드려요.¦Una tarjetita para ti cada mañana.
 每天早上寫一張小卡給你¦A little card every morning¦毎朝、小さなカードをお届け¦매일 아침 작은 카드를 써 드려요¦Una tarjetita cada mañana
@@ -1983,16 +1991,12 @@ AI 這次沒有答案，先看我算的就好。¦The AI has no answer this time
 幾點通知¦Alert time¦通知の時刻¦알림 시간¦Hora del aviso
 鎖定畫面上也看得到¦Visible on the Lock Screen too¦ロック画面にも表示されます¦잠금 화면에서도 보여요¦También se ve en la pantalla bloqueada
 讓 AI 寫¦Let AI write it¦AIに書いてもらう¦AI가 쓰기¦Que la escriba la IA
-每天問一次 Gemini，寫得比較仔細¦Asks Gemini once a day for a more detailed note¦1日1回Geminiに聞いて、より詳しく書きます¦하루에 한 번 Gemini에게 물어 더 자세히 써요¦Pregunta a Gemini una vez al día y sale más detallada
 要先打開「AI 幫忙聽懂」¦Turn on “AI helper” first¦先に「AIおたすけ」をオンにしてください¦먼저 ‘AI 도우미’를 켜 주세요¦Primero activa «Ayuda con IA»
 讓 AI 寫的時候，每天會送出¦What AI gets each day¦AIが書くとき、毎日送るもの¦AI가 쓸 때 매일 보내는 것¦Lo que se envía a la IA cada día
-花費的總數、快到期的帳單和收入的名稱、昨天最大一筆的名稱，還有常買項目的次數。你的名字不會送¦Spending totals, names of bills and income due soon, the name of yesterday's largest entry, and how often you buy frequent items. Never your name¦支出の合計、近い支払いと収入の名前、昨日いちばん大きい記録の名前、よく買うものの回数。あなたの名前は送りません¦지출 합계, 곧 나갈 돈과 들어올 돈의 이름, 어제 가장 큰 기록의 이름, 자주 사는 항목의 횟수예요. 내 이름은 보내지 않아요¦Totales de gasto, nombres de pagos e ingresos cercanos, el nombre del mayor gasto de ayer y cuántas veces compras lo habitual. Tu nombre no se envía
 沒打開就全部在手機裡寫¦Off: written on your phone¦オフなら端末の中だけで書きます¦끄면 휴대폰 안에서만 써요¦Si está apagado, se escribe en tu móvil
-內容比較簡單，不用連網¦Simpler, and works offline¦内容はシンプル、通信も不要です¦내용은 더 간단하고 인터넷이 없어도 돼요¦Más sencilla y sin conexión
 今天的早安¦Today's morning note¦今日のひとこと¦오늘의 아침 인사¦Nota de esta mañana
 昨天花多少、今天還能花多少¦Yesterday, and what's left today¦昨日使った額と、今日あと使える額¦어제 쓴 돈과 오늘 더 쓸 수 있는 돈¦Ayer y lo que te queda hoy
 看今天的早安¦See today's note¦今日のひとことを見る¦오늘의 인사 보기¦Ver la nota de hoy
 早安關掉了¦Morning note is off¦毎朝のひとことをオフにしました¦아침 인사를 껐어요¦Nota de la mañana desactivada
 早安打開了¦Morning note is on¦毎朝のひとことをオンにしました¦아침 인사를 켰어요¦Nota de la mañana activada
 早安打開了，但手機沒有允許通知¦Morning note is on, but alerts aren't allowed¦オンにしましたが、通知が許可されていません¦켰지만 휴대폰에서 알림이 허용되지 않았어요¦Activada, pero el móvil no permite avisos
-每天早安另外會送快到期的帳單名稱和昨天最大一筆的名稱。¦The morning note also sends the names of bills due soon and of yesterday's largest entry.¦毎朝のひとことでは、近い支払いの名前と昨日いちばん大きい記録の名前も送ります。¦매일 아침 인사는 곧 나갈 돈의 이름과 어제 가장 큰 기록의 이름도 보내요.¦La nota de la mañana también envía los nombres de los pagos cercanos y del mayor gasto de ayer.
