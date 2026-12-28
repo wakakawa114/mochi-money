@@ -8,7 +8,7 @@
 
 iPhone：用 Safari 打開 → 分享 → 加入主畫面。
 
-記帳項目在 `art.js`。圖示、訂閱服務圖、四種天空和顆粒紋理的原稿在 `tools/`（訂閱圖是自己畫的示意圖，商標屬於各公司），改完執行 `tools/build.sh` 重新產生 webp；後來加的項目（住宿、宵夜、租車等）直接在 `art.js` 的 `SVGA` 用線條畫，不用重做 webp，認字規則各語言在 `tools/i18n/lex-*.js`，測試是 `node tools/test/items.js [語言]`；要放進 webp 的才照下面做。新增項目時，`art.js` 的 `SHEET` 順序要跟 `tools/draw.html` 一致；新增訂閱服務時要在 `tools/subs.html` 補圖。
+記帳項目在 `art.js`。圖示、訂閱服務圖、四種天空和顆粒紋理的原稿在 `tools/`（訂閱圖是自己畫的示意圖，商標屬於各公司），改完執行 `tools/build.sh` 重新產生 webp；認字規則各語言在 `tools/i18n/lex-*.js`，測試是 `node tools/test/items.js [語言]`。圖示一律用 `tools/pen.js` 的畫筆畫，不要直接畫 SVG，畫風會不一樣；加滿一列時 `art.js` 的列數、`style.css` 的 `.art` 高度和 `build.sh` 的視窗高度要一起改。新增項目時，`art.js` 的 `SHEET` 順序要跟 `tools/draw.html` 一致；新增訂閱服務時要在 `tools/subs.html` 補圖。
 
 首頁天空跟著手機時間換（清晨 5–8、白天 8–16、黃昏 16–19、夜晚），在 `sky.js`；頂端顏色要和 `tools/sky.html` 一致。
 
