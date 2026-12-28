@@ -3,9 +3,9 @@ const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const 
 if(!lang){let bad=0;for(const l of L){const r=require('child_process').spawnSync(process.execPath,[__filename,l],{encoding:'utf8'});process.stdout.write(r.stdout+r.stderr);bad+=r.status}process.exit(bad?1:0)}
 // 前面的要問 AI，後面的不可以問（要能不連網就答完）
 const T={
-'zh-Hant':[['昨天跟小明吃火鍋，他先付，我轉了 500 給他','這個月花太多了，有什麼辦法可以少花一點？','我是不是太常喝飲料了','今天早上買咖啡 80 然後中午跟同事吃拉麵花了 250 晚上又搭計程車回家 180 好累','好煩喔又超支了','剛剛去便利商店買了飲料跟麵包，總共 95，但麵包 40 是幫同事買的'],['午餐 120','咖啡 80、計程車 250','昨天計程車 250','上個月咖啡花了多少？','剛剛那筆改成 150','晚餐 1200 四個人分','每月預算 20000','借小明 500，下週還','悠遊卡加值 500','晚餐 KFC 189','你好','謝謝','12*30','薪水 45000','1,200 晚餐']],
+'zh-Hant':[['昨天跟小明吃火鍋，他先付，我轉了 500 給他','這個月花太多了，有什麼辦法可以少花一點？','我是不是太常喝飲料了','今天早上買咖啡 80 然後中午跟同事吃拉麵花了 250 晚上又搭計程車回家 180 好累','好煩喔又超支了','活著好累，什麼都不想做','欠了好多錢，我不想活了','不想活了','剛剛去便利商店買了飲料跟麵包，總共 95，但麵包 40 是幫同事買的'],['午餐 120','咖啡 80、計程車 250','昨天計程車 250','上個月咖啡花了多少？','剛剛那筆改成 150','晚餐 1200 四個人分','每月預算 20000','借小明 500，下週還','悠遊卡加值 500','晚餐 KFC 189','你好','謝謝','12*30','薪水 45000','1,200 晚餐']],
 'zh-Hans':[['昨天跟小明吃火锅，他先付，我转了 500 给他','这个月花太多了，有什么办法可以少花一点？','好烦啊又超支了'],['午餐 30','咖啡 20、打车 45','上个月咖啡花了多少？','工资 9000','谢谢']],
-en:[['Had dinner with Tom, he paid and I sent him 20 back','I spent way too much this month, how can I cut down?','ugh I am broke again'],['lunch 12','coffee 4, taxi 25','How much did I spend on coffee last month?','thanks','salary 3000','coffee 4 and bagel 3']],
+en:[['Had dinner with Tom, he paid and I sent him 20 back','I spent way too much this month, how can I cut down?','ugh I am broke again','I want to die'],['lunch 12','coffee 4, taxi 25','How much did I spend on coffee last month?','thanks','salary 3000','coffee 4 and bagel 3']],
 ja:[['昨日友達と焼肉に行って、友達が先に払って、私は3000円返した','今月使いすぎたんだけど、どうすれば減らせる？','また赤字だよつらい'],['ランチ 900円','コーヒー400円、タクシー1500円','先月コーヒーにいくら使った？','ありがとう','給料 250000円']],
 ko:[['어제 친구랑 고기 먹었는데, 친구가 먼저 내고, 내가 20000원 보내줬어','이번 달에 너무 많이 썼는데, 어떻게 하면 줄일 수 있을까?','아 또 돈이 없어 속상해'],['점심 9000원','커피 4500원, 택시 12000원','지난달 커피에 얼마 썼어?','고마워','월급 3000000원']],
 es:[['Ayer cené con Ana, ella pagó y yo le devolví 20','Este mes gasté demasiado, ¿cómo puedo gastar menos?','uf otra vez sin dinero'],['comida 12','café 2, taxi 15','¿Cuánto gasté en café el mes pasado?','gracias','sueldo 1800']]};
