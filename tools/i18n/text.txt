@@ -1886,7 +1886,7 @@ AI 看到 {0} 筆。已經記過的先不勾，其他對一下再記。¦The AI 
 讓 AI 看照片¦Let AI read photos¦AIに写真を見せる¦AI에게 사진 보여주기¦Que la IA vea fotos
 AI 看到的是{0}，一共 {1}。跟收據對一下，一樣再按記下來。¦The AI sees {0}, {1} in total. Check it against the receipt before saving.¦AIには{0}、合計 {1} に見えます。レシートと見比べて、合っていたら記録してください。¦AI가 보기엔 {0}, 합계 {1}이에요. 영수증과 비교해 보고 맞으면 기록해 주세요.¦La IA ve {0}, {1} en total. Compáralo con el recibo antes de guardar.
 好，這次不記。¦Okay, not saving that.¦わかりました。記録しません。¦알겠어요. 기록하지 않을게요.¦Vale, no lo guardo.
-AI 只看得到你打的那句話、前幾句對話和加總好的數字，看不到每一筆紀錄。我自己答得出來的，什麼都不會送出去。¦The AI only sees the sentence you typed, the last few messages and totals, never single entries. If I can answer on my own, nothing is sent.¦AIに見えるのは、入力した文と直前の会話、合計した数字だけです。1件ごとの記録は見えません。自分で答えられるときは何も送りません。¦AI는 입력한 문장과 바로 앞 대화, 합계만 볼 수 있고 기록 하나하나는 못 봐요. 제가 답할 수 있으면 아무것도 보내지 않아요.¦La IA solo ve la frase que escribes, los últimos mensajes y los totales, nunca cada registro. Si puedo responder yo, no se envía nada.
+聊天時 AI 只看得到你打的那句話、前幾句對話和加總好的數字，看不到每一筆紀錄。我自己答得出來的，什麼都不會送出去。¦In chat, the AI only sees the sentence you typed, the last few messages and totals, never single entries. If I can answer on my own, nothing is sent.¦チャットでAIに見えるのは、入力した文と直前の会話、合計した数字だけです。1件ごとの記録は見えません。自分で答えられるときは何も送りません。¦채팅에서 AI는 입력한 문장과 바로 앞 대화, 합계만 볼 수 있고 기록 하나하나는 못 봐요. 제가 답할 수 있으면 아무것도 보내지 않아요.¦En el chat, la IA solo ve la frase que escribes, los últimos mensajes y los totales, nunca cada registro. Si puedo responder yo, no se envía nada.
 帳存在這個裝置裡，另外有一份加密的自動備份。換手機或弄丟了都找得回來。¦Your entries live on this device, plus an encrypted auto backup. You can get them back if you change or lose your phone.¦記録はこの端末にあり、暗号化した自動バックアップもあります。機種変更や紛失でも元に戻せます。¦기록은 이 기기에 있고, 암호화된 자동 백업도 따로 있어요. 폰을 바꾸거나 잃어버려도 되찾을 수 있어요.¦Tus registros están en este dispositivo y hay una copia automática cifrada. Si cambias o pierdes el móvil, los recuperas.
 帳只存在這個裝置裡，我沒有拿去別的地方。打開自動備份，或自己存一份，弄丟了也找得回來。¦Your entries are only on this device. Turn on auto backup or save a copy yourself, so you can get them back.¦記録はこの端末だけにあります。自動バックアップをオンにするか、自分で保存しておくと、なくしても戻せます。¦기록은 이 기기에만 있어요. 자동 백업을 켜거나 직접 저장해 두면 잃어버려도 되찾을 수 있어요.¦Tus registros solo están en este dispositivo. Activa la copia automática o guarda una tú, y podrás recuperarlos.
 設定最下面的「資料」可以備份成一個檔案，在新手機按「還原備份」就回來了。打開「自動備份」就不用自己記得。¦Under Data at the bottom of Settings you can back up to a file, then tap Restore on the new phone. With Auto backup on, you don't have to remember.¦設定のいちばん下の「データ」でファイルにバックアップし、新しいスマホで「復元」を押すと戻ります。「自動バックアップ」をオンにすれば忘れても大丈夫です。¦설정 맨 아래 ‘데이터’에서 파일로 백업하고, 새 폰에서 ‘백업 복원’을 누르면 돌아와요. ‘자동 백업’을 켜면 따로 챙기지 않아도 돼요.¦En «Datos», al final de Ajustes, puedes guardar una copia en un archivo y pulsar «Restaurar» en el móvil nuevo. Con «Copia automática» no tienes que acordarte.
@@ -1979,10 +1979,28 @@ AI 這次沒有答案，先看我算的就好。¦The AI has no answer this time
 還沒有紀錄¦Nothing logged¦記録なし¦기록 없음¦Sin anotar
 固定支出另計 {0}¦Plus fixed costs {0}¦ほかに固定費 {0}¦고정비 별도 {0}¦Más fijos: {0}
 平常一天 {0}¦Usually {0} a day¦ふだんは1日{0}¦평소 하루 {0}¦Lo normal: {0}
-每天問一次 Gemini，多寫幾條觀察¦Asks Gemini once a day and adds a few observations¦1日1回Geminiに聞いて、気づいたことも書きます¦하루에 한 번 Gemini에게 물어 살펴본 점도 적어요¦Pregunta a Gemini una vez al día y añade observaciones
-花費的總數、昨天每個項目的名稱和金額、快到期的帳單和收入的名稱，還有常買項目的次數和平常的金額。你的名字不會送¦Spending totals, the name and amount of each item from yesterday, names of bills and income due soon, and how often you buy frequent items and what they usually cost. Never your name¦支出の合計、昨日の項目ごとの名前と金額、近い支払いと収入の名前、よく買うものの回数とふだんの金額。あなたの名前は送りません¦지출 합계, 어제 쓴 항목마다의 이름과 금액, 곧 나갈 돈과 들어올 돈의 이름, 자주 사는 항목의 횟수와 평소 금액. 이름은 보내지 않아요¦Los totales, el nombre y el importe de cada gasto de ayer, los nombres de pagos e ingresos cercanos, y cuántas veces compras lo habitual y cuánto suele costar. Tu nombre nunca
-圖表一樣有，文字比較簡單，不用連網¦Same charts, simpler words, works offline¦グラフは同じ、文章はシンプル。通信も不要です¦그래프는 그대로, 글은 더 간단하고 인터넷이 없어도 돼요¦Los mismos gráficos, texto más sencillo y sin conexión
-每天早安另外會送昨天每個項目的名稱和金額，還有快到期的帳單名稱。¦The morning note also sends the name and amount of each item from yesterday and the names of bills due soon.¦毎朝のひとことでは、昨日の項目ごとの名前と金額、近い支払いの名前も送ります。¦매일 아침 인사는 어제 쓴 항목마다의 이름과 금액, 곧 나갈 돈의 이름도 보내요.¦La nota de la mañana también envía el nombre y el importe de cada gasto de ayer y los nombres de los pagos cercanos.
+比平常的 {0} 多了 {1}¦{1} over your usual {0}¦ふだんの{0}より{1}多め¦평소 {0}보다 {1} 많아요¦{1} más que tus {0} habituales
+比平常的 {0} 少了 {1}¦{1} under your usual {0}¦ふだんの{0}より{1}少なめ¦평소 {0}보다 {1} 적어요¦{1} menos que tus {0} habituales
+接下來 7 天¦Next 7 days¦この先7日間¦앞으로 7일¦Próximos 7 días
+明天起還有 {0} 筆要付，共 {1}¦{0} payments due from tomorrow, {1} in total¦明日から{0}件、合計{1}の支払い¦내일부터 {0}건, 모두 {1} 나가요¦{0} pagos desde mañana, {1} en total
+比前一週多 {0}¦{0} more than the week before¦前の週より{0}多め¦그 전주보다 {0} 많아요¦{0} más que la semana anterior
+比前一週少 {0}¦{0} less than the week before¦前の週より{0}少なめ¦그 전주보다 {0} 적어요¦{0} menos que la semana anterior
+比上週同期多 {0}¦{0} more than last week by now¦先週の同じ時期より{0}多め¦지난주 이맘때보다 {0} 많아요¦{0} más que la semana pasada a estas alturas
+比上週同期少 {0}¦{0} less than last week by now¦先週の同じ時期より{0}少なめ¦지난주 이맘때보다 {0} 적어요¦{0} menos que la semana pasada a estas alturas
+（主要是{0}）¦(mostly {0:l})¦（おもに{0}）¦(주로 {0})¦(sobre todo {0:l})
+這個月比上個月同期多 {0}¦{0} more this month than last month by now¦今月は先月の同じ時期より{0}多め¦이번 달은 지난달 이맘때보다 {0} 많아요¦{0} más este mes que el pasado a estas alturas
+這個月比上個月同期少 {0}¦{0} less this month than last month by now¦今月は先月の同じ時期より{0}少なめ¦이번 달은 지난달 이맘때보다 {0} 적어요¦{0} menos este mes que el pasado a estas alturas
+麻糬的發現¦Mochi noticed¦おもちの発見¦모찌의 발견¦Mochi se fijó
+麻糬正在翻你最近的帳…¦Mochi is going through your recent records…¦おもちが最近の記録を見ています…¦모찌가 최근 기록을 살펴보는 중…¦Mochi está mirando tus registros recientes…
+再記幾天，麻糬就能找出你的習慣。¦Log a few more days and Mochi can spot your habits.¦もう数日記録すると、おもちが習慣を見つけられます。¦며칠 더 기록하면 모찌가 습관을 찾아낼 수 있어요.¦Anota unos días más y Mochi podrá ver tus costumbres.
+試試看¦Try this¦試してみて¦해 봐요¦Prueba esto
+讓 AI 找出你的習慣¦Let AI spot your habits¦AIに習慣を見つけてもらう¦AI가 습관 찾기¦Que la IA vea tus costumbres
+Gemini 翻你最近的帳，找出你沒注意到的事¦Gemini reads your recent records to find what you missed¦Geminiが最近の記録から、気づいていないことを探します¦Gemini가 최근 기록에서 몰랐던 점을 찾아요¦Gemini lee tus registros recientes y busca lo que no habías visto
+找習慣的時候會送出¦What gets sent¦そのとき送るもの¦이때 보내는 것¦Lo que se envía
+最近 35 天每筆日常花費的日期、項目、備註和金額。收入、房租、訂閱、帳戶、餘額和你的名字不會送¦Date, item, note and amount of each everyday expense from the last 35 days. Never income, rent, subscriptions, accounts, balances or your name¦この35日間の日々の支出それぞれの日付、項目、メモ、金額。収入、家賃、サブスク、口座、残高、あなたの名前は送りません¦최근 35일 동안 일상 지출마다의 날짜, 항목, 메모, 금액. 수입, 월세, 구독, 계좌, 잔액, 이름은 보내지 않아요¦Fecha, concepto, nota e importe de cada gasto diario de los últimos 35 días. Nunca ingresos, alquiler, suscripciones, cuentas, saldos ni tu nombre
+沒打開就不會送出去¦Off means nothing is sent¦オフなら何も送りません¦꺼 두면 아무것도 보내지 않아요¦Si está apagado, no se envía nada
+圖表和提醒都在手機裡做，不用連網¦Charts and reminders are made on your phone, offline¦グラフとお知らせはスマホの中で作ります。通信は不要です¦그래프와 알림은 휴대폰 안에서 만들고 인터넷이 필요 없어요¦Los gráficos y avisos se hacen en tu teléfono, sin conexión
+打開「讓 AI 找出你的習慣」之後，每天早安另外會送最近 35 天每筆日常花費的日期、項目、備註和金額。¦With “Let AI spot your habits” on, the morning note also sends the date, item, note and amount of each everyday expense from the last 35 days.¦「AIに習慣を見つけてもらう」がオンのとき、毎朝のひとことではこの35日間の日々の支出それぞれの日付、項目、メモ、金額も送ります。¦“AI가 습관 찾기”를 켜면 매일 아침 인사에서 최근 35일 일상 지출마다의 날짜, 항목, 메모, 금액도 보내요.¦Con «Que la IA vea tus costumbres», la nota de la mañana también envía fecha, concepto, nota e importe de cada gasto diario de los últimos 35 días.
 每天早安¦Morning note¦毎朝のひとこと¦매일 아침 인사¦Nota de la mañana
 每天早上寫一張小卡給你。¦A little card for you every morning.¦毎朝、カードを1枚お届け。¦매일 아침 작은 카드를 써 드려요.¦Una tarjetita para ti cada mañana.
 每天早上寫一張小卡給你¦A little card every morning¦毎朝、小さなカードをお届け¦매일 아침 작은 카드를 써 드려요¦Una tarjetita cada mañana
@@ -1990,10 +2008,7 @@ AI 這次沒有答案，先看我算的就好。¦The AI has no answer this time
 每天第一次打開聊天就看得到¦Shown the first time you open the chat each day¦その日最初にチャットを開くと表示¦하루에 처음 채팅을 열 때 보여요¦Aparece al abrir el chat por primera vez cada día
 幾點通知¦Alert time¦通知の時刻¦알림 시간¦Hora del aviso
 鎖定畫面上也看得到¦Visible on the Lock Screen too¦ロック画面にも表示されます¦잠금 화면에서도 보여요¦También se ve en la pantalla bloqueada
-讓 AI 寫¦Let AI write it¦AIに書いてもらう¦AI가 쓰기¦Que la escriba la IA
 要先打開「AI 幫忙聽懂」¦Turn on “AI helper” first¦先に「AIおたすけ」をオンにしてください¦먼저 ‘AI 도우미’를 켜 주세요¦Primero activa «Ayuda con IA»
-讓 AI 寫的時候，每天會送出¦What AI gets each day¦AIが書くとき、毎日送るもの¦AI가 쓸 때 매일 보내는 것¦Lo que se envía a la IA cada día
-沒打開就全部在手機裡寫¦Off: written on your phone¦オフなら端末の中だけで書きます¦끄면 휴대폰 안에서만 써요¦Si está apagado, se escribe en tu móvil
 今天的早安¦Today's morning note¦今日のひとこと¦오늘의 아침 인사¦Nota de esta mañana
 昨天花多少、今天還能花多少¦Yesterday, and what's left today¦昨日使った額と、今日あと使える額¦어제 쓴 돈과 오늘 더 쓸 수 있는 돈¦Ayer y lo que te queda hoy
 看今天的早安¦See today's note¦今日のひとことを見る¦오늘의 인사 보기¦Ver la nota de hoy

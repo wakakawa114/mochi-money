@@ -556,7 +556,7 @@ function bellSheet() {
     if (idle.length) r.querySelector('.pill').onclick = review; $('#cal_').onclick = () => calSheet(); if ($('#bk')) $('#bk').onclick = async () => { await backup() && stage === 'sheet' && bellSheet(); }; r.querySelectorAll('[data-debt]').forEach(q => q.onclick = () => openDebt(q.dataset.debt)); r.querySelectorAll('[data-ow]').forEach(q => q.onclick = () => lendWho(owes[q.dataset.ow].who)); r.querySelectorAll('[data-e]').forEach(q => q.onclick = () => subEdit(st().subs.find(b => b.id === q.dataset.e))); r.querySelectorAll('[data-t]').forEach(q => q.onclick = () => { st().subs.find(b => b.id === q.dataset.t).todo = false; Store.save(); bellSheet(); refresh(); }); } });
 }
 const rateLine = () => { const c = st().cur, a = otherCur(c); return c === 'USD' ? `1 ${CUR.USD[1]} ≈ ${+Rates.of(a).toFixed(2)} ${CUR[a][1]}` : `1 ${CUR[a][1]} ≈ ${+(1 / Rates.conv(1, c, a)).toPrecision(5)} ${CUR[c][1]}`; };
-function clearChat() { Morn.drop(); chartCard = reviewCard = null; log.querySelectorAll('.me,.bot,.card').forEach(e => e.remove()); log.classList.remove('go'); }
+function clearChat(keep) { if (!keep) Morn.drop(); /* keep：帳本沒換，麻糬記得講過哪些發現 */ chartCard = reviewCard = null; log.querySelectorAll('.me,.bot,.card').forEach(e => e.remove()); log.classList.remove('go'); }
 // 設定：一組一張卡，左邊手繪圖示和名稱、右邊內容，改了就存。圖示 set.webp 的順序和 tools/set.html 一樣
 const SETIC = 'name lang cur open bud fee rate fx bell isl exp imp csv pic demo wipe my hide lock snd hap cloud ai unit'.split(' ');
 const setIc = k => { const n = SETIC.indexOf(k); return `<i class="si" style="--x:${n % 8 / 7 * 100}%;--y:${(n >> 3) * 50}%" aria-hidden="true"></i>`; };

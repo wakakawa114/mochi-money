@@ -1,7 +1,42 @@
 /* ---------- 每天早安：每天第一次打開聊天，麻糬給一張小卡，一個畫面看得完 ----------
-   版面和圖表是手機的模板（view() 算、draw() 畫）：昨天花多少、最近 7 天、花在哪，下面兩格是今天最要緊的事。文字有一句重點，AI 還會在最下面寫兩三條圖上看不到的觀察。打開「讓 AI 寫」才會問 Gemini，一天一次，送出去的是 facts() 那幾行；沒網路、沒打開、AI 亂寫就用 plain() 那句。
-   localStorage 的 mochi-morn：on 開著嗎、at 幾點跳通知（只有 iPhone App）、ai 要不要 AI 寫、seen 最近看過哪天的、card 今天寫好的那張（v 是畫面上的數字，t 是那句重點，p 是 AI 的觀察 [小標, 內容]）
+   版面、圖表、一句重點和提醒都是手機的模板（view() 算、draw() 畫、plain() 和 notes() 寫），不用連網。打開「讓 AI 找出你的習慣」會多一塊「麻糬的發現」，那是 Dig 的事。
+   localStorage 的 mochi-morn：on 開著嗎、at 幾點跳通知（只有 iPhone App）、ai 要不要 AI 找發現、seen 最近看過哪天的、card 今天的那張（v 是畫面上的數字，t 是重點，p 是提醒 [小標, 內容]，idea 是今天的發現）、bank 驗證過還沒講的發現、told 講過的（d 是哪天講的）、asked 今天問了幾次
    App 會接手的三個地方：can（能不能跳通知）、tell（設定改了，重新排通知；回傳 false 是沒有允許）、alerts（要排的通知），點通知時叫 open */
+// 麻糬的發現：AI 翻最近 35 天的帳（rows），一次提五個猜想；每個都由手機拿全部的帳驗證（test），過關的才留，數字也是手機算的，AI 只能寫代號。
+// 猜想有兩種：happens 有（或沒有）A 的日子常常會買 B；costs_more 那種日子的 B 比較貴。w 有這些、l 沒有這些、d 星期幾、b 是 B
+const Dig = (() => {
+  const DAYS = 35, WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], norm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(), dow = d => WD[new Date(d + 'T12:00').getDay()];
+  // 名字和長串號碼（卡號、電話）不送
+  const clean = t => { const me = String(st().name || '').trim(); t = String(t || ''); if (me.length > 1) t = t.split(me).join(''); return t.replace(/\d[\d\s-]{4,}\d/g, '').replace(/[()（）;；\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24); };
+  // 一天一格。只算自己記的日常花費：房租、訂閱、還款、自動入帳的都不算；今天還沒過完，也不算
+  function rows() {
+    const t = today(), D = {}; for (const x of st().tx) { if (x.amt >= 0 || x.date >= t || x.date < dayAdd(t, -DAYS) || x.sub || x.debt || x.inc || Stat.fixed(x)) continue; const n = itemOf(x).n, note = clean(x.note); (D[x.date] ||= []).push({ n, note: note === n ? '' : note, v: -x.amt }); }
+    return Object.keys(D).sort().map(d => ({ d, w: dow(d), L: D[d].slice(0, 25) }));
+  }
+  const lines = R => { const c = st().cur, L = R.map(q => `${q.d.slice(5)} ${q.w}: ` + q.L.map(x => `${x.n}${x.note ? ` (${x.note})` : ''} ${fix(x.v, c)}`).join('; ')), size = () => new TextEncoder().encode(L.join('')).length; while (L.length > 14 && size() > 1e4) L.shift(); return L; }; // 記很多的人從舊的開始省略
+  const has = (x, W) => W.some(w => norm(x.n) === w || w.length > 1 && x.note && norm(x.note).includes(w)), sum = L => L.reduce((a, x) => a + x.v, 0);
+  // 碰巧的機率：n 天裡有 k 天會發生，隨便挑 m 天就中 h 天以上
+  const luck = (n, k, m, h) => { const f = [0]; for (let i = 1; i <= n; i++) f[i] = f[i - 1] + Math.log(i); const C = (a, b) => f[a] - f[b] - f[a - b]; let p = 0; for (let i = h; i <= Math.min(k, m); i++) if (m - i <= n - k) p += Math.exp(C(k, i) + C(n - k, m - i) - C(n, m)); return p; };
+  // 兩組金額誰高：每一對比一次，換算成標準差
+  const above = (A, B) => { let u = 0; for (const a of A) for (const b of B) u += a > b ? 1 : a === b ? .5 : 0; const n = A.length * B.length; return (u - n / 2) / Math.sqrt(n * (A.length + B.length + 1) / 12); };
+  function test(q, R) {
+    if (!q || !q.b.length || !(q.w.length || q.l.length || q.d.length) || q.b.some(b => [...q.w, ...q.l].some(a => a === b || a.includes(b) || b.includes(a)))) return null;
+    const on = R.filter(r => (!q.w.length || r.L.some(x => has(x, q.w))) && !r.L.some(x => has(x, q.l)) && (!q.d.length || q.d.includes(r.w))), off = R.filter(r => !on.includes(r)), pick = Q => Q.map(r => sum(r.L.filter(x => has(x, q.b)))).filter(v => v > 0), a = pick(on), b = pick(off), M = v => money(fix(v, st().cur)), mean = L => L.reduce((x, y) => x + y, 0) / L.length; if (a.length < 4 || off.length < 4) return null;
+    if (on.filter(r => r.L.some(x => has(x, q.b) && has(x, q.w))).length * 2 > a.length) return null; // 同一筆帳自己跟自己比：「吃火鍋的晚餐比較貴」不算發現
+    if (q.k === 'costs_more') { if (b.length < 4 || mean(a) < mean(b) * 1.35 || above(a, b) < 2.6) return null; return { s: Math.min(1, mean(a) / mean(b) - 1), M: { hit: a.length, all: on.length, avg: M(mean(a)), other: M(mean(b)) } }; }
+    const p = a.length / on.length, o = b.length / off.length; if (!q.w.length && !q.l.length || p < .7 || o > p * .45 || luck(R.length, a.length + b.length, on.length, a.length) > .01) return null; // 只說「星期天會買菜」自己早就知道了
+    return { s: (p - o) * Math.min(1, a.length / 10) + (q.l.length ? .2 : 0), M: { hit: a.length, all: on.length, sum: M(sum(a.map(v => ({ v })))), avg: M(mean(a)) } };
+  }
+  // 代號換成數字；用了沒有的代號、自己寫了數字（名稱裡本來就有的不算），整條不要
+  const say = (t, M, own) => { t = String(t || '').replace(/\*\*|\s*\n\s*/g, ' ').trim().slice(0, 260); if (!t || [...t.matchAll(/\{([^}]*)\}/g)].some(q => !(q[1] in M)) || (t.replace(/\{[^}]*\}/g, '').match(/\d+/g) || []).some(n => !own.includes(n)) || /[%％]/.test(t)) return ''; return t.replace(/\{([^}]*)\}/g, (_, k) => '\u0001' + M[k] + '\u0002'); };
+  // 「{hit} 天裡有 {all} 天」寫反了，換回來
+  const flip = t => /\{hit\}\s*(?:天|日|일)?[^{，。,.]{0,3}(?:裡|里|中|のうち|중)[^{]*\{all\}|\{all\}[^{,.]{0,8}\b(?:of|de)\b[^{]*\{hit\}/.test(t) ? t.replace(/\{(hit|all)\}/g, (_, k) => k === 'hit' ? '{all}' : '{hit}') : t;
+  const words = L => [...new Set((Array.isArray(L) ? L : []).flatMap(t => String(t).split(/[()（）]/)).map(norm).filter(Boolean))].slice(0, 6);
+  const tidy = a => ({ k: a?.kind === 'costs_more' ? 'costs_more' : 'happens', w: words(a?.when_has), l: words(a?.when_lacks), d: (Array.isArray(a?.when_weekday) ? a.when_weekday : []).map(q => String(q).slice(0, 3)).filter(q => WD.includes(q)), b: words(a?.then), t: String(a?.found || '').slice(0, 260), y: String(a?.try || '').slice(0, 200), lang: LANG }), key = q => [...new Set([...q.w, ...q.l, ...q.b])].sort().join('|') || q.t;
+  // 過關才回傳 { q, t 發現, y 可以試的, s 分數 }；昨天剛好又發生的優先
+  function look(q, R) { const r = q?.lang === LANG && test(q, R); if (!r) return null; const own = R.flatMap(d => d.L.map(x => x.n + ' ' + x.note)).join(' '), low = t => LANG === 'en' || LANG === 'es' ? [...new Set(R.flatMap(d => d.L.map(x => x.n)))].reduce((a, n) => /^\p{Lu}\p{Ll}/u.test(n) ? a.replaceAll(new RegExp('(?<=[\\p{L},] )' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'gu'), n[0].toLowerCase() + n.slice(1)) : a, t) : t, /* 句子中間的項目名稱用小寫 */ t = say(low(flip(q.t)), r.M, own), y = say(low(q.y), r.M, own), z = R.at(-1); return t ? { q, t, y, s: r.s + (z && z.L.some(x => has(x, q.b)) ? .25 : 0) } : null; }
+  return { DAYS, rows, lines, test, look, tidy, key, enough: R => R.length > 13 };
+})();
 const Morn = (() => {
   const KEY = 'mochi-morn'; let c = {}, wait_ = null; try { c = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   const keep = o => { c = { ...c, ...o }; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch {} };
@@ -19,12 +54,12 @@ const Morn = (() => {
     // 昨天花在哪：同一種項目加在一起，最多四條，再多就合成「其他」
     const N = {}; for (const x of Y) if (x.amt < 0 && !Stat.fixed(x)) { const i = itemOf(x); (N[i.k] ||= { k: i.k, n: i.n, v: 0 }).v -= x.amt; } let its = Object.values(N).sort((a, b) => (a.k === 'other') - (b.k === 'other') || b.v - a.v); if (its.length > 4) its = [...its.slice(0, 3), { k: 'other', n: $t`其他`, v: its.slice(3).reduce((a, q) => a + q.v, 0) }];
     const last = Array.from({ length: 7 }, (_, i) => dayAdd(t, i - 7)).map(d => day(d, d)), stay = Stat.add(Y.filter(x => x.amt < 0 && Stat.fixed(x)));
-    // 只給 AI 的比較：這週多在哪一類、昨天的項目平常多少錢、接下來七天要付的、週末和平日、整個月跟上個月
+    // 給提醒用的比較：這週多在哪一類、昨天的項目平常多少錢、接下來七天要付的
     const wb = [dayAdd(wk[0], -7), dayAdd(wk[1], -7)], of = (k, [a, b]) => sum(x => x.cat === k && !Stat.fixed(x) && x.date >= a && x.date <= b), wcat = from <= wb[0] ? Object.keys(CATS).filter(k => !['income', 'sub', 'debt'].includes(k)).map(k => ({ k, a: of(k, wk), b: of(k, wb) })).filter(q => q.a !== q.b).sort((a, b) => Math.abs(b.a - b.b) - Math.abs(a.a - a.b)).slice(0, 2) : [];
-    const habit = its.filter(q => q.k !== 'other').slice(0, 2).map(q => { const D = {}; for (const x of s.tx) if (x.amt < 0 && x.date < y && x.date >= dayAdd(t, -60) && itemOf(x).k === q.k) D[x.date] = (D[x.date] || 0) - x.amt; const L = Object.values(D); return { n: q.n, v: q.v, c: L.length, u: L.reduce((a, v) => a + v, 0) / (L.length || 1) }; }).filter(q => q.c > 3);
-    const next = [...Stat.coming(7).E.filter(e => e.v < 0).map(e => -e.v), ...Debt.due(s, t, dayAdd(t, 7)).filter(q => q.card && !q.late && q.date > t).map(q => q.v)], E = [[0, 0], [0, 0]], a0 = [dayAdd(t, -28), Stat.start()].sort()[1]; for (let d = a0; d < t; d = dayAdd(d, 1)) { const q = E[new Date(d + 'T12:00').getDay() % 6 ? 0 : 1]; q[0] += day(d, d); q[1]++; }
-    const more = { wcat, habit, next, ends: dayDiff(a0, t) > 20 ? E.map(q => q[0] / q[1]) : null, mon: from <= l + '-01' && +t.slice(8) >= 5 ? [day(m + '-01', y), sum(x => !Stat.fixed(x) && x.date.startsWith(l) && x.date <= dayAdd(cut, -1))] : null };
-    return { more, t, fresh: from >= t, none: !mine.length, n: mine.length, paid: mine.some(x => x.amt < 0), yes: day(y, y), its, last, stay, big, usual: Stat.enough() ? Stat.usual(30) : 0, plan, week: from <= dayAdd(wk[0], -7) ? { whole: !n, a: day(...wk), b: day(dayAdd(wk[0], -7), dayAdd(wk[1], -7)) } : null, cats, pays, gets: [...got, ...gets], bud: budget(), left: Stat.days(m).n - Stat.days(m).past + 1, top: Stat.top(m, 2).filter(q => q.n > 3) };
+    const habit = its.filter(q => q.k !== 'other').slice(0, 2).map(q => { const D = {}; for (const x of s.tx) if (x.amt < 0 && x.date < y && x.date >= dayAdd(t, -60) && itemOf(x).k === q.k) D[x.date] = (D[x.date] || 0) - x.amt; const L = Object.values(D); return { n: q.n, v: q.v, c: L.length, u: L.reduce((a, v) => a + v, 0) / (L.length || 1) }; }).filter(q => q.c > 7); // 兩個月買不到八天的，沒有「平常」可以比
+    const next = [...Stat.coming(7).E.filter(e => e.v < 0).map(e => -e.v), ...Debt.due(s, t, dayAdd(t, 7)).filter(q => q.card && !q.late && q.date > t).map(q => q.v)];
+    const more = { wcat, habit, next };
+    return { more, t, fresh: from >= t, none: !mine.length, n: mine.length, paid: mine.some(x => x.amt < 0), yes: day(y, y), its, last, stay, big, usual: Stat.enough() ? Stat.usual(30) : 0, plan, week: from <= dayAdd(wk[0], -7) ? { whole: !n, a: day(...wk), b: day(dayAdd(wk[0], -7), dayAdd(wk[1], -7)) } : null, cats, pays, gets: [...got, ...gets] };
   }
   const nameOf_ = x => x.note || itemOf(x).n;
   // 圖：進帳＞要付錢＞平常。今天、明天的才算
@@ -37,41 +72,31 @@ const Morn = (() => {
     if (G.week && (G.week.a || G.week.b)) Q.push(['pair', G.week.whole ? $t`上週` : $t`這週`, f(G.week.a), [G.week.b, G.week.a]]);
     Q.forEach(q => { q[1] = join([q[1]]); }); return { y: G.fresh ? 0 : G.none ? 2 : 1, v: f(G.yes), u: f(G.usual), x: f(G.stay), w: G.last.map(f), i: G.its.map(q => [q.n, f(q.v)]), q: Q.slice(0, 2) }; // y：0 第一天、1 有昨天、2 昨天沒記
   }
-  // 給 AI 的：facts 是數字，notes 是沒有數字的事實
-  function facts(G) {
-    const F = [], N = [], c_ = st().cur, put = (k, n, v) => F.push({ k, n, v: typeof v === 'string' ? v : money(fix(v, c_)) }), at = d => ['today', 'tomorrow', 'in 2 days', 'in 3 days'][Math.max(0, dayDiff(G.t, d))];
-    if (G.fresh) N.push('the user started using this app today, there is no yesterday to talk about'); else if (G.none) N.push('nothing was recorded yesterday');
-    if (!G.fresh && !G.none && !G.yes) N.push(G.paid ? 'only fixed costs such as rent or bills were recorded yesterday' : 'no spending yesterday, only money received');
-    if (!G.fresh && G.yes) { put('yes_out', 'spent yesterday, without fixed costs', G.yes); G.its.forEach((q, i) => put('it' + (i + 1), `spent yesterday on ${q.n}`, q.v)); if (G.its.length > 1) { const p = G.its[0].v / G.yes; N.push(`${G.its[0].n} was ${p > .8 ? 'almost all' : p > .55 ? 'more than half' : p > .45 ? 'about half' : p > .36 ? 'a little under half' : p > .28 ? 'about a third' : 'the largest part, but less than a third'} of what was spent yesterday`); }
-    if (G.usual) { const p = G.yes / G.usual; N.push(`yesterday was ${p > 2 ? 'more than twice the usual day' : p > 1.3 ? 'clearly above the usual day' : p > 1.1 ? 'a little above the usual day' : p < .5 ? 'less than half the usual day' : p < .75 ? 'clearly below the usual day' : p < .9 ? 'a little below the usual day' : 'about the same as the usual day'}`); } if (G.big && G.n > 1 && G.big.note && G.big.note !== itemOf(G.big).n) put('yes_big', `largest entry yesterday: ${and([itemOf(G.big).n, G.big.note !== itemOf(G.big).n && G.big.note].filter(Boolean))}`, -G.big.amt); }
-    if (G.usual) put('day_avg', 'usual spending per day, last 30 days, without fixed costs', G.usual); if (G.plan) { if (G.plan.now > 0) put('per_day', 'can still spend today to stay on plan', G.plan.now); else N.push('the spending money planned for this month is used up'); }
-    if (G.week) { put('week_a', G.week.whole ? 'spent last week, whole week, without fixed costs' : 'spent this week through yesterday, without fixed costs', G.week.a); put('week_b', G.week.whole ? 'spent the week before last, whole week' : 'spent last week through the same weekday', G.week.b); }
-    G.pays.forEach((e, i) => put('due' + (i + 1), `to pay ${at(e.date)}: ${e.name}`, e.v)); G.gets.forEach((e, i) => put('get' + (i + 1), `money coming in ${at(e.date)}: ${e.name}`, e.v));
-    for (const q of G.cats) { put(q.k + '_now', CATS[q.k].n + ', this month so far', q.a); put(q.k + '_last', CATS[q.k].n + ', last month up to the same day', q.b); }
-    { const { wcat, habit, next, ends, mon } = G.more, gap = (k, n, a, b, than) => { if (a !== b) put(k, `${n}: how much ${a > b ? 'more' : 'less'} than ${than}`, Math.abs(a - b)); };
-      if (G.week) { const w = G.week.whole ? 'last week' : 'this week through yesterday', o = G.week.whole ? 'the week before' : 'the same days last week'; gap('week_gap', `total, ${w}`, G.week.a, G.week.b, o); const d = G.week.a - G.week.b, z = wcat[0], one = z && d && Math.abs((z.a - z.b) / d - 1) < .1; if (one) N.push(`nearly all of the difference between ${w} and ${o} is ${CATS[z.k].n}`); else wcat.forEach((q, i) => gap('week_gap' + (i + 1), `${CATS[q.k].n}, ${w}`, q.a, q.b, o)); }
-      for (const q of G.cats) gap(q.k + '_gap', CATS[q.k].n + ', this month so far', q.a, q.b, 'last month up to the same day');
-      if (mon && mon[0] && mon[1]) { put('month_now', 'all daily spending this month through yesterday', mon[0]); gap('month_gap', 'all daily spending this month through yesterday', ...mon, 'the same days last month'); }
-      habit.forEach((q, i) => { put('norm' + (i + 1), `usual amount for ${q.n} on a day that has it, last 60 days`, q.u); const p = q.v / q.u; if (p > 1.4 || p < .7) N.push(`${q.n} yesterday was ${p > 2 ? 'more than twice' : p > 1.4 ? 'clearly more than' : 'clearly less than'} its usual amount`); });
-      if (next.length > 1) put('next7', `to pay in the 7 days after today (today not included), ${next.length} payments, total`, next.reduce((a, v) => a + v, 0));
-      if (ends && ends[0] && ends[1] && Math.max(...ends) / Math.min(...ends) > 1.25) { put('weekday', 'usual spending on one weekday, last 4 weeks', ends[0]); put('weekend', 'usual spending on one weekend day, last 4 weeks', ends[1]); }
-      if (G.plan && G.plan.pool > 0 && G.plan.now > 0) { const d = G.plan.used - (G.plan.time - 100 / Stat.days(G.t.slice(0, 7)).n); N.push(`the spending money for this month is going ${d > 12 ? 'clearly faster than the days pass' : d > 4 ? 'a little faster than the days pass' : d < -12 ? 'clearly slower than the days pass' : d < -4 ? 'a little slower than the days pass' : 'at the same speed as the days pass'}`); } }
-    if (G.bud) put(G.bud.left < 0 ? 'bud_over' : 'bud_left', G.bud.left < 0 ? 'over the monthly budget by' : 'left in the monthly budget', Math.abs(G.bud.left)); put('days_left', 'days left in this month, including today', $t`${G.left} 天`); G.top.forEach((q, i) => put('top' + (i + 1), `${q.name}, ${q.n} times this month, total`, q.v)); return { F, N };
+  // 提醒：圖上看不到、公式就算得出來的，最多兩條
+  function notes(G) {
+    const c_ = st().cur, m = v => mark(money(fix(Math.abs(v), c_))), { wcat, habit, next } = G.more, P = [], h = !G.fresh && habit.find(q => q.v / q.u > 1.4 || q.v / q.u < .6), w = G.week, d = w && w.a - w.b, z = wcat[0], c = G.cats[0];
+    if (h) P.push([h.n, h.v > h.u ? $t`比平常的 ${m(h.u)} 多了 ${m(h.v - h.u)}` : $t`比平常的 ${m(h.u)} 少了 ${m(h.u - h.v)}`]);
+    if (next.length > 1) P.push([$t`接下來 7 天`, $t`明天起還有 ${next.length} 筆要付，共 ${m(next.reduce((a, v) => a + v, 0))}`]);
+    if (d && w.b && Math.abs(d) > w.b * .15) { const by = z && (z.a > z.b) === d > 0 && Math.abs(z.a - z.b) > Math.abs(d) * .5 ? CATS[z.k].n : ''; P.push([w.whole ? $t`上週` : $t`這週`, join([w.whole ? d > 0 ? $t`比前一週多 ${m(d)}` : $t`比前一週少 ${m(d)}` : d > 0 ? $t`比上週同期多 ${m(d)}` : $t`比上週同期少 ${m(d)}`, by && $t`（主要是${by}）`])]); }
+    if (c) P.push([CATS[c.k].n, c.a > c.b ? $t`這個月比上個月同期多 ${m(c.a - c.b)}` : $t`這個月比上個月同期少 ${m(c.b - c.a)}`]); return P.slice(0, 2);
   }
-  // 不問 AI 的時候，手機自己寫的那句。金額圖表上都有，這裡不重複
+  // 一句重點。金額圖表上都有，這裡不重複
   function plain(G) {
     const top = G.its.length > 1 && G.its[0].k !== 'other' && G.its[0].n, d = dayAdd(G.t, 1), P = G.pays.filter(e => e.date === G.t), I = G.gets.find(e => e.date <= d), p = G.usual ? G.yes / G.usual : 0;
     const a = G.fresh ? $t`今天開始一起記帳，花了什麼隨手跟我說。` : G.none ? $t`昨天還沒有記帳，想到什麼就補一下。` : !G.yes ? G.paid ? $t`昨天只有固定支出。` : $t`昨天沒有花錢，厲害！` : (!p ? '' : p > 2 ? $t`比平常多很多。` : p > 1.3 ? $t`比平常多一些。` : p < .7 ? $t`比平常少，不錯。` : $t`跟平常差不多。`) || (top ? '' : $t`昨天的都記好了。`);
     return { t: join([a, !G.fresh && !G.none && G.yes && top && $t`花最多的是${top}。`, G.plan && G.plan.now <= 0 ? $t`這個月可以花的已經用完了，今天先緩一緩。` : P.length ? $t`今天要付 ${and(P.slice(0, 2).map(e => e.name))}。` : I ? $t`${when(I.date)}有 ${I.name}進帳。` : '']) };
   }
-  // AI 寫的要檢查：自己編了數字、用了沒有的代號，就不要
-  async function ask(G) {
-    const { F, N } = facts(G), a = await AI.brief({ lang: LANG, today: G.t, weekday: new Date(G.t + 'T12:00').toLocaleDateString('en', { weekday: 'long' }), facts: F, notes: N }), M = F.map(f => ({ k: f.k, v: mark(f.v) })), own = [...F.map(f => f.n), ...N].join(' '), f = q => typeof q === 'string' ? AI.fill(q, M, own).replace(/\s*\n\s*/g, ' ') : '', t = f(a.lead), p = (Array.isArray(a.points) ? a.points : []).map(q => [f(q?.head).replace(/[:：。.]$/, ''), f(q?.text)]).filter(q => q[0] && q[1]).slice(0, 3); return t && p.length ? { t, p, ai: 1 } : null; // 有一條寫壞就丟掉那條，全壞才整份不要
+  // 今天的發現：先用存著的，沒有才問 AI；AI 也沒有新的，就把五天前講過、現在還成立的拿出來用新的數字再說一次。回傳 { f, lost }
+  async function find() {
+    const R = Dig.rows(), t = today(), told = (c.told || []).filter(q => dayDiff(q.d, t) < 60), used = new Set(told.map(q => Dig.key(q.q))), best = L => L.map(q => Dig.look(q, R)).filter(f => f && !used.has(Dig.key(f.q))).sort((a, b) => b.s - a.s), n = c.asked?.d === t ? c.asked.n : 0;
+    if (!Dig.enough(R)) return { few: 1 }; let B = best(c.bank || []), lost = 0;
+    if (!B.length && n < 3) try { const a = await AI.brief({ lang: LANG, today: t, days: Dig.lines(R), told: told.filter(q => q.q.lang === LANG).slice(-12).map(q => q.q.t) }); keep({ asked: { d: t, n: n + 1 } }); const seen = new Set(); B = best((Array.isArray(a?.ideas) ? a.ideas : []).slice(0, 6).map(Dig.tidy)).filter(f => { const k = Dig.key(f.q); return !seen.has(k) && seen.add(k); }); } catch { lost = 1; }
+    const f = B[0] || (lost ? null : told.filter(q => dayDiff(q.d, t) > 4).sort((a, b) => a.d < b.d ? -1 : 1).map(q => Dig.look(q.q, R)).find(Boolean)); if (f) keep({ bank: B.slice(1, 6).map(q => q.q), told: [...told.filter(q => Dig.key(q.q) !== Dig.key(f.q)), { d: t, q: f.q }].slice(-30) }); return { f, lost };
   }
   /* ---------- 畫出來 ---------- */
   function html(v) {
     const m = q => esc(cash(q)), y = !v.y ? '' : `<div class="mb-y"><div><span>${v.y === 2 ? $t`昨天` : $t`昨天花了`}</span><strong${v.y === 2 ? ' class="mb-n"' : cash(v.v).length > 9 ? ' class="mb-l"' : ''}>${v.y === 2 ? $t`還沒有紀錄` : m(v.v)}</strong><span>${v.x ? $t`固定支出另計 ${cash(v.x)}` : v.u ? $t`平常一天 ${cash(v.u)}` : ''}</span></div><div class="mb-7" role="img" aria-label="${esc($t`最近 7 天` + ' ' + v.w.map(q => cash(q)).join(' / '))}"><u></u><span><i>${$t`最近 7 天`}</i><b>${$t`昨天`}</b></span></div></div>`;
-    return `${y}<div class="mb-w"><i></i><i></i></div>${v.i.length ? '<div class="mb-g"></div>' : ''}${v.q.length ? `<div class="mb-q">${v.q.map(q => `<div><u></u><span>${esc(q[1])}<b>${m(q[2])}</b></span></div>`).join('')}</div>` : ''}<div class="mb-p" hidden></div>`;
+    return `${y}<div class="mb-w"></div>${v.i.length ? '<div class="mb-g"></div>' : ''}${v.q.length ? `<div class="mb-q">${v.q.map(q => `<div><u></u><span>${esc(q[1])}<b>${m(q[2])}</b></span></div>`).join('')}</div>` : ''}<div class="mb-p" hidden></div><div class="mb-f" hidden></div>`;
   }
   // 圖要等版面有寬度才畫；一個畫面放不下就把插圖變矮、排得緊一點
   function draw(e, v) {
@@ -83,12 +108,14 @@ const Morn = (() => {
     Doodle.fit(c, Math.max(66, Math.min(118, (room - day - tall()) / W * 340)));
     if (g) { const [n, d] = g.children, B = [...d.children], h = n.firstElementChild.offsetHeight, w = Math.max(40, d.clientWidth - Math.max(...B.map(b => b.offsetWidth)) - 12), m = Math.max(...L.map(q => q[1])); d.prepend(Doodle.rows(L.map(q => q[1]), w, h)); B.forEach((b, i) => { b.style.cssText = `left:${Math.max(4, L[i][1] / m * w) + 9}px;top:${i * h}px`; }); }
   }
-  const put = (e, o) => { e.querySelector('.mb-w').innerHTML = `<p>${bold(o.t)}</p>`; const p = e.querySelector('.mb-p'); p.hidden = !o.p; p.innerHTML = (o.p || []).map(q => `<p><b>${bold(q[0])}</b>${bold(q[1])}</p>`).join(''); e.classList.toggle('ai', !!o.ai); e.removeAttribute('aria-busy'); draw(e, o.v); };
+  const put = (e, o) => { e.querySelector('.mb-w').innerHTML = `<p>${bold(o.t)}</p>`; const p = e.querySelector('.mb-p'); p.hidden = !o.p.length; p.innerHTML = o.p.map(q => `<p><b>${esc(q[0])}</b>${bold(q[1])}</p>`).join(''); };
+  // 發現那一塊：f 是發現、'wait' 正在翻、'few' 記得還不夠久、空的就不放
+  const putF = (e, f) => { const b = e.querySelector('.mb-f'); b.hidden = !f; f === 'wait' ? e.setAttribute('aria-busy', 'true') : e.removeAttribute('aria-busy'); b.innerHTML = !f ? '' : `<h4>${$t`麻糬的發現`}<small>AI</small></h4>` + (f === 'wait' ? `<p class="mb-m">${$t`麻糬正在翻你最近的帳…`}</p><i></i>` : f === 'few' ? `<p class="mb-m">${$t`再記幾天，麻糬就能找出你的習慣。`}</p>` : `<p>${bold(f.t)}</p>${f.y ? `<p><b>${$t`試試看`}</b>${bold(f.y)}</p>` : ''}`); };
   async function show() {
-    const t = today(); if (!c.on || view !== 'chat' || !st().tx.length || log.querySelector(`.mb[data-d="${t}"]`)) return; const G = gather(), v = view_(G), sig = [G.n, G.yes, G.stay].join(), same = c.card?.d === t && c.card.v && c.card.lang === LANG && c.card.cur === st().cur, had = same && c.card.sig === sig && !(c.card.ai && !c.card.p) ? c.card : null, smart = Morn.ai && !G.fresh && !(same && c.card.n > 2); // 補記了昨天的帳就重寫，一天最多問三次
-    log.classList.add('go'); const V = had ? had.v : v, k = had ? had.k : scene(G), e = el('div', 'card mb', `<div class="mb-t"><div class="mb-h"><h3>${esc(hello().replace(/^¡|[！!]$/g, ''))}</h3><small>${dtf({ month: 'long', day: 'numeric', weekday: 'long' }, new Date(t + 'T12:00'))}</small></div>${html(V)}</div>`); e.prepend(Doodle.make(118, k === 'pay' ? 'happy' : 'normal')); e.dataset.d = t; add(e); chips([$t`今天還能花多少？`, $t`錢都花去哪了？`, $t`接下來要付什麼？`]); if (had) put(e, had); else { e.setAttribute('aria-busy', 'true'); if (smart) { const p = e.querySelector('.mb-p'); p.hidden = false; p.innerHTML = '<i></i>'.repeat(4); } draw(e, V); }
-    if (c.seen !== t) { keep({ seen: t }); Morn.tell(); } if (had) return; let o = null; if (smart) try { o = await ask(G); } catch {} if (!e.isConnected) return; // 等的時候整份帳換掉了
-    const lost = smart && !o; /* 第一天沒什麼好分析，不用問 */ o = { ...(o || plain(G)), v }; put(e, o); if (!lost) keep({ card: { d: t, k, sig, n: (same ? c.card.n || 1 : 0) + (o.ai || 0), lang: LANG, cur: st().cur, ...o } }); // 這次沒連上的不留著，下次打開再請 AI 寫
+    const t = today(); if (!c.on || view !== 'chat' || !st().tx.length || log.querySelector(`.mb[data-d="${t}"]`)) return; const G = gather(), v = view_(G), sig = [G.n, G.yes, G.stay].join(), same = c.card?.d === t && c.card.v && c.card.p && c.card.lang === LANG && c.card.cur === st().cur, o = same && c.card.sig === sig ? c.card : { d: t, k: scene(G), sig, v, ...plain(G), p: notes(G), lang: LANG, cur: st().cur, ...(same && 'idea' in c.card && { idea: c.card.idea }) }; // 補記了昨天的帳，數字重算，發現留著
+    log.classList.add('go'); const e = el('div', 'card mb', `<div class="mb-t"><div class="mb-h"><h3>${esc(hello().replace(/^¡|[！!]$/g, ''))}</h3><small>${dtf({ month: 'long', day: 'numeric', weekday: 'long' }, new Date(t + 'T12:00'))}</small></div>${html(o.v)}</div>`); e.prepend(Doodle.make(118, o.k === 'pay' ? 'happy' : 'normal')); e.dataset.d = t; add(e); chips([$t`今天還能花多少？`, $t`錢都花去哪了？`, $t`接下來要付什麼？`]);
+    keep({ card: o }); put(e, o); const old = Morn.ai && o.idea && Dig.look(o.idea, Dig.rows()), ask = Morn.ai && !G.fresh && !old && o.idea !== null; putF(e, old || (ask ? 'wait' : null)); draw(e, o.v); if (c.seen !== t) { keep({ seen: t }); Morn.tell(); } if (!ask) return;
+    const r = await find(); if (r.f || !r.lost && !r.few) keep({ card: { ...c.card, idea: r.f ? r.f.q : null } }); if (!e.isConnected) return; /* 等的時候整份帳換掉了 */ putF(e, r.f || (r.few ? 'few' : null)); draw(e, o.v); // 沒連上的不留著，下次打開再問；null 是今天問過了、沒有新發現
   }
   // 要排的通知：往後七天，內容照現在知道的寫，每次記帳都會重排。沒選「通知上寫金額」或隱藏金額時不寫數字
   function alerts() {
@@ -97,8 +124,8 @@ const Morn = (() => {
       const a = y > t ? '' : !Y.length ? (Stat.begin() > y ? '' : $t`昨天還沒有記帳，想到什麼就補一下。`) : amt && out ? $t`昨天花了 ${v_(out)}。` : $t`昨天記了 ${Y.length} 筆。`, b = D.length ? $t`今天要付 ${and(D.slice(0, 3).map(e => e.name + (amt ? ' ' + v_(e.v) : '')))}。` : '';
       L.push({ id: 'morn-' + d, at: `${d} ${Morn.at}`, title: hello(+Morn.at.slice(0, 2)), body: join([a, b, $t`點開看今天的早安。`]) }); } return L;
   }
-  return { can: false, tell: async () => true, show, alerts, plain, facts, ask, gather, scene, view: view_, get on() { return !!c.on; }, get wait() { return !!c.on && c.seen !== today() && st().tx.length > 0; }, /* 今天的還沒看 */ get ai() { return !!c.ai && AI.on; }, get at() { return /^\d\d:\d\d$/.test(c.at) ? c.at : '08:00'; }, get card() { return c.card || null; },
-    drop() { keep({ card: null }); }, async set(o) { keep(o); if ('ai' in o || o.on === 0) { keep({ card: null }); log.querySelectorAll('.mb').forEach(e => e.remove()); if (!log.querySelector('.me,.bot,.card')) clearChat(); } if ('on' in o) { duePill(); recFit(); } return await Morn.tell(); },
+  return { can: false, tell: async () => true, show, alerts, plain, notes, find, gather, scene, view: view_, get on() { return !!c.on; }, get wait() { return !!c.on && c.seen !== today() && st().tx.length > 0; }, /* 今天的還沒看 */ get ai() { return !!c.ai && AI.on; }, get at() { return /^\d\d:\d\d$/.test(c.at) ? c.at : '08:00'; }, get card() { return c.card || null; },
+    drop() { keep({ card: null, bank: [], told: [], asked: null }); }, async set(o) { keep(o); if ('ai' in o || o.on === 0) { keep({ card: null }); log.querySelectorAll('.mb').forEach(e => e.remove()); if (!log.querySelector('.me,.bot,.card')) clearChat(1); } if ('on' in o) { duePill(); recFit(); } return await Morn.tell(); },
     open() { if (stage === 'sheet') shut(); if (view === 'chat') show(); else go('chat'); } };
 })();
 document.addEventListener('visibilitychange', () => document.hidden || Morn.show());
@@ -106,8 +133,8 @@ document.addEventListener('visibilitychange', () => document.hidden || Morn.show
 const mornIc = () => `<span class="si mb-i">${art('coffee')}</span>`;
 function mornSheet() {
   const row = (k, a, b) => `<div class="row">${setIc(k)}<div><b>${a}</b><small>${b}</small></div></div>`, H = Array.from({ length: 15 }, (_, i) => `${pad(5 + (i >> 1))}:${i % 2 ? '30' : '00'}`), sw = (id, on) => { $(id).ariaChecked = on; };
-  sheet(`<h2>${$t`每天早安`}<em>${$t`每天早上寫一張小卡給你。`}</em></h2><div class="sg">${setSw('ai', 'mnon', $t`每天寫一張`, $t`每天第一次打開聊天就看得到`, Morn.on).replace(setIc('ai'), mornIc())}${Morn.can && Morn.on ? setPut('bell', $t`幾點通知`, `<span class="sv_">${Morn.at}</span><select id="mnat">${H.map(h => `<option ${h === Morn.at ? 'selected' : ''}>${h}</option>`).join('')}</select>`, '', 'pick') + setSw('hide', 'mnam', $t`通知上寫金額`, $t`鎖定畫面上也看得到`, st().calA) : ''}${setSw('ai', 'mnai', $t`讓 AI 寫`, AI.on ? $t`每天問一次 Gemini，多寫幾條觀察` : $t`要先打開「AI 幫忙聽懂」`, Morn.ai)}</div>
-  <div class="cdw">${row('exp', $t`讓 AI 寫的時候，每天會送出`, $t`花費的總數、昨天每個項目的名稱和金額、快到期的帳單和收入的名稱，還有常買項目的次數和平常的金額。你的名字不會送`)}${row('lock', $t`沒打開就全部在手機裡寫`, $t`圖表一樣有，文字比較簡單，不用連網`)}</div>${Morn.on ? `<button type="button" class="cta" id="mngo">${$t`看今天的早安`}</button>` : ''}`, { face: 'happy', init() { setBack();
+  sheet(`<h2>${$t`每天早安`}<em>${$t`每天早上寫一張小卡給你。`}</em></h2><div class="sg">${setSw('ai', 'mnon', $t`每天寫一張`, $t`每天第一次打開聊天就看得到`, Morn.on).replace(setIc('ai'), mornIc())}${Morn.can && Morn.on ? setPut('bell', $t`幾點通知`, `<span class="sv_">${Morn.at}</span><select id="mnat">${H.map(h => `<option ${h === Morn.at ? 'selected' : ''}>${h}</option>`).join('')}</select>`, '', 'pick') + setSw('hide', 'mnam', $t`通知上寫金額`, $t`鎖定畫面上也看得到`, st().calA) : ''}${setSw('ai', 'mnai', $t`讓 AI 找出你的習慣`, AI.on ? $t`Gemini 翻你最近的帳，找出你沒注意到的事` : $t`要先打開「AI 幫忙聽懂」`, Morn.ai)}</div>
+  <div class="cdw">${row('exp', $t`找習慣的時候會送出`, $t`最近 35 天每筆日常花費的日期、項目、備註和金額。收入、房租、訂閱、帳戶、餘額和你的名字不會送`)}${row('lock', $t`沒打開就不會送出去`, $t`圖表和提醒都在手機裡做，不用連網`)}</div>${Morn.on ? `<button type="button" class="cta" id="mngo">${$t`看今天的早安`}</button>` : ''}`, { face: 'happy', init() { setBack();
     $('#mnon').onclick = async () => { const on = !Morn.on, ok = await Morn.set({ on: on ? 1 : 0 }); if (stage === 'sheet' && $('#mnon')) mornSheet(); toast(!on ? $t`早安關掉了` : ok ? $t`早安打開了` : $t`早安打開了，但手機沒有允許通知`); };
     $('#mnai').onclick = async () => { if (!AI.on) return aiSheet(); await Morn.set({ ai: Morn.ai ? 0 : 1 }); if ($('#mnai')) sw('#mnai', Morn.ai); }; if ($('#mngo')) $('#mngo').onclick = () => Morn.open();
     if ($('#mnat')) { $('#mnat').onchange = async e => { await Morn.set({ at: e.target.value }); if ($('#mnat')) mornSheet(); }; $('#mnam').onclick = async () => { st().calA = !st().calA; Store.save(); sw('#mnam', st().calA); await Morn.tell(); }; } } });
