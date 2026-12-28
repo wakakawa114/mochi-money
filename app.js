@@ -408,6 +408,7 @@ async function bot(t) { log.classList.add('go'); const d = add(el('div', 'bot ty
 let queue = Promise.resolve();
 function ask(t, q) { say(t); chips([]); queue = queue.then(() => { AI.hear(t); return q ? answer(q) : talk(t); }).catch(e => { console.error(e); return bot($t`我卡住了，請換個說法再試一次。`); }); }
 const MORE = [$t`今天還能花多少？`, $t`錢都花去哪了？`, $t`怎麼省比較有感？`, $t`接下來要付什麼？`];
+const helpText = $t`這個我還不會。你可以這樣跟我說：\n・午餐 120、昨天計程車 250\n・剛剛那筆改成 150\n・上個月咖啡花了多少？\n・這個月為什麼花這麼多？\n・上次剪髮是什麼時候？\n・可以買 3000 的鞋嗎？\n・存到 50000 要多久？\n・晚餐 1200 四個人分\n・拉麵 1200 日圓\n・每月預算 20000`;
 const openStats = t => { statTab = t; statM = ym(new Date()); statP = 'm'; go('stats'); };
 const nice = n => { const p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.max(1, Math.round(n / p) * p); };
 const rateNote = () => Rates.time ? $t`匯率更新於 ${md(ymd(new Date(Rates.time)))}` : $t`用的是內建匯率，連上網會更新`;
@@ -444,7 +445,7 @@ async function reply(o) {
     case 'save': return saving(o.amt || nice(Store.income(addMonths(now, -1)) * .1 || Rates.conv(1000, 'TWD', base)), o.trip ? $t`旅遊基金` : $t`存錢計畫`);
     case 'hi': await bot(hello() + GAP + $t`今天想看什麼？`); return chips(MORE);
     case 'thanks': Mascot.setFace('happy', 2000); return bot($t`不客氣，這是我的工作。`);
-    default: await bot($t`這個我還不會。你可以這樣跟我說：\n・午餐 120、昨天計程車 250\n・剛剛那筆改成 150\n・上個月咖啡花了多少？\n・這個月為什麼花這麼多？\n・上次剪髮是什麼時候？\n・可以買 3000 的鞋嗎？\n・存到 50000 要多久？\n・晚餐 1200 四個人分\n・拉麵 1200 日圓\n・每月預算 20000`); return chips(MORE);
+    default: await bot(helpText); return chips(MORE);
   }
 }
 async function subsReply(text) {

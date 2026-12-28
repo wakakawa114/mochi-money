@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm');process.chdir(__dirname+'/../..');const lang=process.argv[2]||'zh-Hant';const RD=Date;const NOW=new RD(2026,11,24,12).getTime();global.Date=class extends RD{constructor(...a){a.length?super(...a):super(NOW)}static now(){return NOW}};
 const mem={'mochi-lang':lang};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v};Object.defineProperty(global,'navigator',{value:{language:'zh-TW'},configurable:true});global.document={body:{},documentElement:{dataset:{}},write(){}};global.A=require('assert');global.lang=lang;
 const R=f=>fs.readFileSync(f,'utf8');
-vm.runInThisContext([R('i18n.js'),lang==='zh-Hant'?'':R(`lang-${lang}.js`),...['currency','catalog','art','debt','looks','game','store','stats','brain','debtui','incui','itemui','lendui','walui','calui'].map(f=>R(f+'.js'))].join('\n')+`
+vm.runInThisContext([R('i18n.js'),lang==='zh-Hant'?'':R(`lang-${lang}.js`),...['currency','catalog','art','debt','looks','game','store','stats','brain', 'wit','debtui','incui','itemui','lendui','walui','calui'].map(f=>R(f+'.js'))].join('\n')+`
 var st=()=>Store.s,inBase=(a,c,i)=>i?fix(Rates.conv(a,c,st().cur),st().cur):Store.toBase(a,c),snapshot=()=>{const b=JSON.stringify(st());return()=>Store.load(JSON.parse(b))},EVERY={1:'每月',3:'每季',6:'每半年',12:'每年'},ic=()=>'',txIcon=()=>'',dayName=md,byDate=(a,b)=>a.date<b.date?1:a.date>b.date?-1:0;
 const none=o=>Store.load({v:1,cur:'TWD',lang,opening:0,tx:[],subs:[],plans:[],...o}),same=(a,b,t)=>A.ok(Math.abs(a-b)<.02,t+' '+a+' '+b),sum=()=>walIds().reduce((a,k)=>a+Store.wal(k),0);
 /* ---------- 自訂項目 ---------- */

@@ -197,11 +197,16 @@ const ZH_LEX = {
   rel: [[/大前天/, 3], [/前天/, 2], [/昨天|昨晚/, 1], [/今天/, 0]], num: /(?<n>\d+(?:\.\d+)?)\s*(?<mul>萬|千|k(?![a-z]))?\s*(?<w>元|塊錢|塊|圓)?/gi,
   strip: /NT\$|\$|花了|花費|支出|記一筆|記帳|幫我記|幫我|，|,|。/gi, splitWords: /分帳|平分|均分|分攤|怎麼分|個|分$|AA/gi, give: /包.*紅包|給.*(紅包|零用錢)|紅包給|付.*薪/,
   conv: /多少|等於|換算|匯率|換成/, budget: /預算/, cancel: /取消|退訂|不用了/, sub: /訂閱|訂了|新增|加入|開通/, addsub: /(新增|加入|加)\S*訂閱/, split: /分帳|平分|均分|分攤|\bAA\b|怎麼分/i,
-  subs: /沒在用|檢查.*訂閱|取消.*訂閱|訂閱.*(哪|多少|取消|清|\?|？)|^我?的?訂閱$/, save: /存錢|存起來|(每|個)月.*存|^存\s*\d|儲蓄|基金|存多少/, afford: /(可以|能不能|能|夠|買得起|該不該).*(嗎|\?|？|不)/, cuts: /怎麼省|省錢|省下|少花|省比較/,
-  coming: /接下來|要付什麼|(會|要|快)扣|帳單/, balance: /餘額|剩多少|剩下|可花|可以花|還有多少|還能花/, insight: /財務|體檢|健檢|儲蓄率|分析/, where: /去哪|花.*哪|最多|花太多/, sum: /多少|總共|統計/, hi: /你好|嗨|哈囉|hi|hello|早安|晚安/i, thanks: /謝/,
+  trim: s => { const cut = re => { const m = norm(s).match(re); if (m) s = m.index ? s.slice(0, m.index) : s.slice(m[0].length); return m; }; while (cut(/^\s*(?:然後|接著|後來|順便|另外|而且|還有|剛剛|剛才|剛(?=[去買吃喝付繳])|又(?=[去買吃喝付加搭])|再(?=[去買吃喝付加搭])|還(?=[去買吃喝付加搭])|我(?=[去買吃喝付繳在\s])|和(?=\s)|跟(?=\s))\s*(?=\S)/)); cut(/\s*(?:又|還)?\s*(?:總共|一共|合計|共|刷卡|付現)?\s*$/); return s.replace(/\s的(?=\S)/g, '').trim(); },
+  subs: /沒在用|檢查.*訂閱|取消.*訂閱|訂閱.*(哪|多少|取消|清|\?|？)|^我?的?訂閱$/, save: /存錢|存起來|(每|個)月.*存|^存\s*\d|儲蓄|基金|存多少/, afford: /(可以|能不能|能|夠|買得起|該不該).*(嗎|\?|？|不)/, cuts: /可以省的|能省的|哪裡.*省|怎麼省|省錢|省下|少花|省比較/,
+  coming: /接下來|要[付繳]什麼|(?:明天|後天|下個?[週月]|下星期).*(?:繳|付|扣)|(會|要|快)扣|帳單/, balance: /餘額|剩多少|剩下|可花|可以花|還有多少|還能花/, insight: /總結|表現如何|狀況|財務|體檢|健檢|儲蓄率|分析/, where: /去哪|花.*哪|最多|花太多/, sum: /多少|總共|統計/, hi: /你好|嗨|哈囉|hi|hello|早安|晚安/i, thanks: /謝/,
   last: /上個?月/, year: /今年/, week: /七天|這週|本週|這周|一週/, earn: /收入|賺|薪水/, trip: /旅/,
 };
 const ISO = Object.keys(CUR).filter(c => c !== 'TRY' && c !== 'MOP').map(c => [c, new RegExp(`(?<![a-z])${c}(?![a-z])`, 'i')]);
+// 「買了衛生紙跟牛奶總共 365」是在記帳，不是在問；有問號、「多少」才是在問
+const SPENT_ALL = /^(?!.*(?:[?？]|嗎|多少|幾|how|what|いくら|どれ|얼마|몇|cu[aá]nt)).*(?:總共|一共|統計|\btotal\b|\bsum\b|合計|総額|총|합계|\bsuma\b)/i;
+// 沒說早餐、午餐還是晚餐時，看「早上、中午、晚上」
+const MEAL_AT = [[/早上|今早|早晨|\bthis morning\b|今朝|朝に|아침에|esta manana/, 'breakfast'], [/中午|\bnoon\b|昼|낮에|mediodia/, 'lunch'], [/晚上|今晚|昨晚|\btonight\b|\blast night\b|\bevening\b|夜|今晩|저녁에|밤에|\bnoche\b|anoche/, 'dinner']], MEAL_SAID = /[早午晚]餐|宵夜|breakfast|brunch|lunch|dinner|supper|[朝昼夕]食|[朝昼夜晩]ご|ランチ|ディナー|아침(?!에)|점심|저녁(?!에)|desayuno|almuerzo|comida|cena/;
 function parse(raw) {
   const L = LEX?.people && !(LANG !== 'ja' && /[\u4e00-\u9fff]/.test(raw)) ? LEX : ZH_LEX; // 用別的語言時打中文也懂
   let src = raw.replace(/\u2060/g, '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/(\d),(?=\d{3})/g, '$1').trim(); if (L.tidy) src = L.tidy(src);
@@ -226,7 +231,9 @@ function parse(raw) {
   if (o.cat === 'other') o.item = matchItem(raw, 'other');
   o.item ||= matchItem(raw, o.cat) || o.cat;
   // 只說了店名：照店家歸類，吃飯的店看現在是哪一餐（下午兩點到五點、或補記別天的，就記成餐飲）
-  if (o.item === 'other' && typeof Rcpt !== 'undefined') { const k = Rcpt.shop(raw), meal = k === 'meal' && o.date === today() ? MEAL() : ''; if (k) { o.item = k !== 'meal' ? k : meal && meal !== 'drink' ? meal : 'food'; o.cat = ITEMS[o.item].cat; } }
+  if ((o.item === 'other' || o.item === 'shop') && typeof Rcpt !== 'undefined') { const k = Rcpt.shop(raw), meal = k === 'meal' && o.date === today() ? MEAL() : ''; if (k) { o.item = k !== 'meal' ? k : meal && meal !== 'drink' ? meal : 'food'; o.cat = ITEMS[o.item].cat; } }
+  if (['breakfast', 'lunch', 'dinner', 'food'].includes(o.item) && !MEAL_SAID.test(q)) { const M = MEAL_AT.filter(m => m[0].test(q)); if (M.length === 1) o.item = M[0][1]; }
+  if (typeof Wit !== 'undefined' && o.amt > 0) { const k = Wit.known(o); if (k) { o.item = k; o.cat = ITEMS[k].cat; } } // 以前自己分過的
   // 使用者自己加的項目最優先；只有「保母退款」這種明明是收入的才不算進支出項目
   const my = Mine.find(raw); if (my && !(o.cat === 'income' && my.cat !== 'income' && !CATS.income.k.test(norm(my.n)))) { o.cat = my.cat; o.item = my.k; } const exact = my && o.item === my.k && o.amt > 0 && Mine.only(raw, my.n);
   o.span = L.last.test(q) ? 'last' : L.year.test(q) ? 'year' : L.week.test(q) ? 'week' : ''; o.earn = L.earn.test(q); o.trip = L.trip.test(q);
@@ -243,7 +250,7 @@ function parse(raw) {
     : L.balance.test(q) ? 'balance'
     : L.insight.test(q) ? 'insight'
     : L.where.test(q) ? 'where'
-    : L.sum.test(q) ? 'sum'
+    : L.sum.test(q) && !(o.amt && SPENT_ALL.test(q)) ? 'sum'
     : o.amt ? 'log' : L.hi.test(q) ? 'hi' : L.thanks.test(q) ? 'thanks' : 'help';
   if (o.intent === 'split') { t = t.replace(L.splitWords, x => ' '.repeat(x.length)); o.note = note(); }
   return o;
