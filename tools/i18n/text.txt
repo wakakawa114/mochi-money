@@ -706,6 +706,25 @@ Pro 年繳¦Pro, yearly¦Pro年払い¦Pro 연간¦Pro anual
 其他居家¦Other home¦その他住まい¦기타 주거¦Otro hogar
 電影¦Movies¦映画¦영화¦Cine
 唱歌¦Karaoke¦カラオケ¦노래방¦Karaoke
+宵夜¦Late snack¦夜食¦야식¦De noche
+水果¦Fruit¦果物¦과일¦Fruta
+酒¦Alcohol¦お酒¦술¦Alcohol
+單車¦Bike¦自転車¦자전거¦Bici
+租車¦Car rental¦レンタカー¦렌터카¦Rent a car
+修車保養¦Car care¦車の整備¦차량 정비¦Taller
+包包配件¦Accessories¦バッグ・小物¦가방·소품¦Accesorios
+玩具¦Toys¦おもちゃ¦장난감¦Juguetes
+文具¦Stationery¦文房具¦문구¦Papelería
+維修¦Repairs¦修理¦수리¦Reparación
+家電¦Appliances¦家電¦가전¦Aparatos
+洗衣¦Laundry¦クリーニング¦세탁¦Lavandería
+住宿¦Hotels¦宿泊¦숙박¦Hoteles
+眼鏡¦Glasses¦メガネ¦안경¦Gafas
+按摩¦Massage¦マッサージ¦마사지¦Masajes
+給家人¦For family¦家族へ¦가족에게¦Familia
+小孩¦Kids¦子ども¦자녀¦Niños
+捐款¦Donations¦寄付¦기부¦Donaciones
+手續費¦Fees¦手数料¦수수료¦Tasas
 旅行¦Trips¦旅行¦여행¦Viajes
 書¦Books¦本¦책¦Libros
 展覽門票¦Tickets¦チケット¦전시·티켓¦Entradas

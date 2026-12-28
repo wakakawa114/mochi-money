@@ -1,6 +1,6 @@
 // 固定收支：薪水、房租這類到日子自動記一筆。資料和自動入帳在 store.js（收入 incs、支出 outs），這裡是清單、表單和聊天
 const isOut = q => ITEMS[q.item].cat !== 'income', repOf = id => [...st().incs, ...st().outs].find(q => q.id === id);
-const OUTS = ['rent', 'phone', 'net', 'power', 'water', 'stove', 'insure', 'school', 'tax', 'gym', 'park', 'metro', 'pet', 'daily', 'other']; // 常見的固定支出排前面
+const OUTS = ['rent', 'phone', 'net', 'power', 'water', 'stove', 'insure', 'school', 'tax', 'gym', 'park', 'metro', 'pet', 'baby', 'elder', 'donate', 'daily', 'other']; // 常見的固定支出排前面
 const repSay = (n, d) => n === 1 ? $t`每月 ${+d.slice(8)} 號自動加` : $t`${EVERY[n]}自動加，下次 ${soonDay(incNext(d, n))}`;
 const soonDay = d => dayDiff(today(), d) > 180 ? fullDate(d) : md(d); // 隔很久的要寫年份，不然像是今年
 const incNext = (d, n) => { let m = d.slice(0, 7); do m = addMonths(m, n); while (dueDate(m, +d.slice(8)) <= today()); return dueDate(m, +d.slice(8)); };

@@ -1,6 +1,6 @@
 // 統計頁：上半是純計算（Stat，可以單獨測試），下半是四個分頁的畫面。期間用日期開頭表示：'2026-12' 是一個月，'2026' 是一年。
 const FIXED = ['rent', 'water', 'power', 'stove', 'net', 'phone', 'insure', 'school', 'tax'];
-const WANT = ['coffee', 'drink', 'snack', 'plane', 'sofa', 'gym', 'beauty', 'gift', 'hongout'];
+const WANT = ['coffee', 'drink', 'snack', 'night', 'liquor', 'plane', 'sofa', 'gym', 'beauty', 'gift', 'hongout'];
 const repList = out => out ? st().outs : st().incs; // 固定支出、固定收入
 const dayAdd = (d, n) => { const q = new Date(d + 'T12:00'); q.setDate(q.getDate() + n); return ymd(q); };
 const Stat = {
@@ -23,7 +23,7 @@ const Stat = {
   full: (m, n) => Stat.past(m, n).filter(Stat.whole),
   avgOut(m, n = 3, f) { const L = Stat.full(m, n); return L.length ? L.reduce((a, q) => a + Stat.add(Stat.tx(q, x => x.amt < 0 && (!f || f(x)))), 0) / L.length : 0; },
   fixed: x => x.amt < 0 && (x.inc || x.cat === 'sub' || x.cat === 'debt' || FIXED.includes(itemOf(x).k)),
-  want: x => x.amt < 0 && (['fun', 'shop', 'sub'].includes(x.cat) && !['book', 'daily'].includes(itemOf(x).k) || WANT.includes(itemOf(x).k) || x.cat === 'other' && !itemOf(x).my && !['pet', 'school', 'insure', 'tax', 'hair'].includes(itemOf(x).k)),
+  want: x => x.amt < 0 && (['fun', 'shop', 'sub'].includes(x.cat) && !['book', 'daily'].includes(itemOf(x).k) || WANT.includes(itemOf(x).k) || x.cat === 'other' && !itemOf(x).my && !['pet', 'school', 'insure', 'tax', 'hair', 'elder', 'baby', 'donate', 'fee'].includes(itemOf(x).k)),
   balanceAt: d => fix(st().opening + st().tx.reduce((a, x) => a + (x.date <= d ? x.amt : 0), 0) - Lend.out(st(), d), st().cur),
   days(p) { const n = new Date(+p.slice(0, 4), +p.slice(5), 0).getDate(); return { n, past: Stat.now(p) ? +today().slice(8) : p > today() ? 0 : n }; },
   daily(p) { const D = {}; for (const x of Stat.tx(p, x => x.amt < 0)) D[x.date] = (D[x.date] || 0) - x.amt; return D; },

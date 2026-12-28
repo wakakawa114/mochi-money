@@ -230,6 +230,8 @@ function parse(raw) {
   if (o.cat === 'income' && L.give.test(q)) o.cat = 'other'; // 給出去的不是收入
   if (o.cat === 'other') o.item = matchItem(raw, 'other');
   o.item ||= matchItem(raw, o.cat) || o.cat;
+  // 整句只有項目或類別自己的名字：一定是它，不看別的規則
+  { const all = Object.values(ITEMS).filter(i => !i.my && !['income', 'sub', 'debt'].includes(i.cat)), is = n => Mine.low(raw).includes(Mine.low(n)) && Mine.only(raw, n), own = all.find(i => is(i.n)) || (o.item === 'other' && ITEMS[Object.keys(CATS).find(k => !['income', 'sub', 'debt', 'other'].includes(k) && is(CATS[k].n))]); if (own) o.cat = own.cat, o.item = own.k; }
   // 只說了店名：照店家歸類，吃飯的店看現在是哪一餐（下午兩點到五點、或補記別天的，就記成餐飲）
   if ((o.item === 'other' || o.item === 'shop') && typeof Rcpt !== 'undefined') { const k = Rcpt.shop(raw), meal = k === 'meal' && o.date === today() ? MEAL() : ''; if (k) { o.item = k !== 'meal' ? k : meal && meal !== 'drink' ? meal : 'food'; o.cat = ITEMS[o.item].cat; } }
   if (['breakfast', 'lunch', 'dinner', 'food'].includes(o.item) && !MEAL_SAID.test(q)) { const M = MEAL_AT.filter(m => m[0].test(q)); if (M.length === 1) o.item = M[0][1]; }
