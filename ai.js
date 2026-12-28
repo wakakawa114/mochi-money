@@ -41,6 +41,7 @@ const AI = (() => {
   return { get on() { return !!c.on && !!c.code; }, get pic() { return this.on && !!c.pic; }, set pic(v) { keep({ ...c, pic: v ? 1 : 0 }); }, shot,
     // 回傳：{ L } 一張圖裡有好幾筆（付款紀錄），或是收到的錢；{ o } 一張收據；null 沒有能記的
     async photo(b64) { const a = await call({ photo: b64, today: today(), cur: st().cur, items: Object.values(ITEMS).filter(i => !['sub', 'debt'].includes(i.cat)).map(i => ({ k: i.k, n: i.n, ...(i.cat === 'income' ? { i: 1 } : {}) })) }), L = tidy(Array.isArray(a.tx) ? a.tx : []), o = a.found && shot(a); return L.length ? { L } : o && (o.total || o.shop) ? { o } : null; }, get live() { return live; }, set live(v) { live = v; }, read, want, long, facts, fill, tidy, query, H,
+    brief: o => call({ brief: 1, ...o }), fill, // 每天早安（morn.js）用的
     async start(code) { await call({ ping: 1 }, code); keep({ on: 1, code }); }, stop() { keep({ ...c, on: 0 }); H.length = 0; live = null; }, hear(q) { if (this.on) { H.push({ q: q.slice(0, 200), a: '' }); if (H.length > 4) H.shift(); } },
     async ask(raw) { const F = facts(), o = await call({ q: raw.slice(0, 400), lang: LANG, today: today(), weekday: new Date(today() + 'T12:00').toLocaleDateString('en', { weekday: 'long' }), cur: st().cur, hist: H.slice(0, -1), facts: F, cats: Object.keys(CATS).map(k => ({ k, n: CATS[k].n })), items: Object.values(ITEMS).map(i => ({ k: i.k, n: i.n, ...(i.cat === 'income' ? { i: 1 } : {}) })) }); return { ...o, F }; } };
 })();
