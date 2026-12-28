@@ -13,11 +13,15 @@ button,input,select,textarea{font:inherit;color:inherit}button{border:0;backgrou
 body:not([data-view=home]) :is(#sky,#yard){opacity:0;transform:translateY(-12%)}
 #status{position:absolute;z-index:46;inset:0 0 auto;height:54px;padding:19px 30px 0 44px;display:flex;justify-content:space-between;font-size:16px;line-height:1.2;pointer-events:none}
 #status b{font-weight:650}#status span{display:flex;gap:6px;align-items:center;height:19px}#status svg{fill:currentColor}
-.view{position:absolute;inset:0;visibility:hidden;transition:visibility 0s .4s}
-[data-view=home] #home,[data-view=chat] #chat,[data-view=stats] #stats,[data-view=debt] #debt{visibility:visible;transition-delay:0s}
+.view{position:absolute;inset:0;visibility:hidden;pointer-events:none;transition:visibility 0s .2s}#home{transition-delay:.4s}
+[data-view=home] #home,[data-view=chat] #chat,[data-view=stats] #stats,[data-view=debt] #debt{visibility:visible;pointer-events:auto;transition-delay:0s}
 .b{transition:opacity .35s,filter .35s,transform .5s var(--ease);transition-delay:calc(var(--i,0)*45ms)}
 body:not([data-view=home]) #home .b,body:not([data-view=chat]) #chat .b,body:not([data-view=stats]) #stats>*,body:not([data-view=debt]) #debt>*{opacity:0;filter:blur(10px);transition-delay:0s}
 #stats>*,#debt>*{transition:opacity .35s,filter .35s}
+/* 離開的那一頁要馬上讓開：對話泡泡和上下的遮罩也一起淡掉，不能留在下一頁上面 */
+#log,:is(#chat,#stats,#debt)::before,#chat::after{transition:opacity .25s}
+body:not([data-view=chat]) #log,body:not([data-view=chat]) #chat::before,body:not([data-view=chat]) #chat::after,body:not([data-view=stats]) #stats::before,body:not([data-view=debt]) #debt::before{opacity:0;transition-duration:.12s}
+body:not([data-view=stats]) #stats>*,body:not([data-view=debt]) #debt>*{transition-duration:.16s}
 /* 首頁 */
 #home{display:flex;flex-direction:column;align-items:center;padding:calc(var(--top) + 80px) 20px calc(var(--bot) + 90px)}
 .anchor{flex:1 1 200px;width:230px;max-height:300px;border-radius:50%}
