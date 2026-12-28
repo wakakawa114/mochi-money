@@ -525,7 +525,7 @@ function findSheet(look) {
     if (look !== true) setTimeout(() => $('#fq')?.focus({ preventScroll: true }), 350); } });
 }
 // 20 筆以上、30 天沒備份就提醒。按了又沒存的話，紅點和首頁提醒先收起來 7 天，鈴鐺裡還是看得到
-const needBackup = all => { const s = st(); return !s.demo && s.tx.length >= 20 && (!s.backup || dayDiff(s.backup, today()) >= 30) && (all || !(s.later > today())); };
+const needBackup = all => { const s = st(); return !s.demo && !Cloud.fresh && s.tx.length >= 20 && (!s.backup || dayDiff(s.backup, today()) >= 30) && (all || !(s.later > today())); };
 async function saveFile(name, text, type) { // iPhone 用分享選單存到「檔案」；取消就回 false
   const file = new File([text], name, { type }); if (IOS && navigator.canShare?.({ files: [file] })) try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
@@ -536,18 +536,18 @@ let saving_ = false; async function backup() {
 }
 function freshStart(t, undo) { shut(); clearChat(); lastCur = null; statM = ym(new Date()); statP = 'm'; statTab = 'sum'; statSel = statDay = statPick = ''; go('home'); refresh(); mood(); toast(t, undo); } // 整份資料換掉之後，畫面回到起點
 // 選了檔案先說裡面有幾筆，確認了才換；換完可以復原
-async function restore(file) {
+async function restore(file, then) { // then：真的換了之後要做的事
   const text = await file.text(); let o; try { o = JSON.parse(text); } catch {} const no = () => toast($t`這個檔案不是麻糬記帳的備份`);
-  if (!(file instanceof Blob)) { const undo = st().demo ? null : snapshot(); return o && Store.load(o) ? freshStart($t`已還原備份`, undo) : no(); }
+  if (!(file instanceof Blob)) { const undo = st().demo ? null : snapshot(); if (!o || !Store.load(o)) return no(); then?.(); return freshStart($t`已還原備份`, undo); }
   if (!Array.isArray(o?.tx) || !Array.isArray(o.subs)) return no();
   const last = o.tx.map(x => String(x?.date)).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).sort().at(-1), n = st().demo ? 0 : st().tx.length;
-  sheet(`<h2>${$t`換成備份裡的帳？`}</h2><p class="sub">${last ? $t`備份裡有 ${o.tx.length} 筆，最後一筆是 ${fullDate(last)}。` : $t`備份裡有 ${o.tx.length} 筆。`}</p>${n ? `<p class="sub">${$t`現在的 ${n} 筆會換掉。換完會出現「復原」，按了就換回來。`}</p>` : ''}<button class="cta" id="iy">${$t`換成備份`}</button><button class="cta lite" id="in_">${$t`先不要`}</button>`, { face: 'happy', init() { $('#iy').onclick = () => restore({ text: async () => text }); $('#in_').onclick = shut; } });
+  sheet(`<h2>${$t`換成備份裡的帳？`}</h2><p class="sub">${last ? $t`備份裡有 ${o.tx.length} 筆，最後一筆是 ${fullDate(last)}。` : $t`備份裡有 ${o.tx.length} 筆。`}</p>${n ? `<p class="sub">${$t`現在的 ${n} 筆會換掉。換完會出現「復原」，按了就換回來。`}</p>` : ''}<button class="cta" id="iy">${$t`換成備份`}</button><button class="cta lite" id="in_">${$t`先不要`}</button>`, { face: 'happy', init() { $('#iy').onclick = () => restore({ text: async () => text }, then); $('#in_').onclick = shut; } });
 }
 // 第一次打開：先說清楚這是示範資料，問要不要開始記自己的帳
 function startSheet() {
   const n = Store.mine()?.tx.length || 0; sheet(`<h2>${$t`嗨，我是麻糬！`}<em>${$t`現在看到的是示範資料。`}</em></h2><form id="sf"><p class="sub">${$t`開始之後，示範的帳會清掉，換成你自己的。`}</p>
-  ${n ? `<label class="chk"><input type="checkbox" id="sk" checked><span>${$t`留下我自己記的 ${n} 筆`}<small>${$t`示範的帳會清掉`}</small></span></label>` : ''}<button class="cta">${$t`開始記我的帳`}</button><button type="button" class="cta lite" id="sd">${$t`先看看示範`}</button><div class="links"><button type="button" class="ink" id="sb">${$t`我有備份，要還原`}</button></div><input type="file" id="mf" accept=".json,application/json" hidden></form>`, { face: 'happy', init(b) {
-    const undo = snapshot(); $('#sd').onclick = shut; $('#sb').onclick = () => $('#mf').click(); $('#mf').onchange = e => e.target.files[0] && restore(e.target.files[0]);
+  ${n ? `<label class="chk"><input type="checkbox" id="sk" checked><span>${$t`留下我自己記的 ${n} 筆`}<small>${$t`示範的帳會清掉`}</small></span></label>` : ''}<button class="cta">${$t`開始記我的帳`}</button><button type="button" class="cta lite" id="sd">${$t`先看看示範`}</button><div class="links"><button type="button" class="ink" id="sb">${$t`我有備份，要還原`}</button><button type="button" class="ink" id="sr_">${$t`我有救援碼`}</button></div><input type="file" id="mf" accept=".json,application/json" hidden></form>`, { face: 'happy', init(b) {
+    const undo = snapshot(); $('#sr_').onclick = cloudEnter; $('#sd').onclick = shut; $('#sb').onclick = () => $('#mf').click(); $('#mf').onchange = e => e.target.files[0] && restore(e.target.files[0]);
     $('#sf').onsubmit = e => { e.preventDefault(); whereSheet({ keep: !!$('#sk')?.checked, undo }); }; } });
 }
 function bellSheet() {
@@ -558,7 +558,7 @@ function bellSheet() {
 const rateLine = () => { const c = st().cur, a = otherCur(c); return c === 'USD' ? `1 ${CUR.USD[1]} ≈ ${+Rates.of(a).toFixed(2)} ${CUR[a][1]}` : `1 ${CUR[a][1]} ≈ ${+(1 / Rates.conv(1, c, a)).toPrecision(5)} ${CUR[c][1]}`; };
 function clearChat() { chartCard = reviewCard = null; log.querySelectorAll('.me,.bot,.card').forEach(e => e.remove()); log.classList.remove('go'); }
 // 設定：一組一張卡，左邊手繪圖示和名稱、右邊內容，改了就存。圖示 set.webp 的順序和 tools/set.html 一樣
-const SETIC = 'name lang cur open bud fee rate fx bell isl exp imp csv pic demo wipe my hide lock snd hap'.split(' ');
+const SETIC = 'name lang cur open bud fee rate fx bell isl exp imp csv pic demo wipe my hide lock snd hap cloud'.split(' ');
 const setIc = k => { const n = SETIC.indexOf(k); return `<i class="si" style="--x:${n % 8 / 7 * 100}%;--y:${(n >> 3) * 50}%" aria-hidden="true"></i>`; };
 const setTx = (label, small) => `<div class="st">${label}${small ? `<small>${small}</small>` : ''}</div>`;
 const setPut = (k, label, ctl, small, cls = '') => `<label class="sr ${cls}">${setIc(k)}${setTx(label, small)}${ctl}</label>`; // 右邊是欄位
@@ -579,7 +579,8 @@ function menuSheet() {
   ${setBox('snd', FX.can ? $t`聲音和震動` : $t`聲音`, setSw('snd', 'msnd', $t`音效`, $t`按數字、記好、刪掉、打卡時有小小的聲音`, FX.on('snd')) + (FX.can ? setSw('hap', 'mhap', $t`震動`, $t`按數字、切換和記好時輕輕震一下`, FX.on('hap')) : ''))}
   ${setBox('bell', $t`手機通知`, setGo('bell', 'cal_', $t`扣款日加進行事曆`, calLine()))}
   ${setBox('sky', $t`首頁天空`, `<div id="skp">${[['', $t`自動`], ...Object.entries(SKIES).map(([k, v]) => [k, v[0]])].map(([k, n]) => `<button type="button" data-sky="${k}" class="${skyPick() === k ? 'on' : ''}"><i></i>${n}</button>`).join('')}</div>`)}
-  ${setBox('data', $t`資料`, setAct('exp', $t`備份`, $t`點一下存一份，換手機也能還原`) + setAct('imp', $t`還原備份`, $t`整份換成備份裡的帳`) + setAct('csv', $t`匯出 CSV`, $t`可以用 Numbers 或 Excel 打開`) + setAct('pic', $t`分享成圖片`), $t`帳目只存在這個瀏覽器。清除瀏覽資料會一起刪掉，請定期備份。`)}
+  ${setBox('cloud', $t`自動備份`, setGo('cloud', 'cl_', $t`存到伺服器`, Cloud.on ? cloudSay() : $t`換手機、誤刪，帳都找得回來`).replace(I.next, `<span class="sv_">${Cloud.on ? $t`開` : $t`關`}</span>${I.next}`))}
+  ${setBox('data', $t`資料`, setAct('exp', $t`備份`, $t`點一下存一份，換手機也能還原`) + setAct('imp', $t`還原備份`, $t`整份換成備份裡的帳`) + setAct('csv', $t`匯出 CSV`, $t`可以用 Numbers 或 Excel 打開`) + setAct('pic', $t`分享成圖片`), Cloud.on ? '' : $t`帳目只存在這個瀏覽器。清除瀏覽資料會一起刪掉，請定期備份。`)}
   ${s.demo ? '' : setBox('wipe', '', setAct('demo', $t`載入示範`, $t`會蓋掉現在的帳`) + setAct('wipe', $t`清空所有資料`))}</div><input type="file" id="mf" accept=".json,application/json" hidden>`, { init(b) {
     $('#sheet').classList.add('tall'); b.scrollTop = at;
     b.querySelectorAll('.set input').forEach(i => i.onkeydown = e => e.key === 'Enter' && i.blur());
@@ -591,7 +592,7 @@ function menuSheet() {
     $('#rr').onclick = async e => { const q = e.currentTarget; q.disabled = true; q.textContent = $t`更新中`; try { await Rates.refresh(true); menuSheet(); toast($t`匯率已更新`); } catch { q.disabled = false; q.textContent = $t`更新`; toast($t`連不上匯率服務，先用上次的`); } };
     const flip = (id, now, set) => { const q = $(id); if (q) q.onclick = () => { set(!now()); q.ariaChecked = now(); }; };
     flip('#mhide', hidden, hideMoney); flip('#msnd', () => FX.on('snd'), v => { FX.set('snd', v); FX.play('ok'); }); flip('#mhap', () => FX.on('hap'), v => { FX.set('hap', v); FX.play('tap'); });
-    $('#cal_').onclick = () => { calSheet(); setBack(); }; $('#my_').onclick = () => { itemsSheet(); setBack(); };
+    $('#cl_').onclick = cloudSheet; $('#cal_').onclick = () => { calSheet(); setBack(); }; $('#my_').onclick = () => { itemsSheet(); setBack(); };
     const safe = t => '"' + (/^[=+\-@]/.test(t) ? "'" : '') + t.replace(/"/g, '""') + '"';
     const arm = (q, f) => { if (q.dataset.ok) return f(); const t = q.textContent; q.dataset.ok = 1; q.textContent = $t`再按一次：會覆蓋目前所有資料`; setTimeout(() => { delete q.dataset.ok; q.textContent = t; }, 3500); };
     $('#skp').onclick = e => { const z = e.target.closest('[data-sky]'); if (!z) return; try { localStorage.setItem('mochi-sky', z.dataset.sky); } catch {} $('#skp').querySelectorAll('button').forEach(q => q.classList.toggle('on', q === z)); setSky(); skyOld = APP; };
