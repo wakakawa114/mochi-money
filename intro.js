@@ -1,4 +1,4 @@
-/* ---------- 打開時的動畫：麻糬從正中間跳到首頁的位置，山升起來、太陽出來，字和按鈕再跳出來 ----------
+/* ---------- 打開時的動畫：穿著現在這套裝扮的麻糬從正中間跳到首頁的位置，山升起來、太陽出來，字和按鈕再跳出來 ----------
    天空的每一塊都是從同一張天空圖剪下來的，座標和 tools/sky.html 一樣，最後會剛好拼回原圖。約 1.5 秒，點一下就跳過。
    同一次打開只演一次（換語言、更新後重新載入不再演）；iPhone App 有自己的開場，會先把 mochiIn 記起來，這裡就不演 */
 const introNew = () => { try { return !sessionStorage.mochiIn; } catch { return false; } };
@@ -26,13 +26,12 @@ if (!calm && !stage && view === 'home' && introNew()) {
   const step = () => { if (!on) return; const t = put(); if (t0) {
     once('crouch', () => Mascot.poke());
     if (t > 260) once('jump', () => { rise.classList.add('go'); Mascot.place(0, 0, 1, 1); put(); });
-    if (t > 480) once('wear', () => Mascot.wear(L)); // 轉到背面的時候穿好
     if (t > 880) once('land', () => { Mascot.poke(); Mascot.setFace('happy', 1100); body.classList.remove('intro'); });
     if (t > 1500) return end(); } requestAnimationFrame(step); };
   const end = () => { if (!on) return; on = false; reposition = old.re; Mascot.wear(L); Mascot.tint(to); body.classList.remove('intro'); if (rise.isConnected) rise.remove(); reposition(true); if (late && !$('#bubble').classList.contains('on')) mood(true); }; // 正在說拿到徽章的話就不插嘴
   reposition = s => { if (stage || view !== 'home') { end(); return old.re(s); } old.re(s); put(); }; // 有面板打開或換頁就不演了
   mood = f => { if (on) late = 1; else old.mood(f); }; // 打招呼等落地再說
-  try { sessionStorage.mochiIn = 1; } catch {} Mascot.wear({ fla: 'plain' }, true); put(); requestAnimationFrame(step);
+  try { sessionStorage.mochiIn = 1; } catch {} Mascot.wear(L, true); put(); requestAnimationFrame(step);
   addEventListener('pointerdown', end, { capture: true, once: true }); document.addEventListener('visibilitychange', () => document.hidden && end());
   // 天空圖拿到了才開始，太慢就不等
   const pic = new Image(); pic.src = getComputedStyle(document.documentElement).getPropertyValue('--skyi').match(/url\("?([^")]+)/)?.[1] || ''; Promise.race([pic.decode().catch(() => {}), new Promise(f => setTimeout(f, 1200))]).then(() => requestAnimationFrame(() => { body.classList.remove('pre'); t0 = performance.now() + 60; }));
