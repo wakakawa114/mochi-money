@@ -1872,4 +1872,11 @@ AI 這次沒答好，先用平常的方式回答。¦The AI didn't get it, so he
 我這樣記對嗎？¦Is this right?¦これで合っていますか？¦이렇게 적으면 될까요?¦¿Lo apunto así?
 不用記¦Don't save¦記録しない¦기록 안 함¦No guardar
 記下這 {0} 筆¦Save {0} {0#entry|entries}¦{0}件を記録¦{0}건 기록¦Guardar {0}
+看不清的收據也給 AI 看¦AI reads unclear receipts¦読めないレシートはAIに見せる¦안 보이는 영수증은 AI가 보기¦Recibos poco claros, a la IA
+手機認不出來時，才把照片縮小送出去。照片上的字都會一起送，像店名和卡號末四碼¦Only when your phone can't read it, a smaller copy is sent. Everything on it goes too, such as the shop and last 4 card digits¦スマホで読めないときだけ、小さくした写真を送ります。店名やカード下4桁など、写っている文字も送られます¦폰이 못 읽을 때만 사진을 줄여 보내요. 가게 이름이나 카드 끝 네 자리 등 사진 속 글자도 함께 보내요¦Solo si el móvil no lo lee, se envía una copia reducida, con todo lo que se ve: tienda, últimos 4 dígitos de la tarjeta…
+看不太清楚，我請 AI 看看…¦Hard to read. Asking the AI…¦読みにくいので、AIに見てもらいます…¦잘 안 보여서 AI에게 물어볼게요…¦Se lee mal. Pregunto a la IA…
+AI 也沒看出來。¦The AI couldn't read it either.¦AIにも読めませんでした。¦AI도 알아보지 못했어요.¦La IA tampoco pudo leerlo.
+讓 AI 看照片¦Let AI read photos¦AIに写真を見せる¦AI에게 사진 보여주기¦Que la IA vea fotos
+給 AI 看看¦Ask the AI¦AIに見てもらう¦AI에게 물어보기¦Preguntar a la IA
+AI 看到的是{0}，一共 {1}。跟收據對一下，一樣再按記下來。¦The AI sees {0}, {1} in total. Check it against the receipt before saving.¦AIには{0}、合計 {1} に見えます。レシートと見比べて、合っていたら記録してください。¦AI가 보기엔 {0}, 합계 {1}이에요. 영수증과 비교해 보고 맞으면 기록해 주세요.¦La IA ve {0}, {1} en total. Compáralo con el recibo antes de guardar.
 好，這次不記。¦Okay, not saving that.¦わかりました。記録しません。¦알겠어요. 기록하지 않을게요.¦Vale, no lo guardo.

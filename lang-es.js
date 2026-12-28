@@ -1872,6 +1872,13 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "我這樣記對嗎？":"¿Lo apunto así?",
 "不用記":"No guardar",
 "記下這 {0} 筆":"Guardar {0}",
+"看不清的收據也給 AI 看":"Recibos poco claros, a la IA",
+"手機認不出來時，才把照片縮小送出去。照片上的字都會一起送，像店名和卡號末四碼":"Solo si el móvil no lo lee, se envía una copia reducida, con todo lo que se ve: tienda, últimos 4 dígitos de la tarjeta…",
+"看不太清楚，我請 AI 看看…":"Se lee mal. Pregunto a la IA…",
+"AI 也沒看出來。":"La IA tampoco pudo leerlo.",
+"讓 AI 看照片":"Que la IA vea fotos",
+"給 AI 看看":"Preguntar a la IA",
+"AI 看到的是{0}，一共 {1}。跟收據對一下，一樣再按記下來。":"La IA ve {0}, {1} en total. Compáralo con el recibo antes de guardar.",
 "好，這次不記。":"Vale, no lo guardo."};
 LEX = { // 認字前先去掉重音並轉小寫
   norm: s => s.toLowerCase().normalize('NFC').replace(/[\u00c0-\u017f]/g, c => c.normalize('NFD')[0]), tidy: s => s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'),

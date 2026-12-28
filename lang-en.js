@@ -1872,6 +1872,13 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "我這樣記對嗎？":"Is this right?",
 "不用記":"Don't save",
 "記下這 {0} 筆":"Save {0} {0#entry|entries}",
+"看不清的收據也給 AI 看":"AI reads unclear receipts",
+"手機認不出來時，才把照片縮小送出去。照片上的字都會一起送，像店名和卡號末四碼":"Only when your phone can't read it, a smaller copy is sent. Everything on it goes too, such as the shop and last 4 card digits",
+"看不太清楚，我請 AI 看看…":"Hard to read. Asking the AI…",
+"AI 也沒看出來。":"The AI couldn't read it either.",
+"讓 AI 看照片":"Let AI read photos",
+"給 AI 看看":"Ask the AI",
+"AI 看到的是{0}，一共 {1}。跟收據對一下，一樣再按記下來。":"The AI sees {0}, {1} in total. Check it against the receipt before saving.",
 "好，這次不記。":"Okay, not saving that."};
 LEX = {
   norm: s => s.toLowerCase(), trim: s => { let p; do { p = s; s = s.replace(/^(?:for|on|at|the|a|an|my|some|of|in|and|from|with|to)\s+|\s+(?:for|on|at|the|a|of|in|was|is|and|from|to)$|^[\s,.!?:;-]+|[\s,.!?:;-]+$/gi, ''); } while (s !== p); return cap1(s); },

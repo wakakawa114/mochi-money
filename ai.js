@@ -1,7 +1,8 @@
 /* ---------- 聊天的 AI：規則聽不懂的那句話才拿去問。伺服器的程式在 ../mochi-sync/ai.py，鑰匙在那邊，這裡只有通行碼 ----------
    送出去的只有：這句話、前幾句對話、幾個加總好的數字、類別和項目的名稱。單筆紀錄不送。
    數字都是這裡算的：AI 要提到金額只能寫代號 {out_now}，由 fill() 換成真的數字；自己編的數字一律不採用。AI 整理的帳要按確認才會記。
-   localStorage 的 mochi-ai：on 開著嗎、code 通行碼 */
+   收據照片（photo）是另外一個開關，預設關：手機自己認不出來時才送，送之前先縮小（重新畫過，拍照地點那些資料不會跟著走）。
+   localStorage 的 mochi-ai：on 開著嗎、code 通行碼、pic 照片也可以送嗎 */
 const AI = (() => {
   const AT = 'https://sync.oldhunterzhangsan.com/v1/ai', KEY = 'mochi-ai'; let c = {}; try { c = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   const keep = o => { c = o; try { localStorage.setItem(KEY, JSON.stringify(c)); } catch {} }, H = []; // H：前幾句對話，只留在記憶體
@@ -32,7 +33,12 @@ const AI = (() => {
   const mull = /是不是|會不會|該不該|怎麼辦|覺得|建議|should i\b|am i\b|too (?:much|often)|advice|べき|すぎ(?:かな|てる|だよ?ね)|너무 (?:자주|많이)|어떡|어떻게 (?:하면|해야)|demasiad|debería/i; // 想聽意見，不是只要一個數字
   const want = (raw, r) => { const k = r.do === 'reply' && r.o.intent; return k === 'help' || k === 'log' && !(r.o.amt > 0) || !!live && r.do === 'amend' || r.do === 'many' && r.O.some(o => /\d/.test(o.note || '') || (o.note || '').length > (cjkText(o.note || '') ? 12 : 36)) || (r.do === 'answer' || ['log', 'sum', 'where', 'insight', 'cuts', 'save', 'balance'].includes(k)) && (long(raw) || r.do === 'answer' && mull.test(Brain.nx(raw))); };
   let live = null; // 還沒按確認的那張卡
-  return { get on() { return !!c.on && !!c.code; }, get live() { return live; }, set live(v) { live = v; }, read, want, long, facts, fill, tidy, query, H,
+  // AI 看照片的結果，整理成和 receipt.js 一樣的樣子。年份糊掉常會看成去年，差整整一年左右就當今年
+  const shot = a => { const cur = CUR[a.cur] ? a.cur : st().cur, own = Object.hasOwn(ITEMS, a.item) && ITEMS[a.item], n = v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e12 ? fix(v, cur) : 0, s = (v, m) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, m); a = { ...a, date: String(a.date || '').replace(/[/.]/g, '-') }; let date = /^\d{4}-\d\d-\d\d$/.test(a.date) && !isNaN(new Date(a.date + 'T12:00')) && ymd(new Date(a.date + 'T12:00')) === a.date ? a.date : '';
+    for (let y = +today().slice(0, 4), i = 0; date && i < 2; i++) { const d = y - i + date.slice(4); if (d <= today() && dayDiff(d, today()) < 90 && ymd(new Date(d + 'T12:00')) === d) { date = d; break; } } if (date && (date > today() || dayDiff(date, today()) > 800)) date = '';
+    return { shop: s(a.shop, 40), kind: own && !['income', 'sub', 'debt'].includes(own.cat) ? a.item : '', date, time: date && /^([01]\d|2[0-3]):[0-5]\d$/.test(a.time) ? a.time : '', total: Math.max(0, n(a.total)), sure: 0, items: (Array.isArray(a.items) ? a.items : []).map(q => [s(q.name, 40), n(q.price)]).filter(q => q[0] && q[1]).slice(0, 30), pay: ['cash', 'card', 'epay', 'pass'].includes(a.pay) ? a.pay : '', last4: /^\d{4}$/.test(a.last4) ? a.last4 : '', cur }; };
+  return { get on() { return !!c.on && !!c.code; }, get pic() { return this.on && !!c.pic; }, set pic(v) { keep({ ...c, pic: v ? 1 : 0 }); }, shot,
+    async photo(b64) { const a = await call({ photo: b64, today: today(), cur: st().cur, items: Object.values(ITEMS).filter(i => !['income', 'sub', 'debt'].includes(i.cat)).map(i => ({ k: i.k, n: i.n })) }), o = a.found && shot(a); return o && (o.total || o.shop) ? o : null; }, get live() { return live; }, set live(v) { live = v; }, read, want, long, facts, fill, tidy, query, H,
     async start(code) { await call({ ping: 1 }, code); keep({ on: 1, code }); }, stop() { keep({ ...c, on: 0 }); H.length = 0; live = null; }, hear(q) { if (this.on) { H.push({ q: q.slice(0, 200), a: '' }); if (H.length > 4) H.shift(); } },
     async ask(raw) { const F = facts(), o = await call({ q: raw.slice(0, 400), lang: LANG, today: today(), weekday: new Date(today() + 'T12:00').toLocaleDateString('en', { weekday: 'long' }), cur: st().cur, hist: H.slice(0, -1), facts: F, cats: Object.keys(CATS).map(k => ({ k, n: CATS[k].n })), items: Object.values(ITEMS).map(i => ({ k: i.k, n: i.n, ...(i.cat === 'income' ? { i: 1 } : {}) })) }); return { ...o, F }; } };
 })();
@@ -56,7 +62,7 @@ function aiCard(L, raw, me) {
 /* ---------- 設定：先說清楚會送出什麼，輸入通行碼才打開 ---------- */
 function aiSheet() {
   const row = (k, a, b) => `<div class="row">${setIc(k)}<div><b>${a}</b><small>${b}</small></div></div>`, what = row('ai', $t`聽不懂的才問 AI`, $t`簡單的記帳和查帳照舊，不用連網`) + row('exp', $t`只送出需要的`, $t`那句話、前幾句對話、花費的總數、類別和項目的名稱。單筆紀錄不會送`) + row('lock', $t`經過伺服器交給 Google Gemini`, $t`我們不保存。Google 不拿去訓練，可能短暫留存來防止濫用`) + row('csv', $t`記帳一定先問你`, $t`按了才會記，加總都由麻糬自己算`);
-  if (AI.on) return sheet(`<h2>${$t`AI 幫忙聽懂`}</h2><div class="cdw">${what}</div><div class="sg">${setGo('lock', 'ak', $t`換通行碼`)}${setGo('hide', 'ax', $t`關掉 AI`)}</div>`, { face: 'happy', init() { setBack(); $('#ax').onclick = () => { AI.stop(); aiSheet(); toast($t`AI 關掉了`); }; $('#ak').onclick = () => { AI.stop(); aiSheet(); }; } });
+  if (AI.on) return sheet(`<h2>${$t`AI 幫忙聽懂`}</h2><div class="sg">${setSw('pic', 'ap', $t`看不清的收據也給 AI 看`, $t`手機認不出來時，才把照片縮小送出去。照片上的字都會一起送，像店名和卡號末四碼`, AI.pic)}</div><div class="cdw">${what}</div><div class="sg">${setGo('lock', 'ak', $t`換通行碼`)}${setGo('hide', 'ax', $t`關掉 AI`)}</div>`, { face: 'happy', init() { setBack(); $('#ap').onclick = e => { AI.pic = !AI.pic; e.currentTarget.ariaChecked = AI.pic; }; $('#ax').onclick = () => { AI.stop(); aiSheet(); toast($t`AI 關掉了`); }; $('#ak').onclick = () => { AI.stop(); aiSheet(); }; } });
   sheet(`<h2>${$t`AI 幫忙聽懂`}<em>${$t`說得亂一點也沒關係。`}</em></h2><div class="cdw">${what}</div><form id="aq"><label class="f">${$t`AI 通行碼`}<input id="av" maxlength="20" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></label><p class="err" role="alert"></p><button class="cta">${$t`打開 AI`}</button></form>`, { init(b) { setBack();
     const err = t => b.querySelector('.err').textContent = t, q = b.querySelector('.cta'); $('#av').oninput = () => err(''); $('#aq').onsubmit = async e => { e.preventDefault(); const code = AI.read($('#av').value); if (!code) return err($t`通行碼是 10 個字，看看有沒有打錯。`); q.disabled = true; q.textContent = $t`正在確認…`;
       try { await AI.start(code); } catch (x) { q.disabled = false; q.textContent = $t`打開 AI`; return err(x === 'code' ? $t`這組通行碼不對，看看有沒有打錯。` : x === 'net' ? $t`連不上，等有網路再試一次。` : aiBad(x)); } if (stage === 'sheet' && q.isConnected) aiSheet(); Mascot.setFace('happy', 1800); toast($t`AI 打開了`); }; } });
