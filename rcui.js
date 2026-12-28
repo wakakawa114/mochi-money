@@ -1,5 +1,5 @@
 // 聊天裡傳收據照片記帳。照片在手機裡辨識，不留下來；判讀在 receipt.js
-// 只有使用者打開「看不清的收據也給 AI 看」，而且手機認不出來（或自己按「給 AI 看看」）時，才把縮小的照片送出去（ai.js 的 AI.photo）
+// 使用者打開「收據照片給 AI 看」時，先把縮小的照片送給 AI（ai.js 的 AI.photo），AI 不行才由手機認；關著就完全不送
 // iPhone App 用系統內建的辨識：把 rcScan 換成自己的就好，回傳的每一行格式見 receipt.js 開頭
 const OCR = 'ocr/', RC_PIC = 2000, CUR_LANG = { TWD: 'chi_tra', HKD: 'chi_tra', MOP: 'chi_tra', CNY: 'chi_sim', JPY: 'jpn', KRW: 'kor', EUR: 'spa', MXN: 'spa' }, UI_LANG = { 'zh-Hant': 'chi_tra', 'zh-Hans': 'chi_sim', ja: 'jpn', ko: 'kor', es: 'spa', en: 'eng' };
 // 收據多半是人在哪裡就是哪裡的字，所以也看手機的時區。中日韓的資料本來就認得英文和數字，多加英文反而會把中文讀成英文
@@ -58,8 +58,8 @@ async function rcSmall(cv) {
   let k = Math.min(1, (Math.max(cv.width, cv.height) > Math.min(cv.width, cv.height) * 2.2 ? RC_PIC : 1600) / Math.max(cv.width, cv.height));
   for (let i = 0; i < 6; i++, k *= .85) { const s = el('canvas'); s.width = Math.max(1, Math.round(cv.width * k)); s.height = Math.max(1, Math.round(cv.height * k)); const g = s.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, s.width, s.height); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, s.width, s.height); const b = s.toDataURL('image/jpeg', i ? .5 : .7).split(',')[1]; if (b.length < 53e4) return b; } return '';
 }
-async function rcAsk(pic) { // 看不出來回傳 null，原因用小字說
-  const w = add(el('div', 'bot rcw', `<span>${$t`看不太清楚，我請 AI 看看…`}</span>`)); Mascot.look(-.25, -.2); let o = null; try { o = await AI.photo(pic); if (!o) toast($t`AI 也沒看出來。`); } catch (e) { toast(e === 'net' ? $t`連不上，等有網路再試一次。` : e === 'busy' ? $t`AI 也沒看出來。` : aiBad(e)); } finally { w.remove(); Mascot.look(0, 0); } return AI.pic ? o : null;
+async function rcAsk(pic) { // 不行就回傳 null，原因用小字說，接著由手機認
+  const w = add(el('div', 'bot rcw', `<span>${$t`我請 AI 看看…`}</span>`)); Mascot.look(-.25, -.2); let o = null; try { o = await AI.photo(pic); if (!o) toast($t`AI 沒看出來，改由手機認。`); } catch (e) { toast(e === 'net' ? $t`連不上 AI，改由手機認。` : e === 'busy' ? $t`AI 沒看出來，改由手機認。` : aiBad(e)); } finally { w.remove(); Mascot.look(0, 0); } return AI.pic ? o : null;
 }
 function rcPick() { const f = el('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = true; f.hidden = true; f.onchange = () => { for (const p of [...f.files].slice(0, 6)) rcRead(p); f.remove(); }; f.oncancel = () => f.remove(); document.body.append(f); f.click(); }
 // 一張一張看，不會同時跑
@@ -68,20 +68,20 @@ const rcAgain = () => chips([[$t`再拍一張`, rcPick], ...(AI.on && !AI.pic ? 
 async function rcFail(e) { log.querySelectorAll('.bot.rcw').forEach(q => q.remove()); Mascot.look(0, 0); await bot(e?.message === 'offline' || navigator.onLine === false ? $t`辨識工具沒有下載成功，連上網路再試一次。` : $t`這張照片我打不開，換一張試試。`); rcAgain(); }
 async function rcOne(src) {
   if (view !== 'chat') go('chat'); log.classList.add('go'); chips([]); let cv; cv = await rcCanvas(src, RC_PIC);
-  const th = await rcCanvas(cv.toDataURL('image/jpeg', .8), 420), ph = el('img', 'ph'); ph.alt = $t`收據照片`; ph.src = th.toDataURL('image/jpeg', .8); add(ph); const pic = AI.pic ? await rcSmall(cv) : '';
+  const th = await rcCanvas(cv.toDataURL('image/jpeg', .8), 420), ph = el('img', 'ph'); ph.alt = $t`收據照片`; ph.src = th.toDataURL('image/jpeg', .8); add(ph); const pic = AI.pic ? await rcSmall(cv) : '', a = pic && await rcAsk(pic); if (a?.total) return rcShow(a, true);
   const w = add(el('div', 'bot rcw', `<span>${$t`我看看…`}</span><i></i>`)), bar = w.querySelector('i'); Mascot.look(.2, .25); w.style.setProperty('--p', 0);
-  let L = [], miss = null; try { L = await rcScan(cv, (s, p) => { w.firstChild.textContent = s === 'load' ? $t`第一次要先下載辨識工具，之後就很快。` : s === 'again' ? $t`好像是別國的字，換一種語言再看看…` : $t`我看看…`; w.style.setProperty('--p', p || 0); }); } catch (e) { if (!pic) throw e; miss = e; }
+  let L = []; try { L = await rcScan(cv, (s, p) => { w.firstChild.textContent = s === 'load' ? $t`第一次要先下載辨識工具，之後就很快。` : s === 'again' ? $t`好像是別國的字，換一種語言再看看…` : $t`我看看…`; w.style.setProperty('--p', p || 0); }); } catch (e) { if (!a) throw e; }
   w.remove(); Mascot.look(0, 0); const o = Rcpt.read(L, { cur: st().cur, now: today(), mdy: LANG === 'en' && !['GBP', 'EUR', 'AUD', 'NZD'].includes(st().cur) });
-  const bad = !o.total && !o.shop || o.n < 2; if (pic && (bad || !o.total)) { const a = await rcAsk(pic); if (a) return rcShow(a, '', true); if (miss) throw miss; }
-  if (bad) { Mascot.setFace('sad', 1800); await bot($t`看不出這是什麼收據。拍近一點、亮一點，整張都拍到比較好認。`); return rcAgain(); }
-  return rcShow(o, pic);
+  if (a && !o.total) return rcShow(a, true); // AI 只看出店名，手機也沒看到總額
+  if (!o.total && !o.shop || o.n < 2) { Mascot.setFace('sad', 1800); await bot($t`看不出這是什麼收據。拍近一點、亮一點，整張都拍到比較好認。`); return rcAgain(); }
+  return rcShow(o);
 }
-// pic：還可以拿去給 AI 看的照片；ai：這是 AI 看的（再糊它也會說得很肯定，所以一律請人對一下）
-async function rcShow(o, pic, ai) {
+// ai：這是 AI 看的（再糊它也會說得很肯定，所以一律請人對一下）
+async function rcShow(o, ai) {
   const cur = CUR[o.cur] ? o.cur : st().cur, name = o.shop || $t`收據`, amt = money(o.total, cur), dup = o.total && st().tx.find(x => x.date === (o.date || today()) && x.amt < 0 && Math.abs((x.org?.cur === cur ? x.org.amt : cur === st().cur ? -x.amt : 0) - o.total) < .01);
   await bot(!o.total ? $t`是${name}的收據，可是我看不清楚總共多少，幫我填一下。` : dup ? $t`${name}，一共 ${amt}。那天已經有一筆一樣的金額了，沒記過再按。` : ai ? $t`AI 看到的是${name}，一共 ${amt}。跟收據對一下，一樣再按記下來。` : o.sure ? $t`${name}，一共 ${amt}。對的話按記下來。` : $t`${name}，好像是 ${amt}，總額我不太確定，看一下對不對。`);
   const c = rcCard(o, cur); if (ai) c.previousElementSibling?.classList.add('ai');
-  chips([[$t`再拍一張`, rcPick], ...(pic ? [[$t`給 AI 看看`, () => { rcBusy = rcBusy.then(async () => { const a = await rcAsk(pic); if (!a) return rcAgain(); if (!c.classList.contains('ok')) c.remove(); await rcShow(a, '', true); }).catch(e => { console.error(e); return rcFail(e); }); }]] : []), $t`今天花了多少？`]);
+  chips([[$t`再拍一張`, rcPick], $t`今天花了多少？`]);
 }
 function rcPay(o) { const C = Debt.cards(st()), W = st().wals.find(w => w.t === o.pay)?.id || ''; if (o.pay !== 'card') return W; return (o.last4 && C.find(c => c.name.includes(o.last4)) || C.find(c => c.id === st().tx.findLast(x => x.card)?.card) || C[0])?.id || ''; }
 function rcCard(o, cur) {
