@@ -1876,6 +1876,9 @@ AI 這次沒答好，先用平常的方式回答。¦The AI didn't get it, so he
 照片先縮小再送，上面的字都會一起送，像店名和卡號末四碼。沒網路時改由手機認¦A smaller copy is sent, with everything on it, such as the shop and last 4 card digits. Offline, your phone reads it¦写真は小さくして送ります。店名やカード下4桁など、写っている文字も送られます。オフラインではスマホが読み取ります¦사진을 줄여 보내요. 가게 이름이나 카드 끝 네 자리 등 사진 속 글자도 함께 보내요. 오프라인이면 폰이 읽어요¦Se envía una copia reducida con todo lo que se ve: tienda, últimos 4 dígitos de la tarjeta… Sin conexión, lo lee el móvil
 我請 AI 看看…¦Asking the AI…¦AIに見てもらいます…¦AI에게 물어볼게요…¦Pregunto a la IA…
 AI 沒看出來，改由手機認。¦The AI couldn't read it. Trying on your phone.¦AIには読めなかったので、スマホで読み取ります。¦AI가 못 읽어서 폰으로 읽어 볼게요.¦La IA no pudo leerlo. Pruebo con el móvil.
+AI 看到 {0} 筆，對一下再記。¦The AI found {0} {0#entry|entries}. Check before saving.¦AIが{0}件見つけました。確認してから記録してください。¦AI가 {0}건을 찾았어요. 확인하고 기록해 주세요.¦La IA ve {0} {0#movimiento|movimientos}. Revísalo antes de guardar.
+AI 看到 {0} 筆。已經記過的先不勾，其他對一下再記。¦The AI found {0} entries. Ones you already have are unticked. Check the rest.¦AIが{0}件見つけました。記録済みのものは外してあります。残りをご確認ください。¦AI가 {0}건을 찾았어요. 이미 기록한 건 선택을 뺐어요. 나머지를 확인해 주세요.¦La IA ve {0} movimientos. Los ya anotados están sin marcar. Revisa el resto.
+這筆好像已經記過了，沒記過再按。¦This looks already saved. Tap only if it isn't.¦これは記録済みのようです。まだなら押してください。¦이미 기록한 것 같아요. 아니라면 눌러 주세요.¦Parece que ya está anotado. Pulsa solo si no lo está.
 連不上 AI，改由手機認。¦Can't reach the AI. Reading it on your phone.¦AIにつながらないので、スマホで読み取ります。¦AI에 연결되지 않아 폰으로 읽을게요.¦No llego a la IA. Lo leo en el móvil.
 讓 AI 看照片¦Let AI read photos¦AIに写真を見せる¦AI에게 사진 보여주기¦Que la IA vea fotos
 AI 看到的是{0}，一共 {1}。跟收據對一下，一樣再按記下來。¦The AI sees {0}, {1} in total. Check it against the receipt before saving.¦AIには{0}、合計 {1} に見えます。レシートと見比べて、合っていたら記録してください。¦AI가 보기엔 {0}, 합계 {1}이에요. 영수증과 비교해 보고 맞으면 기록해 주세요.¦La IA ve {0}, {1} en total. Compáralo con el recibo antes de guardar.
