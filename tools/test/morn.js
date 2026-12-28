@@ -25,7 +25,7 @@ let L=Morn.alerts();eq('今天和接下來七天',L.map(q=>q.at),Array.from({len
 st().name='Bo';eq('通知有名字',Morn.alerts()[0].title.includes('Bo'),true);eq('名字不送給 AI',JSON.stringify(Morn.facts(Morn.gather())).includes('Bo'),false);st().demo=true;eq('示範不排',Morn.alerts(),[]);
 S.none();G=Morn.gather();eq('昨天沒記',[G.none,G.yes,Morn.facts(G).N.length,Morn.facts(G).F.some(q=>q.k.startsWith('yes'))],[true,0,1,false]);eq('兩天後的帳單不算急',Morn.scene(G),'sun');eq('有寫哪天',all().includes(md('2026-12-18')),true);
 S.pay();G=Morn.gather();eq('進帳',[G.gets.length,Morn.scene(G)],[1,'pay']);eq('進帳的字',all().includes(has(4200)),true);
-S.fresh();G=Morn.gather();eq('第一天',[G.fresh,G.usual,G.cats.length,G.week],[true,0,0,null]);eq('第一天不說昨天',all().includes($t\`昨天沒有花錢，厲害！\`)||all().includes($t\`昨天還沒有記帳，想到什麼就補一下。\`),false);eq('通知也不說',Morn.alerts()[0].body,$t\`點開看今天的早安。\`);
+eq('首頁提示：還沒看',Morn.wait,true);S.fresh();G=Morn.gather();eq('第一天',[G.fresh,G.usual,G.cats.length,G.week],[true,0,0,null]);eq('第一天不說昨天',all().includes($t\`昨天沒有花錢，厲害！\`)||all().includes($t\`昨天還沒有記帳，想到什麼就補一下。\`),false);eq('通知也不說',Morn.alerts()[0].body,$t\`點開看今天的早安。\`);
 load([T('2026-12-15',-1000,'rent'),T('2026-12-10',-5,'coffee')]);G=Morn.gather();eq('昨天只付房租',[G.yes,G.none,all().includes($t\`昨天沒有花錢，厲害！\`)],[0,false,false]);load([T('2026-12-15',500,'salary'),T('2026-12-10',-5,'coffee')]);eq('昨天只有收入',all().includes($t\`昨天沒有花錢，厲害！\`),true);
 // AI 亂寫
 (async()=>{S.usual();G=Morn.gather();const say=async a=>{AI.brief=async()=>a;return Morn.ask(G)},P=[{head:'A',text:'x {yes_out}'}];

@@ -162,9 +162,10 @@ function wireEdit(b) {
 
 /* ---------- 首頁、分析 ---------- */
 const nextDue = (n = 7) => Debt.due(st(), today(), dayAdd(today(), n)).find(q => !(q.card && (q.open || q.d.auto && q.late))) || null;
-function duePill() { // 首頁提醒：示範資料 > 快到期或過期的 > 該備份了 > 7 天內的下一筆
+function duePill() { // 首頁提醒：示範資料 > 今天的早安還沒看 > 快到期或過期的 > 該備份了 > 7 天內的下一筆
   const e = $('#due'), tip = (k, a, b, f) => { e.hidden = false; e.className = 'b tip'; e.innerHTML = `${art(k)}<span><b>${a}</b><small>${b}</small></span>${I.next}`; e.onclick = f; }; e.className = 'b';
   if (st().demo) return tip('pay', $t`現在看到的是示範資料`, $t`點這裡，開始記你自己的帳`, startSheet);
+  if (typeof Morn === 'object' && Morn.wait) return tip('coffee', $t`今天的早安`, $t`昨天花多少、今天還能花多少`, () => Morn.open()); // 看過就換回原本的提醒
   const late = Debt.cards(st()).map(c => Debt.card(st(), c)).find(q => q.late && !q.c.auto), q = late ? { d: late.c, v: late.bill, date: late.last.due, card: true } : nextDue(); if (needBackup() && !(q && dayDiff(today(), q.date) <= 2)) return tip('insure', st().backup ? $t`${dayDiff(st().backup, today())} 天沒備份了` : $t`還沒備份過`, $t`點一下存一份，換手機也能還原`, backup); e.hidden = !q; if (!q) return;
   e.innerHTML = `${art(dKey(q.d))}<span><b>${esc(q.d.name)}</b><small>${late ? $t`過了繳款日，繳了嗎？` : dueSay(q)}</small></span><strong>${money(q.v)}</strong>`; e.onclick = () => openDebt(q.d.id);
 }

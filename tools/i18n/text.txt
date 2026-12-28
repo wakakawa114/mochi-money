@@ -1989,6 +1989,8 @@ AI 這次沒有答案，先看我算的就好。¦The AI has no answer this time
 花費的總數、快到期的帳單和收入的名稱、昨天最大一筆的名稱，還有常買項目的次數。你的名字不會送¦Spending totals, names of bills and income due soon, the name of yesterday's largest entry, and how often you buy frequent items. Never your name¦支出の合計、近い支払いと収入の名前、昨日いちばん大きい記録の名前、よく買うものの回数。あなたの名前は送りません¦지출 합계, 곧 나갈 돈과 들어올 돈의 이름, 어제 가장 큰 기록의 이름, 자주 사는 항목의 횟수예요. 내 이름은 보내지 않아요¦Totales de gasto, nombres de pagos e ingresos cercanos, el nombre del mayor gasto de ayer y cuántas veces compras lo habitual. Tu nombre no se envía
 沒打開就全部在手機裡寫¦Off: written on your phone¦オフなら端末の中だけで書きます¦끄면 휴대폰 안에서만 써요¦Si está apagado, se escribe en tu móvil
 內容比較簡單，不用連網¦Simpler, and works offline¦内容はシンプル、通信も不要です¦내용은 더 간단하고 인터넷이 없어도 돼요¦Más sencilla y sin conexión
+今天的早安¦Today's morning note¦今日のひとこと¦오늘의 아침 인사¦Nota de esta mañana
+昨天花多少、今天還能花多少¦Yesterday, and what's left today¦昨日使った額と、今日あと使える額¦어제 쓴 돈과 오늘 더 쓸 수 있는 돈¦Ayer y lo que te queda hoy
 看今天的早安¦See today's note¦今日のひとことを見る¦오늘의 인사 보기¦Ver la nota de hoy
 早安關掉了¦Morning note is off¦毎朝のひとことをオフにしました¦아침 인사를 껐어요¦Nota de la mañana desactivada
 早安打開了¦Morning note is on¦毎朝のひとことをオンにしました¦아침 인사를 켰어요¦Nota de la mañana activada
