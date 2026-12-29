@@ -220,4 +220,4 @@ function shareSheet(k, d) {
   } });
 }
 // 從統計頁打開：看哪個月、哪一年就分享哪個；日曆上點了某一天就分享那天
-const shareHere = () => statP === 'y' ? shareSheet('y', statM + '-01') : statTab === 'cal' && statDay.length === 10 ? shareSheet('d', statDay) : shareSheet('m', statM + '-01');
+const shareHere = () => statP === 'y' ? shareSheet('y', statM + '-01') : !(easy() && !statAll) && statTab === 'cal' && statDay.length === 10 ? shareSheet('d', statDay) : shareSheet('m', statM + '-01');
