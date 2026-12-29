@@ -4,7 +4,7 @@ const OUTS = ['rent', 'phone', 'net', 'power', 'water', 'stove', 'insure', 'scho
 // 每週固定幾天（wd，0 是星期日）：記一筆的表單只給「上班日」，這裡可以一天一天選
 const WORKDAYS = [1, 2, 3, 4, 5], repN = n => n === 7 ? $t`上班日` : EVERY[n], repO = n => n === 7 ? { every: 1, wd: WORKDAYS } : { every: n };
 const wdSay = wd => { const k = wd.join(''); return k === '12345' ? $t`上班日` : k === '0123456' ? $t`每天` : k === '06' ? $t`週末` : $t`每週${[1, 2, 3, 4, 5, 6, 0].filter(i => wd.includes(i)).map(i => WEEKSHORT[i]).join(LIST)}`; };
-const repSay = (n, d) => n === 7 ? $t`上班日自動記，下次 ${soonDay(wdFrom(WORKDAYS, dayAdd(d < today() ? dayAdd(today(), -1) : d, 1)))}` : n === 1 ? $t`每月 ${+d.slice(8)} 號自動加` : $t`${EVERY[n]}自動加，下次 ${soonDay(incNext(d, n))}`;
+const repSay = (n, d) => $t`下次 ${soonDay(n === 7 ? wdFrom(WORKDAYS, dayAdd(d < today() ? dayAdd(today(), -1) : d, 1)) : incNext(d, n))}`; // 「重複」那格已經寫了多久一次，這裡只說下一次是哪天
 const soonDay = d => dayDiff(today(), d) > 180 ? fullDate(d) : md(d); // 隔很久的要寫年份，不然像是今年
 const incNext = (d, n) => { let m = d.slice(0, 7); do m = addMonths(m, n); while (dueDate(m, +d.slice(8)) <= today()); return dueDate(m, +d.slice(8)); };
 function incFavs() { // 常記的收入排前面，不足的用一般人常有的補

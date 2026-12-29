@@ -301,9 +301,11 @@
 刪除這一筆¦Delete this entry¦この記録を削除¦이 기록 삭제¦Eliminar este registro
 支出或收入¦Spending or income¦支出か収入¦지출 또는 수입¦Gasto o ingreso
 日期¦Date¦日付¦날짜¦Fecha
-備註（可不填）¦Note (optional)¦メモ（なくてもOK）¦메모 (선택)¦Nota (opcional)
+寫點備註¦Add a note¦メモを書く¦메모 쓰기¦Añadir nota
+重複¦Repeat¦くり返し¦반복¦Repetir
+存到¦Goes to¦入金先¦입금처¦Entra en
 備註¦Note¦メモ¦메모¦Nota
-跟上次一樣 {0}¦Same as last time: {0}¦前回と同じ {0}¦지난번처럼 {0}¦Igual que la última vez: {0}
+跟上次一樣 {0}¦Last time: {0}¦前回と同じ {0}¦지난번처럼 {0}¦Última vez: {0}
 常用¦Frequent¦よく使う¦자주 쓰는¦Frecuentes
 先按金額¦Enter an amount first¦先に金額を入れてください¦먼저 금액을 눌러 주세요¦Primero pon el importe
 已更新¦Updated¦更新しました¦수정했어요¦Actualizado
@@ -1036,8 +1038,6 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 返回¦Back¦戻る¦뒤로¦Volver
 理財¦Investing¦運用¦재테크¦Inversión
 領回¦Money back¦戻るお金¦돌려받기¦Reembolsos
-每月 {0} 號自動加¦Added monthly on day {0}¦毎月{0}日に自動で記録¦매월 {0}일 자동 추가¦Se añade cada mes, día {0}
-{0}自動加，下次 {1}¦Automatic ({0}), next {1}¦{0}自動で記録、次は{1}¦{0} 자동 추가, 다음 {1}¦Automático ({0}), próximo {1}
 每月 {0} 號，下次 {1}¦Monthly on day {0}, next {1}¦毎月{0}日、次は{1}¦매월 {0}일, 다음 {1}¦Cada mes, día {0}; próximo {1}
 {0}，下次 {1}¦{0}, next {1}¦{0}、次は{1}¦{0}, 다음 {1}¦{0}; próximo {1}
 接下來 12 個月會進來的¦Coming in over the next 12 months¦これから12か月の入金¦앞으로 12개월 동안 들어올 돈¦Entradas de los próximos 12 meses
@@ -1063,7 +1063,7 @@ AI 助理¦AI assistant¦AIアシスタント¦AI 비서¦Asistente de IA
 好，{0} {1} 會自動加，下次 {2}。¦OK, I'll add {0} {1} automatically, next on {2}.¦はい、{0} {1}を自動で記録します。次は{2}です。¦네, {0} {1} 자동으로 추가할게요. 다음은 {2}이에요.¦Vale, añadiré {0} {1} automáticamente; próximo el {2}.
 {0} 的也記上¦Add {0} too¦{0}の分も記録¦{0} 것도 기록¦Apuntar también el {0}
 多久自動加一次¦How often to add it¦自動で記録する頻度¦자동 추가 주기¦Cada cuánto añadirlo
-只這一次¦Just once¦今回だけ¦이번만¦Solo esta vez
+只這一次¦Just once¦今回だけ¦이번만¦Una vez
 改固定收入¦Edit regular income¦定期収入を変更¦고정 수입 수정¦Editar ingreso fijo
 {0}會自動加，下次 {1}¦{0} will be added automatically, next {1}¦{0}を自動で記録します。次は{1}¦{0} 자동 추가, 다음 {1}¦{0} se añadirá solo; próximo {1}
 自動加¦Automatic¦自動¦자동¦Automático
@@ -2041,7 +2041,6 @@ Gemini 翻你最近的帳，找出你沒注意到的事¦Gemini reads your recen
 上班日¦Workdays¦平日¦평일¦Laborables
 每天¦Every day¦毎日¦매일¦Cada día
 每週{0}¦Every {0}¦毎週{0}¦매주 {0}¦Cada {0}
-上班日自動記，下次 {0}¦Added on workdays, next {0}¦平日に自動で記録、次は{0}¦평일마다 자동 기록, 다음 {0}¦Se anota los laborables, próximo {0}
 每週選幾天¦By weekday¦曜日を選ぶ¦요일 선택¦Por días
 每週哪幾天¦Which days of the week¦何曜日ですか¦어느 요일인가요¦Qué días de la semana
 到那天就自動記一筆。放假時把「下次」改成收假那天，中間不會記。¦I'll add it on those days. For time off, set “Next” to the day you're back and nothing is added in between.¦その曜日に自動で記録します。休みのときは「次回」を休み明けの日に変えると、その間は記録しません。¦그 요일마다 자동으로 기록해요. 쉴 때는 ‘다음’을 복귀하는 날로 바꾸면 그동안은 기록하지 않아요.¦Lo anoto esos días. En vacaciones, pon en «Próximo» el día de vuelta y no se anota nada entre medias.

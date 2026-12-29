@@ -35,7 +35,7 @@ const FX = {
   },
 };
 // 切換、選項目只輕輕震一下，不出聲；真的記好、刪掉、出錯才有聲音。數字鍵另外走 FX.key
-const FXTAP = '#xg button,#xm,.pk button,.tabs button,.seg button,.picks button,.step button,#nav button,#eye,#mp_ button,.gl button,.chk input';
+const FXTAP = '#xg button,.tkt button,.tkp button,#xm,.pk button,.tabs button,.seg button,.picks button,.step button,#nav button,#eye,#mp_ button,.gl button,.chk input';
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('click', e => { FX.wake(); if (e.target.closest?.('.del,#ddel')) FX.play('del'); else if (e.target.closest?.(FXTAP)) FX.play('tap'); }, true);
   new MutationObserver(L => { if (L.some(m => m.target.nodeType === 1 && m.target.matches('.err,.hint.bad') && m.target.textContent)) FX.play('no'); }).observe(document.querySelector('#sheetBody'), { childList: true, subtree: true });
