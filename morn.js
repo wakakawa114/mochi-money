@@ -59,7 +59,7 @@ const Morn = (() => {
     const habit = its.filter(q => q.k !== 'other').slice(0, 2).map(q => { const D = {}; for (const x of s.tx) if (x.amt < 0 && x.date < y && x.date >= dayAdd(t, -60) && itemOf(x).k === q.k) D[x.date] = (D[x.date] || 0) - x.amt; const L = Object.values(D); return { n: q.n, v: q.v, c: L.length, u: L.reduce((a, v) => a + v, 0) / (L.length || 1) }; }).filter(q => q.c > 7); // 兩個月買不到八天的，沒有「平常」可以比
     const next = [...Stat.coming(7).E.filter(e => e.v < 0).map(e => -e.v), ...Debt.due(s, t, dayAdd(t, 7)).filter(q => q.card && !q.late && q.date > t).map(q => q.v)];
     const more = { wcat, habit, next };
-    return { more, t, fresh: from >= t, none: !mine.length, n: mine.length, paid: mine.some(x => x.amt < 0), yes: day(y, y), its, last, stay, big, usual: Stat.enough() ? Stat.usual(30) : 0, plan, week: from <= dayAdd(wk[0], -7) ? { whole: !n, a: day(...wk), b: day(dayAdd(wk[0], -7), dayAdd(wk[1], -7)) } : null, cats, pays, gets: [...got, ...gets] };
+    return { more, t, fresh: from >= t, none: !mine.length, only: mine.length > 0 && mine.every(x => x.wk), n: mine.length, paid: mine.some(x => x.amt < 0), yes: day(y, y), its, last, stay, big, usual: Stat.enough() ? Stat.usual(30) : 0, plan, week: from <= dayAdd(wk[0], -7) ? { whole: !n, a: day(...wk), b: day(dayAdd(wk[0], -7), dayAdd(wk[1], -7)) } : null, cats, pays, gets: [...got, ...gets] };
   }
   const nameOf_ = nameText;
   // 圖：進帳＞要付錢＞平常。今天、明天的才算
@@ -83,7 +83,7 @@ const Morn = (() => {
   // 一句重點。金額圖表上都有，這裡不重複
   function plain(G) {
     const top = G.its.length > 1 && G.its[0].k !== 'other' && G.its[0].n, d = dayAdd(G.t, 1), P = G.pays.filter(e => e.date === G.t), I = G.gets.find(e => e.date <= d), p = G.usual ? G.yes / G.usual : 0;
-    const a = G.fresh ? $t`今天開始一起記帳，花了什麼隨手跟我說。` : G.none ? $t`昨天還沒有記帳，想到什麼就補一下。` : !G.yes ? G.paid ? $t`昨天只有固定支出。` : $t`昨天沒有花錢，厲害！` : (!p ? '' : p > 2 ? $t`比平常多很多。` : p > 1.3 ? $t`比平常多一些。` : p < .7 ? $t`比平常少，不錯。` : $t`跟平常差不多。`) || (top ? '' : $t`昨天的都記好了。`);
+    const a = G.fresh ? $t`今天開始一起記帳，花了什麼隨手跟我說。` : G.none ? $t`昨天還沒有記帳，想到什麼就補一下。` : G.only ? $t`昨天只有自動記的，還有花別的就補一下。` : !G.yes ? G.paid ? $t`昨天只有固定支出。` : $t`昨天沒有花錢，厲害！` : (!p ? '' : p > 2 ? $t`比平常多很多。` : p > 1.3 ? $t`比平常多一些。` : p < .7 ? $t`比平常少，不錯。` : $t`跟平常差不多。`) || (top ? '' : $t`昨天的都記好了。`);
     return { t: join([a, !G.fresh && !G.none && G.yes && top && $t`花最多的是${top}。`, G.plan && G.plan.now <= 0 ? $t`這個月可以花的已經用完了，今天先緩一緩。` : P.length ? $t`今天要付 ${and(P.slice(0, 2).map(e => own_(e.name)))}。` : I ? $t`${when(I.date)}有 ${own_(I.name)}進帳。` : '']) };
   }
   // 今天的發現：先用存著的，沒有才問 AI；AI 也沒有新的，就把五天前講過、現在還成立的拿出來用新的數字再說一次。回傳 { f, lost }

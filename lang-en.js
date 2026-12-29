@@ -2054,7 +2054,8 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} more than usual",
 "好，{0} {1}，{2}自動記一筆，下次 {3}。":"OK, {0} {1} will be added automatically. {2}, next {3}.",
 "只有上班日":"Workdays only",
 "改好了，只有上班日會記，下次 {0}。":"Done. Workdays only now, next {0}.",
-"改日子":"Change days"};
+"改日子":"Change days",
+"昨天只有自動記的，還有花別的就補一下。":"Yesterday only has automatic entries. Add anything else you spent."};
 LEX = {
   norm: s => s.toLowerCase(), trim: s => { let p; do { p = s; s = s.replace(/^(?:for|on|at|the|a|an|my|some|of|in|and|from|with|to)\s+|\s+(?:for|on|at|the|a|of|in|was|is|and|from|to)$|^[\s,.!?:;-]+|[\s,.!?:;-]+$/gi, ''); } while (s !== p); return cap1(s); },
   words: { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 },
