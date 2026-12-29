@@ -659,6 +659,9 @@ Pro 年繳¦Pro, yearly¦Pro年払い¦Pro 연간¦Pro anual
 新聞¦News¦ニュース¦뉴스¦Noticias
 電信¦Phone¦通信¦통신¦Telefonía
 工具¦Tools¦ツール¦도구¦Herramientas
+伺服器¦Server¦サーバー¦서버¦Servidor
+開發¦Dev¦開発¦개발¦Desarrollo
+網域¦Domain¦ドメイン¦도메인¦Dominio
 餐飲¦Food¦食費¦식비¦Comida
 交通¦Transport¦交通¦교통¦Transporte
 購物¦Shopping¦買い物¦쇼핑¦Compras

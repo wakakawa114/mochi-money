@@ -26,7 +26,7 @@ const st = () => Store.s, NAME = $t`麻糬`;
 const hidden = () => { try { return localStorage.getItem('mochi-hide') === '1'; } catch { return false; } }, veiled = () => { veil = hidden() && view !== 'chat'; document.body.classList.toggle('veil', hidden()); const e = $('#eye'); e.innerHTML = hidden() ? I.shut : I.eye; e.setAttribute('aria-label', hidden() ? $t`顯示金額` : $t`隱藏金額`); };
 function hideMoney(on) { try { on ? localStorage.setItem('mochi-hide', '1') : localStorage.removeItem('mochi-hide'); } catch {} if (on) { bubble(''); $('#toast').classList.remove('on'); } veiled(); refresh(); } // 正在說的話、剛跳出的提示可能有金額，馬上收掉
 // 訂閱的手繪圖：b 可以是使用者的訂閱，也可以是目錄裡的服務
-const svIcon = n => `<i class="sart" style="--x:${n % 9 / 8 * 100}%;--y:${Math.floor(n / 9) / 12 * 100}%" aria-hidden="true"></i>`;
+const svIcon = n => `<i class="sart" style="--x:${n % 9 / 8 * 100}%;--y:${Math.floor(n / 9) / 13 * 100}%" aria-hidden="true"></i>`;
 const ic = (b, off) => { const s = b.icon ? -1 : SERVICES.indexOf(b.plans ? b : svcOf(b)); return `<span class="sv ${off ? 'off' : ''}">${svIcon(s >= 0 ? s : SERVICES.length + GEN.indexOf(genOf(b)))}</span>`; };
 
 /* ---------- 尺寸 ---------- */
@@ -353,7 +353,7 @@ function subEdit(b, svc = b && svcOf(b), pre = {}) {
     const hint = wireAmt('sp', (a, c) => a && +$('#se').value > 1 ? $t`平均每月 ${cash(fix(Store.toBase(a, c) / $('#se').value, st().cur))}` : ''); $('#se').onchange = hint;
     const tr = () => $('#sdl').textContent = $('#str')?.checked ? $t`試用到期日` : $t`下次扣款日`; if ($('#str')) $('#str').onchange = tr; tr();
     r.querySelectorAll('[data-p]').forEach(q => q.onclick = () => { const p = plans[q.dataset.p]; $('#sp').value = dec(p.price || ''); $('#spc').value = p.cur; $('#se').value = p.every; r.querySelectorAll('[data-p]').forEach(z => z.classList.toggle('on', z === q)); hint(); if (!p.price) $('#sp').focus(); });
-    let icon = b?.icon; const gen = () => { if (svc) return; r.querySelectorAll('[data-g]').forEach(z => z.classList.toggle('on', z.dataset.g === (icon || genOf({ name: $('#sn').value }).k))); const on = r.querySelector('.gen .on'); on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 120; }; r.querySelectorAll('[data-g]').forEach(z => z.onclick = () => { icon = z.dataset.g; gen(); }); $('#sn').oninput = gen; gen();
+    let icon = b?.icon; const gen = () => { if (svc) return; r.querySelectorAll('[data-g]').forEach(z => z.classList.toggle('on', z.dataset.g === (icon || genOf({ name: $('#sn').value }).k))); }; r.querySelectorAll('[data-g]').forEach(z => z.onclick = () => { icon = z.dataset.g; gen(); }); $('#sn').oninput = gen; gen();
     r.querySelector('form').noValidate = true;
     r.querySelector('form').onsubmit = e => { e.preventDefault(); const price = num($('#sp').value), d = $('#sd').value, err = t => r.querySelector('.err').textContent = t; if (!(price > 0)) return err($t`請輸入每次扣款的金額。`); if (!d) return err($('#str')?.checked ? $t`請選試用到期日。` : $t`請選下次扣款日，看帳單或扣款通知就知道。`); if (!b?.end && d !== next && d < today()) return err($t`下次扣款日要選今天或之後。`);
       const o = { name: $('#sn').value.trim() || $t`訂閱`, price, cur: $('#spc').value, every: +$('#se').value, trial: !!$('#str')?.checked, lastUsed: $('#su').value || today(), color, ...payOf($('#scd')?.value) }; if (d !== next) { o.day = +d.slice(8); o.next = d.slice(0, 7); }
