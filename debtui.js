@@ -39,12 +39,12 @@ function debtMonth(m) {
   const L = st().tx.filter(x => x.debt && x.date.startsWith(m)).map(x => ({ date: x.date, name: x.note, v: -x.amt, d: findDebt(x.debt), x, paid: true }));
   for (const q of Debt.due(st(), today() + '~', m + '-31')) if (!q.card && q.date.startsWith(m)) L.push({ date: q.date, name: q.d.name, v: q.v, d: q.d });
   for (const c of Debt.cards(st())) { const k = c.day > c.close ? m : addMonths(m, -1), to = dueDate(k, c.close), v = Debt.spent(st(), c, Debt.add(dueDate(addMonths(k, -1), c.close), 1), to); if (v > 0) L.push({ date: dueDate(m, c.day), name: c.name, v, d: c, card: true, paid: to <= c.paidTo }); }
-  for (const x of st().tx) if (x.inc && x.amt < 0 && x.date.startsWith(m)) L.push({ date: x.date, name: x.note, v: -x.amt, x, paid: true, fix: true }); for (const e of Store.bills(m + '-31')) if (e.date.startsWith(m)) L.push({ date: e.date, name: e.q.name, v: e.v, x: { cat: ITEMS[e.q.item].cat, item: e.q.item }, fix: true });
+  for (const x of st().tx) if (x.inc && x.amt < 0 && x.date.startsWith(m)) L.push({ date: x.date, name: nameText(x), v: -x.amt, x, paid: true, fix: true }); for (const e of Store.bills(m + '-31')) if (e.date.startsWith(m)) L.push({ date: e.date, name: nameText(repTx(e.q)), v: e.v, x: repTx(e.q), fix: true });
   return [...L, ...Stat.charges(m).map(q => ({ ...q, sub: true }))].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : b.v - a.v);
 }
 function debtCal() {
   const m = debtM, L = debtMonth(m), left = L.filter(q => !q.paid), S = debtDay ? L.filter(q => q.date === debtDay) : [];
-  const row = q => { const t = q.d ? 'button' : 'div', n = q.card ? q.paid ? $t`已繳清` : $t`繳卡費` : q.paid ? $t`已扣款` : inDays(q.date); return `<${t} class="row" ${q.d ? `type="button" data-open="${q.d.id}"` : ''}>${calIcon(q)}<div><b>${esc(q.name)}</b><small class="${q.paid ? 'ok' : ''}">${debtDay ? n : md(q.date) + COMMA + n}</small></div><strong>${money(fix(q.v, st().cur))}</strong></${t}>`; };
+  const row = q => { const t = q.d ? 'button' : 'div', n = q.card ? q.paid ? $t`已繳清` : $t`繳卡費` : q.paid ? $t`已扣款` : inDays(q.date); return `<${t} class="row" ${q.d ? `type="button" data-open="${q.d.id}"` : ''}>${calIcon(q)}<div><b>${q.fix ? evName(q) : esc(q.name)}</b><small class="${q.paid ? 'ok' : ''}">${debtDay ? n : md(q.date) + COMMA + n}</small></div><strong>${money(fix(q.v, st().cur))}</strong></${t}>`; };
   const part = (a, b, Q) => Q.length ? `<div class="day"><b>${a}</b><span>${b}</span></div>${Q.map(row).join('')}` : '';
   return `<div id="dcal">${monthCal(m, L, debtDay, debtMove)}
   ${debtDay ? part(md(debtDay), money(calSum(S)), S) : part($t`還沒扣`, $t`${left.length} 筆`, left) + (L.length ? '' : `<p class="nt">${$t`這個月沒有要扣的。`}</p>`)}${L.some(q => q.fix) ? `<p class="nt">${$t`訂閱和固定支出也一起算。`}</p>` : L.some(q => q.sub) ? `<p class="nt">${$t`訂閱也一起算。`}</p>` : ''}</div>`;

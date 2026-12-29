@@ -55,7 +55,14 @@ Store.reset('demo');for(const [u,w,no] of [[70,84,0],[77,70,0],[79,70,1],[101,97
 // 備註只是補充：晚餐寫了 KFC 還是晚餐
 {const D=(d,note,o)=>t(d,100,{item:'dinner',note,...o});none({opening:9000,tx:[D('2026-12-01','晚餐'),D('2026-12-02','KFC'),D('2026-12-03','McDonald'),D('2026-12-04','KFC晚餐'),t('2026-12-05',50,{cat:'other',item:'other',note:'香油錢'}),t('2026-12-06',50,{cat:'other',item:'other',note:'香油錢'}),t('2026-12-07',50,{cat:'other',item:'other',note:'別的'})]});
 const T=Stat.top(M);A.deepEqual(T.map(q=>[q.k,q.name,q.n,q.v]),[['item:dinner','晚餐',4,400],['note:香油錢','香油錢',2,100]]);A.ok(topCard(M).includes('data-tr="item:dinner"'));
-A.deepEqual(st().tx.slice(0,5).map(nameText),['晚餐','晚餐 KFC','晚餐 McDonald','KFC晚餐','香油錢'])}
+A.deepEqual(st().tx.slice(0,5).map(nameText),['晚餐','晚餐 KFC','晚餐 McDonald','晚餐 KFC','其他 香油錢']);
+// 每種項目都是「項目 備註」，訂閱、還款只有名字；備註裡重複的項目名拿掉，但不能把字切壞
+for(const [k,i] of Object.entries(ITEMS)){const x={cat:i.cat,item:k,note:'測試備註'};A.deepEqual(nameOf(x),['sub','debt'].includes(i.cat)?['測試備註','']:[i.n,'測試備註'],k)}
+const nm=(item,note)=>nameText({cat:ITEMS[item].cat,item,note});A.deepEqual([nm('dinner','晚餐 KFC'),nm('dinner','媽媽的晚餐'),nm('coffee','咖啡豆'),nm('coffee','拿鐵咖啡'),nm('coffee','黑咖啡'),nm('dinner','晚餐'),nm('dinner','')],['晚餐 KFC','晚餐 媽媽','咖啡 咖啡豆','咖啡 拿鐵','咖啡 黑咖啡','晚餐','晚餐'])}
+// 有備註的地方都要看得到是哪個項目：跟平常比、聊天、固定支出、接下來 30 天、還款日曆
+{const D=(d,amt,note='晚餐')=>t(d,amt,{item:'dinner',note});none({opening:99000,tx:[...['09','10','11'].flatMap(m=>['05','10','15','20'].map(d=>D('2026-'+m+'-'+d,100))),D('2026-12-05',100),D('2026-12-20',3000,'KFC')],outs:[{id:'o1',item:'other',name:'管理費',amt:300,cur:'TWD',every:1,day:28,next:'2026-12'},{id:'o2',item:'rent',name:'房租',amt:9000,cur:'TWD',every:1,day:30,next:'2026-12'}]});
+A.ok(diffCard(M,Stat.diff(M)).includes('最大一筆是晚餐 KFC'));const w=solve({P:{k:'m',m:M,from:M+'-01',to:M+'-31',name:'這個月'},kind:'why'});A.ok(w.t.includes('「晚餐 KFC」'),w.t);
+A.deepEqual(Stat.coming().E.slice(0,2).map(e=>[e.name,evName(e)]),[['其他 管理費','其他 <i>管理費</i>'],['房租','房租']]);A.deepEqual(debtMonth(M).map(evName),['其他 <i>管理費</i>','房租'])}
 // 每個月固定的帳，備註寫月份也認得；同一個月有兩份就照備註分
 {const R=(d,note)=>t(d,9000,{cat:'home',item:'rent',note});none({opening:99000,tx:[R('2026-10-05','10 月房租'),R('2026-11-05','11 月房租')]});A.equal(Stat.regular().length,1);none({opening:99000,tx:[R('2026-10-05','店面'),R('2026-10-08','家裡'),R('2026-11-05','店面'),R('2026-11-08','家裡')]});A.equal(Stat.regular().length,2)}
 // 空的

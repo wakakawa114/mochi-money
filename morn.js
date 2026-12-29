@@ -61,7 +61,7 @@ const Morn = (() => {
     const more = { wcat, habit, next };
     return { more, t, fresh: from >= t, none: !mine.length, n: mine.length, paid: mine.some(x => x.amt < 0), yes: day(y, y), its, last, stay, big, usual: Stat.enough() ? Stat.usual(30) : 0, plan, week: from <= dayAdd(wk[0], -7) ? { whole: !n, a: day(...wk), b: day(dayAdd(wk[0], -7), dayAdd(wk[1], -7)) } : null, cats, pays, gets: [...got, ...gets] };
   }
-  const nameOf_ = x => x.note || itemOf(x).n;
+  const nameOf_ = nameText;
   // 圖：進帳＞要付錢＞平常。今天、明天的才算
   const scene = G => { const d = dayAdd(G.t, 1), soon = L => L.some(e => e.date <= d); return soon(G.gets) ? 'pay' : soon(G.pays) ? 'bill' : 'sun'; };
   // 畫面上的東西，全部是數字和名稱，跟那段字一起存起來。q 是下面的兩格：[圖, 小字, 金額, 圖要的數]

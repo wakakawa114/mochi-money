@@ -55,11 +55,21 @@ const matchItemIn = (text, cat) => (q => Object.values(ITEMS).find(i => i.cat ==
 const matchItem = (text, cat) => Mine.find(text, cat)?.k || matchItemIn(text, cat);
 const ZH_ITEM = (text, cat) => Object.keys(ZH_RE).find(k => ITEMS[k].cat === cat && ZH_RE[k]?.test(text)); // 中文原文的規則，換語言時用
 // 舊的帳沒有存項目，就從備註認出來
-// 這筆算在哪個項目底下：備註只是補充，不會變成新的項目。訂閱、還款和「其他」這種籠統的項目才看備註
+// 這筆算在哪個項目底下：備註只是補充，不會變成新的項目。訂閱、還款和「其他」這種籠統的項目，統計時才照備註分開
 const byNote = x => !!(x.sub || x.debt) || itemOf(x).k === x.cat;
 const thing = x => byNote(x) ? 'note:' + (x.note || itemOf(x).n) : 'item:' + itemOf(x).k;
-// 標題拆成 [項目, 備註]；備註就是項目、或已經寫到項目名字時只留一個
-const nameOf = x => { const n = x.note || '', i = itemOf(x).n; return !n || n === i ? [i, ''] : byNote(x) || Mine.low(n).includes(Mine.low(i)) ? [n, ''] : [i, n]; };
+// 標題拆成 [項目, 備註]，每種項目都一樣；訂閱和還款的備註就是名字，只留名字
+const named_ = x => !!(x.sub || x.debt) || x.cat === 'sub' || x.cat === 'debt', TAIL = /[\s的の:：,，、·\-]+$/, HEAD = /^[\s:：,，、·\-]+/;
+// 備註裡已經寫了項目（KFC晚餐、晚餐 KFC）就不重複。接在後面的要兩個字以上，開頭的要有隔開，不然「咖啡豆」會剩下「豆」
+const noteOf = (n, i) => {
+  const a = n.toLowerCase(), b = i.toLowerCase(), cj = /[\u3040-\u9fff\uac00-\ud7af]/.test(i); if (a.length !== n.length || b.length !== i.length) return n;
+  if (a.startsWith(b) && HEAD.test(n.slice(i.length))) return n.slice(i.length).replace(HEAD, '') || n;
+  const r = n.slice(0, -i.length); return a.endsWith(b) && (cj ? i.length > 1 : /\s$/.test(r)) && r.replace(TAIL, '').length > 1 ? r.replace(TAIL, '') : n;
+};
+const nameOf = x => { const n = (x.note || '').trim(), i = itemOf(x).n; return !n || n === i ? [i, ''] : named_(x) ? [n, ''] : [i, noteOf(n, i)]; };
+const nameHtml = x => { const [a, n] = nameOf(x); return esc(a) + (n ? ` <i>${esc(n)}</i>` : ''); };
+const repTx = q => ({ cat: ITEMS[q.item].cat, item: q.item, note: q.name }); // 固定收支也照同一套顯示
+const evName = e => e.x || e.q ? nameHtml(e.x || repTx(e.q)) : esc(e.name); // 扣款清單的一列
 const nameText = x => nameOf(x).filter(Boolean).join(' ');
 const itemOf = x => Object.hasOwn(ITEMS, x.item || '') && ITEMS[x.item].cat === x.cat ? ITEMS[x.item] : ITEMS[matchItem(x.note || '', x.cat) || x.cat];
 
