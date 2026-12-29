@@ -3,7 +3,7 @@
 function calItems() {
   const s = st(), t = today(), L = [], amt = (v, c) => s.calA ? ' ' + cash(v, c) : '';
   for (const b of Store.active()) L.push({ id: 's-' + b.id, icon: ic(b), name: b.name, title: (b.trial ? $t`${b.name} 試用到期，開始扣款` : $t`${b.name} 扣款`) + amt(b.price, b.cur), date: dueDate(b.next, b.day), day: b.day, every: b.every });
-  for (const q of s.outs) L.push({ id: 'o-' + q.id, icon: tile(q.item), name: q.name, q, title: $t`${nameText(repTx(q))} 扣款` + amt(q.amt, q.cur), was: $t`${q.name} 扣款` + amt(q.amt, q.cur), date: dueDate(q.next, q.day), day: q.day, every: q.every });
+  for (const q of s.outs) if (!q.wd) L.push({ id: 'o-' + q.id, icon: tile(q.item), name: q.name, q, title: $t`${nameText(repTx(q))} 扣款` + amt(q.amt, q.cur), was: $t`${q.name} 扣款` + amt(q.amt, q.cur), date: dueDate(q.next, q.day), day: q.day, every: q.every });
   for (const d of Debt.loans(s)) { const q = seeDebt(d); if (!q.done) L.push({ id: 'd-' + d.id, icon: evIcon({ d }), name: d.name, title: $t`${d.name} 扣款` + amt(d.pay), date: q.date, day: d.day, every: 1, count: q.L.length, last: q.last }); }
   for (const c of Debt.cards(s)) { const q = Debt.card(s, c), date = c.auto || q.last.due < t || !q.bill ? q.now.due : q.last.due; L.push({ id: 'c-' + c.id, icon: evIcon({ d: c }), name: c.name, title: c.auto ? $t`${c.name} 自動扣卡費` : $t`繳${c.name}的卡費`, date, day: c.day, every: 1 }); }
   for (const e of L) { const [y, m] = e.date.split('-').map(Number); e.sig = [e.was || e.title /* 標題後來多了項目名，比對照舊，已經加過的才不會變成「改過了」 */, e.day, e.every, (y * 12 + m) % e.every, e.last || '', s.calR].join('|'); const had = s.cal[e.id]; e.state = !had ? 'new' : had.sig === e.sig ? 'ok' : 'old'; }

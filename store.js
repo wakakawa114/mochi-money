@@ -7,6 +7,8 @@ const addMonths = (m, n) => { const [y, mo] = m.split('-').map(Number); return y
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
 const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 const dueDate = (m, day) => { const [y, mo] = m.split('-').map(Number); return `${m}-${pad(Math.min(day, new Date(y, mo, 0).getDate()))}`; };
+// 每週固定幾天的（通勤）：wd 是星期幾（0 是星期日），從 d 那天起算，最近的一天
+const wdFrom = (wd, d) => { const q = new Date(d + 'T12:00'); for (let i = 0; i < 7 && !wd.includes(q.getDay()); i++) q.setDate(q.getDate() + 1); return ymd(q); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 const Store = (() => {
@@ -66,8 +68,13 @@ const Store = (() => {
   const isOut = q => ITEMS[q.item].cat !== 'income', worth = q => isOut(q) ? toBase(q.amt, q.cur) : fix(Rates.conv(q.amt, q.cur, s.cur), s.cur);
   const isWal = id => !!id && s.wals.some(w => w.id === id), card = b => b.card && Debt.cards(s).some(c => c.id === b.card) ? { card:b.card } : isWal(b.wal) && { wal:b.wal }; // 從哪裡扣
   const incTx = (q, date) => ({ id:uid(), date, amt:isOut(q) ? -worth(q) : worth(q), cat:ITEMS[q.item].cat, item:q.item, note:q.name, inc:q.id, ...card(q), ...(q.cur !== s.cur && { org:{ cur:q.cur, amt:q.amt } }) });
+  // 固定支出有 wd 的是每週那幾天各記一筆，像通勤。next 和 day 照樣是下一次的日子；記的帳用 wk 連回來，不用 inc，因為它算日常花費，不算固定支出：
+  // 不預留、不進扣款清單和提醒，統計和平常自己記的一樣
+  const ahead = (q, date) => { const d = wdFrom(q.wd, date); q.next = d.slice(0, 7); q.day = +d.slice(8); }, after = d => { const q = new Date(d + 'T12:00'); q.setDate(q.getDate() + 1); return ymd(q); };
+  const wkTx = (q, date) => { const { inc, ...x } = incTx(q, date); return { ...x, wk:inc }; };
   function sync() { // 把已到日子的訂閱、貸款、分期和固定收支自動入帳
-    const t = today(); for (const q of [...s.incs, ...s.outs]) while (dueDate(q.next, q.day) <= t) { s.tx.push(incTx(q, dueDate(q.next, q.day))); q.next = addMonths(q.next, q.every); }
+    const t = today(); for (const q of [...s.incs, ...s.outs]) if (q.wd) { let d = dueDate(q.next, q.day); if (!q.wd.includes(new Date(d + 'T12:00').getDay())) d = wdFrom(q.wd, d); for (; d <= t; d = wdFrom(q.wd, after(d))) if (!s.tx.some(x => x.wk === q.id && x.date === d)) s.tx.push(wkTx(q, d)); ahead(q, d); }
+      else while (dueDate(q.next, q.day) <= t) { s.tx.push(incTx(q, dueDate(q.next, q.day))); q.next = addMonths(q.next, q.every); }
     for (const b of s.subs) while (!b.end && dueDate(b.next, b.day) <= t) {
       s.tx.push({ id:uid(), date:dueDate(b.next, b.day), amt:-toBase(b.price, b.cur), cat:'sub', note:b.name, sub:b.id, ...card(b), ...(b.cur !== s.cur && { org:{ cur:b.cur, amt:b.price } }) });
       b.next = addMonths(b.next, b.every); b.trial = false; }
@@ -95,12 +102,12 @@ const Store = (() => {
     o.caps = Object.fromEntries(Object.entries(o.caps && typeof o.caps === 'object' ? o.caps : {}).filter(([k, v]) => Object.hasOwn(ITEMS, k) && typeof v === 'number' && isFinite(v) && v > 0));
     if (!Array.isArray(o.plans)) o.plans = [];
     o.debts = Debt.clean(o.debts);
-    const fixed = (L, ok, other) => (Array.isArray(L) ? L : []).filter(q => q && typeof q.amt === 'number' && isFinite(q.amt) && q.amt > 0 && Number.isInteger(q.day) && q.day >= 1 && q.day <= 31 && /^\d{4}-(0[1-9]|1[0-2])$/.test(q.next)).map(q => { const item = Object.hasOwn(ITEMS, q.item || '') && ok(ITEMS[q.item].cat) ? q.item : other; return { ...q, item, name:String(q.name || ITEMS[item].n).slice(0, 40), cur:CUR[q.cur] ? q.cur : o.cur, every:[1, 3, 6, 12].includes(q.every) ? q.every : 1 }; });
+    const fixed = (L, ok, other) => (Array.isArray(L) ? L : []).filter(q => q && typeof q.amt === 'number' && isFinite(q.amt) && q.amt > 0 && Number.isInteger(q.day) && q.day >= 1 && q.day <= 31 && /^\d{4}-(0[1-9]|1[0-2])$/.test(q.next)).map(q => { const item = Object.hasOwn(ITEMS, q.item || '') && ok(ITEMS[q.item].cat) ? q.item : other; return { ...q, item, name:String(q.name || ITEMS[item].n).slice(0, 40), cur:CUR[q.cur] ? q.cur : o.cur, every:[1, 3, 6, 12].includes(q.every) ? q.every : 1 }; }).map(({ wd, ...q }) => { const W = Array.isArray(wd) && ITEMS[q.item].cat !== 'income' ? [0, 1, 2, 3, 4, 5, 6].filter(i => wd.includes(i)) : []; return W.length ? { ...q, every:1, wd:W } : q; });
     o.incs = fixed(o.incs, c => c === 'income', 'income'); o.outs = fixed(o.outs, c => !['income', 'sub', 'debt'].includes(c), 'other'); if (typeof o.later !== 'string') o.later = '';
     const safe = v => String(v ?? '').replace(/[^\w-]/g, '') || uid(); // 備份檔可能被改過，這些值會放進畫面
     for (const x of [...o.tx, ...o.subs, ...o.plans, ...o.incs, ...o.outs]) x.id = safe(x.id);
     for (const x of o.tx) if (x.item != null && !Object.hasOwn(ITEMS, x.item)) delete x.item;
-    for (const x of o.tx) for (const k of ['sub', 'debt', 'card', 'inc']) if (x[k] != null) x[k] = safe(x[k]);
+    for (const x of o.tx) for (const k of ['sub', 'debt', 'card', 'inc', 'wk']) if (x[k] != null) x[k] = safe(x[k]);
     for (const b of [...o.subs, ...o.outs]) if (b.card != null) b.card = safe(b.card);
     tidy(o, safe);
     for (const b of o.subs) { if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2'; if (b.icon != null && !GEN.some(q => q.k === b.icon)) delete b.icon; }
@@ -117,8 +124,8 @@ const Store = (() => {
     get s() { return s; }, get words() { return autoNames(); }, save, sync, active,
     idle: () => active().filter(b => !b.trial && b.lastUsed && dayDiff(b.lastUsed, today()) >= IDLE_DAYS),
     // 固定收支：某段日子裡會進來（paydays）、會付出去（bills）的，還沒記的才算；和平均一個月有多少。金額都是正的
-    paydays(to, Q = s.incs) { const L = []; for (const q of Q) for (let m = q.next; dueDate(m, q.day) <= to; m = addMonths(m, q.every)) L.push({ date:dueDate(m, q.day), q, v:worth(q) }); return L.sort((a, b) => a.date < b.date ? -1 : 1); },
-    bills: to => api.paydays(to, s.outs), incMonth: (Q = s.incs) => fix(Q.reduce((a, q) => a + worth(q) / q.every, 0), s.cur),
+    paydays(to, Q = s.incs) { const L = []; for (const q of Q) if (!q.wd) for (let m = q.next; dueDate(m, q.day) <= to; m = addMonths(m, q.every)) L.push({ date:dueDate(m, q.day), q, v:worth(q) }); return L.sort((a, b) => a.date < b.date ? -1 : 1); },
+    bills: to => api.paydays(to, s.outs), incMonth: (Q = s.incs) => fix(Q.reduce((a, q) => a + (q.wd ? worth(q) * q.wd.length * 365.25 / 84 : worth(q) / q.every), 0), s.cur),
     toBase, mon, sumMon: L => fix(L.reduce((a, b) => a + mon(b), 0), s.cur),
     subMonth: m => fix(s.subs.reduce((a, b) => a + (b.start <= m && (!b.end || m < b.end) ? mon(b) : 0), 0), s.cur),
     subNow: () => fix(active().reduce((a, b) => a + mon(b), 0), s.cur),
@@ -168,7 +175,7 @@ const Store = (() => {
       const subs = s.subs.filter(b => b.svc || !['3#2bb3a3', '18#19a7f5', '21#30343c', '14#e0457b', '26#7c7df2'].includes(b.day + b.color) || !['音樂串流', '雲端硬碟加大', 'AI 助理', '電影之夜', '居家健身'].some(w => has(b.name, w)));
       const debts = s.debts.filter(d => !(d.kind === 'card' ? has(d.name, '日常刷的卡') && d.close === 5 && d.day === 22 : [['學貸', 96, 28], ['手機分期', 24, 15], ['沙發分期', 12, 3]].some(([w, n, day]) => has(d.name, w) && d.n === n && d.day === day)));
       const incs = s.incs.filter(q => !(q.item === 'salary' && q.day === 5 && was(q, 39500))), outs = s.outs.filter(q => !(q.item === 'rent' && q.day === 6 && was(q, 14500))), in_ = (L, id) => L.some(q => q.id === id), own = L => L.filter(q => !q.id.startsWith('demo-'));
-      return { subs, debts, incs, outs, wals: own(s.wals), moves: own(s.moves).filter(m => !m.card || in_(debts, m.card)), lends: s.lends, tx: i < 0 ? [] : s.tx.filter((x, k) => k > i && (x.sub ? in_(subs, x.sub) : x.debt ? in_(debts, x.debt) : x.inc ? in_([...incs, ...outs], x.inc) : true)) };
+      return { subs, debts, incs, outs, wals: own(s.wals), moves: own(s.moves).filter(m => !m.card || in_(debts, m.card)), lends: s.lends, tx: i < 0 ? [] : s.tx.filter((x, k) => k > i && (x.sub ? in_(subs, x.sub) : x.debt ? in_(debts, x.debt) : x.inc || x.wk ? in_([...incs, ...outs], x.inc || x.wk) : true)) };
     },
     // 離開示範，開始記自己的帳。have 是主要帳戶現在有多少（NaN 就是沒填），main、mainT 是它的名字和種類，wals 是其他帳戶 [{ t, name, have }]，keep 留下自己加的
     start({ have, cur, keep, main = '', mainT = '', wals = [] }) {

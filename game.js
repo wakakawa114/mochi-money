@@ -5,7 +5,7 @@ const Game = (() => {
   const STAMP = 5, REC = 3, MAX = 5, BACK = 3, WELCOME = 50, FULL = 20, AGAIN = 100; // 打卡、每記一筆、一天最多算幾筆、可以補前幾天、第一次送、一個月打卡幾天送限定造型、三款都有了改送幾個
   const mile = n => n === 3 ? 10 : n > 0 && n % 365 === 0 ? 365 : n > 0 && n % 30 === 0 ? 100 : n > 0 && n % 7 === 0 ? 30 : 0; // 連續第 n 天的獎勵
   const g = () => Store.s.game, isDay = d => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
-  const hand = x => !x.sub && !x.debt && !x.inc, dayBack = (d, n) => { const q = new Date(d + 'T12:00'); q.setDate(q.getDate() - n); return ymd(q); };
+  const hand = x => !x.sub && !x.debt && !x.inc && !x.wk, dayBack = (d, n) => { const q = new Date(d + 'T12:00'); q.setDate(q.getDate() - n); return ymd(q); };
   const item = (s, k) => (LOOKS[s] || YARD[s])[k], ALL = [LOOKS, YARD].flatMap(Z => Object.entries(Z).flatMap(([s, L]) => Object.entries(L).map(([k, q]) => ({ id: s + '.' + k, s, k, q }))));
   const GIFTS = ALL.filter(z => z.q.all).sort((a, b) => a.q.all - b.q.all), MONS = ALL.filter(z => z.q.mon).sort((a, b) => a.q.mon - b.q.mon || a.q.v - b.q.v), total = () => Object.keys(g().days).length;
   const LOCKED = Object.entries(LOOKS).flatMap(([s, L]) => Object.entries(L).filter(([, q]) => q.day).map(([k, q]) => ({ id: s + '.' + k, s, k, q }))).sort((a, b) => a.q.day - b.q.day);
