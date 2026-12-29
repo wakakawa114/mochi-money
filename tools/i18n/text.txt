@@ -322,7 +322,7 @@
 先輸入總金額。¦Enter the total first.¦先に合計金額を入れてください。¦먼저 총금액을 넣어 주세요.¦Primero pon el total.
 分帳（{0} 人）¦Split bill ({0} people)¦割り勘（{0}人）¦더치페이 ({0}명)¦Cuenta dividida ({0} personas)
 已記下你的 {0}¦Saved your share: {0}¦自分の分{0}を記録しました¦내 몫 {0} 기록했어요¦Guardada tu parte: {0}
-這次一共 {0}，{1} 個人分，每人 {2}，謝謝！¦It came to {0} for {1} people, so {2} each. Thanks!¦合計{0}を{1}人で割って、1人{2}です。よろしくお願いします！¦모두 {0}, {1}명이라 한 사람당 {2}예요. 고마워요!¦En total son {0} entre {1} personas: {2} cada uno. ¡Gracias!
+這次一共 {0}，{1} 個人分，每人 {2}，謝謝！¦It came to {0} for {1} people, so {2} each. Thanks!¦合計{0}を{1}人で割って、1人{2}です。よろしくお願いします！¦모두 {0}, {1}명이라 한 사람당 {2}씩이에요. 고마워요!¦En total son {0} entre {1} personas: {2} cada uno. ¡Gracias!
 已複製¦Copied¦コピーしました¦복사했어요¦Copiado
 無法複製，請手動選取¦Couldn't copy. Please select the text yourself¦コピーできません。手動で選択してください¦복사할 수 없어요. 직접 선택해 주세요¦No se pudo copiar. Selecciónalo a mano
 每月¦Monthly¦毎月¦매월¦Mensual
@@ -538,14 +538,14 @@
 已清空，從零開始¦Cleared. Starting fresh¦消去しました。ここから始めましょう¦지웠어요. 처음부터 시작해요¦Borrado. Empezamos de cero
 已還原備份¦Backup restored¦バックアップを復元しました¦백업을 복원했어요¦Copia restaurada
 這個檔案不是麻糬記帳的備份¦This isn't a Mochi Money backup file¦おもち家計簿のバックアップではありません¦모찌 가계부 백업 파일이 아니에요¦Este archivo no es una copia de Mochi Money
-改用{0}¦Switch to {0}¦{0}に変える¦{0}로 바꾸기¦Cambiar a {0}
+改用{0}¦Switch to {0}¦{0}に変える¦{0} 사용하기¦Cambiar a {0}
 舊的帳怎麼處理？¦What about your old entries?¦これまでの記録はどうしますか？¦예전 기록은 어떻게 할까요?¦¿Qué hago con lo anterior?
 照匯率換算¦Convert at today's rate¦レートで換算する¦환율로 바꾸기¦Convertir con el tipo actual
 可花用會從 {0} 變成約 {1}，每筆都保留原本的金額。¦Your spending money goes from {0} to about {1}. Every entry keeps its original amount.¦使えるお金は{0}から約{1}になります。どの記録も元の金額を残します。¦쓸 수 있는 돈이 {0}에서 약 {1}로 바뀌어요. 모든 기록은 원래 금액을 남겨 둬요.¦Tu dinero disponible pasa de {0} a unos {1}. Cada registro conserva su importe original.
 數字不變，只換幣別¦Keep the numbers, change the currency¦数字はそのまま、通貨だけ変える¦숫자는 그대로, 통화만 바꾸기¦Mantener los números y cambiar la moneda
 適合一開始就選錯幣別的時候。¦Use this if you picked the wrong currency at the start.¦最初に通貨を間違えて選んだときに。¦처음에 통화를 잘못 골랐을 때 쓰세요.¦Para cuando elegiste mal la moneda al empezar.
 先不換¦Not now¦今はやめておく¦지금은 안 바꾸기¦Ahora no
-已改用{0}¦Now using {0}¦{0}に変えました¦{0}로 바꿨어요¦Ahora usas {0}
+已改用{0}¦Now using {0}¦{0}に変えました¦이제 {0} 사용 중이에요¦Ahora usas {0}
 起始餘額加上所有收支¦Starting balance plus everything recorded¦最初の残高にすべての収支を足した額¦시작 잔액에 모든 수입·지출을 더한 값¦Saldo inicial más todo lo registrado
 這個月還沒扣的訂閱¦Subscriptions still to charge¦今月これから引かれるサブスク¦이번 달 남은 구독 결제¦Suscripciones por cobrar
 已經預留的部分¦Money you've put aside¦取り分けてある分¦미리 떼어 둔 돈¦Lo que ya apartaste

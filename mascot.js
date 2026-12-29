@@ -150,5 +150,5 @@ ${EYES[LOOKS.eye[L?.eye] ? L.eye : 'plain']}${F}
   function photo(n, f = 'normal', o = {}) { if (!gl || !now_) return null; const c = document.createElement('canvas'), F = FACE[f]; c.width = c.height = n; cv.width = cv.height = n; gl.viewport(0, 0, n, n); gl.uniform1f(U.res, n); gl.uniform1f(U.t, .4); for (const [k, v] of Object.entries({ yaw: -.12, pitch: .03, roll: 0, d8: F.d8 * .3, happy: F.happy, sad: F.sad, blink: 0, look: F.look, mk: F.mk, ids: 0, ...o })) gl.uniform1f(U[k], v); gl.uniform2f(U.sq, 1 + (F.sx - 1) * .2, 1 + (F.sy - 1) * .2); /* 不會動的圖裡壓扁只會看起來矮，留一點點就好 */ gl.uniform3fv(U.shd, shade); gl.drawArrays(gl.TRIANGLES, 0, 3); c.getContext('2d').drawImage(cv, 0, 0); gl.uniform1f(U.ids, 0); return c; }
   requestAnimationFrame(frame);
   const nod = () => { S.sx.vel = .9; S.sy.vel = -1.1; }; // 按數字時輕輕點一下
-  return { nod, face: () => face, photo, shot, SIZE, el: cv, wear, tall: () => !!(LOOKS.hat[wish.hat] || LOOKS.ear[wish.ear]), setFace, place, snap, poke, tint: c => shade = c, look: (x, y) => look = [x, y], pos: () => ({ x: S.x.v, y: S.y.v, s: S.s.v }) };
+  return { nod, face: () => face, photo, shot, SIZE, el: cv, wear, tall: () => !!(LOOKS.hat[wish.hat] || LOOKS.ear[wish.ear]), top: () => topOf(wish), setFace, place, snap, poke, tint: c => shade = c, look: (x, y) => look = [x, y], pos: () => ({ x: S.x.v, y: S.y.v, s: S.s.v }) };
 })();

@@ -124,3 +124,6 @@ const YPOS = { air: [182, 348, 120], big: [706, 607, 176], hut: [200, 536, 178],
 // 大樹的底要放多低，最左邊的腳才碰得到坡面（圖格 54 寬，腳底在第 50）
 const sink = f => { const [x, , w] = YPOS.big; return Math.round(ridgeY(x - w / 2 + (f + 3) / 54 * w) + 3 + w * 4 / 54); };
 const WEAR = L => Object.keys(LOOKS).map(s => LOOKS[s][L?.[s]]).filter(Boolean).filter(q => q.d || q.c || q.f);
+// 每頂帽子和耳朵從麻糬中心往上有多高（大小 1 倍時的像素，用 Mascot.photo 量的），沒戴是 81；上面空間不夠時照這個縮小
+const TOPS = { sprout: 123, bow: 101, flower: 94, mikan: 138, beret: 114, cap: 108, straw: 114, beanie: 137, party: 142, santa: 136, chef: 142, phones: 110, halo: 128, crown: 117, solar: 133, tophat: 123, egg: 120, frog: 117, pomelo: 131, pumpkin: 145, xmas: 151, cat: 103, bear: 95, bunny: 141, chick: 119, sheep: 102, dino: 114, uni: 133, star: 137, sunny: 133, dragon: 120, hearts: 136 };
+const topOf = L => Math.max(81, ...[L?.hat, L?.ear].map(k => TOPS[String(k || '').replace(/\d+$/, '')] || 0));

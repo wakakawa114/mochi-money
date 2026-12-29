@@ -53,4 +53,5 @@ none({game:{sun:900}});A.ok(!Game.put('hut','castle'));for(const [s,k] of [['hut
 // 365 天：獎勵、造型、徽章
 none();for(let i=0;i<365;i++){setNow(2026,1,1+i);var qy=Game.check()}A.deepEqual(qy.miles,[[365,365]]);A.ok(qy.looks.some(z=>z.id==='hat.solar')&&G().done.includes('d365')&&G().done.includes('a365')&&G().done.includes('mon12'));A.equal(Object.keys(G().mons).length,12);A.equal(Game.MONS.filter(z=>Game.has(z.s,z.k)).length,12);
 Store.load(JSON.parse(JSON.stringify(st())));A.equal(Object.keys(G().mons).length,12);setNow(2026,12,25);
+for(const s of ['hat','ear'])for(const k of Object.keys(LOOKS[s]).filter(Boolean))A.ok(topOf({[s]:k})>81,'新造型要量高度寫進 TOPS：'+k);A.equal(topOf({}),81);
 console.log('ok game');`);
