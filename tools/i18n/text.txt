@@ -321,7 +321,6 @@
 記下我的那份¦Record my share¦自分の分を記録¦내 몫 기록하기¦Guardar mi parte
 {0} 人¦{0} {0#person|people}¦{0}人¦{0}명¦{0} {0#persona|personas}
 輸入總金額就會算好¦Enter the total and I'll work it out¦合計を入れると計算します¦총금액을 넣으면 바로 계산해요¦Pon el total y lo calculo
-先輸入總金額。¦Enter the total first.¦先に合計金額を入れてください。¦먼저 총금액을 넣어 주세요.¦Primero pon el total.
 分帳（{0} 人）¦Split bill ({0} people)¦割り勘（{0}人）¦더치페이 ({0}명)¦Cuenta dividida ({0} personas)
 已記下你的 {0}¦Saved your share: {0}¦自分の分{0}を記録しました¦내 몫 {0} 기록했어요¦Guardada tu parte: {0}
 這次一共 {0}，{1} 個人分，每人 {2}，謝謝！¦It came to {0} for {1} people, so {2} each. Thanks!¦合計{0}を{1}人で割って、1人{2}です。よろしくお願いします！¦모두 {0}, {1}명이라 한 사람당 {2}씩이에요. 고마워요!¦En total son {0} entre {1} personas: {2} cada uno. ¡Gracias!
@@ -1637,10 +1636,9 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 嗨，{0}的 {1} 有空再給我喔，謝謝！¦Hi! When you get a chance, could you send me the {1} for {0}? Thanks!¦{0}の {1}、時間のあるときにお願いします！¦안녕! {0} {1}, 시간 될 때 보내 줘. 고마워!¦¡Hola! Cuando puedas, pásame los {1} de {0}. ¡Gracias!
 嗨，之前的 {0} 有空再給我喔，謝謝！¦Hi! When you get a chance, could you send me the {0} from before? Thanks!¦この前の {0}、時間のあるときにお願いします！¦안녕! 지난번 {0}, 시간 될 때 보내 줘. 고마워!¦¡Hola! Cuando puedas, pásame los {0} del otro día. ¡Gracias!
 改這一筆¦Edit this one¦この記録を編集¦이 기록 수정¦Editar este apunte
-借給誰？¦Who did you lend to?¦誰に貸した？¦누구에게 빌려줬나요?¦¿A quién le prestaste?
+借給誰？¦Lent to…¦誰に貸した？¦누구에게?¦Prestado a…
 名字¦Name¦名前¦이름¦Nombre
 例如：小美¦e.g. Amy¦例：あや¦예: 민지¦Ej.: Ana
-為了什麼（可不填）¦What for (optional)¦何のお金？（任意）¦무슨 돈인가요? (선택)¦Motivo (opcional)
 已經還的¦Paid back so far¦返ってきた分¦지금까지 갚은 돈¦Ya devuelto
 拿掉¦Remove¦取り消す¦빼기¦Quitar
 記下來¦Save it¦記録する¦적어 두기¦Apuntar
@@ -1655,9 +1653,7 @@ OK 繃¦Bandage¦ばんそうこう¦반창고¦Tirita
 誰付的錢¦Who paid¦誰が払った？¦누가 냈나요?¦Quién pagó
 我先付的¦I paid¦自分が払った¦내가 냄¦Pagué yo
 別人付的¦Someone else paid¦ほかの人が払った¦다른 사람이 냄¦Pagó otra persona
-跟誰分？（可不填）¦Split with (optional)¦誰と割る？（任意）¦누구와 나누나요? (선택)¦¿Con quién? (opc.)
-小美、阿明¦Amy, Ben¦あや、けん¦민지, 준호¦Ana, Luis
-你的 {0} 算支出，其他 {1} 等他們還。¦Your {0} counts as spending. The other {1} is owed to you.¦自分の {0} は支出に、残り {1} は返済待ちにします。¦내 몫 {0}는 지출로, 나머지 {1}는 받을 돈으로 적어요.¦Tus {0} cuentan como gasto. Los otros {1} te los deben.
+你的 {0} 算支出，其他 {1} 等他們還。¦{0} is your spending, {1} is owed to you.¦自分の {0} は支出、残り {1} は返済待ち。¦내 몫 {0}는 지출, 나머지 {1}는 받을 돈.¦{0} es tu gasto y te deben {1}.
 只記你的 {0}。¦Only your {0} is recorded.¦自分の {0} だけ記録します。¦내 몫 {0}만 적어요.¦Solo se apuntan tus {0}.
 記好了，還有 {0} 等他們還¦Saved. {0} is owed to you¦記録しました。{0} は返済待ちです¦적었어요. 받을 돈 {0}¦Apuntado. Te deben {0}
 看誰欠我錢¦See who owes me¦貸したお金を見る¦받을 돈 보기¦Ver quién me debe
@@ -2075,3 +2071,10 @@ Gemini 翻你最近的帳，找出你沒注意到的事¦Gemini reads your recen
 帳戶¦Accounts¦口座¦계좌¦Cuentas
 多花了¦Overspent¦赤字¦초과 지출¦De más
 更多圖表¦More charts¦他のグラフ¦다른 차트¦Más gráficos
+
+我¦Me¦自分¦나¦Yo
+其他人¦Others¦ほかの人¦다른 사람¦Los demás
+新的人¦New¦追加¦추가¦Nuevo
+其他人的份等他們還¦Others owe me¦ほかの人は後で返す¦나머지는 받을 돈¦Los demás me deben
+只記我的那份¦Just my share¦自分の分だけ記録¦내 몫만 기록¦Solo mi parte
+一位朋友¦Friend¦友だち¦친구¦Amigo
