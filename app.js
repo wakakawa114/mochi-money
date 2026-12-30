@@ -97,7 +97,7 @@ const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.lo
 /* ---------- 切換畫面 ---------- */
 // 底部選到哪一頁，那個圖示就動一下：小屋跳一下、麻糬壓扁再彈起、圓餅把一片彈出來；底色像麻糬一樣拉長再彈回
 function navPop(v, move = true) {
-  const s = $(`nav [data-v=${v}] svg`); if (!s || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const go_ = (e, K, duration, delay = 0) => e.animate(K.map(k => ({ transform: k })), { duration, delay, easing: 'ease-in-out', fill: 'backwards' });
+  const s = $(`nav [data-v=${v}] svg`); if (!s || calm) return; const go_ = (e, K, duration, delay = 0) => e.animate(K.map(k => ({ transform: k })), { duration, delay, easing: 'ease-in-out', fill: 'backwards' });
   if (move) $('#thumb').animate([{ scale: '1 1' }, { scale: '1.22 .84', offset: .3 }, { scale: '.94 1.06', offset: .65 }, { scale: '1 1' }], { duration: 480, easing: 'ease-in-out' });
   if (v === 'home') { go_(s, ['none', 'translateY(1.5px) scale(1.1,.86)', 'translateY(-4px) scale(.96,1.06)', 'scale(1.05,.95)', 'none'], 520); }
   else if (v === 'chat') go_(s, ['none', 'scale(1.2,.72)', 'translateY(-4px) scale(.88,1.16)', 'scale(1.08,.92)', 'none'], 480);
@@ -159,7 +159,7 @@ function sheet(html, { face = 'normal', init } = {}) {
 }
 for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault(), { passive: false }); // Safari 不理 user-scalable=no，兩指放大要在這裡擋
 for (const b of [$('#sheetBody'), $('#statBody'), $('#debtBody')]) b.addEventListener('scroll', () => b.classList.toggle('tight', b.scrollTop > 18), { passive: true });
-const sheetBody = $('#sheetBody'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sheetBody = $('#sheetBody');
 // 麻糬旁邊舉著的大圖，換項目時用那一類的動作登場
 let holdT; function hold(k) { const h = $('#held'), f = () => h.innerHTML = k ? `<span class="m-${ITEMS[k]?.m || 'hop'}">${art(k)}</span>` : ''; clearTimeout(holdT); if (k && stage !== 'sheet') { h.innerHTML = ''; holdT = setTimeout(f, 260); } else f(); }
 // 記好之後：支出的圖飛給麻糬、收入的圖帶著一串金幣，最後金額從可花用飄起來
@@ -656,8 +656,8 @@ function bellSheet() {
 const rateLine = () => { const c = st().cur, a = otherCur(c); return c === 'USD' ? `1 ${CUR.USD[1]} ≈ ${+Rates.of(a).toFixed(2)} ${CUR[a][1]}` : `1 ${CUR[a][1]} ≈ ${+(1 / Rates.conv(1, c, a)).toPrecision(5)} ${CUR[c][1]}`; };
 function clearChat(keep) { if (!keep) Morn.drop(); /* keep：帳本沒換，麻糬記得講過哪些發現 */ chartCard = reviewCard = null; log.querySelectorAll('.me,.bot,.card').forEach(e => e.remove()); log.classList.remove('go'); }
 // 設定：一組一張卡，左邊手繪圖示和名稱、右邊內容，改了就存。圖示 set.webp 的順序和 tools/set.html 一樣
-const SETIC = 'name lang cur open bud fee rate fx bell isl exp imp csv pic demo wipe my hide lock snd hap cloud ai unit'.split(' ');
-const setIc = k => { const n = SETIC.indexOf(k); return `<i class="si" style="--x:${n % 8 / 7 * 100}%;--y:${(n >> 3) * 50}%" aria-hidden="true"></i>`; };
+const SETIC = 'name lang cur open bud fee rate fx bell isl exp imp csv pic demo wipe my hide lock snd hap cloud ai unit acc text hc still'.split(' ');
+const setIc = k => { const n = SETIC.indexOf(k); return `<i class="si" style="--x:${n % 8 / 7 * 100}%;--y:${(n >> 3) / 3 * 100}%" aria-hidden="true"></i>`; };
 const setTx = (label, small) => `<div class="st">${label}${small ? `<small>${small}</small>` : ''}</div>`;
 const setPut = (k, label, ctl, small, cls = '') => `<label class="sr ${cls}">${setIc(k)}${setTx(label, small)}${ctl}</label>`; // 右邊是欄位
 const setGo = (k, id, label, small) => `<button type="button" class="sr" id="${id}">${setIc(k)}${setTx(label, small)}${I.next}</button>`; // 點了到別的面板
@@ -672,6 +672,7 @@ function menuSheet() {
   sheet(`<h2>${$t`設定`}</h2><div class="set">${s.demo ? `<div class="sd"><p>${$t`現在看到的是示範資料。`}</p><button type="button" class="cta" data-a="wipe">${$t`開始記我的帳`}</button></div>` : ''}
   ${setBox('base', $t`基本@@設定`, setPut('name', $t`怎麼稱呼你`, inp('mn', esc(s.name), `maxlength="12" placeholder="${$t`不設定`}"`)) + setPut('lang', $t`語言`, `<select id="lg">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}" lang="${k}" ${k === LANG ? 'selected' : ''}>${n}</option>`).join('')}</select>`, LANG === 'en' ? '' : 'Language') + setPut('cur', $t`主要貨幣`, `<span class="sv_">${s.cur}</span><select id="mc">${curOptions(s.cur)}</select>`, CUR[s.cur][1], 'pick') + (WORDS ? setPut('unit', $t`金額單位`, `<span class="sv_">${unitName(UNIT.m)}</span><select id="mu">${(ZH ? ['', 'word'] : ['', 'sym', 'word']).map(k => `<option value="${k}" ${k === UNIT.m ? 'selected' : ''}>${unitName(k)}</option>`).join('')}</select>`, `${cash(1200)}${DOT}${cash(50, o)}`, 'pick') : ''))}
   ${setBox('view', $t`畫面`, `<div id="ezp" role="group" aria-label="${$t`畫面`}">${[[true, $t`簡單`, $t`只留最常用的`], [false, $t`完整`, $t`功能都擺出來`]].map(([v, a, q]) => `<button type="button" data-ez="${v ? 1 : ''}" aria-pressed="${v === easy()}">${ezPic(v)}<b>${a}</b><small>${q}</small></button>`).join('')}</div>`)}
+  ${setBox('acc', '', setGo('acc', 'acc_', $t`輔助功能`, $t`文字大小、對比和動畫`))}
   ${setBox('money', $t`錢怎麼算`, setPut('open', $t`起始餘額`, inp('mo', dec(s.opening))) + setPut('bud', $t`每月預算`, inp('mb', dec(s.budget || ''), `inputmode="decimal" placeholder="${$t`不設定`}"`)) + setPut('fee', $t`海外刷卡手續費 %`, inp('mfee', dec(s.fee))) + setPut('rate', $t`試算年利率 %`, inp('mr', dec(s.rate))), $t`起始餘額是開始記帳時手上有的錢。`)}
   ${setBox('fx', $t`匯率`, `<div class="sr">${setIc('fx')}<div class="st"><b id="rt">${rl}</b><small>${rateNote()}</small></div><button type="button" class="pill lite" id="rr">${$t`更新`}</button></div>`, '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>')}
   ${setBox('log', $t`記帳`, setGo('my', 'my_', $t`自訂項目`, s.items.length ? $t`${s.items.length} 個` : $t`自己取名字、挑圖示`))}
@@ -693,7 +694,7 @@ function menuSheet() {
     $('#rr').onclick = async e => { const q = e.currentTarget; q.disabled = true; q.textContent = $t`更新中`; try { await Rates.refresh(true); menuSheet(); toast($t`匯率已更新`); } catch { q.disabled = false; q.textContent = $t`更新`; toast($t`連不上匯率服務，先用上次的`); } };
     const flip = (id, now, set) => { const q = $(id); if (q) q.onclick = () => { set(!now()); q.ariaChecked = now(); }; };
     flip('#mhide', hidden, hideMoney); flip('#msnd', () => FX.on('snd'), v => { FX.set('snd', v); FX.play('ok'); }); flip('#mhap', () => FX.on('hap'), v => { FX.set('hap', v); FX.play('tap'); });
-    $('#cl_').onclick = cloudSheet; $('#ai_').onclick = aiSheet; $('#mn_').onclick = mornSheet; $('#cal_').onclick = () => { calSheet(); setBack(); }; $('#my_').onclick = () => { itemsSheet(); setBack(); };
+    $('#acc_').onclick = accSheet; $('#cl_').onclick = cloudSheet; $('#ai_').onclick = aiSheet; $('#mn_').onclick = mornSheet; $('#cal_').onclick = () => { calSheet(); setBack(); }; $('#my_').onclick = () => { itemsSheet(); setBack(); };
     const safe = t => '"' + (/^[=+\-@]/.test(t) ? "'" : '') + t.replace(/"/g, '""') + '"';
     const arm = (q, f) => { if (q.dataset.ok) return f(); const t = q.textContent; q.dataset.ok = 1; q.textContent = $t`再按一次：會覆蓋目前所有資料`; setTimeout(() => { delete q.dataset.ok; q.textContent = t; }, 3500); };
     b.querySelectorAll('[data-ez]').forEach(q => q.onclick = () => setEasy(!!q.dataset.ez));
@@ -703,6 +704,13 @@ function menuSheet() {
     b.querySelectorAll('[data-a]').forEach(q => q.onclick = () => A[q.dataset.a](q));
     $('#mf').onchange = e => e.target.files[0] && restore(e.target.files[0]);
   } });
+}
+function accSheet() {
+  const sys = Acc.mq.matches, z = Acc.s.text || 0, at = sheetBody.scrollTop;
+  sheet(`<h2>${$t`輔助功能`}<em>${$t`看得更清楚，用得更順手。`}</em></h2><div class="sg azs"><div class="sr azr">${setIc('text')}${setTx($t`文字大小`, $t`清單、統計和面板的字一起變大`)}${pickRow('az', z, [[0, $t`標準`], [1, $t`大@@文字`], [2, $t`特大`]])}</div>${setSw('hc', 'achc', $t`加強對比`, $t`文字和框線的顏色更深`, Acc.s.hc)}${setSw('still', 'acst', $t`減少動畫`, sys ? $t`手機的設定已經打開了` : $t`畫面直接切換，圖表和麻糬不再動`, calm)}</div><p class="ft acf">${$t`只改這台裝置，帳不受影響。`}</p>`, { init(b) { setBack(); b.scrollTop = at;
+    b.querySelectorAll('[data-az]').forEach(q => q.onclick = () => { if (+q.dataset.az === z) return; Acc.set('text', +q.dataset.az); refresh(); accSheet(); });
+    $('#achc').onclick = e => { Acc.set('hc', !Acc.s.hc); e.currentTarget.ariaChecked = !!Acc.s.hc; };
+    $('#acst').onclick = e => { if (sys) return; Acc.set('still', !Acc.s.still); e.currentTarget.ariaChecked = calm; }; } });
 }
 function curSheet(c) {
   const old = st().cur, one = Rates.conv(1, old, c), big = one < .1;
@@ -726,7 +734,7 @@ function drawActs() {
 drawActs();
 $('nav').insertAdjacentHTML('beforeend', [['home', 'home', $t`首頁`], ['chat', 'face', $t`和麻糬聊天`], ['stats', 'stats', $t`統計`]].map(([v, i, n]) => `<button data-v="${v}" aria-label="${n}"${v === view ? ' aria-current="page"' : ''}>${I[i]}<span>${v === 'chat' ? NAME : n}</span></button>`).join(''));
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { const v = b.dataset.v; if (view !== v) { statAll = 0; return go(v); } navPop(v, false); if (v === 'stats' && easy() && statAll) easyBack(); });
-$('#menu').innerHTML = I.gear; $('#bell').innerHTML = I.bell; $('#find').innerHTML = I.find; $('#send').innerHTML = I.mic;
+menuKey(); $('#bell').innerHTML = I.bell; $('#find').innerHTML = I.find; $('#send').innerHTML = I.mic;
 $('#menu').onclick = () => menuGear() ? menuSheet() : view === 'debt' ? debtBack() : view === 'stats' && easy() && statAll === 1 ? easyBack() : go('home'); $('#aTop').onclick = () => go('home'); $('#bell').onclick = bellSheet; $('#share').innerHTML = I.share; $('#share').onclick = () => shareHere(); $('#find').onclick = findSheet; $('#balance').onclick = balSheet; $('#eyw span').textContent = $('#balance>span').textContent; $('#eye').onclick = () => hideMoney(!hidden()); veiled(); $('#gm').onclick = () => gameSheet('day'); $('#dress').innerHTML = I.hanger; $('#dress').onclick = () => gameSheet('look'); $('#mini').onclick = () => { if (easy()) { statAll = 0; statM = ym(new Date()); statP = 'm'; return go('stats'); } statView = 'do'; openStats(Stat.plan() ? 'health' : 'sum'); };
 $('#aHome').onclick = () => { FX.play('poke'); Mascot.poke(); Mascot.setFace(tapFace(), 1800); const d = Store.spent(today(), today()); bubble([$t`呵呵，好癢！`, d ? $t`今天花了 ${money(d)}。` : $t`今天還沒花錢，厲害！`, $t`要不要記一筆？`, $t`戳我也不會變有錢喔。`, d ? roast(Shot.data('d', today()), Math.floor(Math.random() * 60)).say : $t`要不要記一筆？`][Math.floor(Math.random() * 5)], 2800); };
 // 一直戳會癢，再戳就生氣；放著不管就睡著，一碰就嚇醒

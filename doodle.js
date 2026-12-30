@@ -109,7 +109,7 @@ const Doodle = (() => {
   }
   // 會動的共用：看得到、在聊天頁、沒退到背景才畫；開了「減少動態效果」就只畫一張
   function run(cv, draw) {
-    let seen = true, i = 12; const go = () => { B = (i >> 1) % 4; K = 1; draw(i % N / N); }; cv.again = go; go(); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    let seen = true, i = 12; const go = () => { B = (i >> 1) % 4; K = 1; draw(i % N / N); }; cv.again = go; go(); if (calm) return;
     const eye = new IntersectionObserver(L => seen = L.at(-1).isIntersecting); eye.observe(cv); const tick = () => { if (!cv.isConnected) return eye.disconnect(); const on = seen && view === 'chat' && !document.hidden; if (on) { i++; go(); } setTimeout(tick, on ? 83 : 400); }; setTimeout(tick, 83);
   }
   function play(cv, face) {

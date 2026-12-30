@@ -1,5 +1,15 @@
 // 音效和震動。音效是當場算出來的（不用下載檔案），都很短、很小聲；手機開靜音時不會響，也不會打斷正在播的音樂。
 // 震動：Android 的瀏覽器可以；iPhone 的網頁不開放，由 iPhone App 接手（把 FX.buzz 換掉、FX.can 設成 true）
+/* ---------- 輔助功能 ---------- */
+// 文字大小、加強對比、減少動畫：只記在這台裝置。calm：手機的設定或這裡關了動畫，每次要動之前都先看它
+const Acc = {
+  s: (() => { try { return JSON.parse(localStorage.getItem('mochi-acc')) || {}; } catch { return {}; } })(), mq: typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion:reduce)') : { matches: false },
+  Z: [1, 1.1, 1.2],
+  use() { calm = Acc.mq.matches || !!Acc.s.still; if (typeof document === 'undefined' || !document.documentElement) return; const h = document.documentElement, z = Math.max(1, Math.min(Acc.Z[Acc.s.text] || 1, innerWidth / 335)); /* 窄的手機放大太多會排不下 */
+    h.classList.toggle('still', calm); h.classList.toggle('hc', !!Acc.s.hc); h.classList.toggle('tz', z > 1); h.style.setProperty('--tz', z.toFixed(3)); },
+  set(k, v) { Acc.s[k] = v; try { localStorage.setItem('mochi-acc', JSON.stringify(Acc.s)); } catch {} Acc.use(); },
+};
+let calm = false; Acc.use(); Acc.mq.addEventListener?.('change', () => Acc.use());
 const FX = {
   // [音高, 第幾秒開始, 多長, 音量]，兩個音高代表滑過去
   S: { out: [[784, 0, .16, .5], [659, .07, .22, .5]], in: [[1047, 0, .2, .4], [1319, .08, .22, .4], [1568, .16, .42, .45]], ok: [[659, 0, .16, .45], [880, .08, .26, .45]], party: [[523, 0, .16, .45], [659, .09, .16, .45], [784, .18, .18, .45], [1047, .28, .5, .5]], del: [[440, 0, .14, .4], [330, .08, .22, .4]], undo: [[392, 0, .13, .4], [523, .07, .2, .4]], no: [[196, 0, .1, .5], [185, .12, .16, .5]], poke: [[[300, 520], 0, .16, .5]] },

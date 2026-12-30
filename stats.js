@@ -104,10 +104,10 @@ const Stat = {
 };
 
 /* ---------- 圖表共用 ---------- */
-const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp?v=0e5e21" width="128" height="128"/></pattern><pattern id="g-dk" width="128" height="128" patternUnits="userSpaceOnUse"><image href="cg.webp?v=0e5e21" width="128" height="128"/></pattern><pattern id="g-wm" width="128" height="128" patternUnits="userSpaceOnUse"><image href="cgw.webp?v=0e5e21" width="128" height="128"/></pattern><pattern id="g-br" width="128" height="128" patternUnits="userSpaceOnUse"><image href="dry.webp?v=0e5e21" width="128" height="128"/></pattern><linearGradient id="g-lrg" x1=".2" y1=".1" x2=".9" y2=".9"><stop offset=".2" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="g-lr" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#g-lrg)"/></mask></defs></svg>';
+const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp?v=33228a" width="128" height="128"/></pattern><pattern id="g-dk" width="128" height="128" patternUnits="userSpaceOnUse"><image href="cg.webp?v=33228a" width="128" height="128"/></pattern><pattern id="g-wm" width="128" height="128" patternUnits="userSpaceOnUse"><image href="cgw.webp?v=33228a" width="128" height="128"/></pattern><pattern id="g-br" width="128" height="128" patternUnits="userSpaceOnUse"><image href="dry.webp?v=33228a" width="128" height="128"/></pattern><linearGradient id="g-lrg" x1=".2" y1=".1" x2=".9" y2=".9"><stop offset=".2" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="g-lr" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#g-lrg)"/></mask></defs></svg>';
 document.body.insertAdjacentHTML?.('afterbegin', DEFS);
 // ---------- 手繪風景：和記帳圖示同一支筆。不會動的（山丘、樹、雲）先畫好存成 hl-*.webp，原稿在 tools/scene.html；跟著數字變的就用下面幾個補上粗顆粒、刷痕和小草
-const landSrc = () => `hl-${skyNow()}.webp?v=0e5e21`, landImg = (w, top) => `<image class="hl" href="${landSrc()}" y="${(-top * w / 362).toFixed(1)}" width="${w}" height="${(w * 1809 / 960).toFixed(1)}"/>`; // 一張圖裡由上往下：標題卡 0、半圓儀表 150、還款的山 372
+const landSrc = () => `hl-${skyNow()}.webp?v=33228a`, landImg = (w, top) => `<image class="hl" href="${landSrc()}" y="${(-top * w / 362).toFixed(1)}" width="${w}" height="${(w * 1809 / 960).toFixed(1)}"/>`; // 一張圖裡由上往下：標題卡 0、半圓儀表 150、還款的山 372
 const sunDot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc24d" stroke="#fffaf5" stroke-width="2.4"/><g mask="url(#g-lr)"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#g-wm)"/></g>`;
 let clipN = 0; // area 是山的形狀，line 是稜線，P 是稜線上的點，base 是山腳
 function hillInk(area, line, P, base, end = 320) {
@@ -117,9 +117,9 @@ function hillInk(area, line, P, base, end = 320) {
 }
 const IN = '#1f9e8f', OUT = '#f0653f', REST = '#9a96aa';
 // 色塊撒一層細顆粒
-const slab = (x, y, w, h, c, o = 1) => { const b = `x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(5, w / 2.6, h / 2)}"`; return `<g opacity="${o}"><rect ${b} fill="${c}"/><rect ${b} fill="url(#grain)"/></g>`; };
+const slab = (x, y, w, h, c, o = 1) => { const b = `x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(5, w / 2.6, h / 2)}"`; return `<g class="sl" opacity="${o}"><rect ${b} fill="${c}"/><rect ${b} fill="url(#grain)"/></g>`; };
 // 同色的長條合成一筆畫：一根一根各套半透明和顆粒，iPhone 一次畫幾十根會頓一下
-const slabs = (L, c, o = 1) => { const d = L.map(([x, y, w, h]) => { const r = Math.min(5, w / 2.6, h / 2), f = v => +v.toFixed(2); return `M${f(x + r)} ${f(y)}h${f(w - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)}v${f(h - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(r)}h${f(2 * r - w)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(-r)}v${f(2 * r - h)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)}z`; }).join(''); return d && `<g opacity="${o}"><path d="${d}" fill="${c}"/><path d="${d}" fill="url(#grain)"/></g>`; };
+const slabs = (L, c, o = 1) => { const d = L.map(([x, y, w, h]) => { const r = Math.min(5, w / 2.6, h / 2), f = v => +v.toFixed(2); return `M${f(x + r)} ${f(y)}h${f(w - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)}v${f(h - 2 * r)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(r)}h${f(2 * r - w)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(-r)}v${f(2 * r - h)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(-r)}z`; }).join(''); return d && `<g class="sl" opacity="${o}"><path d="${d}" fill="${c}"/><path d="${d}" fill="url(#grain)"/></g>`; };
 const short = (v, real) => { if (veil && !real) return ''; const a = Math.abs(v); if (!ZH && !(WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur)) && a >= 1e3) return (v < 0 ? '−' : '') + (a >= 1e6 ? dec(+(a / 1e6).toFixed(1)) + 'M' : dec(+(a / 1e3).toFixed(a < 1e4 ? 1 : 0)) + 'k'); const z = WAN && ['TWD', 'JPY', 'KRW'].includes(st().cur); return (v < 0 ? '−' : '') + (z && a >= 1e4 ? dec(+(a / 1e4).toFixed(a < 1e5 ? 1 : 0)) + WAN : !z && a >= 1e6 ? dec(+(a / 1e6).toFixed(1)) + 'M' : !z && a >= 1e4 ? dec(+(a / 1e3).toFixed(0)) + 'k' : numf(Math.round(a))); };
 const niceMax = v => { const p = 10 ** Math.floor(Math.log10(v || 1)); return [1, 1.5, 2, 3, 4, 5, 7.5, 10].find(k => k * p >= v) * p; };
 const T = (x, y, t, a = '', o = '') => `<text x="${x}" y="${y}" ${a ? `text-anchor="${a}"` : ''} ${o}>${t}</text>`;
@@ -175,6 +175,45 @@ function scrub(box, n, x0, x1, show, rest) {
   const off = () => { if (h) h.style.opacity = 0; rest?.(); }; s.onpointerdown = e => { s.setPointerCapture(e.pointerId); at(e); }; s.onpointermove = e => (e.pointerType === 'mouse' || e.buttons) && at(e); s.onpointerup = e => e.pointerType !== 'mouse' && off(); s.onpointerleave = s.onpointercancel = off;
 }
 
+/* ---------- 圖表進場 ---------- */
+// 折線由左畫到右、柱子從底線長上來、格子一格一格亮起來。滑到那張圖才播；本來就有的長條動畫也一起等。
+// 只有資料會動：格線、日期、長條底下的淺色軌道一開始就在
+let chartIO, chartWait = new Map();
+function chartIn(r, now) {
+  if (!now) { chartIO?.disconnect(); chartWait.forEach(A => A.forEach(a => a.finish())); chartWait = new Map(); }
+  if (calm || document.hidden || !r.getAnimations) return;
+  const out = 'cubic-bezier(.22,.8,.3,1)', N = new Map(), put = (box, a) => { a.pause(); N.has(box) ? N.get(box).push(a) : N.set(box, [a]); }, all = (q, f) => r.querySelectorAll(q).forEach(f);
+  const run = (box, e, K, duration, delay = 0, easing = out) => put(box, e.animate(K, { duration, delay, easing, fill: 'backwards' }));
+  const wipe = (e, ms) => run(e, e, [{ clipPath: 'inset(-12px 100% -12px -12px)' }, { clipPath: 'inset(-12px -12px -12px -12px)' }], ms, 0, 'cubic-bezier(.45,.1,.3,1)');
+  const flat = c => /^M\S+ \S+H\S+$/.test(c.getAttribute('d') || ''); // 一條水平線
+  const draw = (e, ms) => { // 折線圖和山：把資料的部分包起來一起刷出來，水平線和下面的日期不動
+    let g = null; for (const c of [...e.children]) { if (c.matches('.xh')) break; if (c.matches('defs')) continue; const p = c.previousElementSibling; if (c.matches('.gr') || flat(c) || c.matches('text:not(.on)') && p && (p.matches('.gr') || flat(p))) { g = null; continue; }
+      if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); c.before(g); run(e, g, [{ clipPath: 'inset(0 100% 0 0) view-box' }, { clipPath: 'inset(0 0 0 0) view-box' }], ms, 0, 'cubic-bezier(.45,.1,.3,1)'); } g.append(c); } };
+  const grow = (box, e, y, delay) => { e.style.transformOrigin = `0 ${y}px`; run(box, e, [{ transform: 'scaleY(0)' }, { transform: 'none' }], 560, delay); };
+  const pop = (box, e, delay, z = .5) => run(box, e, [{ transform: `scale(${z})`, opacity: 0 }, { transform: 'none', opacity: 1 }], 380, delay, 'cubic-bezier(.3,1.4,.5,1)');
+  for (const a of r.getAnimations({ subtree: true })) { const e = a.effect.target; if (a.animationName && !['rise', 'slip'].includes(a.animationName)) put(e.closest('.bars2,.tp,.sz,.wf,.vs,.cp,.df,.fds,.rgs,.prs,.asb,.lg2,svg') || e, a); }
+  all('svg.rdg,svg.ch[data-n]', e => draw(e, 1100)); all('.flow', e => wipe(e, 900)); all('.dt svg', e => wipe(e, 800)); all('.spk', e => [...e.children].forEach((q, i) => { q.style.transformOrigin = '50% 100%'; run(e, q, [{ transform: 'scaleY(0)' }, { transform: 'none' }], 460, i * 40); }));
+  all('svg.stk', e => { const C = e.querySelectorAll('[data-bar],[data-m]'); C.forEach((g, i) => g.querySelectorAll('.sl,circle').forEach(q => q.matches('circle') ? pop(e, q, 500, 1) : grow(e, q, 128, i * 340 / C.length))); });
+  all('#tb svg', e => { // 收入往上長、支出往下長，結餘的線最後才畫
+    const C = [...e.querySelectorAll('g:not(.sl)')]; C.forEach((g, i) => g.querySelectorAll('.sl').forEach(q => grow(e, q, 92, i * 30)));
+    const l = [...e.querySelectorAll('path[fill=none]')].at(-1), n = l?.getTotalLength(); if (n) { l.style.strokeDasharray = n; run(e, l, [{ strokeDashoffset: n }, { strokeDashoffset: 0 }], 700, 420, 'ease-in-out'); }
+    e.querySelectorAll('circle').forEach((c, i) => { c.style.transformBox = 'fill-box'; c.style.transformOrigin = '50% 50%'; pop(e, c, 420 + i * 55, 0); }); });
+  all('.sm svg', e => e.querySelectorAll('.sl').forEach(q => grow(e, q, 33, 0)));
+  all('.fp', e => { const R = e.querySelectorAll('rect'); R.length ? R.forEach((q, i) => grow(e, q, 30, i * 22)) : e.querySelectorAll('circle[opacity="1"]').forEach((c, i) => { c.style.transformBox = 'fill-box'; c.style.transformOrigin = '50% 50%'; pop(e, c, i * 40, 0); }); });
+  all('.ln svg', e => e.querySelectorAll('circle').forEach(c => { c.style.transformBox = 'fill-box'; c.style.transformOrigin = '50% 50%'; pop(e, c, +c.getAttribute('cx') * 2, 0); }));
+  all('.tm', e => [...e.children].forEach((b, i) => pop(e, b.firstChild, i * 45, .7))); all('.cal', e => e.querySelectorAll('button').forEach((b, i) => pop(e, b, i * 11, .7))); all('.yr', e => [...e.children].forEach((b, i) => pop(e, b, i * 40, .9)));
+  const side = (q, e, y, i) => { q.style.transformOrigin = y ? '50% 100%' : '0 50%'; run(e, q, [{ transform: y ? 'scaleY(0)' : 'scaleX(0)' }, { transform: 'none' }], 520, i * 50); };
+  for (const [q, k, y] of [['.tp', ':scope>*>u', 1], ['.sz', 'u'], ['.vs', 'u'], ['.cp', 'u']]) all(q, e => e.querySelectorAll(k).forEach((u, i) => u.getAnimations().length || side(u, e, y, i)));
+  all('.wf', e => [...e.children].forEach((b, i, A) => { // 收入先長上來，花掉的一格一格往下扣，最後是剩下的
+    const u = b.querySelector('u'); u.style.transformOrigin = i && i < A.length - 1 ? '50% 0' : '50% 100%'; run(e, u, [{ transform: 'scaleY(0)' }, { transform: 'none' }], 420, i * 90); b.querySelectorAll('em,.wa s:not(.z)').forEach(q => run(e, q, [{ opacity: 0 }, { opacity: 1 }], 260, i * 90 + 200)); }));
+  all('.df u', (u, i) => put(u.closest('.df'), u.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 560, delay: (i % 8) * 60, easing: out, fill: 'backwards', pseudoElement: '::before' }))); all('.bcut', e => wipe(e, 700));
+  all('.d-sg', e => { const U = [...e.children]; run(e, e, [{ backgroundColor: '#f7ebe2' }, { backgroundColor: '#f7ebe2' }], 760); U.forEach((u, i) => u.style.getPropertyValue('--k') === '#f7ebe2' || side(u, e, 0, i * 2)); });
+  all('#bc>.lg2', (q, i) => run(q.closest('.card'), q, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 320, 120 + [...q.parentElement.children].indexOf(q) * 60)); // 只有一個帳戶時沒有長條，至少一列一列出現
+  if (now) return N.forEach(A => A.forEach(a => a.play()));
+  chartWait = N; chartIO = new IntersectionObserver(L => L.forEach(q => { if (!q.isIntersecting) return; chartIO.unobserve(q.target); chartWait.get(q.target)?.forEach(a => a.play()); chartWait.delete(q.target); }), { root: r, rootMargin: '0px 0px -8% 0px' });
+  N.forEach((_, e) => chartIO.observe(e));
+}
+
 /* ---------- 畫面 ---------- */
 let statWal = null, statMix = 'cat', statPay = null; // 走勢看哪個帳戶（null 是全部）、看類別還是項目；總覽展開了哪個付款來源
 let statM = ym(new Date()), statP = 'm', statTab = 'sum', statIn = false, statSel = '', statWay = 'flow', statDay = '', statPick = '', statCal = 'amt', drawT;
@@ -193,7 +232,7 @@ function renderStats(anim) {
   const set = (q, f) => r.querySelectorAll(`[data-${q}]`).forEach(e => e.onclick = () => f(e.dataset[q], e));
   set('p', v => { if (v === statP) return; statP = v; statDay = statPick = statSel = ''; pickC = {}; if (v === 'y') statView = 'chart'; renderStats(true); }); set('t', v => { if (v === statTab) return; statTab = v; Mascot.poke(); renderStats(2); });
   set('pay', v => { statPay = statPay === v ? null : v; renderStats(); }); set('mix', v => { statMix = v; renderStats(); }); set('tr', v => { const i = v.indexOf(':'); trendSheet(v.slice(0, i), v.slice(i + 1)); }); set('cv', v => { statCal = v; renderStats(); }); set('way', v => { statWay = v; statSel = ''; renderStats(true); }); set('go', v => { statM = v; statP = 'm'; statTab = 'sum'; statSel = ''; renderStats(2); });
-  if (ez) { wireEasy(r, p, anim); return pair(); } ({ sum: wireSum, trend: wireTrend, cal: wireCal, health: wireHealth })[statTab](r, p, anim); wireTx(r); pair();
+  if (ez) { wireEasy(r, p, anim); return pair(); } ({ sum: wireSum, trend: wireTrend, cal: wireCal, health: wireHealth })[statTab](r, p, anim); wireTx(r); pair(); if (anim) chartIn(r);
 }
 // 分頁標籤上的小圖：用目前選的月或年即時畫，所以每個人、每個月看到的都不一樣
 const tabSvg = s => `<svg viewBox="0 0 56 34" aria-hidden="true">${s}</svg>`;
@@ -339,7 +378,7 @@ function trendSheet(kind, key, at) {
   const o = kind === 'cat' ? CATS[key] : kind === 'item' ? ITEMS[key] : itemOf(last), name = kind === 'note' ? key : o.n, sum = V.reduce((a, b) => a + b, 0), F = M.map((m, i) => Stat.whole(m) ? V[i] : null).filter(v => v !== null), avg = F.length ? F.reduce((a, b) => a + b, 0) / F.length : 0, hi = niceMax(Math.max(1, ...V)), Y = v => 128 - v / hi * 112, w = 286 / 12;
   const draw = () => `<svg class="ch stk" viewBox="0 0 320 148" role="img" aria-label="${esc(name)}: ${M.map((m, i) => `${ymShort(m)} ${money(V[i])}`).join(', ')}">${[0, .5, 1].map(q => `<path class="gr" d="M34 ${Y(hi * q)}H320"/>${T(30, Y(hi * q) + 4, short(hi * q), 'end')}`).join('')}${M.map((m, i) => `<g data-m="${m}"><rect x="${34 + i * w}" y="8" width="${w}" height="140" fill="#fff" fill-opacity="0"/>${V[i] ? slab(34 + i * w + w * .17, Y(V[i]), w * .66, 128 - Y(V[i]), o.c, m === sel ? 1 : .5) : ''}${T(34 + i * w + w / 2, 144, +m.slice(5), 'middle', m === sel ? 'class="on"' : '')}</g>`).join('')}${F.length > 1 ? `<path d="M34 ${Y(avg)}H320" stroke="#33406b" stroke-width="1.200" stroke-dasharray="4 3"/>` : ''}</svg>`;
   sheet(`<h2 class="trh" style="--c:${o.c}">${kind === 'note' ? txIcon(last) : tile(key)}<span>${esc(name)}</span><em>${money(fix(sum, c))}</em></h2><p class="sub">${$t`${ymShort(M[0])} 到 ${ymShort(M[11] > now ? now : M[11])} 一共花的`}</p><div id="trc"></div>${F.length > 1 ? `<div class="lg"><span class="dash">${$t`平均`}</span></div>` : ''}${three([[$t`平均一個月`, F.length ? money(whole(avg)) : '—'], [$t`次數`, $t`${all.length} 次`], [$t`平均一次`, money(fix(sum / all.length, c))]])}<div id="trl"></div>`, { init(b) {
-    sheetAgain = () => trendSheet(kind, key, sel); const list = () => { const i = M.indexOf(sel), L = [...X[i]].sort(byDate); $('#trc').innerHTML = `<div class="rd"><b>${ymShort(sel)}</b><span>${money(V[i])}</span><span>${$t`${L.length} 次`}</span></div>${draw()}`; $('#trl').innerHTML = L.slice(0, 40).map(x => txRow(x)).join('') || `<p class="sub">${$t`這個月沒有花在這裡。`}</p>`; wireTx($('#trl')); b.querySelectorAll('[data-m]').forEach(g => g.onclick = () => { if (g.dataset.m > now) return; sel = g.dataset.m; list(); }); }; list();
+    sheetAgain = () => trendSheet(kind, key, sel); const list = () => { const i = M.indexOf(sel), L = [...X[i]].sort(byDate); $('#trc').innerHTML = `<div class="rd"><b>${ymShort(sel)}</b><span>${money(V[i])}</span><span>${$t`${L.length} 次`}</span></div>${draw()}`; $('#trl').innerHTML = L.slice(0, 40).map(x => txRow(x)).join('') || `<p class="sub">${$t`這個月沒有花在這裡。`}</p>`; wireTx($('#trl')); b.querySelectorAll('[data-m]').forEach(g => g.onclick = () => { if (g.dataset.m > now) return; sel = g.dataset.m; list(); }); }; list(); chartIn($('#trc'), true);
   } });
 }
 

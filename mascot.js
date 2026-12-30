@@ -119,7 +119,6 @@ ${EYES[LOOKS.eye[L?.eye] ? L.eye : 'plain']}${F}
     wink: F(1, 1, 6, { d8: .015 }), sleep: F(1.07, .91, 7), tick: F(1.03, .97, 8, { d8: .02 }), smug: F(1.02, .99, 9),
   };
   let shade = [1, .8, .72], face = 'normal', look = [0, 0], turns = 0, nextBlink = 2, blink = 0, last = 0, T = 0, faceTimer;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let kind = 0; function setFace(n, ms) { face = n; for (const k in FACE[n]) if (S[k]) S[k].to = FACE[n][k]; if (FACE[n].look) kind = FACE[n].look; /* 換回平常時，舊的那張先留著慢慢淡掉 */
     clearTimeout(faceTimer); if (ms) faceTimer = setTimeout(() => setFace('normal'), ms); }
   function place(x, y, s, spin = 0) { S.x.to = x; S.y.to = y; S.s.to = s;
