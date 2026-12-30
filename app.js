@@ -32,14 +32,16 @@ const ic = (b, off) => { const s = b.icon ? -1 : SERVICES.indexOf(b.plans ? b : 
 
 /* ---------- 尺寸 ---------- */
 const phone = $('#phone'), screen_ = $('#screen'), body = document.body;
-let maxH = 0, lastW = 0;
+let maxH = 0, lastW = 0, bigOn = false, landOn = false, dockOn = false, dockW = 0, homeX = 0; // bigOn（xl）：iPad、展開的 iPhone Duo；landOn（xw）：而且比較寬，首頁分左右兩邊。homeX：首頁那一區的中心，手機是畫面正中間
+const TOUCH = matchMedia('(pointer:coarse)').matches || !!window.webkit?.messageHandlers?.mochi; // 觸控的平板、折疊機用整個畫面；電腦的瀏覽器才畫手機外框
 // 還款表單很長，鍵盤打開後把正在填的那格捲到看得到的地方
 function showField() { const e = document.activeElement; if (!body.classList.contains('kb') || !e?.matches('#df input,#df select,#sheetBody input,#sheetBody select')) return; const s = $('#sheetBody'); if (s.contains(e)) { const r = e.getBoundingClientRect(), q = s.getBoundingClientRect(); if (e.closest('.hdtop')) return; if (r.bottom > q.bottom - 12 || r.top < q.top + pinH() + 24) s.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } else { const b = $('#debtBody'), r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); b.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } }
 function fit() {
-  const vv = window.visualViewport, full = innerWidth <= 500 || (body.classList.contains('full') && document.activeElement?.matches('input,textarea')) || innerHeight <= 480; body.classList.toggle('full', full);
+  const vv = window.visualViewport, full = innerWidth <= 500 || TOUCH || (body.classList.contains('full') && document.activeElement?.matches('input,textarea')) || innerHeight <= 480; body.classList.toggle('full', full);
   // 鍵盤打開時（不論 iOS 有沒有縮小版面）用可視範圍決定 App 高度
-  const vh = vv ? vv.height : innerHeight; if (innerWidth !== lastW) { lastW = innerWidth; maxH = 0; } maxH = Math.max(maxH, vh);
+  const vh = vv ? vv.height : innerHeight; if (innerWidth !== lastW) { if (lastW && TOUCH && document.activeElement?.matches('input,textarea')) document.activeElement.blur(); lastW = innerWidth; maxH = 0; } maxH = Math.max(maxH, vh); // 開合、轉方向時先收鍵盤（字還在），不然會把鍵盤上面那一小塊當成整個畫面
   const kb = full && vv && document.activeElement?.matches('input,select,textarea') && vv.scale < 1.05 && maxH - vh > 120; body.classList.toggle('kb', !!kb); if (kb) requestAnimationFrame(showField);
+  const b0 = bigOn, l0 = landOn, d0 = dockOn, W0 = screen_.clientWidth + dockW; { const xr = full && phone.clientWidth - screen_.offsetWidth - screen_.offsetLeft >= 60 && screen_.offsetLeft - dockW < 20; dockOn = full && !xr && W0 >= 700 && maxH >= 600; const slim = dockOn && W0 < maxH * 1.02; dockW = dockOn ? slim ? 108 : 256 : 0; body.classList.toggle('xd', dockOn); body.classList.toggle('xn', slim); body.classList.toggle('xt', slim && maxH >= 1000); } /* xd：iPad，左邊是側邊欄；xn：直著拿，側邊欄變窄。內容的寬度不含側邊欄 */ const W = screen_.clientWidth; bigOn = dockOn || full && (W >= 700 || W >= 640 && maxH >= 800); /* 展開的 Duo 直著拿是 669 寬 */ landOn = bigOn && W > maxH * 1.02; body.classList.toggle('xl', bigOn); body.classList.toggle('xw', landOn); body.classList.toggle('xm', bigOn && !dockOn && W < 700); body.classList.toggle('xs', landOn && maxH < 780); { const R = phone.clientWidth - screen_.offsetWidth - screen_.offsetLeft; body.classList.toggle('xr', full && !dockOn && screen_.offsetLeft < 20 && R >= 60); } /* 摺疊 iPhone 右邊那一條放鏡頭和時間，分頁列直著放在它下面 */ if (bigOn) screen_.style.setProperty('--side', Math.round(Math.min(560, W * .46)) + 'px'); homeX = dockOn ? Math.round(W * .17) : landOn ? (W - Math.round(Math.min(560, W * .46))) / 2 : W / 2; if (b0 !== bigOn || l0 !== landOn || d0 !== dockOn) { recent(); bigSide(); if (view === 'stats') renderStats(); if (view === 'chat') askPics(); pair(); } // 合起、展開、轉方向時換一種排法
   phone.style.height = kb ? vv.height + 'px' : ''; phone.style.top = kb ? vv.offsetTop + 'px' : '';
   window.PHONE_SCALE = full ? 1 : Math.min(1.15, (innerHeight - 24) / 868);
   phone.style.transform = full ? '' : `scale(${PHONE_SCALE})`; recFit(); reposition(true);
@@ -57,18 +59,18 @@ function roll(e, text) {
 }
 
 /* ---------- 麻糬站位 ---------- */
-const small = () => Mascot.tall() ? [33, .25] : [26, .31]; // 其他頁頂端的小麻糬，戴帽子時縮小一點才不會切到
+const small = () => dockOn ? Mascot.tall() ? [46, .36] : [40, .44] : Mascot.tall() ? [33, .25] : [26, .31]; // 其他頁頂端的小麻糬，戴帽子時縮小一點才不會切到
 let view = 'home', stage = null; // stage: 'sheet' | 'island' | null
 let duck = null; // 說話時縮低一點，讓泡泡放在按鈕那排下面
-function spot() { const a = $('#aHome'), s = Math.min(.86, a.offsetHeight / 225), x = screen_.clientWidth / 2, y = a.offsetTop + a.offsetHeight / 2; return duck ? { x, y: y + 112 * s * (1 - duck), s: s * duck } : { x, y, s }; }
+function spot() { const a = $('#aHome'), s = Math.min(bigOn ? 1.2 : .86, a.offsetHeight / 225), x = dockOn ? a.offsetLeft + a.offsetWidth / 2 : homeX, y = a.offsetTop + a.offsetHeight / 2; return duck ? { x, y: y + 112 * s * (1 - duck), s: s * duck } : { x, y, s }; }
 function reposition(snap) {
-  if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight, k = Math.max(W / 900, H / 1500), yd = body.classList.contains('yd'); let z = 12; const Y = yardFit(k, W);
+  if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight, full = body.classList.contains('full'), yd = body.classList.contains('yd'), X0 = yd ? W / 2 : homeX, L = X0 + (full ? screen_.offsetLeft : 0), R = (full ? phone.clientWidth : W) - L, k = dockOn && !yd ? Math.max(.6, L / 740, R / 1600) : bigOn ? Math.max(H / 1150, R / 1600, L / 740) : Math.max(2 * Math.max(L, R) / 900, H / 1500); let z = 12; const Y = yardFit(k, X0);
   if (stage === 'island') { Mascot.place(W / 2, 80, .4); z = 45; }
-  else if (stage === 'sheet') { const h = $('#sheet').offsetHeight, up = $('#sheet').classList.contains('gm'); const s = Math.min(.74, 1.2 * k); if (yd) Mascot.place(W / 2 + 47 * k, H - h - 12 - 96 * s, s); else { const rt = parseFloat(getComputedStyle(document.body).getPropertyValue('--rt')) || 0, up_ = H - h - 8, room = up_ - Math.max(4, rt - 3), T = Mascot.top(), low = T > 81 && room < 22 + .76 * T ? 14 : 22; // rt：App 的狀態列和動態島
+  else if (stage === 'sheet') { const MX = (W - dockW) / 2, h = $('#sheet').offsetHeight, top = $('#sheet').offsetTop, up = $('#sheet').classList.contains('gm'); const s = Math.min(.74, 1.2 * k); if (yd) Mascot.place(MX + 47 * k, top - 4 - 96 * s, s); else { const rt = parseFloat(getComputedStyle(document.body).getPropertyValue('--rt')) || 0, up_ = top, room = up_ - Math.max(4, rt - 3), T = Mascot.top(), low = T > 81 && room < 22 + .76 * T ? 14 : 22; // rt：App 的狀態列和動態島
     // 面板上面空間不多時，麻糬縮小一點，頭和帽子才不會被切掉或被動態島擋住；戴帽子又放不下時，身體再往面板後面躲一點
-    const g = up ? 1 : Math.min(1, Math.max(T > 81 ? .3 : .5, room / (low + .76 * T))); Mascot.place(W / 2, up_ - (up ? 66 : low * g), up ? .74 : .76 * g); $('#held').style.scale = Math.min(1, Math.max(.45, (up_ - 6 - Math.max(0, rt - 16)) / 92)); } z = 25; if (yd) screen_.style.setProperty('--ys', Math.min(0, Math.round(yardTab === 'air' ? Math.max(H - h - 14 - 606 * k - Y, $('header').offsetTop + 34 - (YPOS.air[1] - YPOS.air[2]) * k - Y) : H - h - 14 - 606 * k - Y)) + 'px'); }
+    const g = up ? 1 : Math.min(1, Math.max(T > 81 ? .3 : .5, room / (low + .76 * T))); Mascot.place(MX, up_ - (up ? 66 : low * g), up ? .74 : .76 * g); $('#held').style.scale = Math.min(1, Math.max(.45, (up_ - 6 - Math.max(0, rt - 16)) / 92)); } z = 25; if (yd) screen_.style.setProperty('--ys', Math.min(0, Math.round(yardTab === 'air' ? Math.max(top - 6 - 606 * k - Y, $('header').offsetTop + 34 - (YPOS.air[1] - YPOS.air[2]) * k - Y) : top - 6 - 606 * k - Y)) + 'px'); }
   else if (view === 'home') { const q = spot(); Mascot.place(q.x, q.y, q.s); }
-  else { const t = $('header').offsetTop; Mascot.place(W / 2, t + small()[0], small()[1]); }
+  else { const q = target(); Mascot.place(q.x, q.y, q.s); }
   Mascot.el.style.zIndex = z; if (snap) Mascot.snap();
 }
 function burst(n = 11) {
@@ -84,7 +86,7 @@ function coin(from, delay = 0) {
 }
 let bubT, bubPut = null; /* 畫面大小變了，泡泡還在的話要重擺 */ function bubble(text, ms = 4200) {
   const b = $('#bubble'), hush = () => { bubPut = null; b.classList.remove('on'); $('#play').classList.remove('hush'); if (duck) { duck = null; if (view === 'home' && !stage) reposition(); } }; clearTimeout(bubT); hush(); if (!text) return;
-  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; bubPut = () => { duck = null; $('#play').classList.remove('hush'); b.classList.remove('nar'); const q = spot(), up = Mascot.tall() ? 136 : 96, row = $('header').offsetTop + 50, feet = q.y + 112 * q.s, room = t => (feet - t - b.offsetHeight - 16) / ((112 + up) * q.s); let k = room(row); const fit = k >= .7;
+  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; bubPut = () => { duck = null; $('#play').classList.remove('hush'); b.classList.remove('nar'); const q = spot(), up = Mascot.tall() ? 136 : 96, row = dockOn ? 14 : $('header').offsetTop + 50, feet = q.y + 112 * q.s, room = t => (feet - t - b.offsetHeight - 16) / ((112 + up) * q.s); let k = room(row); const fit = k >= .7;
     if (!fit) { b.classList.add('nar'); $('#play').classList.add('hush'); k = Math.max(.5, room(8)); } if (k < 1) { duck = k; reposition(); }
     const z = spot(), top = z.y - up * z.s - 16 - b.offsetHeight; b.style.top = Math.max(fit ? row : 8, top) + 'px'; }; bubPut(); b.classList.add('on'); bubT = setTimeout(hush, ms); }, 220);
 }
@@ -94,7 +96,7 @@ const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.lo
 /* ---------- 切換畫面 ---------- */
 // 底部選到哪一頁，那個圖示就動一下：小屋跳一下、麻糬壓扁再彈起、圓餅把一片彈出來；底色像麻糬一樣拉長再彈回
 function navPop(v, move = true) {
-  const s = $(`nav [data-v=${v}] svg`); if (!s || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const go_ = (e, K, duration, delay = 0) => e.animate(K.map(k => ({ transform: k })), { duration, delay, easing: 'ease-in-out', fill: 'backwards' });
+  const s = $(dockOn ? `#dock [data-k=${v}] svg` : `nav [data-v=${v}] svg`); if (!s || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const go_ = (e, K, duration, delay = 0) => e.animate(K.map(k => ({ transform: k })), { duration, delay, easing: 'ease-in-out', fill: 'backwards' });
   if (move) $('#thumb').animate([{ scale: '1 1' }, { scale: '1.22 .84', offset: .3 }, { scale: '.94 1.06', offset: .65 }, { scale: '1 1' }], { duration: 480, easing: 'ease-in-out' });
   if (v === 'home') { go_(s, ['none', 'translateY(1.5px) scale(1.1,.86)', 'translateY(-4px) scale(.96,1.06)', 'scale(1.05,.95)', 'none'], 520); }
   else if (v === 'chat') go_(s, ['none', 'scale(1.2,.72)', 'translateY(-4px) scale(.88,1.16)', 'scale(1.08,.92)', 'none'], 480);
@@ -103,21 +105,22 @@ function navPop(v, move = true) {
 function go(v) {
   if (v === view) return; const was = view; view = v; body.dataset.view = v; bubble(''); veiled(); if (hidden() && v === 'home') refresh(); // 聊天時首頁可能用真的數字重畫過
   $('#menu').innerHTML = v === 'home' ? I.gear : I.back; $('#menu').ariaLabel = v === 'home' ? $t`設定` : v === 'debt' ? $t`返回` : $t`回首頁`;
-  document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); navPop(v);
+  document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); dockMark(); navPop(v);
   stage = null; reposition(); if (was === 'home' || v === 'home') Mascot.place(...(({ x, y, s }) => [x, y, s])(target()), v === 'home' ? -1 : 1);
   Mascot.setFace('normal');
-  if (v === 'chat') { stamp(); if (!$('#log').classList.contains('go')) chips([$t`這個月為什麼花這麼多？`, $t`午餐 120、咖啡 60`, $t`晚餐 1200 四個人分`, $t`100 美金是多少？`]); Morn.show(); }
+  if (v === 'chat') { askPics(); stamp(); if (!$('#log').classList.contains('go')) chips([$t`這個月為什麼花這麼多？`, $t`午餐 120、咖啡 60`, $t`晚餐 1200 四個人分`, $t`100 美金是多少？`]); Morn.show(); }
   if (v === 'stats') { renderStats(true); $('#statBody').scrollTop = 0; } if (v === 'debt') renderDebt(true);
   if (v === 'home') { $('#msg').blur(); $('#bal').dataset.v = ''; setTimeout(refresh, 260); setTimeout(() => view === 'home' && mood(), 900); }
 }
-function target() { const W = screen_.clientWidth; return view === 'home' ? spot() : { x: W / 2, y: $('header').offsetTop + small()[0], s: small()[1] }; }
+function target() { const W = screen_.clientWidth; return view === 'home' ? spot() : dockOn && view !== 'chat' ? { x: W / 2, y: -120, s: .3 } : { x: W / 2, y: $('header').offsetTop + small()[0], s: small()[1] }; }
 // 今天還能花／本月支出固定一行：金額長就把字縮小，縮到底還放不下才在中間分成兩行
 function miniFit() {
   const e = $('#mini'); e.classList.remove('two'); e.style.fontSize = ''; if (!e.offsetWidth) return;
-  let f = parseFloat(getComputedStyle(e).fontSize); const r = document.createRange(), wide = () => { r.selectNodeContents(e); return r.getBoundingClientRect().width > $('#home').clientWidth - 20; };
+  let f = parseFloat(getComputedStyle(e).fontSize); const r = document.createRange(), wide = () => { r.selectNodeContents(e); return r.getBoundingClientRect().width > (dockOn ? screen_.clientWidth - $('#aHome').offsetWidth - 40 : homeX * 2 - 20); };
   while (wide() && f > 11) e.style.fontSize = (f -= .5) + 'px'; if (wide()) { e.style.fontSize = ''; e.classList.add('two'); }
 }
 function refresh() {
+  bigSide();
   { const m = ym(new Date()); const q = Stat.plan(); const per = q ? q.now + q.vt : 0; $('#mini').innerHTML = `${q && per > 0 ? ring(Math.max(0, q.now) / per) : ''}${q ? $t`今天還能花 <b>${money(whole(Math.max(0, q.now)))}</b>` : $t`本月收入 <b>${money(Stat.in(m))}</b>`}<i></i>${$t`本月支出 <b>${money(Stat.out(m))}</b>`}`; miniFit(); }
   roll($('#bal'), money(Store.spendable())); const L = $('#bal').dataset.v.length; $('#bal').style.fontSize = L > 11 ? '38px' : '';
   $('#bell').classList.toggle('on', needBackup() || Store.idle().length > 0 || st().subs.some(b => b.todo) || trials().length > 0 || Debt.cards(st()).some(c => !c.auto && (q => q.bill > 0 && dayDiff(today(), q.last.due) <= 3)(Debt.card(st(), c)))); if (view === 'stats') renderStats(); if (view === 'debt' && debtPage !== 'edit') renderDebt(); duePill(); recent(); if (stage !== 'sheet') dress(); if (view === 'home' && !stage) reposition(); reward();
@@ -192,13 +195,13 @@ const total = t => Math.round(t.split('+').reduce((a, b) => a + (parseFloat(b) |
 const MEAL = () => { const h = new Date().getHours(); return h < 5 ? 'dinner' : h < 10 ? 'breakfast' : h < 14 ? 'lunch' : h < 17 ? 'drink' : 'dinner'; };
 function favorites() { // 最近 90 天最常記的排前面，不足的用一般人常用的補
   const n = {}, from = daysAgo(90); for (const x of st().tx) if (x.amt < 0 && !x.sub && !x.debt && !x.inc && !x.wk && x.date >= from) { const k = itemOf(x).k; n[k] = (n[k] || 0) + 1; }
-  return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'lunch', 'dinner', 'breakfast', 'drink', 'coffee', 'metro', 'grocery', 'daily', 'clothes', 'movie'])].slice(0, 10);
+  return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'lunch', 'dinner', 'breakfast', 'drink', 'coffee', 'metro', 'grocery', 'daily', 'clothes', 'movie', 'taxi', 'bus', 'fruit', 'snack', 'hair', 'gift', 'doctor'])].slice(0, Math.max(10, FAV()));
 }
 // 支出、收入、轉帳三選一；在轉帳頁也用同一排
 const segHtml = edit => `<div class="seg" role="group" aria-label="${edit ? $t`支出或收入` : $t`支出、收入或轉帳`}"><button type="button" data-i="">${$t`支出`}</button><button type="button" data-i="1">${$t`收入`}</button>${edit ? '' : `<button type="button" data-mv aria-pressed="false">${$t`轉帳`}</button>`}</div>`;
 const segWire = (b, now) => { b.querySelectorAll('.seg button').forEach(q => { q.setAttribute('aria-pressed', 'mv' in q.dataset); q.onclick = () => { if (!('mv' in q.dataset)) txSheet(now(), !!q.dataset.i); }; }); };
 // 小票：上半截是項目和金額，撕線下面一格一格是日期、帳戶、多久一次。記帳、轉帳、分帳共用（mid 是分帳的「每人多少」）
-const tkHtml = (amt, line, cells, mid = '') => `<div class="tkt"><div class="tkh"><i id="xic" aria-hidden="true"></i><div class="tk1"><b id="xin"></b>${amt}</div><div class="tk2">${line}</div></div><div class="tkl"></div>${mid}<div class="tkf">${cells.filter(Boolean).join('')}</div></div>`;
+const tkHtml = (amt, line, cells, mid = '') => `<div class="tkt"><div class="tkh"><i id="xic" aria-hidden="true"></i><div class="tk1"><b id="xin"></b>${amt}</div><p id="xmo" aria-hidden="true"></p><div class="tk2">${line}</div></div><div class="tkl"></div>${mid}<div class="tkf">${cells.filter(Boolean).join('')}</div></div>`;
 const tkCell = (k, name) => `<button type="button" data-pn="${k}" aria-expanded="false"><small>${name}</small><b></b></button>`;
 const tkDays = date => `<div class="tkp" data-p="d" role="group" aria-label="${$t`日期`}" hidden>${[0, 1, 2, 3, 4].map(n => { const d = daysAgo(n); return `<button type="button" data-d="${d}"><b>${n < 3 ? dayName(d) : dtf({ weekday: 'short' }, new Date(d + 'T12:00'))}</b><small>${md(d)}${n < 3 && ZH ? `（${WEEKSHORT[new Date(d + 'T12:00').getDay()]}）` : ''}</small></button>`; }).join('')}<label class="when">${I.cal}<span>${$t`選日期`}</span><input id="xd" type="date" aria-label="${$t`選日期`}" value="${date}"></label></div>`;
 const tkPays = L => L.length ? `<div class="tkp two_" data-p="p" id="xcd" role="group" aria-label="${$t`用什麼付`}" hidden>${[{ id: '' }, ...L].map(c => { const k = c.id && !findWal(c.id); return `<button type="button" data-cd="${c.id}">${k ? `<span class="tile">${art('card')}</span>` : walTile(c.id)}<span><b>${esc(c.id ? c.name : walName(''))}</b><small>${k ? $t`信用卡` : money(Store.wal(c.id))}</small></span></button>`; }).join('')}</div>` : '';
@@ -215,6 +218,7 @@ function tkDate(b, get, set) { // 日期那格：最近五天直接點，其他�
 const tkFace = (k, n) => { const e = $('#xic'); if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = `<span class="m-${ITEMS[k]?.m || 'hop'}">${art(k)}</span>`; } $('#xin').textContent = n; };
 // 金額太長先縮小，再不夠就讓出項目名稱的位置（左邊的圖還看得出是什麼）
 function tkFit(out) {
+  if (landOn && !body.classList.contains('kb')) { out.closest('.tk1')?.classList.remove('nn_'); out.style.fontSize = ''; const w = out.offsetWidth, room = out.closest('.amt').clientWidth - out.previousElementSibling.offsetWidth - 34; if (w > room) out.style.fontSize = Math.max(20, Math.floor(parseFloat(getComputedStyle(out).fontSize) * room / w)) + 'px'; return; } // 寬畫面：金額自己一張卡
   if (out.closest('.ezt')) return easyFit(out);
   const r = out.closest('.tk1'), cur = r.querySelector('.cur').offsetWidth + 6; r.classList.remove('nn_'); out.style.fontSize = ''; const w = out.offsetWidth, max = parseFloat(getComputedStyle(out).fontSize), at = room => Math.floor(max * Math.min(1, (room - 5) / w));
   let f = at(r.clientWidth - cur - Math.min(84, r.firstElementChild.scrollWidth) - 8); if (f < 25) { r.classList.add('nn_'); f = Math.min(30, at(r.clientWidth - cur)); } if (f < max) out.style.fontSize = Math.max(11, f) + 'px';
@@ -255,6 +259,7 @@ function amtPad(i) {
   const open = () => { if (box_.classList.contains('ap')) return; document.activeElement?.blur?.(); box_.classList.add('ap'); b.insertAdjacentHTML('beforeend', padHtml(false, true)); padWire(b, raw, put); $('#pad .ok').onclick = close; put(raw()); box_.focus({ preventScroll: true }); requestAnimationFrame(() => { const r = i.getBoundingClientRect(), q = b.getBoundingClientRect(), p = $('#pad')?.getBoundingClientRect(); if (p && (r.top < q.top + 40 || r.bottom > p.top)) b.scrollTop += r.top - q.top - 60; }); };
   i.onmousedown = e => { e.preventDefault(); open(); }; i.onfocus = open; i.closest('form').addEventListener('focusin', e => { if (i.isConnected && e.target !== i && e.target.matches('input,select,textarea') && !e.target.closest('.amt')) close(); });
 }
+const FAV = () => landOn ? 14 : 9; // 寬畫面放得下三排常用的
 function txSheet(x = {}, income = x.amt > 0) {
   const edit = !!x.id, amt0 = edit ? x.org?.amt || Math.abs(x.amt) : Math.abs(x.amt || 0), cur0 = edit ? x.org?.cur || st().cur : x.cur || !income && lastCur || st().cur, wasIncome = income;
   const cards = Debt.cards(st()), wals = st().wals, pays = [...cards, ...wals]; let pay = x.card || x.wal || '', picked = edit || !!x.draft; // draft：收據讀出來、還沒存的一筆
@@ -277,18 +282,20 @@ function txSheet(x = {}, income = x.amt > 0) {
       const a = total(v); curTag(cur.previousElementSibling, cur.value); padShow(out, v, pop); hint.classList.remove('bad');
       const L = lastOf(item), parts = [v.includes('+') ? `= ${cash(a, cur.value)}` : '', cur.value !== st().cur && a > 0 ? about(inBase(a, cur.value, income), income) : '', rp() ? repSay(rep, date) : ''].filter(Boolean);
       hint.textContent = parts.join(DOT); if (edit && repOf(x.inc || x.wk)) { const q = el('button', 'same', x.amt > 0 ? $t`改固定收入` : $t`改固定支出`); q.type = 'button'; q.dataset.mg = ''; q.onclick = () => incEdit(repOf(x.inc || x.wk)); hint.append(parts.length ? ' ' : '', q); } else if (!v && L && !rp()) { const q = el('button', 'same', $t`跟上次一樣 ${money(L.org?.amt || Math.abs(L.amt), L.org?.cur || st().cur)}`); q.type = 'button'; q.onclick = () => { v = String(L.org?.amt || Math.abs(L.amt)); cur.value = L.org?.cur || st().cur; if (!$('#xn').value && L.note !== ITEMS[item].n) $('#xn').value = L.note; show(true); }; hint.append(q); }
-      $('#xie').hidden = !ITEMS[item].my || !!v; tkFit(out); };
+      $('#xie').hidden = !ITEMS[item].my || !!v; tkFit(out); const mo = $('#xmo'); if (mo) { const M = st().tx.filter(t => t.date.slice(0, 7) === today().slice(0, 7) && t.id !== x.id && itemOf(t).k === item && t.amt > 0 === income); mo.innerHTML = M.length ? `<small>${$t`這個月`}${DOT}${$t`${M.length} 次`}</small><b>${money(Math.abs(M.reduce((a, t) => a + t.amt, 0)))}</b>` : ''; } };
     const face = () => tkFace(item, ITEMS[item].n); $('#xie').onclick = () => mine(item); const open = tkWire(b);
-    const more = () => { const g = $('#xg'); if (!g) return; const on = g.scrollWidth - g.clientWidth - g.scrollLeft > 12, bk = !on && g.scrollLeft > 12; $('#xm').hidden = !on && !bk; $('#xm').classList.toggle('bk', bk); g.classList.toggle('mo', on); g.classList.toggle('bk', bk); }; // 滑到底就換成往回的箭頭
+    let wide_ = landOn; const more = () => { const g = $('#xg'); if (!g) return; if (wide_ !== landOn) { wide_ = landOn; return grid(); } const on = g.scrollWidth - g.clientWidth - g.scrollLeft > 12, bk = !on && g.scrollLeft > 12; $('#xm').hidden = !on && !bk; $('#xm').classList.toggle('bk', bk); g.classList.toggle('mo', on); g.classList.toggle('bk', bk); }; // 滑到底就換成往回的箭頭
     $('#xg').onscroll = more; new ResizeObserver(more).observe($('#xg')); $('#xm').onclick = () => { const g = $('#xg'); g.scrollTo({ left: g.classList.contains('bk') ? 0 : Math.min(g.scrollLeft + g.clientWidth - 90, g.scrollWidth - g.clientWidth), behavior: 'smooth' }); /* iPhone 不會自己停在底 */ };
-    const grid = () => { $('#xls').classList.toggle('all', open_); if (!open_) return wheel(); $('#xg').classList.remove('ezw'); const L = income ? tab ? [...myOf(i => i.cat === 'income' && i.g === tab), ...INCOME[tab].k] : incFavs().slice(0, 9) : tab ? [...myOf(i => i.cat === tab), ...Object.keys(ITEMS).filter(k => !ITEMS[k].my && (ITEMS[k].cat === tab || (tab === 'other' && ['sub', 'debt'].includes(k))))] : favorites().slice(0, 9); if (!tab && !L.includes(item)) L[L.length - 1] = item;
+    const grid = () => { $('#xls').classList.toggle('all', open_); if (!open_) return wheel(); $('#xg').classList.remove('ezw'); const L = income ? tab ? [...myOf(i => i.cat === 'income' && i.g === tab), ...INCOME[tab].k] : incFavs().slice(0, FAV()) : tab ? [...myOf(i => i.cat === tab), ...Object.keys(ITEMS).filter(k => !ITEMS[k].my && (ITEMS[k].cat === tab || (tab === 'other' && ['sub', 'debt'].includes(k))))] : favorites().slice(0, FAV()); if (!tab && !L.includes(item)) L[L.length - 1] = item;
       // 三排以內全部看得到；真的放不下（自訂很多、螢幕很矮）才往右滑，旁邊要有箭頭
-      const n = L.length + 1, c = (n === 11 || n === 12 || n > 15) && !document.querySelector('[data-wide]') && screen_.clientWidth > 350 ? 6 : 5, rows = Math.ceil(n / c); $('#xg').classList.toggle('r1', rows < 2); $('#xg').classList.toggle('r3', rows > 2); $('#xg').classList.toggle('many', rows > 3); $('#xg').style.setProperty('--c', c);
+      const n = L.length + 1, c = landOn ? n > 20 ? 6 : n > 8 ? 5 : n > 6 ? 4 : 3 : (n === 11 || n === 12 || n > 15) && !document.querySelector('[data-wide]') && screen_.clientWidth > 350 ? 6 : 5, rows = Math.ceil(n / c); $('#xg').classList.toggle('r1', rows < 2); $('#xg').classList.toggle('r3', rows > 2); $('#xg').classList.toggle('many', rows > 3); $('#xg').style.setProperty('--c', c); $('#xg').classList.toggle('c3', c === 3); $('#xg').classList.toggle('c4', c === 4);
       $('#xg').innerHTML = L.map((k, i) => `<button type="button" data-k="${k}" style="--i:${i}" aria-pressed="${k === item}">${tile(k)}<span>${ITEMS[k].n}</span></button>`).join('') + `<button type="button" class="ad" style="--i:${L.length}"><span class="tile">${I.plus}</span><span>${$t`自訂`}</span></button>`; const at = $('#xg').children[L.indexOf(item)]; $('#xg').scrollLeft = at && at.offsetLeft > 250 ? at.offsetLeft - 130 : 0; more();
       $('#xg .ad').onclick = () => mine(); $('#xg').querySelectorAll('[data-k]').forEach(q => q.onclick = () => { item = q.dataset.k; if (ez) { spin(); return; } $('#xg').querySelectorAll('[data-k]').forEach(z => z.setAttribute('aria-pressed', z === q)); face(); Mascot.poke(); reps(); pays_(); show(); }); };
     // 簡單畫面的五個：選中的在中間放大，點旁邊的就跟中間對調；從「全部」選好會收回來
     const spin = () => { const i = W.indexOf(item); if (i >= 0) W[i] = W[2]; W[2] = item; open_ = false; face(); Mascot.poke(); grid(); pays_(); show(); };
-    const wheel = () => { if (!W.length) { const L = (income ? incFavs() : favorites()).filter(k => k !== item).slice(0, 4); W = [L[0], L[1], item, L[2], L[3]]; } W[2] = item; const g = $('#xg'); g.className = 'ezw'; g.scrollLeft = 0; $('#xm').hidden = true;
+    const wheel = () => { if (landOn) { const g = $('#xg'), L = (income ? incFavs() : favorites()).slice(0, 8); if (!L.includes(item)) L[7] = item; g.className = 'c3'; g.style.setProperty('--c', 3); g.scrollLeft = 0; $('#xm').hidden = true;
+        g.innerHTML = L.map((k, i) => `<button type="button" data-k="${k}" style="--i:${i}" aria-pressed="${k === item}">${tile(k)}<span>${ITEMS[k].n}</span></button>`).join('') + `<button type="button" class="al" style="--i:8"><span class="tile">${DOTS4}</span><span>${$t`全部`}</span></button>`;
+        g.querySelector('.al').onclick = () => { open_ = true; grid(); }; g.querySelectorAll('[data-k]').forEach(q => q.onclick = () => { item = q.dataset.k; W = []; g.querySelectorAll('[data-k]').forEach(z => z.setAttribute('aria-pressed', z === q)); face(); Mascot.poke(); pays_(); show(); }); return; } if (!W.length) { const L = (income ? incFavs() : favorites()).filter(k => k !== item).slice(0, 4); W = [L[0], L[1], item, L[2], L[3]]; } W[2] = item; const g = $('#xg'); g.className = 'ezw'; g.scrollLeft = 0; $('#xm').hidden = true;
       g.innerHTML = W.map((k, i) => k ? `<button type="button" data-k="${k}" style="--i:${i}" aria-pressed="${i === 2}">${tile(k)}<span>${ITEMS[k].n}</span></button>` : '').join('') + `<button type="button" class="al" style="--i:5"><span class="tile">${DOTS4}</span><span>${$t`全部`}</span></button>`;
       g.querySelector('.al').onclick = () => { open_ = true; grid(); }; g.querySelectorAll('[data-k]').forEach(q => q.onclick = () => { if (q.dataset.k === item) return Mascot.poke(); item = q.dataset.k; spin(); }); };
     // 自訂項目：加好或改好就直接選它，刪掉就換回那一類的其他
@@ -358,10 +365,10 @@ function subsSheet() {
   const row = b => `<button class="row" data-id="${b.id}">${ic(b, b.end)}<div><b>${esc(b.name)}</b><small>${subNote(b)}</small>${usedDots(b)}</div>${subPrice(b)}</button>`;
   const list = () => `${(a.map(row).join('') && a.map(row).join('') + (a.some(b => usedDots(b)) ? `<p class="dtk"><i class="dot-u"></i>${$t`有在用的月份`}<i class="dot-w"></i>${$t`沒用還在扣`}</p>` : '')) || `<p class="sub">${$t`選一個你在用的服務，扣款日我會自動記帳。`}</p>`}\n  ${idle.length ? `<button class="cta lite" id="sr">${$t`檢查沒在用的 ${idle.length} 個`}</button>` : ''}${ended.length ? `<h3>${$t`已取消`}</h3>` + ended.map(row).join('') : ''}`;
   sheet(`<h2 style="--c:var(--blue)">${$t`平均每月訂閱`}<em>${money(Store.subNow())}</em></h2>${a.length ? `<p class="sub">${$t`${a.length} 個訂閱，一年約 ${money(fix(Store.subNow() * 12, st().cur))}`}</p>` : ''}\n  <div class="sbar">${a.length + ended.length ? pickRow('sw', subWay, [['list', $t`清單`], ['cal', $t`月曆`]]) : ''}<button class="pill" id="sa">${$t`＋ 新增訂閱`}</button></div>${PIN}<div id="sbody"></div>`, { face: idle.length ? 'sad' : 'normal', init(b) {
-    const box = $('#sbody'), draw = () => { box.innerHTML = subWay === 'cal' && a.length + ended.length ? subCal() : list();
+    const box = $('#sbody'), draw = () => { box.innerHTML = landOn && a.length + ended.length ? `<div>${list()}</div><div>${subCal()}</div>` : subWay === 'cal' && a.length + ended.length ? subCal() : list();
       box.querySelectorAll('[data-id]').forEach(r => r.onclick = () => subEdit(st().subs.find(q => q.id === r.dataset.id))); box.querySelectorAll('[data-x]').forEach(r => r.onclick = () => txSheet(st().tx.find(q => q.id === r.dataset.x)));
       box.querySelectorAll('[data-mv]').forEach(r => r.onclick = () => { subM = subMove(+r.dataset.mv) || subM; subDay = ''; draw(); }); box.querySelectorAll('[data-d]').forEach(r => r.onclick = () => { subDay = subDay === r.dataset.d ? '' : r.dataset.d; draw(); if (subDay) box.lastElementChild.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }); if ($('#sr')) $('#sr').onclick = review; };
-    b.querySelectorAll('[data-sw]').forEach(q => q.onclick = () => { subWay = q.dataset.sw; subM = ym(new Date()); subDay = ''; b.querySelectorAll('[data-sw]').forEach(z => z.ariaPressed = z === q); draw(); b.scrollTop = 0; }); $('#sa').onclick = pickSheet; draw(); } });
+    b.querySelectorAll('[data-sw]').forEach(q => q.onclick = () => { subWay = q.dataset.sw; subM = ym(new Date()); subDay = ''; b.querySelectorAll('[data-sw]').forEach(z => z.ariaPressed = z === q); draw(); b.scrollTop = 0; }); $('#sa').onclick = pickSheet; draw(); let was = landOn; new ResizeObserver(() => { if (was !== landOn && box.isConnected) { was = landOn; draw(); } }).observe(box); } });
 }
 function pickSheet() {
   let cat = ''; const have = new Set(Store.active().map(b => svcOf(b)));
@@ -438,7 +445,16 @@ const log = $('#log'), logEnd = () => { const e = log.lastElementChild; return e
   log.addEventListener('scroll', () => { if (hand) end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; }, { passive: true });
   new ResizeObserver(() => { if (end) hand = false; const f = () => down('instant'); f(); setTimeout(f, 350); }).observe(log);
   new MutationObserver(L => { if (L.some(m => m.target === log && m.addedNodes.length)) { end = true; hand = false; } down(calm ? 'instant' : 'smooth'); }).observe(log, { childList: true, subtree: true }); }
-$('#asks').innerHTML = [['salary', $t`今天還能花多少？`, IN], ['shop', $t`錢都花去哪了？`, '#ff8bb6'], ['pocket', $t`怎麼省比較有感？`, '#e8aa47'], ['rent', $t`接下來要付什麼？`, '#8982ec']].map(([k, t, c]) => `<button type="button" class="fd" style="--k:${c}">${art(k)}<b>${t}</b></button>`).join(''); $('#asks').onclick = e => { const b = e.target.closest('button'); if (b) ask(b.textContent); };
+$('#asks').innerHTML = [['salary', $t`今天還能花多少？`, IN], ['shop', $t`錢都花去哪了？`, '#ff8bb6'], ['pocket', $t`怎麼省比較有感？`, '#e8aa47'], ['rent', $t`接下來要付什麼？`, '#8982ec']].map(([k, t, c]) => `<button type="button" class="fd" style="--k:${c}">${art(k)}<b>${t}</b></button>`).join(''); $('#asks').onclick = e => { const b = e.target.closest('button'); if (b) ask(b.querySelector('b').textContent); };
+// 大螢幕的聊天還沒開始講話時，四個問題各自畫出現在的樣子，中間才不會空一大塊
+function askPics() {
+  const B = $('#asks').children, on = bigOn || body.classList.contains('xr'); if (!on) { document.querySelectorAll('#asks .aq').forEach(e => e.remove()); return; }
+  const m = ym(new Date()), q = Stat.plan(), per = q ? q.now + q.vt : 0, G = easyCuts(m), D = week7(), hi = Math.max(...D.map(d => d[1]), 1e-9), E = Stat.coming().E.filter(e => e.v < 0).slice(0, 5);
+  [q ? `<strong>${money(whole(Math.max(0, q.now)))}</strong><u class="aq-b"><s style="width:${per > 0 ? Math.max(0, Math.min(1, q.now / per)) * 100 : 0}%"></s></u>` : `<strong>${money(Store.spendable())}</strong>`,
+    `<span class="aq-d">${easyPie(G)}</span><span class="aq-l">${G.slice(0, 5).map(g => `<span style="--k:${g.c}"><i></i>${g.n}<em>${g.pct < 1 ? '<1' : Math.round(g.pct)}%</em></span>`).join('')}</span>`,
+    `<span class="aq-w">${D.map(([w, v]) => `<span><i style="height:${v ? Math.max(6, v / hi * 100) : 3}%"></i><small>${w}</small></span>`).join('')}</span>`,
+    E.length ? `<span class="aq-n">${E.map(e => `<span>${evIcon(e)}<b>${evName(e)}</b><small>${md(e.date)}</small></span>`).join('')}</span>` : ''].forEach((h, i) => { const b = B[i]; let e = b.querySelector('.aq'); if (!e) b.append(e = el('div', 'aq')); e.setAttribute('aria-hidden', 'true'); e.innerHTML = h; });
+}
 const stamp = () => { const d = new Date(); $('#stamp').textContent = $t`今天 ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 let endT; const toEnd = () => log.scrollTo({ top: logEnd(), behavior: 'smooth' }), endSoon = () => { clearTimeout(endT); endT = setTimeout(toEnd, 350); }; // 卡片放進去之後還會長高，按鈕出來也會佔位置，等一下再捲一次
 function add(e) { log.append(e); toEnd(); endSoon(); return e; }
@@ -545,13 +561,60 @@ const anyRow = (x, day = true) => 'who' in x ? lendRow(x, day) : 'from' in x ? m
 const madeAt = x => { const n = parseInt(String(x.id || '').slice(0, 8), 36); return n > 15e11 && n < Date.now() + 864e5 ? Math.floor(n / 1000) : 0; }; // 編號前 8 個字是記下來的時間；同一秒的看日期
 // 最近輸入的排最前面，首頁和「全部」都用這個。自動補記的（房貸、訂閱、固定收支）不是自己輸入的，照它的日期排，才不會一次塞滿最上面
 const newest = L => L.map((x, i) => { const m = madeAt(x), d = new Date(x.date + 'T12:00'); return [x, !m || (x.sub || x.debt || x.inc || x.wk) && x.date < ymd(new Date(m * 1000)) ? d / 1000 : m, i]; }).sort((a, b) => b[1] - a[1] || byDate(a[0], b[0]) || b[2] - a[2]).map(q => q[0]);
+// 帳戶頁在寬的畫面：單子短的時候，合計上面放最近記的幾筆。合起來的 Duo 先畫好藏著，展開就看得到
+const lately = n => { const L = [...st().tx, ...st().moves].filter(x => x.date <= today()).sort(byDate).slice(0, n); return n > 1 && L.length ? `<div class="wv-l"><h3>${$t`最近記的`}</h3>${L.map(x => anyRow(x, 'n')).join('')}</div>` : ''; };
 function recent() {
-  const t = today(), e = $('#rec'), L = newest([...st().tx, ...st().moves, ...st().lends].filter(x => x.date <= t)).slice(0, 3);
+  const t = today(), e = $('#rec'), L = newest([...st().tx, ...st().moves, ...st().lends].filter(x => x.date <= t)).slice(0, bigOn ? 12 : 3);
   if (slidRow && e.contains(slidRow)) slidRow = null; e.hidden = !L.length; if (!L.length) { e.innerHTML = ''; return; } e.innerHTML = `<div class="rh"><b>${$t`最近記的`}</b><button type="button">${$t`全部`}${I.next}</button></div>${L.map(x => anyRow(x, 'n')).join('')}`; e.querySelector('button').onclick = () => findSheet(true); wireTx(e); recFit();
 }
+// 大螢幕的分析和還款：卡片排兩欄，下一張放在比較短的那一欄。位置自己算，因為 Safari 的分欄遇到很長的明細會空掉一欄
+let pairEye = null, pairKid = null; // pairKid：後來才加進來的（iPhone App 在設定多放的說明）也要排
+// 還款清單的月曆很高，照順序放會讓另一欄空一大塊：試過所有分法，挑兩欄最平均的。打開時決定一次，之後不會跳來跳去
+function evenly(L) {
+  const U = []; let stay = false; for (const e of L) { const h = e.offsetHeight; if (!h) continue; if (e.matches('.pk,.seg,.ttl,.sd')) return null; if (U.length && (stay || e.matches('p,.nt,.links'))) U.at(-1).h += h + 14; else U.push({ e, h: h + 14 }); stay = e.matches('h3'); }
+  if (U.length < 3 || U.length > 12) return null; const all = U.reduce((a, u) => a + u.h, 0); let best = 0, low = Infinity; for (let m = 0; m < 1 << U.length; m += 2) { const r = U.reduce((a, u, i) => m >> i & 1 ? a + u.h : a, 0), top = Math.max(r, all - r); if (top < low - 8) { low = top; best = m; } }
+  return new Map(U.map((u, i) => [u.e, best >> i & 1]));
+}
+function pair() {
+  pairEye?.disconnect(); pairKid?.disconnect(); for (const p of document.querySelectorAll('#statBody>.pane,#debtBody>.pane,#sheetBody>.set')) { const L = [...p.children], on = (p.matches('.set') ? landOn : bigOn) && !p.querySelector('.ez-p') && L.filter(e => e.offsetHeight).length > 1 && !p.querySelector('form'); p.classList.toggle('pr_', on); for (const e of L) e.style.gridColumn = e.style.gridRow = ''; if (!on) continue;
+    const even = p.parentElement.id === 'debtBody' ? evenly(L) : null, put = () => { const y = [0, 0]; let c = 0, stay = false; for (const e of L) { const h = Math.ceil(e.offsetHeight); if (!h) continue; const all = e.matches('.pk,.seg,.ttl,.sd'), note = e.matches('p,.nt,.links'); // 切換鈕佔一整排；說明跟著上一張，標題跟著下一張
+      if (!stay && !note) c = even?.get(e) ?? (y[0] <= y[1] ? 0 : 1); const at = all ? Math.max(...y) : y[c]; e.style.gridColumn = all ? '1/-1' : c + 1; e.style.gridRow = `${at + 1}/span ${h}`; const gap = e.matches('.set>h3') ? 7 : 14; if (all) y[0] = y[1] = at + h + gap; else y[c] = at + h + gap; stay = e.matches('h3'); } };
+    put(); pairEye ||= new ResizeObserver(L => { for (const q of new Set(L.map(z => z.target.parentElement))) q?.pair_?.(); }); p.pair_ = put; L.forEach(e => pairEye.observe(e)); pairKid ||= new MutationObserver(() => pair()); pairKid.observe(p, { childList: true }); }
+}
+// 大螢幕首頁多出來的地方：這個月花在哪（點了看分析）、四格重點。手機沒有這兩塊
+function bigSide() {
+  const e = $('#hsum'), g = $('#hgl'); $('#hwk').hidden = $('#hnx').hidden = !dockOn; if (!bigOn) { e.hidden = g.hidden = true; e.innerHTML = g.innerHTML = ''; return; }
+  const m = ym(new Date()), L = easyCuts(m), out = Stat.out(m), T4 = easy() || body.classList.contains('xm') || dockOn && !body.classList.contains('xt') ? [] : glance(m); e.hidden = false;
+  e.innerHTML = `<span class="hs-d">${easyPie(L)}</span><span class="hs-l"><small>${$t`本月支出 <b>${money(out)}</b>`}</small>${L.length ? L.slice(0, 5).map(q => `<span style="--k:${q.c}"><i></i>${q.n}<em>${q.pct < 1 ? '<1' : Math.round(q.pct)}%</em></span>`).join('') : `<span>${$t`還沒有支出，記一筆就會出現在這裡。`}</span>`}</span>${I.next}`;
+  e.onclick = () => { statM = m; statP = 'm'; statTab = 'sum'; statSel = ''; statAll = 0; go('stats'); };
+  if (dockOn) dockHome();
+  g.hidden = !T4.length; g.innerHTML = T4.length ? glHtml(T4) : ''; g.querySelectorAll('[data-gl]').forEach(b => b.onclick = () => { statM = m; statP = 'm'; statTab = 'sum'; statSel = ''; if (b.dataset.gl !== 'set' && !b.dataset.gl.startsWith('tx:')) go('stats'); glGo(b.dataset.gl); });
+}
+// iPad 首頁多的兩張卡：最近 7 天花多少、接下來要付什麼。放得下幾筆就放幾筆
+function dockHome() {
+  const D = week7(), hi = Math.max(...D.map(d => d[1]), 1e-9), w = $('#hwk'), n = $('#hnx'), E = Stat.coming().E.filter(e => e.v < 0);
+  w.innerHTML = `<span class="dkh"><b>${$t`最近 7 天`}</b><strong>${money(fix(D.reduce((a, d) => a + d[1], 0), st().cur))}</strong></span><span class="dkw">${D.map(([d, v]) => `<span><i style="height:${v ? Math.max(5, v / hi * 100) : 3}%"></i><small>${d}</small></span>`).join('')}</span>`;
+  w.onclick = () => { statM = ym(new Date()); statP = 'm'; statTab = easy() ? 'sum' : 'trend'; statSel = ''; statAll = 0; go('stats'); };
+  n.innerHTML = `<span class="dkh"><b>${$t`接下來要付`}</b>${E.length ? I.next : ''}</span>${E.length ? E.slice(0, 10).map(e => `<span class="dkn">${evIcon(e)}<b>${evName(e)}<small>${md(e.date)}</small></b><strong>${money(-e.v)}</strong></span>`).join('') : `<span class="hs-0">${$t`接下來 30 天沒有已知要付的。`}</span>`}`;
+  n.onclick = () => openDebt('all');
+}
+// 每一天花了多少（固定支出不算），最後一個是今天
+const week7 = () => [6, 5, 4, 3, 2, 1, 0].map(n => { const d = daysAgo(n); return [WEEKSHORT[new Date(d + 'T12:00').getDay()], fix(st().tx.reduce((a, t) => t.date === d && t.amt < 0 && !Stat.fixed(t) ? a - t.amt : a, 0), st().cur)]; });
+/* ---------- iPad 的側邊欄 ---------- */
+const DOCK = [['add', () => txSheet({}, false)], ['home', () => go('home')], ['chat', () => go('chat')], ['stats', () => { if (view !== 'stats') { statAll = 0; go('stats'); } }], ['wal', () => balSheet()], ['sub', () => subsSheet()], ['debt', () => openDebt('all', 'home')], ['split', () => splitSheet()], ['find', () => findSheet()], ['set', () => menuSheet()]];
+function drawDock() {
+  const n = { add: $t`記一筆`, home: $t`首頁`, chat: NAME, stats: $t`統計`, wal: $t`帳戶@@按鈕`, sub: $t`訂閱`, debt: $t`還款@@按鈕`, split: $t`分帳`, find: $t`搜尋`, set: $t`設定` }, i = { add: I.plus, home: I.home, chat: I.face, stats: I.stats, wal: art('wbank'), sub: art('sub'), debt: art('debt'), split: art('split'), find: I.find, set: I.gear };
+  $('#dock').innerHTML = `<b class="dk-t">${$t`麻糬記帳`}</b>${DOCK.map(([k]) => `<button type="button" data-k="${k}" class="${k === 'add' ? 'dk-a' : ''}">${i[k]}<span>${k === 'sub' ? `<i>${n[k]}</i><i>${$t`訂閱@@按鈕`}</i>` : n[k]}</span></button>`).join('')}`;
+  $('#dock').querySelectorAll('button').forEach((b, j) => b.onclick = () => DOCK[j][1]());
+}
+function dockMark() { $('#dock').querySelectorAll('button').forEach(b => b.dataset.k === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
 function recFit() { // 三筆、兩筆、一筆、只有一筆不要標題，都放不下就整個收起來
   const e = $('#rec'), a = $('#aHome'), R = [...e.querySelectorAll('.row')]; if (!R.length) return; e.hidden = false; const put = (n, one) => { R.forEach((r, i) => r.hidden = i >= n); e.classList.toggle('one', one); };
-  for (let n = R.length; n > 0; n--) { put(n, false); if (a.offsetHeight >= (n > 1 ? 158 : 130)) return; } put(1, true); if (a.offsetHeight < 112) e.hidden = true;
+  if (body.classList.contains('xm') && !landOn) return put(3, false); // 直放的 Duo：排在圓餅旁邊，三筆剛好一樣高
+  if (dockOn) { const fit_ = (box, Q, more) => { let n = Q.length; Q.forEach(r => r.hidden = false); while (n > 1 && Q[n - 1].offsetTop + Q[n - 1].offsetHeight > box.clientHeight - 8) Q[--n].hidden = true; }; e.classList.remove('one'); fit_(e, R); return fit_($('#hnx'), [...$('#hnx').querySelectorAll('.dkn')]); }
+  if (landOn) { // 右邊那一欄放得下幾筆就幾筆；連兩筆都放不下（展開的 Duo），四格重點就讓位
+    const s = $('#side'), g = $('#hgl'), fits = () => s.scrollHeight <= s.clientHeight; g.hidden = !g.innerHTML; for (let n = R.length; n > 0; n--) { put(n, false); if (fits()) return; if (n <= 2 && !g.hidden) { g.hidden = true; n = R.length + 1; } } return e.hidden = true; }
+  for (let n = R.length; n > 0; n--) { put(n, false); if (a.offsetHeight >= (bigOn ? 215 : n > 1 ? 158 : 130)) return; } put(1, true); if (a.offsetHeight < 112) e.hidden = true;
 }
 const byDate = (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : madeAt(b) - madeAt(a); // 同一天的，後輸入的在上面
 // 明細照日期分組，每天一個小計
@@ -624,7 +687,7 @@ function menuSheet() {
   ${setBox('ai', $t`聊天`, setGo('ai', 'ai_', $t`AI 幫忙聽懂`, $t`說得複雜一點也沒關係`).replace(I.next, `<span class="sv_">${AI.on ? $t`開` : $t`關`}</span>${I.next}`) + setGo('ai', 'mn_', $t`每天早安`, $t`每天早上寫一張小卡給你`).replace(setIc('ai'), mornIc()).replace(I.next, `<span class="sv_">${Morn.on ? $t`開` : $t`關`}</span>${I.next}`))}
   ${setBox('data', $t`資料`, setAct('exp', $t`備份`, $t`點一下存一份，換手機也能還原`) + setAct('imp', $t`還原備份`, $t`整份換成備份裡的帳`) + setAct('csv', $t`匯出 CSV`, $t`可以用 Numbers 或 Excel 打開`) + setAct('pic', $t`分享成圖片`), Cloud.on ? '' : $t`帳目只存在這個瀏覽器。清除瀏覽資料會一起刪掉，請定期備份。`)}
   ${s.demo ? '' : setBox('wipe', '', setAct('demo', $t`載入示範`, $t`會蓋掉現在的帳`) + setAct('wipe', $t`清空所有資料`))}</div><input type="file" id="mf" accept=".json,application/json" hidden>`, { init(b) {
-    $('#sheet').classList.add('tall'); b.scrollTop = at;
+    $('#sheet').classList.add('tall'); pair(); b.scrollTop = at;
     b.querySelectorAll('.set input').forEach(i => i.onkeydown = e => e.key === 'Enter' && i.blur());
     b.querySelector('.set').onchange = e => { // 看不懂或超出範圍的數字就放回原來的
       const i = e.target, n = num(i.value), k = i.id; if (k === 'mc') return i.value !== s.cur && curSheet(i.value); if (k === 'mu') { UNIT.m = s.unit = i.value; Store.save(); refresh(); return menuSheet(); } if (!['mn', 'mo', 'mb', 'mfee', 'mr'].includes(k)) return;
@@ -651,7 +714,7 @@ function curSheet(c) {
     b.querySelectorAll('[data-v]').forEach(q => q.onclick = () => { const undo = snapshot(); Store.setCur(c, !!q.dataset.v); lastCur = null; clearChat(); shut(); toast($t`已改用${CUR[c][1]}`, undo); }); $('#cx').onclick = shut; } });
 }
 /* ---------- iPhone 安裝提示 ---------- */
-const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent), APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const IOS = PAD || /iPhone|iPad|iPod/.test(navigator.userAgent), APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 function installSheet() { sheet(`<h2 style="--c:var(--blue)">${$t`先把我放到主畫面，`}<em>${$t`再開始記帳。`}</em></h2><div style="margin-top:12px"><div class="row"><span class="ic">1</span><div><b>${$t`點 Safari 的「分享」`}</b><small>${$t`看不到的話，先點「⋯」或網址列左邊的圖示`}</small></div></div><div class="row"><span class="ic">2</span><div><b>${$t`選「加入主畫面」`}</b><small>${$t`在清單下面，或點「顯示更多」`}</small></div></div><div class="row"><span class="ic">3</span><div><b>${$t`從主畫面的圖示打開`}</b></div></div></div><p class="sub">${$t`Safari 和主畫面的帳目是分開的，從圖示開始記才不會分兩邊。`}</p><button class="cta">${$t`知道了`}</button>`, { face: 'happy', init: b => b.querySelector('.cta').onclick = shut }); }
 if (IOS && !APP) setTimeout(() => { // 同一個分頁只提醒一次，換語言或更新後重新載入不再跳
   if (stage) return; try { if (sessionStorage.getItem('mochi-tip')) return; sessionStorage.setItem('mochi-tip', 1); } catch {} installSheet(); }, 2600);
@@ -664,7 +727,7 @@ function drawActs() {
   const e = $('#acts'); body.classList.toggle('ez', easy()); e.innerHTML = easy() ? easyActs() : [['pay', $t`支出`], ['income', $t`收入`], ['split', $t`分帳`], ['sub', $t`訂閱@@按鈕`], ['debt', $t`還款@@按鈕`]].map(([i, n], k) => `<button class="b" style="--i:${k}"><i>${art(i)}</i>${n}</button>`).join('');
   (easy() ? [() => txSheet({}, false), moreSheet] : [() => txSheet({}, false), () => txSheet({}, true), () => splitSheet(), subsSheet, () => openDebt('all')]).forEach((f, i) => e.children[i].onclick = f);
 }
-drawActs();
+drawActs(); drawDock(); dockMark();
 $('nav').insertAdjacentHTML('beforeend', [['home', 'home', $t`首頁`], ['chat', 'face', $t`和麻糬聊天`], ['stats', 'stats', $t`統計`]].map(([v, i, n]) => `<button data-v="${v}" aria-label="${n}">${I[i]}</button>`).join(''));
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { const v = b.dataset.v; if (view !== v) { statAll = 0; return go(v); } navPop(v, false); if (v === 'stats' && easy() && statAll) easyBack(); });
 $('#menu').innerHTML = I.gear; $('#bell').innerHTML = I.bell; $('#find').innerHTML = I.find; $('#send').innerHTML = I.mic;

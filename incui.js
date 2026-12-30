@@ -9,7 +9,7 @@ const soonDay = d => dayDiff(today(), d) > 180 ? fullDate(d) : md(d); // 隔很�
 const incNext = (d, n) => { let m = d.slice(0, 7); do m = addMonths(m, n); while (dueDate(m, +d.slice(8)) <= today()); return dueDate(m, +d.slice(8)); };
 function incFavs() { // 常記的收入排前面，不足的用一般人常有的補
   const n = {}, from = daysAgo(365); for (const x of st().tx) if (x.amt > 0 && x.date >= from) { const k = itemOf(x).k; if (ITEMS[k].cat === 'income') n[k] = (n[k] || 0) + 1; }
-  return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'salary', 'bonus', 'side', 'overtime', 'invest', 'hong', 'rentin', 'cashback', 'refund', 'sell', 'pocket'])].slice(0, 10);
+  return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'salary', 'bonus', 'side', 'overtime', 'invest', 'hong', 'rentin', 'cashback', 'refund', 'sell', 'pocket', 'family', 'gain', 'yearend', 'business'])].slice(0, Math.max(10, FAV()));
 }
 // 從某一天開始固定加。那天已經到了就先記這一筆（同一天已經記過一樣的就沿用），之後的到日子才記，中間不補
 function addInc(o, date) {

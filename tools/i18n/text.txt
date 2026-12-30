@@ -2078,3 +2078,5 @@ Gemini 翻你最近的帳，找出你沒注意到的事¦Gemini reads your recen
 其他人的份等他們還¦Others owe me¦ほかの人は後で返す¦나머지는 받을 돈¦Los demás me deben
 只記我的那份¦Just my share¦自分の分だけ記録¦내 몫만 기록¦Solo mi parte
 一位朋友¦Friend¦友だち¦친구¦Amigo
+接下來要付¦Coming up¦これからの支払い¦곧 낼 돈¦Próximos pagos
+帳戶@@按鈕¦Accounts¦口座¦계좌¦Cuentas

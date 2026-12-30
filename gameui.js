@@ -115,13 +115,15 @@ function drawYard(Y = st().game.yard, pop) {
 }
 // 天空和擺設一起跟著金額上下移（--yo），山坡永遠在金額那裡，擺設不會壓到字、也不會被麻糬擋住；天上的讓開選單按鈕，小東西往左讓開「可花用」。回傳移了多少
 let yardUp = 0;
-function yardFit(k, W) {
-  const e = screen_; e.style.setProperty('--k', k); e.style.setProperty('--bg', 900 * k + 'px auto'); if (view !== 'home') return yardUp;
-  let t = 5; for (let q = $('#bal'); q && q !== screen_; q = q.offsetParent) t += q.offsetTop; yardUp = Math.min(150, Math.round(t - 602 * k)); e.style.setProperty('--yo', yardUp + 'px');
-  const [x, y, w] = YPOS.air, b = $('#menu'), top = (y - w) * k + yardUp, left = W / 2 + (x - 450 - w / 2) * k, bot = $('header').offsetTop + b.offsetHeight, over = $('header').offsetLeft + b.offsetWidth - 4 - left;
+function yardFit(k, X0) { // X0：景色的中心在哪
+  const e = screen_; e.style.setProperty('--k', k); e.style.setProperty('--cx', X0 + 'px'); e.style.setProperty('--bg', (bigOn ? 2400 : 900) * k + 'px auto'); // 大螢幕換成加寬的天空（sky-*-w.webp）
+  if (view !== 'home') return yardUp;
+  let t = 5; for (let q = $('#bal'); q && q !== screen_; q = q.offsetParent) t += q.offsetTop; yardUp = dockOn ? Math.round(body.classList.contains('yd') ? (landOn ? 92 : 44) - 358 * k : $('#side').offsetTop + 12 - 602 * k) : Math.min(150, Math.round(t - 602 * k)); e.style.setProperty('--yo', yardUp + 'px');
+  const [x, y, w] = YPOS.air, b = $('#menu'), top = (y - w) * k + yardUp, left = X0 + (x - 450 - w / 2) * k, bot = $('header').offsetTop + b.offsetHeight, over = $('header').offsetLeft + b.offsetWidth - 4 - left;
   const low = Math.max(0, Math.round(bot - 4 - top)), dip = low <= 16; e.style.setProperty('--ay', dip ? low + 'px' : '0px'); // 差一點就往下移，差很多才往右
-  e.style.setProperty('--ax', !dip && over > 0 ? Math.round(Math.min(over, W / 2 - 24 - left - w * k)) + 'px' : '0px');
-  const [X, , w2] = YPOS.bit; e.style.setProperty('--bx', Math.min(0, Math.round(W / 2 - $('#balance>span').offsetWidth / 2 - 3 - (W / 2 + (X - 450 + w2 / 2) * k))) + 'px'); return yardUp;
+  e.style.setProperty('--ax', !dip && over > 0 ? Math.round(Math.min(over, X0 - 24 - left - w * k)) + 'px' : '0px');
+  const [X, , w2] = YPOS.bit; e.style.setProperty('--bx', dockOn ? Math.round((YPOS.big[0] + YPOS.big[2] / 2 + 8 - X + w2 / 2) * k) + 'px' : Math.min(0, Math.round(X0 - $('#balance>span').offsetWidth / 2 - 3 - (X0 + (X - 450 + w2 / 2) * k))) + 'px');
+  const H = YPOS.hut; e.style.setProperty('--hx', dockOn && !body.classList.contains('yd') ? Math.max(0, Math.round(14 - X0 - (H[0] - 450 - H[2] / 2) * k)) + 'px' : '0px'); return yardUp; // iPad：房子不要被側邊欄擋住
 }
 function yardSheet() {
   const G = st().game, s = yardTab;

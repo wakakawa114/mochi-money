@@ -13,7 +13,7 @@ if (!calm && !stage && view === 'home' && introNew()) {
   const art_ = { dawn: O(625, 330, 112) + C(215, 300, .72, 'l') + C(745, 492, .5, 'r'), day: O(640, 225, 76) + C(225, 270, .95, 'l') + C(680, 420, .8, 'r'), dusk: O(280, 480, 122) + C(640, 280, .72, 'r') + C(235, 260, .46, 'l'), night: bit('su', 530, 205, 185, 205, M) + S(230, 230, 1.7) + S(330, 330, .9) + S(205, 440, 1.1) + S(480, 200, 1) + S(740, 480, 1.3) + S(560, 470, .7) }[sky];
   const mid = { dawn: ['#ffe6d3', '#fff2e6'], day: ['#dcf2fc', '#f2fafc'], dusk: ['#ffcfc4', '#ffe6c6'], night: ['#dfddfc', '#f1ecfc'] }[sky], low = `V${n(1500)}H0z`;
   const rise = el('div', '', `<div class="sk" style="background:linear-gradient(var(--sky) 4%,${mid[0]} 30%,${mid[1]} 50%,#fffaf5 64%) 0 var(--yo) no-repeat,linear-gradient(var(--sky) 50%,#fffaf5 50%);background-size:100% calc(1500px*var(--k)),auto"></div><div class="dw"><div class="up" data-d="${back}V-999H0z">${art_}</div>${bit('h1', 0, 470, W, 1030, back + low)}${bit('h2', 0, 625, W, 875, front + low)}</div>`);
-  rise.id = 'rise';
+  rise.id = 'rise'; if (bigOn) rise.style.display = 'none'; // 大螢幕的天空比較寬，山和太陽直接在那裡，只演麻糬跳上去
   // iPhone 剛打開時瀏海高度會晚一點才來，畫面大小會在演到一半時變，所以每一塊都要能重新剪。path() 用自己那一塊的座標，整個形狀要往左上移
   let k = 0; const lay = () => { const q = +screen_.style.getPropertyValue('--k'); if (q === k) return; k = q; const px = v => +(v * k).toFixed(2);
     for (const e of rise.querySelectorAll('[data-d]')) { const [x, y, w, h] = (e.dataset.b || '0,0').split(',').map(Number), z = e.style; if (e.dataset.b) { z.left = px(x) + 'px'; z.top = px(y) + 'px'; z.width = px(w) + 'px'; z.height = px(h) + 'px'; z.backgroundPosition = `${px(-x)}px ${px(-y)}px`; }
@@ -21,7 +21,7 @@ if (!calm && !stage && view === 'home' && introNew()) {
   $('#sky').append(rise); lay(); body.classList.add('intro');
   const old = { re: reposition, mood }, mix = (a, b, p) => a + (b - a) * p, ease = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p), L = st().game.look, to = SKIES[sky][2], from = getComputedStyle(document.documentElement).getPropertyValue('--in0') ? SKIES.dawn[2] : to; let t0 = 0, on = true, did = {}, late = null;
   const once = (q, f) => { if (!did[q]) { did[q] = 1; f(); } };
-  const put = () => { lay(); const t = t0 ? performance.now() - t0 : 0, q = spot(), x = screen_.clientWidth / 2, y = screen_.clientHeight / 2, p = Math.max(0, Math.min(1, (t - 260) / 620)), dip = Math.sin(Math.PI * Math.min(1, t / 260)) * 12; // 先蹲一下再跳
+  const put = () => { lay(); const t = t0 ? performance.now() - t0 : 0, q = spot(), x = homeX, y = screen_.clientHeight / 2, p = Math.max(0, Math.min(1, (t - 260) / 620)), dip = Math.sin(Math.PI * Math.min(1, t / 260)) * 12; // 先蹲一下再跳
     Mascot.place(x, mix(y + dip, q.y, p) - 95 * Math.sin(Math.PI * p), mix(1, q.s, ease(p))); Mascot.snap(); Mascot.tint(from.map((v, i) => mix(v, to[i], ease((t - 200) / 500)))); return t; };
   const step = () => { if (!on) return; const t = put(); if (t0) {
     once('crouch', () => Mascot.poke());

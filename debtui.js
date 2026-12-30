@@ -16,7 +16,7 @@ function renderDebt(anim) {
   b.innerHTML = `<div class="pane ${anim ? 'anim' : ''}">${debtPage === 'edit' ? editPage() : d ? d.kind === 'card' ? cardPage(d) : loanPage(d) : allPage()}</div>`; const h = b.querySelector('.pane>.ttl'); if (h) b.prepend(h); if (anim) b.scrollTop = 0;
   const all = (q, f) => b.querySelectorAll(q).forEach(z => z.onclick = () => f(z));
   all('[data-open]', z => { debtPage = z.dataset.open; debtMore = 0; renderDebt(true); }); all('[data-new]', z => newDebt({ kind: z.dataset.new }));
-  if (debtPage === 'edit') return wireEdit(b); if (!d) return wireAll(b, all); return d.kind === 'card' ? wireCard(b, d, all) : wireLoan(b, d, all, anim);
+  if (debtPage === 'edit') wireEdit(b); else if (!d) wireAll(b, all); else if (d.kind === 'card') wireCard(b, d, all); else wireLoan(b, d, all, anim); pair();
 }
 const newDebt = (o = {}) => { debtDraft = { kind: 'loan', ...o }; enterDebt('edit', view); if (view === 'debt') renderDebt(true); else go('debt'); };
 
@@ -115,7 +115,7 @@ function cardPage(c) {
   return `<div>${Debt.cards(s).length > 1 ? '<div class="d-sk"></div>' : ''}${face(c)}</div>
   <div class="dbar"><button type="button" class="ink" id="ded">${$t`修改`}</button><button type="button" class="no" id="ddel">${I.bin}${$t`刪除`}</button></div>
   ${payName(c) ? `<p class="nt" style="text-align:center;margin:0 0 10px">${$t`從「${esc(payName(c))}」扣`}</p>` : ''}${q.bill > 0 ? `<div class="card d-due ${q.late ? 'late' : ''}"><div><small>${q.late ? $t`過了繳款日，還沒標記已繳` : $t`${md(q.last.due)} 前要繳`}</small><strong>${money(q.bill)}</strong></div>${c.auto ? `<span>${$t`到時自動扣`}</span>` : `<button class="pill" id="dpaid">${$t`已經繳了`}</button>`}</div>` : ''}
-  <div class="card"><h3>${$t`這期刷了 ${money(q.cur)}`}</h3>${timeline(q)}${K.length || F.length ? `<div class="d-sg">${K.map(k => `<u style="flex:${G[k]};--k:${CATS[k].c}"></u>`).join('')}${fv_ ? `<u style="flex:${fv_};--k:#2d3860"></u>` : ''}</div>${legend([...K.map(k => [CATS[k].c, `${CATS[k].n} ${money(fix(G[k], s.cur))}`]), ...(fv_ ? [['#2d3860', `${$t`幫別人先付`} ${money(fix(fv_, s.cur))}`]] : [])])}` : `<p class="nt">${$t`記帳時選這張卡，刷的錢就會算進來。`}</p>`}${X.length + F.length ? `<details><summary>${$t`看這期的 ${X.length + F.length} 筆`}</summary>${[...X, ...F].reverse().sort(byDate).map(x => anyRow(x)).join('')}</details>` : ''}</div>
+  <div class="card"><h3>${$t`這期刷了 ${money(q.cur)}`}</h3>${timeline(q)}${K.length || F.length ? `<div class="d-sg">${K.map(k => `<u style="flex:${G[k]};--k:${CATS[k].c}"></u>`).join('')}${fv_ ? `<u style="flex:${fv_};--k:#2d3860"></u>` : ''}</div>${legend([...K.map(k => [CATS[k].c, `${CATS[k].n} ${money(fix(G[k], s.cur))}`]), ...(fv_ ? [['#2d3860', `${$t`幫別人先付`} ${money(fix(fv_, s.cur))}`]] : [])])}` : `<p class="nt">${$t`記帳時選這張卡，刷的錢就會算進來。`}</p>`}${X.length + F.length ? `<details${bigOn ? ' open' : ''}><summary>${$t`看這期的 ${X.length + F.length} 筆`}</summary>${[...X, ...F].reverse().sort(byDate).map(x => anyRow(x)).join('')}</details>` : ''}</div>
   ${mx > 0 ? `<div class="card"><h3>${$t`過去幾期帳單`}</h3><div class="d-bl">${B.map((b, i) => `<div><b>${b.v ? short(b.v) : ''}</b><u style="--h:${b.v ? Math.max(4, b.v / mx * 78) : 2}px;--k:${i === 5 ? '#8982ec' : '#c9c6f6'}"></u>${moName(+b.m.slice(5))}</div>`).join('')}</div>${q.bill > 0 ? '' : `<p class="nt">${$t`上一期的帳單已經繳清。`}</p>`}</div>` : ''}
   <div class="d-no">${art('card')}<span>${$t`刷卡那天就算支出，繳卡費時不會再算一次。`}</span></div>`;
 }

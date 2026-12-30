@@ -2075,7 +2075,9 @@ DICT = {"{0}比平常多 {1}":"{0}: {1} más de lo normal",
 "新的人":"Nuevo",
 "其他人的份等他們還":"Los demás me deben",
 "只記我的那份":"Solo mi parte",
-"一位朋友":"Amigo"};
+"一位朋友":"Amigo",
+"接下來要付":"Próximos pagos",
+"帳戶@@按鈕":"Cuentas"};
 LEX = { // 認字前先去掉重音並轉小寫
   norm: s => s.toLowerCase().normalize('NFC').replace(/[\u00c0-\u017f]/g, c => c.normalize('NFD')[0]), tidy: s => s.replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2'),
   trim: s => { let p; do { p = s; s = s.replace(/^(?:en|de|del|por|para|el|la|los|las|un|una|unos|unas|con|mi|y|al|a)\s+|\s+(?:en|de|del|por|para|el|la|los|las|un|una|con|y|a|al)$|^[\s,.!?¡¿:;-]+|[\s,.!?¡¿:;-]+$/gi, ''); } while (s !== p); return cap1(s); },

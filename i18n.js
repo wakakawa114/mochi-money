@@ -14,7 +14,9 @@ if (LANG !== 'zh-Hant') document.write(`<script src="lang-${LANG}.js"></script>`
 if (typeof document !== 'undefined' && document.documentElement) { document.documentElement.lang = LANG; if (!ZH) document.documentElement.dataset.wide = ''; } // 字比中文長的語言，style.css 另外排
 // 句子裡的 {0} 是第幾個值；{0:u}／{0:l} 開頭大寫或小寫，{0#day|days} 依數字選單複數；@@ 後面是給翻譯看的區別，不會顯示
 const say_ = (s, v) => s.replace(/@@.*$/, '').replace(/\{(\d+)(?::([ul])|#([^|}]*)\|([^}]*))?\}/g, (_, i, c, one, many) => { const x = v[i]; if (many !== undefined) return Number(x) === 1 ? one : many; const z = String(x ?? ''); return c ? (c === 'u' ? z.charAt(0).toUpperCase() : z.charAt(0).toLowerCase()) + z.slice(1) : z; });
-const tr = (s, ...v) => say_(DICT?.[s] ?? s, v);
+// iPad 的瀏覽器會自稱 Mac，用觸控點數分辨。說明裡寫的 iPhone 在 iPad 上改成 iPad（只改句子，不動使用者自己打的字）
+const PAD = typeof navigator !== 'undefined' && (/iPad/.test(navigator.userAgent || '') || /Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);
+const tr = (s, ...v) => { const q = DICT?.[s] ?? s; return say_(PAD ? q.replace(/iPhone/g, 'iPad') : q, v); };
 const $t = (s, ...v) => tr(typeof s === 'string' ? s : s.reduce((a, q, i) => a + `{${i - 1}}` + q), ...v);
 // 日期與標點
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1), dtf = (o, d) => new Intl.DateTimeFormat(LANG, o).format(d);
