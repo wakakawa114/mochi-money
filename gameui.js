@@ -118,12 +118,15 @@ let yardUp = 0;
 function yardFit(k, X0) { // X0：景色的中心在哪
   const e = screen_; e.style.setProperty('--k', k); e.style.setProperty('--cx', X0 + 'px'); e.style.setProperty('--bg', (bigOn ? 2400 : 900) * k + 'px auto'); // 大螢幕換成加寬的天空（sky-*-w.webp）
   if (view !== 'home') return yardUp;
-  let t = 5; for (let q = $('#bal'); q && q !== screen_; q = q.offsetParent) t += q.offsetTop; yardUp = dockOn ? Math.round(body.classList.contains('yd') ? (landOn ? 92 : 44) - 358 * k : $('#side').offsetTop + 12 - 602 * k) : Math.min(150, Math.round(t - 602 * k)); e.style.setProperty('--yo', yardUp + 'px');
+  let t = 5; for (let q = $('#bal'); q && q !== screen_; q = q.offsetParent) t += q.offsetTop; yardUp = dockOn && landOn && body.classList.contains('yd') ? Math.round(screen_.clientHeight * .7 - 606 * k) : Math.min(150, Math.round(t - 602 * k)); e.style.setProperty('--yo', yardUp + 'px');
   const [x, y, w] = YPOS.air, b = $('#menu'), top = (y - w) * k + yardUp, left = X0 + (x - 450 - w / 2) * k, bot = $('header').offsetTop + b.offsetHeight, over = $('header').offsetLeft + b.offsetWidth - 4 - left;
-  const low = Math.max(0, Math.round(bot - 4 - top)), dip = low <= 16; e.style.setProperty('--ay', dip ? low + 'px' : '0px'); // 差一點就往下移，差很多才往右
+  const pad = dockOn && !body.classList.contains('yd'), Z = pad ? .8 : 1, low = Math.max(0, Math.round(bot - 4 - top)), dip = pad || low <= 16; e.style.setProperty('--ay', dip ? low + 'px' : '0px'); // 差一點就往下移，差很多才往右
   e.style.setProperty('--ax', !dip && over > 0 ? Math.round(Math.min(over, X0 - 24 - left - w * k)) + 'px' : '0px');
-  const [X, , w2] = YPOS.bit; e.style.setProperty('--bx', dockOn ? Math.round((YPOS.big[0] + YPOS.big[2] / 2 + 8 - X + w2 / 2) * k) + 'px' : Math.min(0, Math.round(X0 - $('#balance>span').offsetWidth / 2 - 3 - (X0 + (X - 450 + w2 / 2) * k))) + 'px');
-  const H = YPOS.hut; e.style.setProperty('--hx', dockOn && !body.classList.contains('yd') ? Math.max(0, Math.round(14 - X0 - (H[0] - 450 - H[2] / 2) * k)) + 'px' : '0px'); return yardUp; // iPad：房子不要被側邊欄擋住
+  const [X, , w2] = YPOS.bit; e.style.setProperty('--bx', Math.min(0, Math.round(X0 - $('#balance>span').offsetWidth / 2 - 3 - (X0 + (X - 450 + w2 * Z / 2) * k))) + 'px');
+  // iPad 橫著拿，兩旁是卡片：擺設縮小一點、往中間靠，腳還是踩在坡上
+  const c = $('#hsum'), half = pad && landOn && c.offsetWidth ? X0 - $('#side').offsetLeft - c.offsetLeft - c.offsetWidth - 6 : 1e4;
+  for (const [s, v] of [['hut', 'h'], ['big', 't'], ['air', 'a']]) { const [x, , w] = YPOS[s], m = (x - 450) * k, r = w * k * Z / 2, d = !pad ? 0 : m < 0 ? Math.max(0, r - half - m) : Math.min(0, half - m - r); if (s === 'air') { if (pad) e.style.setProperty('--ax', d + 'px'); continue; } e.style.setProperty(`--${v}x`, d + 'px'); e.style.setProperty(`--${v}y`, d ? (ridgeY(x + d / k) - ridgeY(x)) * k + 'px' : '0px'); }
+  return yardUp;
 }
 function yardSheet() {
   const G = st().game, s = yardTab;

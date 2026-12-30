@@ -32,7 +32,7 @@ const ic = (b, off) => { const s = b.icon ? -1 : SERVICES.indexOf(b.plans ? b : 
 
 /* ---------- 尺寸 ---------- */
 const phone = $('#phone'), screen_ = $('#screen'), body = document.body;
-let maxH = 0, lastW = 0, bigOn = false, landOn = false, dockOn = false, dockW = 0, homeX = 0; // bigOn（xl）：iPad、展開的 iPhone Duo；landOn（xw）：而且比較寬，首頁分左右兩邊。homeX：首頁那一區的中心，手機是畫面正中間
+let maxH = 0, lastW = 0, bigOn = false, landOn = false, dockOn = false, homeX = 0; // bigOn（xl）：iPad、展開的 iPhone Duo；landOn（xw）：而且比較寬，首頁分左右兩邊。homeX：首頁那一區的中心，手機是畫面正中間
 const TOUCH = matchMedia('(pointer:coarse)').matches || !!window.webkit?.messageHandlers?.mochi; // 觸控的平板、折疊機用整個畫面；電腦的瀏覽器才畫手機外框
 // 還款表單很長，鍵盤打開後把正在填的那格捲到看得到的地方
 function showField() { const e = document.activeElement; if (!body.classList.contains('kb') || !e?.matches('#df input,#df select,#sheetBody input,#sheetBody select')) return; const s = $('#sheetBody'); if (s.contains(e)) { const r = e.getBoundingClientRect(), q = s.getBoundingClientRect(); if (e.closest('.hdtop')) return; if (r.bottom > q.bottom - 12 || r.top < q.top + pinH() + 24) s.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } else { const b = $('#debtBody'), r = e.getBoundingClientRect(), q = b.getBoundingClientRect(); b.scrollTop += r.top + r.height / 2 - (q.top + q.height * .55); } }
@@ -41,7 +41,7 @@ function fit() {
   // 鍵盤打開時（不論 iOS 有沒有縮小版面）用可視範圍決定 App 高度
   const vh = vv ? vv.height : innerHeight; if (innerWidth !== lastW) { if (lastW && TOUCH && document.activeElement?.matches('input,textarea')) document.activeElement.blur(); lastW = innerWidth; maxH = 0; } maxH = Math.max(maxH, vh); // 開合、轉方向時先收鍵盤（字還在），不然會把鍵盤上面那一小塊當成整個畫面
   const kb = full && vv && document.activeElement?.matches('input,select,textarea') && vv.scale < 1.05 && maxH - vh > 120; body.classList.toggle('kb', !!kb); if (kb) requestAnimationFrame(showField);
-  const b0 = bigOn, l0 = landOn, d0 = dockOn, W0 = screen_.clientWidth + dockW; { const xr = full && phone.clientWidth - screen_.offsetWidth - screen_.offsetLeft >= 60 && screen_.offsetLeft - dockW < 20; dockOn = full && !xr && W0 >= 700 && maxH >= 600; const slim = dockOn && W0 < maxH * 1.02; dockW = dockOn ? slim ? 108 : 256 : 0; body.classList.toggle('xd', dockOn); body.classList.toggle('xn', slim); body.classList.toggle('xt', slim && maxH >= 1000); } /* xd：iPad，左邊是側邊欄；xn：直著拿，側邊欄變窄。內容的寬度不含側邊欄 */ const W = screen_.clientWidth; bigOn = dockOn || full && (W >= 700 || W >= 640 && maxH >= 800); /* 展開的 Duo 直著拿是 669 寬 */ landOn = bigOn && W > maxH * 1.02; body.classList.toggle('xl', bigOn); body.classList.toggle('xw', landOn); body.classList.toggle('xm', bigOn && !dockOn && W < 700); body.classList.toggle('xs', landOn && maxH < 780); { const R = phone.clientWidth - screen_.offsetWidth - screen_.offsetLeft; body.classList.toggle('xr', full && !dockOn && screen_.offsetLeft < 20 && R >= 60); } /* 摺疊 iPhone 右邊那一條放鏡頭和時間，分頁列直著放在它下面 */ if (bigOn) screen_.style.setProperty('--side', Math.round(Math.min(560, W * .46)) + 'px'); homeX = dockOn ? Math.round(W * .17) : landOn ? (W - Math.round(Math.min(560, W * .46))) / 2 : W / 2; if (b0 !== bigOn || l0 !== landOn || d0 !== dockOn) { recent(); bigSide(); if (view === 'stats') renderStats(); if (view === 'chat') askPics(); pair(); } // 合起、展開、轉方向時換一種排法
+  const b0 = bigOn, l0 = landOn, d0 = dockOn, W0 = screen_.clientWidth; { const xr = full && phone.clientWidth - screen_.offsetWidth - screen_.offsetLeft >= 60 && screen_.offsetLeft < 20; dockOn = full && !xr && W0 >= 700 && maxH >= 600; const slim = dockOn && W0 < maxH * 1.02; body.classList.toggle('xd', dockOn); body.classList.toggle('xn', slim); body.classList.toggle('xt', slim && maxH >= 1000); } /* xd：iPad，分頁在頂端中間；xn：直著拿，卡片排在下面 */ const W = screen_.clientWidth; bigOn = dockOn || full && (W >= 700 || W >= 640 && maxH >= 800); /* 展開的 Duo 直著拿是 669 寬 */ landOn = bigOn && W > maxH * 1.02; body.classList.toggle('xl', bigOn); body.classList.toggle('xw', landOn); body.classList.toggle('xm', bigOn && !dockOn && W < 700); body.classList.toggle('xs', landOn && maxH < 780); { const R = phone.clientWidth - screen_.offsetWidth - screen_.offsetLeft; body.classList.toggle('xr', full && !dockOn && screen_.offsetLeft < 20 && R >= 60); } /* 摺疊 iPhone 右邊那一條放鏡頭和時間，分頁列直著放在它下面 */ if (bigOn) screen_.style.setProperty('--side', Math.round(Math.min(560, W * .46)) + 'px'); homeX = !dockOn && landOn ? (W - Math.round(Math.min(560, W * .46))) / 2 : W / 2; if (b0 !== bigOn || l0 !== landOn || d0 !== dockOn) { menuKey(); recent(); bigSide(); if (view === 'stats') renderStats(); if (view === 'chat') askPics(); pair(); } // 合起、展開、轉方向時換一種排法
   phone.style.height = kb ? vv.height + 'px' : ''; phone.style.top = kb ? vv.offsetTop + 'px' : '';
   window.PHONE_SCALE = full ? 1 : Math.min(1.15, (innerHeight - 24) / 868);
   phone.style.transform = full ? '' : `scale(${PHONE_SCALE})`; recFit(); reposition(true);
@@ -62,11 +62,12 @@ function roll(e, text) {
 const small = () => dockOn ? Mascot.tall() ? [46, .36] : [40, .44] : Mascot.tall() ? [33, .25] : [26, .31]; // 其他頁頂端的小麻糬，戴帽子時縮小一點才不會切到
 let view = 'home', stage = null; // stage: 'sheet' | 'island' | null
 let duck = null; // 說話時縮低一點，讓泡泡放在按鈕那排下面
-function spot() { const a = $('#aHome'), s = Math.min(bigOn ? 1.2 : .86, a.offsetHeight / 225), x = dockOn ? a.offsetLeft + a.offsetWidth / 2 : homeX, y = a.offsetTop + a.offsetHeight / 2; return duck ? { x, y: y + 112 * s * (1 - duck), s: s * duck } : { x, y, s }; }
+function spot() { const a = $('#aHome'), s = Math.min(dockOn ? 1.35 : bigOn ? 1.2 : .86, a.offsetHeight / 225), x = homeX, y = a.offsetTop + a.offsetHeight / 2; return duck ? { x, y: y + 112 * s * (1 - duck), s: s * duck } : { x, y, s }; }
 function reposition(snap) {
-  if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight, full = body.classList.contains('full'), yd = body.classList.contains('yd'), X0 = yd ? W / 2 : homeX, L = X0 + (full ? screen_.offsetLeft : 0), R = (full ? phone.clientWidth : W) - L, k = dockOn && !yd ? Math.max(.6, L / 740, R / 1600) : bigOn ? Math.max(H / 1150, R / 1600, L / 740) : Math.max(2 * Math.max(L, R) / 900, H / 1500); let z = 12; const Y = yardFit(k, X0);
+  if (!body.classList) return; const W = screen_.clientWidth, H = screen_.clientHeight, full = body.classList.contains('full'), yd = body.classList.contains('yd'), wide = dockOn && landOn && stage === 'sheet' && $('#sheet').classList.contains('gm'), X0 = wide ? $('#sheet').offsetLeft / 2 : yd ? W / 2 : homeX, L = X0 + (full ? screen_.offsetLeft : 0), R = (full ? phone.clientWidth : W) - L, k = bigOn ? Math.max(H / (dockOn ? 1480 : 1150), R / 1600, L / 740) : Math.max(2 * Math.max(L, R) / 900, H / 1500); let z = 12; const Y = yardFit(k, X0);
   if (stage === 'island') { Mascot.place(W / 2, 80, .4); z = 45; }
-  else if (stage === 'sheet') { const MX = (W - dockW) / 2, h = $('#sheet').offsetHeight, top = $('#sheet').offsetTop, up = $('#sheet').classList.contains('gm'); const s = Math.min(.74, 1.2 * k); if (yd) Mascot.place(MX + 47 * k, top - 4 - 96 * s, s); else { const rt = parseFloat(getComputedStyle(document.body).getPropertyValue('--rt')) || 0, up_ = top, room = up_ - Math.max(4, rt - 3), T = Mascot.top(), low = T > 81 && room < 22 + .76 * T ? 14 : 22; // rt：App 的狀態列和動態島
+  else if (wide) { const s = Math.min(1.35, H / 720), y = H * .7 + (yd ? 0 : 20); Mascot.place(X0 + (yd ? 47 * k : 0), yd ? y - 100 * Math.min(1, s) : H * .5, yd ? Math.min(1, s) * .9 : s); z = 25; if (yd) screen_.style.setProperty('--ys', '0px'); } // 左邊整塊都是麻糬和小窩
+  else if (stage === 'sheet') { const MX = W / 2, h = $('#sheet').offsetHeight, top = $('#sheet').offsetTop, up = $('#sheet').classList.contains('gm'); const s = Math.min(.74, 1.2 * k); if (yd) Mascot.place(MX + 47 * k, top - 4 - 96 * s, s); else { const rt = parseFloat(getComputedStyle(document.body).getPropertyValue('--rt')) || 0, up_ = top, room = up_ - Math.max(4, rt - 3), T = Mascot.top(), low = T > 81 && room < 22 + .76 * T ? 14 : 22; // rt：App 的狀態列和動態島
     // 面板上面空間不多時，麻糬縮小一點，頭和帽子才不會被切掉或被動態島擋住；戴帽子又放不下時，身體再往面板後面躲一點
     const g = up ? 1 : Math.min(1, Math.max(T > 81 ? .3 : .5, room / (low + .76 * T))); Mascot.place(MX, up_ - (up ? 66 : low * g), up ? .74 : .76 * g); $('#held').style.scale = Math.min(1, Math.max(.45, (up_ - 6 - Math.max(0, rt - 16)) / 92)); } z = 25; if (yd) screen_.style.setProperty('--ys', Math.min(0, Math.round(yardTab === 'air' ? Math.max(top - 6 - 606 * k - Y, $('header').offsetTop + 34 - (YPOS.air[1] - YPOS.air[2]) * k - Y) : top - 6 - 606 * k - Y)) + 'px'); }
   else if (view === 'home') { const q = spot(); Mascot.place(q.x, q.y, q.s); }
@@ -86,7 +87,7 @@ function coin(from, delay = 0) {
 }
 let bubT, bubPut = null; /* 畫面大小變了，泡泡還在的話要重擺 */ function bubble(text, ms = 4200) {
   const b = $('#bubble'), hush = () => { bubPut = null; b.classList.remove('on'); $('#play').classList.remove('hush'); if (duck) { duck = null; if (view === 'home' && !stage) reposition(); } }; clearTimeout(bubT); hush(); if (!text) return;
-  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; bubPut = () => { duck = null; $('#play').classList.remove('hush'); b.classList.remove('nar'); const q = spot(), up = Mascot.tall() ? 136 : 96, row = dockOn ? 14 : $('header').offsetTop + 50, feet = q.y + 112 * q.s, room = t => (feet - t - b.offsetHeight - 16) / ((112 + up) * q.s); let k = room(row); const fit = k >= .7;
+  bubT = setTimeout(() => { if (view !== 'home') return; b.textContent = text; bubPut = () => { duck = null; $('#play').classList.remove('hush'); b.classList.remove('nar'); const q = spot(), up = Mascot.tall() ? 136 : 96, row = $('header').offsetTop + (dockOn ? 68 : 50), feet = q.y + 112 * q.s, room = t => (feet - t - b.offsetHeight - 16) / ((112 + up) * q.s); let k = room(row); const fit = k >= .7;
     if (!fit) { b.classList.add('nar'); $('#play').classList.add('hush'); k = Math.max(.5, room(8)); } if (k < 1) { duck = k; reposition(); }
     const z = spot(), top = z.y - up * z.s - 16 - b.offsetHeight; b.style.top = Math.max(fit ? row : 8, top) + 'px'; }; bubPut(); b.classList.add('on'); bubT = setTimeout(hush, ms); }, 220);
 }
@@ -96,27 +97,30 @@ const snapshot = () => { const j = JSON.stringify(st()); return () => { Store.lo
 /* ---------- 切換畫面 ---------- */
 // 底部選到哪一頁，那個圖示就動一下：小屋跳一下、麻糬壓扁再彈起、圓餅把一片彈出來；底色像麻糬一樣拉長再彈回
 function navPop(v, move = true) {
-  const s = $(dockOn ? `#dock [data-k=${v}] svg` : `nav [data-v=${v}] svg`); if (!s || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const go_ = (e, K, duration, delay = 0) => e.animate(K.map(k => ({ transform: k })), { duration, delay, easing: 'ease-in-out', fill: 'backwards' });
+  const s = $(`nav [data-v=${v}] svg`); if (!s || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const go_ = (e, K, duration, delay = 0) => e.animate(K.map(k => ({ transform: k })), { duration, delay, easing: 'ease-in-out', fill: 'backwards' });
   if (move) $('#thumb').animate([{ scale: '1 1' }, { scale: '1.22 .84', offset: .3 }, { scale: '.94 1.06', offset: .65 }, { scale: '1 1' }], { duration: 480, easing: 'ease-in-out' });
   if (v === 'home') { go_(s, ['none', 'translateY(1.5px) scale(1.1,.86)', 'translateY(-4px) scale(.96,1.06)', 'scale(1.05,.95)', 'none'], 520); }
   else if (v === 'chat') go_(s, ['none', 'scale(1.2,.72)', 'translateY(-4px) scale(.88,1.16)', 'scale(1.08,.92)', 'none'], 480);
   else { go_(s.children[0], ['none', 'scale(1.06,.9)', 'scale(.96,1.05)', 'none'], 460); go_(s.children[1], ['translate(-2.5px,2.5px) scale(.7)', 'translate(3px,-3px) scale(1.08)', 'translate(-.6px,.6px)', 'none'], 520, 60); }
 }
+// 左上角那顆：首頁是設定。iPad 的分頁一直在頂端，不用「回首頁」，所以每頁都是設定，只有還款和詳細頁是返回
+const menuGear = () => view === 'home' || dockOn && view !== 'debt' && !(view === 'stats' && easy() && statAll === 1);
+function menuKey() { const g = menuGear(), b = $('#menu'); if (b.dataset.i !== (g ? 'gear' : 'back')) { b.dataset.i = g ? 'gear' : 'back'; b.innerHTML = g ? I.gear : I.back; } b.ariaLabel = g ? $t`設定` : view === 'home' || view === 'chat' || view === 'stats' && !dockOn ? $t`回首頁` : $t`返回`; }
 function go(v) {
   if (v === view) return; const was = view; view = v; body.dataset.view = v; bubble(''); veiled(); if (hidden() && v === 'home') refresh(); // 聊天時首頁可能用真的數字重畫過
-  $('#menu').innerHTML = v === 'home' ? I.gear : I.back; $('#menu').ariaLabel = v === 'home' ? $t`設定` : v === 'debt' ? $t`返回` : $t`回首頁`;
-  document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); dockMark(); navPop(v);
+  menuKey();
+  document.querySelectorAll('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); navPop(v);
   stage = null; reposition(); if (was === 'home' || v === 'home') Mascot.place(...(({ x, y, s }) => [x, y, s])(target()), v === 'home' ? -1 : 1);
   Mascot.setFace('normal');
   if (v === 'chat') { askPics(); stamp(); if (!$('#log').classList.contains('go')) chips([$t`這個月為什麼花這麼多？`, $t`午餐 120、咖啡 60`, $t`晚餐 1200 四個人分`, $t`100 美金是多少？`]); Morn.show(); }
   if (v === 'stats') { renderStats(true); $('#statBody').scrollTop = 0; } if (v === 'debt') renderDebt(true);
   if (v === 'home') { $('#msg').blur(); $('#bal').dataset.v = ''; setTimeout(refresh, 260); setTimeout(() => view === 'home' && mood(), 900); }
 }
-function target() { const W = screen_.clientWidth; return view === 'home' ? spot() : dockOn && view !== 'chat' ? { x: W / 2, y: -120, s: .3 } : { x: W / 2, y: $('header').offsetTop + small()[0], s: small()[1] }; }
+function target() { const W = screen_.clientWidth; return view === 'home' ? spot() : dockOn && view !== 'chat' ? { x: W / 2, y: -120, s: .3 } : { x: W / 2, y: $('header').offsetTop + small()[0] + (dockOn ? 58 : 0), s: small()[1] }; }
 // 今天還能花／本月支出固定一行：金額長就把字縮小，縮到底還放不下才在中間分成兩行
 function miniFit() {
   const e = $('#mini'); e.classList.remove('two'); e.style.fontSize = ''; if (!e.offsetWidth) return;
-  let f = parseFloat(getComputedStyle(e).fontSize); const r = document.createRange(), wide = () => { r.selectNodeContents(e); return r.getBoundingClientRect().width > (dockOn ? screen_.clientWidth - $('#aHome').offsetWidth - 40 : homeX * 2 - 20); };
+  let f = parseFloat(getComputedStyle(e).fontSize); const r = document.createRange(), wide = () => { r.selectNodeContents(e); return r.getBoundingClientRect().width > (dockOn && landOn ? screen_.clientWidth - 2 * parseFloat(getComputedStyle($('#home')).paddingLeft) : homeX * 2 - 20); };
   while (wide() && f > 11) e.style.fontSize = (f -= .5) + 'px'; if (wide()) { e.style.fontSize = ''; e.classList.add('two'); }
 }
 function refresh() {
@@ -584,8 +588,8 @@ function pair() {
 // 大螢幕首頁多出來的地方：這個月花在哪（點了看分析）、四格重點。手機沒有這兩塊
 function bigSide() {
   const e = $('#hsum'), g = $('#hgl'); $('#hwk').hidden = $('#hnx').hidden = !dockOn; if (!bigOn) { e.hidden = g.hidden = true; e.innerHTML = g.innerHTML = ''; return; }
-  const m = ym(new Date()), L = easyCuts(m), out = Stat.out(m), T4 = easy() || body.classList.contains('xm') || dockOn && !body.classList.contains('xt') ? [] : glance(m); e.hidden = false;
-  e.innerHTML = `<span class="hs-d">${easyPie(L)}</span><span class="hs-l"><small>${$t`本月支出 <b>${money(out)}</b>`}</small>${L.length ? L.slice(0, 5).map(q => `<span style="--k:${q.c}"><i></i>${q.n}<em>${q.pct < 1 ? '<1' : Math.round(q.pct)}%</em></span>`).join('') : `<span>${$t`還沒有支出，記一筆就會出現在這裡。`}</span>`}</span>${I.next}`;
+  const m = ym(new Date()), L = easyCuts(m), out = Stat.out(m), T4 = easy() || body.classList.contains('xm') || dockOn ? [] : glance(m); e.hidden = false;
+  e.style.setProperty('--n', Math.max(3, Math.min(5, L.length))); e.innerHTML = `<span class="hs-d">${easyPie(L)}</span><span class="hs-l"><small>${$t`本月支出 <b>${money(out)}</b>`}</small>${L.length ? L.slice(0, 5).map(q => `<span style="--k:${q.c}"><i></i>${q.n}<em>${q.pct < 1 ? '<1' : Math.round(q.pct)}%</em></span>`).join('') : `<span>${$t`還沒有支出，記一筆就會出現在這裡。`}</span>`}</span>${I.next}`;
   e.onclick = () => { statM = m; statP = 'm'; statTab = 'sum'; statSel = ''; statAll = 0; go('stats'); };
   if (dockOn) dockHome();
   g.hidden = !T4.length; g.innerHTML = T4.length ? glHtml(T4) : ''; g.querySelectorAll('[data-gl]').forEach(b => b.onclick = () => { statM = m; statP = 'm'; statTab = 'sum'; statSel = ''; if (b.dataset.gl !== 'set' && !b.dataset.gl.startsWith('tx:')) go('stats'); glGo(b.dataset.gl); });
@@ -600,14 +604,6 @@ function dockHome() {
 }
 // 每一天花了多少（固定支出不算），最後一個是今天
 const week7 = () => [6, 5, 4, 3, 2, 1, 0].map(n => { const d = daysAgo(n); return [WEEKSHORT[new Date(d + 'T12:00').getDay()], fix(st().tx.reduce((a, t) => t.date === d && t.amt < 0 && !Stat.fixed(t) ? a - t.amt : a, 0), st().cur)]; });
-/* ---------- iPad 的側邊欄 ---------- */
-const DOCK = [['add', () => txSheet({}, false)], ['home', () => go('home')], ['chat', () => go('chat')], ['stats', () => { if (view !== 'stats') { statAll = 0; go('stats'); } }], ['wal', () => balSheet()], ['sub', () => subsSheet()], ['debt', () => openDebt('all', 'home')], ['split', () => splitSheet()], ['find', () => findSheet()], ['set', () => menuSheet()]];
-function drawDock() {
-  const n = { add: $t`記一筆`, home: $t`首頁`, chat: NAME, stats: $t`統計`, wal: $t`帳戶@@按鈕`, sub: $t`訂閱`, debt: $t`還款@@按鈕`, split: $t`分帳`, find: $t`搜尋`, set: $t`設定` }, i = { add: I.plus, home: I.home, chat: I.face, stats: I.stats, wal: art('wbank'), sub: art('sub'), debt: art('debt'), split: art('split'), find: I.find, set: I.gear };
-  $('#dock').innerHTML = `<b class="dk-t">${$t`麻糬記帳`}</b>${DOCK.map(([k]) => `<button type="button" data-k="${k}" class="${k === 'add' ? 'dk-a' : ''}">${i[k]}<span>${k === 'sub' ? `<i>${n[k]}</i><i>${$t`訂閱@@按鈕`}</i>` : n[k]}</span></button>`).join('')}`;
-  $('#dock').querySelectorAll('button').forEach((b, j) => b.onclick = () => DOCK[j][1]());
-}
-function dockMark() { $('#dock').querySelectorAll('button').forEach(b => b.dataset.k === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
 function recFit() { // 三筆、兩筆、一筆、只有一筆不要標題，都放不下就整個收起來
   const e = $('#rec'), a = $('#aHome'), R = [...e.querySelectorAll('.row')]; if (!R.length) return; e.hidden = false; const put = (n, one) => { R.forEach((r, i) => r.hidden = i >= n); e.classList.toggle('one', one); };
   if (body.classList.contains('xm') && !landOn) return put(3, false); // 直放的 Duo：排在圓餅旁邊，三筆剛好一樣高
@@ -727,11 +723,11 @@ function drawActs() {
   const e = $('#acts'); body.classList.toggle('ez', easy()); e.innerHTML = easy() ? easyActs() : [['pay', $t`支出`], ['income', $t`收入`], ['split', $t`分帳`], ['sub', $t`訂閱@@按鈕`], ['debt', $t`還款@@按鈕`]].map(([i, n], k) => `<button class="b" style="--i:${k}"><i>${art(i)}</i>${n}</button>`).join('');
   (easy() ? [() => txSheet({}, false), moreSheet] : [() => txSheet({}, false), () => txSheet({}, true), () => splitSheet(), subsSheet, () => openDebt('all')]).forEach((f, i) => e.children[i].onclick = f);
 }
-drawActs(); drawDock(); dockMark();
-$('nav').insertAdjacentHTML('beforeend', [['home', 'home', $t`首頁`], ['chat', 'face', $t`和麻糬聊天`], ['stats', 'stats', $t`統計`]].map(([v, i, n]) => `<button data-v="${v}" aria-label="${n}">${I[i]}</button>`).join(''));
+drawActs();
+$('nav').insertAdjacentHTML('beforeend', [['home', 'home', $t`首頁`], ['chat', 'face', $t`和麻糬聊天`], ['stats', 'stats', $t`統計`]].map(([v, i, n]) => `<button data-v="${v}" aria-label="${n}"${v === view ? ' aria-current="page"' : ''}>${I[i]}<span>${v === 'chat' ? NAME : n}</span></button>`).join(''));
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { const v = b.dataset.v; if (view !== v) { statAll = 0; return go(v); } navPop(v, false); if (v === 'stats' && easy() && statAll) easyBack(); });
 $('#menu').innerHTML = I.gear; $('#bell').innerHTML = I.bell; $('#find').innerHTML = I.find; $('#send').innerHTML = I.mic;
-$('#menu').onclick = () => view === 'home' ? menuSheet() : view === 'debt' ? debtBack() : view === 'stats' && easy() && statAll === 1 ? easyBack() : go('home'); $('#aTop').onclick = () => go('home'); $('#bell').onclick = bellSheet; $('#share').innerHTML = I.share; $('#share').onclick = () => shareHere(); $('#find').onclick = findSheet; $('#balance').onclick = balSheet; $('#eyw span').textContent = $('#balance>span').textContent; $('#eye').onclick = () => hideMoney(!hidden()); veiled(); $('#gm').onclick = () => gameSheet('day'); $('#dress').innerHTML = I.hanger; $('#dress').onclick = () => gameSheet('look'); $('#mini').onclick = () => { if (easy()) { statAll = 0; statM = ym(new Date()); statP = 'm'; return go('stats'); } statView = 'do'; openStats(Stat.plan() ? 'health' : 'sum'); };
+$('#menu').onclick = () => menuGear() ? menuSheet() : view === 'debt' ? debtBack() : view === 'stats' && easy() && statAll === 1 ? easyBack() : go('home'); $('#aTop').onclick = () => go('home'); $('#bell').onclick = bellSheet; $('#share').innerHTML = I.share; $('#share').onclick = () => shareHere(); $('#find').onclick = findSheet; $('#balance').onclick = balSheet; $('#eyw span').textContent = $('#balance>span').textContent; $('#eye').onclick = () => hideMoney(!hidden()); veiled(); $('#gm').onclick = () => gameSheet('day'); $('#dress').innerHTML = I.hanger; $('#dress').onclick = () => gameSheet('look'); $('#mini').onclick = () => { if (easy()) { statAll = 0; statM = ym(new Date()); statP = 'm'; return go('stats'); } statView = 'do'; openStats(Stat.plan() ? 'health' : 'sum'); };
 $('#aHome').onclick = () => { FX.play('poke'); Mascot.poke(); Mascot.setFace(tapFace(), 1800); const d = Store.spent(today(), today()); bubble([$t`呵呵，好癢！`, d ? $t`今天花了 ${money(d)}。` : $t`今天還沒花錢，厲害！`, $t`要不要記一筆？`, $t`戳我也不會變有錢喔。`, d ? roast(Shot.data('d', today()), Math.floor(Math.random() * 60)).say : $t`要不要記一筆？`][Math.floor(Math.random() * 5)], 2800); };
 // 一直戳會癢，再戳就生氣；放著不管就睡著，一碰就嚇醒
 let taps = [], tapN = 0; function tapFace() { const n = Date.now(); taps = [...taps.filter(t => n - t < 2600), n]; return taps.length > 6 ? 'mad' : taps.length > 3 ? 'tick' : ['happy', 'wink', 'tick', 'smug', 'love'][tapN++ % 5]; }
@@ -739,7 +735,7 @@ let taps = [], tapN = 0; function tapFace() { const n = Date.now(); taps = [...t
 // 設定的滑桿：兩個圓鈕各往一邊滑一下再回來，兩旁的線跟著伸縮。六段依序是上面的左線、圓鈕、右線，再來是下面的
 const knobs = (g, duration) => [[[0, -4.5, .7, 0], 7, 3], [[0, 4.5, -.7, 0], 3, 7]].forEach(([X, a, b], i) => [x => `scaleX(${(a + x) / a})`, x => `translateX(${x}px)`, x => `scaleX(${(b - x) / b})`].forEach((f, j) => g.children[i * 3 + j].animate(X.map(x => ({ transform: f(x) })), { duration, delay: i * 60, easing: 'ease-in-out' })));
 const swing = (...d) => d.map(q => ({ transform: `rotate(${q}deg)` })), TAPS = {
-  menu: () => view === 'home' ? [[{ transform: 'none' }, { transform: 'none' }], 620, 'ease-in-out', knobs] : [[0, -5, 0].map(x => ({ transform: `translateX(${x}px)` })), 320],
+  menu: () => menuGear() ? [[{ transform: 'none' }, { transform: 'none' }], 620, 'ease-in-out', knobs] : [[0, -5, 0].map(x => ({ transform: `translateX(${x}px)` })), 320],
   bell: () => [swing(0, 22, -18, 13, -8, 4, 0), 760], dress: () => [swing(0, 16, -13, 9, -5, 0), 700], share: () => [[0, -6, 1.5, 0].map(y => ({ transform: `translateY(${y}px)` })), 420],
   find: () => [[[0, 0, 0], [4, -3, 10], [-1, -6, -4], [-4, -1, -12], [0, 0, 0]].map(([x, y, a]) => ({ transform: `translate(${x}px,${y}px) rotate(${a}deg)` })), 480] };
 document.addEventListener('click', e => { const b = e.target.closest?.('#menu,#bell,#dress,#share,#find'); if (!b || calm) return; let q = b; const [K, duration, easing = 'ease-in-out', parts] = TAPS[b.id]();
