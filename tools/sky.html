@@ -1,4 +1,4 @@
-<!DOCTYPE html><meta charset="utf-8"><body style="margin:0"><!-- 首頁天空，網址 #dawn #day #dusk #night 各一張。後面加 -w 是大螢幕（iPad、展開的 iPhone Duo）用的，寬 2400，中間 300–1200 那一段和 900 寬的那張一樣，山和雲往兩邊接下去。頂端是純色，要和 sky.js 一樣，才能跟手機狀態列接得起來 -->
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0"><!-- 首頁天空，存成兩倍大（iPad、iPhone 都會放大來用，一倍會糊）。網址 #dawn #day #dusk #night 各一張。後面加 -w 是大螢幕（iPad、展開的 iPhone Duo）用的，寬 2400，中間 300–1200 那一段和 900 寬的那張一樣，山和雲往兩邊接下去。頂端是純色，要和 sky.js 一樣，才能跟手機狀態列接得起來 -->
 <script>
 const cloud = (x, y, z, o = .9) => `<g fill="#fff" opacity="${o}" transform="translate(${x} ${y}) scale(${z})"><ellipse rx="120" ry="34"/><circle cx="-46" cy="-22" r="42"/><circle cx="14" cy="-44" r="58"/><circle cx="70" cy="-14" r="36"/></g>`;
 const disc = (x, y, r, c, s) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><g mask="url(#lr)"><circle cx="${x}" cy="${y}" r="${r}" fill="${s}" opacity=".85" filter="url(#gr)"/></g>`;
