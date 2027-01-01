@@ -113,7 +113,7 @@ function go(v) {
   stage = null; reposition(); if (was === 'home' || v === 'home') Mascot.place(...(({ x, y, s }) => [x, y, s])(target()), v === 'home' ? -1 : 1);
   Mascot.setFace('normal');
   if (v === 'chat') { askPics(); stamp(); if (!$('#log').classList.contains('go')) chips([$t`這個月為什麼花這麼多？`, $t`午餐 120、咖啡 60`, $t`晚餐 1200 四個人分`, $t`100 美金是多少？`]); Morn.show(); }
-  if (v === 'stats') { renderStats(true); $('#statBody').scrollTop = 0; } if (v === 'debt') renderDebt(true);
+  if (v === 'stats') { chartAt = performance.now() + 300; renderStats(true); $('#statBody').scrollTop = 0; } if (v === 'debt') renderDebt(true);
   if (v === 'home') { $('#msg').blur(); $('#bal').dataset.v = ''; setTimeout(refresh, 260); setTimeout(() => view === 'home' && mood(), 900); }
 }
 function target() { const W = screen_.clientWidth; return view === 'home' ? spot() : dockOn && view !== 'chat' ? { x: W / 2, y: -120, s: .3 } : { x: W / 2, y: $('header').offsetTop + small()[0] + (dockOn ? 58 : 0), s: small()[1] }; }

@@ -104,10 +104,10 @@ const Stat = {
 };
 
 /* ---------- 圖表共用 ---------- */
-const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp?v=061d00" width="128" height="128"/></pattern><pattern id="g-dk" width="128" height="128" patternUnits="userSpaceOnUse"><image href="cg.webp?v=061d00" width="128" height="128"/></pattern><pattern id="g-wm" width="128" height="128" patternUnits="userSpaceOnUse"><image href="cgw.webp?v=061d00" width="128" height="128"/></pattern><pattern id="g-br" width="128" height="128" patternUnits="userSpaceOnUse"><image href="dry.webp?v=061d00" width="128" height="128"/></pattern><linearGradient id="g-lrg" x1=".2" y1=".1" x2=".9" y2=".9"><stop offset=".2" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="g-lr" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#g-lrg)"/></mask></defs></svg>';
+const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="grain" width="128" height="128" patternUnits="userSpaceOnUse"><image href="grain.webp?v=4229e8" width="128" height="128"/></pattern><pattern id="g-dk" width="128" height="128" patternUnits="userSpaceOnUse"><image href="cg.webp?v=4229e8" width="128" height="128"/></pattern><pattern id="g-wm" width="128" height="128" patternUnits="userSpaceOnUse"><image href="cgw.webp?v=4229e8" width="128" height="128"/></pattern><pattern id="g-br" width="128" height="128" patternUnits="userSpaceOnUse"><image href="dry.webp?v=4229e8" width="128" height="128"/></pattern><linearGradient id="g-lrg" x1=".2" y1=".1" x2=".9" y2=".9"><stop offset=".2" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="g-lr" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#g-lrg)"/></mask></defs></svg>';
 document.body.insertAdjacentHTML?.('afterbegin', DEFS);
 // ---------- 手繪風景：和記帳圖示同一支筆。不會動的（山丘、樹、雲）先畫好存成 hl-*.webp，原稿在 tools/scene.html；跟著數字變的就用下面幾個補上粗顆粒、刷痕和小草
-const landSrc = () => `hl-${skyNow()}.webp?v=061d00`, landImg = (w, top) => `<image class="hl" href="${landSrc()}" y="${(-top * w / 362).toFixed(1)}" width="${w}" height="${(w * 1809 / 960).toFixed(1)}"/>`; // 一張圖裡由上往下：標題卡 0、半圓儀表 150、還款的山 372
+const landSrc = () => `hl-${skyNow()}.webp?v=4229e8`, landImg = (w, top) => `<image class="hl" href="${landSrc()}" y="${(-top * w / 362).toFixed(1)}" width="${w}" height="${(w * 1809 / 960).toFixed(1)}"/>`; // 一張圖裡由上往下：標題卡 0、半圓儀表 150、還款的山 372
 const sunDot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc24d" stroke="#fffaf5" stroke-width="2.4"/><g mask="url(#g-lr)"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#g-wm)"/></g>`;
 let clipN = 0; // area 是山的形狀，line 是稜線，P 是稜線上的點，base 是山腳
 function hillInk(area, line, P, base, end = 320) {
@@ -193,7 +193,7 @@ function reel(e, hide, build) {
     if (!A.length) return end(); Promise.all(A.map(a => a.finished)).then(end, end);
   } };
 }
-let chartIO, chartWait = new Map();
+let chartIO, chartWait = new Map(), chartAt = 0; // chartAt：換頁的動畫演完（這個時間）圖表才開始長，不要擠在一起
 function chartIn(r, now) {
   if (!now) { chartIO?.disconnect(); chartWait.forEach(A => A.forEach(a => a.finish())); chartWait = new Map(); }
   if (calm || document.hidden || !r.getAnimations) return;
@@ -226,7 +226,7 @@ function chartIn(r, now) {
   all('.d-sg', e => { const U = [...e.children]; run(e, e, [{ backgroundColor: '#f7ebe2' }, { backgroundColor: '#f7ebe2' }], 760); U.forEach((u, i) => u.style.getPropertyValue('--k') === '#f7ebe2' || side(u, e, 0, i * 2)); });
   all('#bc>.lg2', (q, i) => run(q.closest('.card'), q, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 320, 120 + [...q.parentElement.children].indexOf(q) * 60)); // 只有一個帳戶時沒有長條，至少一列一列出現
   if (now) return N.forEach(A => A.forEach(a => a.play()));
-  chartWait = N; chartIO = new IntersectionObserver(L => L.forEach(q => { if (!q.isIntersecting) return; chartIO.unobserve(q.target); chartWait.get(q.target)?.forEach(a => a.play()); chartWait.delete(q.target); }), { root: r, rootMargin: '0px 0px -8% 0px' });
+  chartWait = N; chartIO = new IntersectionObserver(L => L.forEach(q => { if (!q.isIntersecting) return; chartIO.unobserve(q.target); const A = chartWait.get(q.target), ms = chartAt - performance.now(), run = () => { if (chartWait.get(q.target) !== A) return; A?.forEach(a => a.play()); chartWait.delete(q.target); }; ms > 0 ? setTimeout(run, ms) : run(); }), { root: r, rootMargin: '0px 0px -8% 0px' });
   N.forEach((_, e) => chartIO.observe(e));
 }
 
@@ -246,8 +246,8 @@ function renderStats(anim) {
   r.scrollTop = anim === 2 ? 0 : top;
   const [a, b] = r.querySelectorAll('.mon .round'), step = n => { statM = addMonths(statM, statP === 'y' ? n * 12 : n); if (statM > now) statM = now; pickC = {}; statDay = statPick = ''; renderStats(true); }; a.onclick = () => step(-1); b.onclick = () => step(1);
   const set = (q, f) => r.querySelectorAll(`[data-${q}]`).forEach(e => e.onclick = () => f(e.dataset[q], e));
-  set('p', v => { if (v === statP) return; statP = v; statDay = statPick = statSel = ''; pickC = {}; if (v === 'y') statView = 'chart'; renderStats(true); }); set('t', v => { if (v === statTab) return; statTab = v; Mascot.poke(); renderStats(2); });
-  set('pay', v => { statPay = statPay === v ? null : v; renderStats(); }); set('mix', v => { statMix = v; renderStats(); }); set('tr', v => { const i = v.indexOf(':'); trendSheet(v.slice(0, i), v.slice(i + 1)); }); set('cv', v => { statCal = v; renderStats(); }); set('way', v => { statWay = v; statSel = ''; renderStats(true); }); set('go', v => { statM = v; statP = 'm'; statTab = 'sum'; statSel = ''; renderStats(2); });
+  set('p', v => { if (v === statP) return; statP = v; statDay = statPick = statSel = ''; pickC = {}; renderStats(true); }); set('t', v => { if (v === statTab) return; statTab = v; Mascot.poke(); renderStats(2); });
+  set('yb', v => { statM = v + '-12'; renderStats(true); }); set('pay', v => { statPay = statPay === v ? null : v; renderStats(); }); set('mix', v => { if (v === statMix) return; const t = r.scrollTop, h = r.querySelector('.pane').offsetHeight; statMix = v; renderStats(); r.querySelector('.pane').style.cssText = `min-height:${h}px;align-content:start`; r.scrollTop = t; }); /* 清單變短時留住高度，畫面才不會往上跳 */ set('tr', v => { const i = v.indexOf(':'); trendSheet(v.slice(0, i), v.slice(i + 1)); }); set('cv', v => { statCal = v; renderStats(); }); set('way', v => { statWay = v; statSel = ''; renderStats(true); }); set('go', v => { statM = v; statP = 'm'; statTab = 'sum'; statSel = ''; renderStats(2); });
   if (ez) { wireEasy(r, p, anim); return pair(); } ({ sum: wireSum, trend: wireTrend, cal: wireCal, health: wireHealth })[statTab](r, p, anim); wireTx(r); pair(); if (anim) chartIn(r);
 }
 // 分頁標籤上的小圖：用目前選的月或年即時畫，所以每個人、每個月看到的都不一樣
@@ -569,9 +569,11 @@ function wireCharts(r, p) {
 }
 
 const viewBar = () => pickRow('view', statView, [['do', $t`重點`], ['chart', $t`收支圖表`]]).replace('class="pk"', 'class="pk vw"');
+// 這段時間還沒有帳。年初打開「年」常常是空的，去年有帳就給一個按鈕過去
+function noneCard(p) { const q = statP === 'y' && Stat.prev(p), had = q && (Stat.in(q) || Stat.out(q)); return `<div class="card none">${art('invest')}<p class="sub">${$t`${pname()}還沒有紀錄。`}</p>${had ? `<button type="button" class="cta lite" data-yb="${q}">${$t`看${(ZH ? ' ' : '') + yName(q)}`}</button>` : ''}</div>`; }
 function paneHealth(p) {
-  if (statView === 'chart') return viewBar() + (Stat.in(p) || Stat.out(p) ? (statP === 'y' ? yearCharts(p) : monthCharts(p)) : `<div class="card none">${art('invest')}<p class="sub">${$t`${pname()}還沒有紀錄。`}</p></div>`);
-  const h = Stat.health(p), now = Stat.now(p), F = now ? [] : Stat.finds(p); if (!h.inc && !h.out && (!now || statP === 'y')) return `${viewBar()}<div class="card none">${art('invest')}<p class="sub">${$t`${pname()}還沒有紀錄。`}</p></div>`;
+  if (statView === 'chart') return viewBar() + (Stat.in(p) || Stat.out(p) ? (statP === 'y' ? yearCharts(p) : monthCharts(p)) : noneCard(p));
+  const h = Stat.health(p), now = Stat.now(p), F = now && statP === 'm' ? [] : Stat.finds(p); if (!h.inc && !h.out && (!now || statP === 'y')) return viewBar() + noneCard(p);
   const live = now && statP === 'm';
   return `${viewBar()}${live ? todayCard(Stat.plan()) + capCard(Stat.caps(p)) + comingCard(Stat.coming()) : ''}${statP === 'm' ? diffCard(p, Stat.diff(p)) : ''}${now ? cutCard(Stat.cuts()) : ''}${live ? loadCard() : ''}${h.inc || h.out ? healthCards(p, h) : ''}\n  ${F.length ? `<h3 class="st">${$t`值得看一眼`}</h3><div class="fds">${F.map(findCard).join('')}</div>` : ''}\n  <p class="sub">${$t`都是照你記的帳算出來的。參考值是常見的理財經驗法則，每個人情況不同，不是投資建議。`}</p>`;
 }
