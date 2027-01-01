@@ -6,7 +6,19 @@ const today = () => ymd(new Date());
 const addMonths = (m, n) => { const [y, mo] = m.split('-').map(Number); return ym(new Date(y, mo - 1 + n, 1)); };
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
 const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const dayAdd = (d, n) => { const q = new Date(d + 'T12:00'); q.setDate(q.getDate() + n); return ymd(q); };
 const dueDate = (m, day) => { const [y, mo] = m.split('-').map(Number); return `${m}-${pad(Math.min(day, new Date(y, mo, 0).getDate()))}`; };
+// 一個月從哪天開始算：MD 是 1 就是平常的月份（網頁版和個人版都是）；上架版可以改成發薪日。16 號以後開始的算下個月：25 號領薪水，12/25–1/24 是 1 月。
+// 統計、預算、今天還能花用的月份一律走下面這幾個；扣款日、訂閱和還款的月曆、打卡還是看日曆上的月份。W0 是一週的第一天（0 星期日、1 星期一）
+let MD = 1, W0 = 0; const MOC = new Map();
+const mDays = m => new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
+const moFrom = m => MD === 1 ? m + '-01' : dueDate(MD > 15 ? addMonths(m, -1) : m, MD);
+const moTo = m => MD === 1 ? m + '-31' : dayAdd(moFrom(addMonths(m, 1)), -1);
+const moOf = d => { if (MD === 1) return d.slice(0, 7); const k = MD + d; let v = MOC.get(k); if (!v) { const m = d.slice(0, 7), late = d >= dueDate(m, MD); v = MD > 15 ? late ? addMonths(m, 1) : m : late ? m : addMonths(m, -1); MOC.set(k, v); } return v; };
+const nowM = () => moOf(today()), pFrom = p => moFrom(p.length === 4 ? p + '-01' : p), pTo = p => moTo(p.length === 4 ? p + '-12' : p);
+const inP = (d, p) => MD === 1 ? d.startsWith(p) : moOf(d).startsWith(p);
+const dayNo = d => MD === 1 ? +d.slice(8) : dayDiff(moFrom(moOf(d)), d) + 1, dayOf = (m, i) => MD === 1 ? `${m}-${pad(i)}` : dayAdd(moFrom(m), i - 1);
+const lead0 = d => (new Date(d + 'T12:00').getDay() - W0 + 7) % 7, weekRow = L => [0, 1, 2, 3, 4, 5, 6].map(i => L[(i + W0) % 7]); // 月曆第一列前面空幾格、從一週的第一天排起
 // 每週固定幾天的（通勤）：wd 是星期幾（0 是星期日），從 d 那天起算，最近的一天
 const wdFrom = (wd, d) => { const q = new Date(d + 'T12:00'); for (let i = 0; i < 7 && !wd.includes(q.getDay()); i++) q.setDate(q.getDate() + 1); return ymd(q); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -15,7 +27,7 @@ const Store = (() => {
   const KEY = 'mochi-money-v1';
   const IDLE_DAYS = 45;
   let s;
-  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', mainT:'', cal:{}, calR:0, calA:false, items:[], lends:[], later:'', game:null, unit:'', demo:false });
+  const blank = () => ({ v:1, name:'', cur:HOME, lang:'zh-Hant', rate:2, fee:0, budget:0, goal:null, caps:{}, backup:'', opening:0, tx:[], subs:[], plans:[], debts:[], incs:[], outs:[], wals:[], moves:[], main:'', mainT:'', cal:{}, calR:0, calA:false, items:[], lends:[], later:'', game:null, unit:'', demo:false, ...(MD > 1 && { mday:MD }) });
   // 帳戶（wals）是從全部的錢裡分出來的：{ id, name, t:圖示, open:開帳時有多少 }，剩下的都算主要帳戶（main 是它的名字，沒取就叫銀行存款；mainT 是哪一種，空的就是銀行）。
   // 儲蓄（save）是先放著的，不算進可花用。
   // 帳上的 wal 是從哪個帳戶進出；轉帳（moves）{ id, date, from, to, amt } 不是收支，from/to 空白是主要帳戶。有 card 的是繳卡費（debt.js）。舊資料沒有這些，全部算在主要帳戶
@@ -70,11 +82,12 @@ const Store = (() => {
   const incTx = (q, date) => ({ id:uid(), date, amt:isOut(q) ? -worth(q) : worth(q), cat:ITEMS[q.item].cat, item:q.item, note:q.name, inc:q.id, ...card(q), ...(q.cur !== s.cur && { org:{ cur:q.cur, amt:q.amt } }) });
   // 固定支出有 wd 的是每週那幾天各記一筆，像通勤。next 和 day 照樣是下一次的日子；記的帳用 wk 連回來，不用 inc，因為它算日常花費，不算固定支出：
   // 不預留、不進扣款清單和提醒，統計和平常自己記的一樣
+  const hop = q => { if (q.gap) { const d = dayAdd(dueDate(q.next, q.day), q.gap); q.next = d.slice(0, 7); q.day = +d.slice(8); } else q.next = addMonths(q.next, q.every); return q; }; // 下一次：隔幾個月，或隔 gap 天（一週、兩週領一次薪水）
   const ahead = (q, date) => { const d = wdFrom(q.wd, date); q.next = d.slice(0, 7); q.day = +d.slice(8); }, after = d => { const q = new Date(d + 'T12:00'); q.setDate(q.getDate() + 1); return ymd(q); };
   const wkTx = (q, date) => { const { inc, ...x } = incTx(q, date); return { ...x, wk:inc }; };
   function sync() { // 把已到日子的訂閱、貸款、分期和固定收支自動入帳
     const t = today(); for (const q of [...s.incs, ...s.outs]) if (q.wd) { let d = dueDate(q.next, q.day); if (!q.wd.includes(new Date(d + 'T12:00').getDay())) d = wdFrom(q.wd, d); for (; d <= t; d = wdFrom(q.wd, after(d))) if (!s.tx.some(x => x.wk === q.id && x.date === d)) s.tx.push(wkTx(q, d)); ahead(q, d); }
-      else while (dueDate(q.next, q.day) <= t) { s.tx.push(incTx(q, dueDate(q.next, q.day))); q.next = addMonths(q.next, q.every); }
+      else while (dueDate(q.next, q.day) <= t) { s.tx.push(incTx(q, dueDate(q.next, q.day))); hop(q); }
     for (const b of s.subs) while (!b.end && dueDate(b.next, b.day) <= t) {
       s.tx.push({ id:uid(), date:dueDate(b.next, b.day), amt:-toBase(b.price, b.cur), cat:'sub', note:b.name, sub:b.id, ...card(b), ...(b.cur !== s.cur && { org:{ cur:b.cur, amt:b.price } }) });
       b.next = addMonths(b.next, b.every); b.trial = false; }
@@ -93,7 +106,7 @@ const Store = (() => {
     o.main = typeof o.main === 'string' ? o.main.slice(0, 24) : ''; o.mainT = /^(cash|pass|epay)$/.test(o.mainT) ? o.mainT : ''; o.calR = [0, 1, 3].includes(o.calR) ? o.calR : 0; o.calA = !!o.calA; o.cal = Object.fromEntries(Object.entries(o.cal && typeof o.cal === 'object' ? o.cal : {}).filter(([k, v]) => /^[\w-]+$/.test(k) && v && typeof v.sig === 'string').map(([k, v]) => [k, { sig:v.sig.slice(0, 200), name:String(v.name || '').slice(0, 60) }])); return o;
   }
   function upgrade(o) { // 補齊舊版資料沒有的欄位
-    o = Object.assign(blank(), o); if (!CUR[o.cur]) o.cur = OLD[o.cur] || 'TWD';
+    o = Object.assign(blank(), { mday:0 }, o); if (!CUR[o.cur]) o.cur = OLD[o.cur] || 'TWD';
     for (const b of o.subs) { if (!CUR[b.cur]) b.cur = o.cur; if (![1, 3, 6, 12].includes(b.every)) b.every = 1; b.trial = !!b.trial; }
     for (const x of o.tx) if (x.org && !(CUR[x.org.cur] && x.org.amt > 0)) delete x.org;
     for (const k of ['fee', 'budget', 'rate', 'opening']) if (typeof o[k] !== 'number' || !isFinite(o[k])) o[k] = blank()[k];
@@ -102,7 +115,7 @@ const Store = (() => {
     o.caps = Object.fromEntries(Object.entries(o.caps && typeof o.caps === 'object' ? o.caps : {}).filter(([k, v]) => Object.hasOwn(ITEMS, k) && typeof v === 'number' && isFinite(v) && v > 0));
     if (!Array.isArray(o.plans)) o.plans = [];
     o.debts = Debt.clean(o.debts);
-    const fixed = (L, ok, other) => (Array.isArray(L) ? L : []).filter(q => q && typeof q.amt === 'number' && isFinite(q.amt) && q.amt > 0 && Number.isInteger(q.day) && q.day >= 1 && q.day <= 31 && /^\d{4}-(0[1-9]|1[0-2])$/.test(q.next)).map(q => { const item = Object.hasOwn(ITEMS, q.item || '') && ok(ITEMS[q.item].cat) ? q.item : other; return { ...q, item, name:String(q.name || ITEMS[item].n).slice(0, 40), cur:CUR[q.cur] ? q.cur : o.cur, every:[1, 3, 6, 12].includes(q.every) ? q.every : 1 }; }).map(({ wd, ...q }) => { const W = Array.isArray(wd) && ITEMS[q.item].cat !== 'income' ? [0, 1, 2, 3, 4, 5, 6].filter(i => wd.includes(i)) : []; return W.length ? { ...q, every:1, wd:W } : q; });
+    const fixed = (L, ok, other) => (Array.isArray(L) ? L : []).filter(q => q && typeof q.amt === 'number' && isFinite(q.amt) && q.amt > 0 && Number.isInteger(q.day) && q.day >= 1 && q.day <= 31 && /^\d{4}-(0[1-9]|1[0-2])$/.test(q.next)).map(q => { const item = Object.hasOwn(ITEMS, q.item || '') && ok(ITEMS[q.item].cat) ? q.item : other; return { ...q, item, name:String(q.name || ITEMS[item].n).slice(0, 40), cur:CUR[q.cur] ? q.cur : o.cur, every:[1, 3, 6, 12].includes(q.every) ? q.every : 1 }; }).map(({ gap, ...q }) => [7, 14].includes(gap) && ITEMS[q.item].cat === 'income' ? { ...q, every:1, gap } : q).map(({ wd, ...q }) => { const W = Array.isArray(wd) && ITEMS[q.item].cat !== 'income' ? [0, 1, 2, 3, 4, 5, 6].filter(i => wd.includes(i)) : []; return W.length ? { ...q, every:1, wd:W } : q; });
     o.incs = fixed(o.incs, c => c === 'income', 'income'); o.outs = fixed(o.outs, c => !['income', 'sub', 'debt'].includes(c), 'other'); if (typeof o.later !== 'string') o.later = '';
     const safe = v => String(v ?? '').replace(/[^\w-]/g, '') || uid(); // 備份檔可能被改過，這些值會放進畫面
     for (const x of [...o.tx, ...o.subs, ...o.plans, ...o.incs, ...o.outs]) x.id = safe(x.id);
@@ -112,6 +125,7 @@ const Store = (() => {
     tidy(o, safe);
     for (const b of o.subs) { if (!/^#[0-9a-f]{3,8}$/i.test(b.color)) b.color = '#7c7df2'; if (b.icon != null && !GEN.some(q => q.k === b.icon)) delete b.icon; }
     o.unit = o.unit === 'word' || o.unit === 'sym' && !ZH ? o.unit : ''; UNIT.m = o.unit;
+    MD = Number.isInteger(o.mday) && o.mday > 1 && o.mday < 29 ? o.mday : 1; if (MD === 1) delete o.mday; else o.mday = MD;
     Game.clean(o); return localize(o);
   }
   let raw = null; try { raw = localStorage.getItem(KEY); s = JSON.parse(raw); } catch {}
@@ -124,8 +138,8 @@ const Store = (() => {
     get s() { return s; }, get words() { return autoNames(); }, save, sync, active,
     idle: () => active().filter(b => !b.trial && b.lastUsed && dayDiff(b.lastUsed, today()) >= IDLE_DAYS),
     // 固定收支：某段日子裡會進來（paydays）、會付出去（bills）的，還沒記的才算；和平均一個月有多少。金額都是正的
-    paydays(to, Q = s.incs) { const L = []; for (const q of Q) if (!q.wd) for (let m = q.next; dueDate(m, q.day) <= to; m = addMonths(m, q.every)) L.push({ date:dueDate(m, q.day), q, v:worth(q) }); return L.sort((a, b) => a.date < b.date ? -1 : 1); },
-    bills: to => api.paydays(to, s.outs), incMonth: (Q = s.incs) => fix(Q.reduce((a, q) => a + (q.wd ? worth(q) * q.wd.length * 365.25 / 84 : worth(q) / q.every), 0), s.cur),
+    paydays(to, Q = s.incs) { const L = []; for (const q of Q) if (!q.wd) for (const z = { ...q }; dueDate(z.next, z.day) <= to; hop(z)) L.push({ date:dueDate(z.next, z.day), q, v:worth(q) }); return L.sort((a, b) => a.date < b.date ? -1 : 1); },
+    bills: to => api.paydays(to, s.outs), incMonth: (Q = s.incs) => fix(Q.reduce((a, q) => a + (q.wd ? worth(q) * q.wd.length * 365.25 / 84 : q.gap ? worth(q) * 365.25 / 12 / q.gap : worth(q) / q.every), 0), s.cur),
     toBase, mon, sumMon: L => fix(L.reduce((a, b) => a + mon(b), 0), s.cur),
     subMonth: m => fix(s.subs.reduce((a, b) => a + (b.start <= m && (!b.end || m < b.end) ? mon(b) : 0), 0), s.cur),
     subNow: () => fix(active().reduce((a, b) => a + mon(b), 0), s.cur),
@@ -133,10 +147,10 @@ const Store = (() => {
     // 先放著的錢（儲蓄）；存錢計畫要留的，已經存進儲蓄帳戶的不重複扣
     aside: () => fix(s.wals.reduce((a, w) => a + (w.t === 'save' ? api.wal(w.id) : 0), 0), s.cur),
     free: () => fix(api.balance() - api.aside(), s.cur), hold: () => fix(Math.max(0, api.reserved() - Math.max(0, api.aside())), s.cur),
-    pending: () => active().filter(b => b.next === ym(new Date())),
+    pending: () => active().filter(b => dueDate(b.next, b.day) <= moTo(nowM())),
     reserved: () => s.plans.reduce((a, p) => { let n = 0, m = p.start; const now = ym(new Date()); while (m <= now && n < p.months) { n++; m = addMonths(m, 1); } return a + n * p.monthly; }, 0),
     pendingSubs() { return this.pending().reduce((a, b) => a + toBase(b.price, b.cur), 0); }, pendingDebts: () => fix(Debt.pending(s).reduce((a, q) => a + q.v, 0), s.cur),
-    pendingOuts: () => fix(api.bills(ym(new Date()) + '-31').reduce((a, e) => a + e.v, 0), s.cur),
+    pendingOuts: () => fix(api.bills(moTo(nowM())).reduce((a, e) => a + e.v, 0), s.cur),
     pendingSum() { return this.pendingSubs() + this.pendingDebts() + this.pendingOuts(); },
     lent: () => Lend.out(s), // 別人還沒還我的
     // 每個帳戶現在有多少。主要帳戶是全部的錢扣掉別的帳戶，刷卡還沒繳的錢也還在裡面
@@ -145,7 +159,7 @@ const Store = (() => {
     dropWal(id) { s.wals = s.wals.filter(w => w.id !== id); tidy(s); save(); }, delMove(id) { s.moves = s.moves.filter(m => m.id !== id); save(); },
     spendable() { return fix(this.free() - this.pendingSum() - this.hold(), s.cur); },
     spent: (from, to, cat) => s.tx.reduce((a, x) => a + (x.amt < 0 && x.date >= from && x.date <= to && (!cat || x.cat === cat) ? -x.amt : 0), 0),
-    income: m => s.tx.reduce((a, x) => a + (x.amt > 0 && x.date.startsWith(m) ? x.amt : 0), 0),
+    income: m => s.tx.reduce((a, x) => a + (x.amt > 0 && inP(x.date, m) ? x.amt : 0), 0),
     addTx(x) { x = { id:uid(), date:today(), ...x }; s.tx.push(x); save(); return x; },
     setCur(c, convert) {
       const old = s.cur, v = n => fix(Rates.conv(n, old, c), c);

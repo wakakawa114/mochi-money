@@ -20,21 +20,21 @@ const Brain = (() => {
   // 「一百二」「三千五」這種念法；「六十」「十五」「五塊錢」只在後面是單位、標點或句尾時才算金額（五十嵐、三十天不算）
   const tens = s => s.replace(new RegExp(`(?<![${ZN}十百千萬万第雙双初每])(?:[${ZN}两]?十[${ZN}]?(?=\\s*(?:[塊块元圓圆円，,、。]|$)|\\s)|[${ZN}两](?=[塊块]錢|[塊块]钱|元|[塊块](?:[\\s，,、。]|$)))`, 'g'), w => { const v = c => c === '两' ? 2 : ZH_LEX.words[c], i = w.indexOf('十'); return String(i < 0 ? v(w) : (i ? v(w[0]) : 1) * 10 + (w[i + 1] ? v(w[i + 1]) : 0)); });
   const spoken = s => tens(s.replace(new RegExp(`([${ZN}]?)十([${ZN}]?)(?=萬)`, 'g'), (_, a, b) => (a ? ZH_LEX.words[a] : 1) * 10 + (b ? ZH_LEX.words[b] : 0)).replace(new RegExp(`[${ZN}](?:[萬千百][零]?[${ZN}]?)+(?:十[${ZN}]?)?(?![個人月天])`, 'g'), w => { const v = { 零: 0 }; [...ZN].forEach(c => v[c] = ZH_LEX.words[c]); let t = 0, sec = 0, d = 0, u = 1; for (const c of w) { if (c in v) d = v[c]; else { const k = { 十: 10, 百: 100, 千: 1e3, 萬: 1e4 }[c]; if (k === 1e4) { t += (sec + d) * k; sec = 0; } else sec += (d || 1) * k; d = 0; u = k; } } return String(t + sec + (d ? /零.$/.test(w) || u === 10 ? d : d * u / 10 : 0)); }));
-  const monday = d => dayAdd(d, -((new Date(d + 'T12:00').getDay() + 6) % 7)), endOf = m => m + '-' + pad(Stat.days(m).n), min = (a, b) => a < b ? a : b;
-  const month = (m, k = 'm') => ({ k: 'm', m, from: m + '-01', to: min(endOf(m), today()), name: m === ym(new Date()) ? $t`這個月` : m === addMonths(ym(new Date()), -1) ? $t`上個月` : m.slice(0, 4) === today().slice(0, 4) ? moName(+m.slice(5)) : ymName(m) });
+  const monday = d => dayAdd(d, -((new Date(d + 'T12:00').getDay() + 6) % 7)), endOf = m => endDay(m), min = (a, b) => a < b ? a : b;
+  const month = (m, k = 'm') => ({ k: 'm', m, from: moFrom(m), to: min(endOf(m), today()), name: m === nowM() ? $t`這個月` : m === addMonths(nowM(), -1) ? $t`上個月` : m.slice(0, 4) === nowM().slice(0, 4) ? moName(+m.slice(5)) : ymName(m) });
   const oneDay = d => ({ k: 'd', from: d, to: d, name: ({ 0: $t`今天`, 1: $t`昨天`, 2: $t`前天` })[dayDiff(d, today())] || md(d) });
   function period(k, n) {
-    const t = today(), now = t.slice(0, 7), i = +k.slice(1) || 0;
+    const t = today(), now = nowM(), i = +k.slice(1) || 0;
     if (k[0] === 'd') return oneDay(daysAgo(i));
     if (k[0] === 'w') { const a = dayAdd(monday(t), -7 * i); return { k: 'w', from: a, to: min(dayAdd(a, 6), t), name: [$t`這週`, $t`上週`, $t`上上週`][i] }; }
-    if (k === 'mo') { if (!(n >= 1 && n <= 12)) return null; let m = `${t.slice(0, 4)}-${pad(n)}`; if (m > now) m = addMonths(m, -12); return month(m); }
+    if (k === 'mo') { if (!(n >= 1 && n <= 12)) return null; let m = `${now.slice(0, 4)}-${pad(n)}`; if (m > now) m = addMonths(m, -12); return month(m); }
     if (k[0] === 'm') return month(addMonths(now, -i));
-    if (k[0] === 'y') { const y = String(t.slice(0, 4) - i); return { k: 'y', y, from: y + '-01-01', to: min(y + '-12-31', t), name: i === 0 ? $t`今年` : i === 1 ? $t`去年` : yName(y) }; }
-    if (k === 'all') return { k: 'all', from: Stat.first() + '-01', to: t, name: $t`開始記帳以來` };
+    if (k[0] === 'y') { const y = String(now.slice(0, 4) - i); return { k: 'y', y, from: pFrom(y), to: min(pTo(y), t), name: i === 0 ? $t`今年` : i === 1 ? $t`去年` : yName(y) }; }
+    if (k === 'all') return { k: 'all', from: moFrom(Stat.first()), to: t, name: $t`開始記帳以來` };
     n = i || n; if (!(n > 0)) return null;
     if (k[0] === 'D') return { k: 'D', n, from: daysAgo(n - 1), to: t, name: $t`最近 ${n} 天` };
     if (k[0] === 'W') return { k: 'W', n, from: daysAgo(n * 7 - 1), to: t, name: $t`最近 ${n} 週` };
-    return { k: 'M', n, from: addMonths(now, 1 - n) + '-01', to: t, name: $t`最近 ${n} 個月` };
+    return { k: 'M', n, from: moFrom(addMonths(now, 1 - n)), to: t, name: $t`最近 ${n} 個月` };
   }
   // 句子裡的某一天：12/20、5 號、上週五。回傳認到的日期和拿掉日期後的句子
   const dayRe = () => LANG === 'zh-Hant' || LANG === 'zh-Hans' ? null : WEEKDAY.map(w => norm(w).replace(/曜日$/, '曜日?'));
@@ -86,9 +86,9 @@ const Brain = (() => {
   const pick = (q, P = q.P, T = q.T) => { const f = hit(T); return st().tx.filter(x => x.date >= P.from && x.date <= P.to && (q.earn ? x.amt > 0 : x.amt < 0) && f(x)); }, sum = L => Stat.add(L);
   // 同樣長度的前一段。還沒過完的，只比到同一天
   function before(P) {
-    if (P.k === 'm') { const m = addMonths(P.m, -1), full = P.to < endOf(P.m); return { ...month(m), to: full ? min(m + P.to.slice(7), endOf(m)) : endOf(m), part: full }; }
+    if (P.k === 'm') { const m = addMonths(P.m, -1), full = P.to < endOf(P.m); return { ...month(m), to: full ? min(dayOf(m, dayNo(P.to)), endOf(m)) : endOf(m), part: full }; }
     if (P.k === 'w') { const a = dayAdd(P.from, -7), n = dayDiff(P.from, P.to); return { k: 'w', from: a, to: dayAdd(a, n), part: n < 6, name: P.name === $t`這週` ? $t`上週` : $t`前一週` }; }
-    if (P.k === 'y') { const y = String(P.y - 1), part = P.to < P.y + '-12-31'; return { k: 'y', y, from: y + '-01-01', to: part ? y + P.to.slice(4) : y + '-12-31', part, name: Stat.now(P.y) ? $t`去年` : yName(y) }; }
+    if (P.k === 'y') { const y = String(P.y - 1), part = P.to < pTo(P.y); return { k: 'y', y, from: pFrom(y), to: part ? P.to.slice(0, 4) - 1 + P.to.slice(4) : pTo(y), part, name: Stat.now(P.y) ? $t`去年` : yName(y) }; }
     if (P.k === 'all') return null; const n = dayDiff(P.from, P.to) + 1; return P.k === 'd' ? oneDay(dayAdd(P.from, -1)) : { k: P.k, from: dayAdd(P.from, -n), to: dayAdd(P.from, -1), name: $t`再往前 ${n} 天` };
   }
   // 圖上的一根根柱子：一天看前後 7 天、一週看 6 週、一個月看 6 個月；一段期間就切成小段
@@ -99,10 +99,10 @@ const Brain = (() => {
     else if (P.k === 'm') for (let i = 5; i >= 0; i--) { const m = addMonths(P.m, -i); add(moName(+m.slice(5)), month(m), !i); }
     else if (P.k === 'D' && P.n <= 14) for (let d = P.from; d <= P.to; d = dayAdd(d, 1)) add(String(+d.slice(8)), oneDay(d));
     else if (P.k === 'W' || P.k === 'D' && P.n <= 70) for (let a = P.from; a <= P.to; a = dayAdd(a, 7)) add(md(a), wk(a));
-    else { const a = P.from.slice(0, 7); let m = P.to.slice(0, 7); const M = []; while (m >= a && M.length < 12) { M.unshift(m); m = addMonths(m, -1); } for (const x of M) add(M.length > 7 ? String(+x.slice(5)) : moName(+x.slice(5)), { ...month(x), from: x + '-01' < P.from ? P.from : x + '-01' }); }
+    else { const a = moOf(P.from); let m = moOf(P.to); const M = []; while (m >= a && M.length < 12) { M.unshift(m); m = addMonths(m, -1); } for (const x of M) add(M.length > 7 ? String(+x.slice(5)) : moName(+x.slice(5)), { ...month(x), from: moFrom(x) < P.from ? P.from : moFrom(x) }); }
     return B;
   }
-  const perWhat = (q, L) => { const f = Stat.begin(), a = q.P.from < f ? f : q.P.from, d = Math.max(1, dayDiff(a, q.P.to) + 1); return q.unit === 'mon' ? sum(L) / Math.max(1, new Set(Array.from({ length: d }, (_, i) => dayAdd(a, i).slice(0, 7))).size) : sum(L) / d; };
+  const perWhat = (q, L) => { const f = Stat.begin(), a = q.P.from < f ? f : q.P.from, d = Math.max(1, dayDiff(a, q.P.to) + 1); return q.unit === 'mon' ? sum(L) / Math.max(1, new Set(Array.from({ length: d }, (_, i) => moOf(dayAdd(a, i)))).size) : sum(L) / d; };
   const colorOf = q => q.earn ? IN : q.T ? ITEMS[iconOf(q.T)].c : OUT;
   return { A, look, when, dateIn, topics, period, before, series, pick, sum, label, hit, iconOf, colorOf, perWhat, spoken, remember, fresh, nx, get ctx() { return fresh(); }, set ctx(v) { ctx = v; } };
 })();
@@ -110,11 +110,11 @@ const Brain = (() => {
 /* ---------- 答案：文字、數字，加一張看得懂的小圖 ---------- */
 const END = ZH || LANG === 'ja' ? '。' : '.', pctOf = (a, b) => Math.max(1, Math.round(a / b * 100));
 function solve(q) {
-  const { P, T, kind } = q, B = Brain, c = st().cur, L = B.pick(q), v = B.sum(L), w = T?.note ? $t`「${T.note}」` : B.label(T), w2 = w || (q.earn ? $t`收入` : $t`支出`), n = P.name, $ = x => money(fix(x, c)), whole_ = x => money(whole(x)), sorted = [...L].sort((a, b) => Math.abs(b.amt) - Math.abs(a.amt)), pre = q.P2 || B.before(P), old = pre && pre.to >= Stat.first() + '-01' ? B.sum(B.pick(q, pre)) : 0;
+  const { P, T, kind } = q, B = Brain, c = st().cur, L = B.pick(q), v = B.sum(L), w = T?.note ? $t`「${T.note}」` : B.label(T), w2 = w || (q.earn ? $t`收入` : $t`支出`), n = P.name, $ = x => money(fix(x, c)), whole_ = x => money(whole(x)), sorted = [...L].sort((a, b) => Math.abs(b.amt) - Math.abs(a.amt)), pre = q.P2 || B.before(P), old = pre && pre.to >= moFrom(Stat.first()) ? B.sum(B.pick(q, pre)) : 0;
   const head = { k: q.earn && !T ? 'income' : B.iconOf(T), title: (B.label(T) || (q.earn ? $t`收入` : $t`支出`)) + DOT + n, c: B.colorOf(q) }, bars = val => ({ type: 'bars', B: B.series(q, val), c: head.c });
   const same = pre?.part ? $t`${pre.name}同期` : pre?.name, vs = !old || !v ? null : Math.abs(v - old) < old * .02 ? { s: $t`跟${same}差不多` } : v > old ? { s: $t`比${same}多 ${$(v - old)}`, up: !q.earn } : { s: $t`比${same}少 ${$(old - v)}`, dn: !q.earn };
   const none = !L.length, miss = q.left && !T ? `${$t`沒找到「${q.left}」的紀錄，先給你看全部的。`}\n` : '';
-  if (kind === 'fore') { const m = today().slice(0, 7), f = Stat.forecast(m); if (!f) return { v: Stat.out(m), t: $t`這個月花了 ${$(Stat.out(m))}。才剛開始記，記滿 7 天後我就能估月底會花多少。` }; const end = Stat.coming(Math.max(1, f.left)).line.at(-1), out = Stat.out(m), lm = Stat.out(addMonths(m, -1)), R = [[$t`已經花的`, out, OUT], [$t`照這樣到月底`, Math.max(out, f.out), '#ffb08f'], ...(lm ? [[$t`上個月`, lm, REST]] : [])]; return { v: Math.max(out, f.out), t: $t`照目前的速度，這個月大約會花 ${whole_(Math.max(out, f.out))}，月底帳戶大約剩 ${whole_(end)}。`, card: { k: 'pay', title: $t`支出` + DOT + $t`這個月`, c: OUT, big: whole_(Math.max(out, f.out)), fig: { type: 'pair', R } }, face: end < 0 && 'sad' }; }
+  if (kind === 'fore') { const m = nowM(), f = Stat.forecast(m); if (!f) return { v: Stat.out(m), t: $t`這個月花了 ${$(Stat.out(m))}。才剛開始記，記滿 7 天後我就能估月底會花多少。` }; const end = Stat.coming(Math.max(1, f.left)).line.at(-1), out = Stat.out(m), lm = Stat.out(addMonths(m, -1)), R = [[$t`已經花的`, out, OUT], [$t`照這樣到月底`, Math.max(out, f.out), '#ffb08f'], ...(lm ? [[$t`上個月`, lm, REST]] : [])]; return { v: Math.max(out, f.out), t: $t`照目前的速度，這個月大約會花 ${whole_(Math.max(out, f.out))}，月底帳戶大約剩 ${whole_(end)}。`, card: { k: 'pay', title: $t`支出` + DOT + $t`這個月`, c: OUT, big: whole_(Math.max(out, f.out)), fig: { type: 'pair', R } }, face: end < 0 && 'sad' }; }
   if (kind === 'left') { const a = B.sum(B.pick({ ...q, T: null, earn: true })), b = B.sum(B.pick({ ...q, T: null, earn: false })), d = fix(a - b, c); return { v: d, t: d >= 0 ? $t`${n}收入 ${$(a)}，支出 ${$(b)}，留下 ${$(d)}。` : $t`${n}收入 ${$(a)}，支出 ${$(b)}，超出 ${$(-d)}。`, card: { k: 'pocket', title: (d >= 0 ? $t`留下` : $t`不夠`) + DOT + n, c: '#e8aa47', big: $(Math.abs(d)), fig: { type: 'pair', R: [[$t`收入`, a, IN], [$t`支出`, b, OUT]] } }, face: d < 0 && 'sad' }; }
   if (kind === 'cmp' && q.T2) { const R = [T, q.T2].map(z => [B.label(z), B.sum(B.pick(q, P, z)), ITEMS[B.iconOf(z)].c, B.iconOf(z)]).sort((a, b) => b[1] - a[1]); return { v: R[0][1] - R[1][1], t: R[0][1] === R[1][1] ? $t`${n}${R[0][0]}和${R[1][0]}花得一樣多。` : $t`${n}${R[0][0]}花得比較多，多了 ${$(R[0][1] - R[1][1])}。`, card: { k: R[0][3], title: R[0][0] + DOT + n, c: R[0][2], big: $(R[0][1]), fig: { type: 'pair', R } } }; }
   if (kind === 'last') { const x = [...L].sort(byDate)[0]; if (!x) return { v: null, t: $t`還沒有${w2}的紀錄。` }; const d = dayDiff(x.date, today()), D = [...new Set(L.map(z => z.date))].sort(), gap = D.length > 2 ? Math.round(dayDiff(D[0], D.at(-1)) / (D.length - 1)) : 0; return { v: d, t: $t`上次${w2}是 ${dayName(x.date)}${d > 2 ? $t`（${d} 天前）` : ''}，${$(Math.abs(x.amt))}。${gap > 1 ? `\n${$t`平常大約 ${gap} 天一次。`}` : ''}`, card: { ...head, title: (B.label(T) || $t`支出`) + DOT + $t`上次`, big: d ? $t`${d} 天前` : $t`今天`, fig: { type: 'bars', B: B.series({ ...q, P: B.period('M6') }, z => z.length), c: head.c, f: z => $t`${z} 次` } }, x }; }
@@ -135,7 +135,7 @@ function solve(q) {
 }
 // 一整排小柱子，放在文字旁邊：最後一根是現在
 const spark = (V, c, label = '') => { const m = Math.max(...V, 1e-9); return `<span class="spk" style="--k:${c}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${V.map(v => `<i style="height:${v ? Math.max(12, v / m * 100) : 5}%"></i>`).join('')}</span>`; };
-const half = (f, n = 6) => { const now = ym(new Date()); return Array.from({ length: n }, (_, i) => { const m = addMonths(now, i + 1 - n); return Stat.add(st().tx.filter(x => x.date.startsWith(m) && x.date <= today() && f(x))); }); };
+const half = (f, n = 6) => { const now = nowM(); return Array.from({ length: n }, (_, i) => { const m = addMonths(now, i + 1 - n); return Stat.add(st().tx.filter(x => inP(x.date, m) && x.date <= today() && f(x))); }); };
 const pairRows = R => { const m = Math.max(...R.map(r => r[1]), 1e-9); return `<div class="prs">${R.map(([n, v, c]) => `<div><span>${esc(n)}</span><u style="--w:${v ? Math.max(3, v / m * 100) : 0}%;--k:${c}"></u><b>${money(fix(v, st().cur))}</b></div>`).join('')}</div>`; };
 // 用掉多少的長條，直線是今天在這個月的位置
 const meter = (used, time, c = '#ffb648', name = '') => `<div class="mtr" role="img" aria-label="${name}"><u style="--w:${Math.max(2, Math.min(100, used))}%;--k:${used > 100 ? '#cf3f2a' : c}"></u>${time === undefined ? '' : `<s style="left:${Math.min(98, time)}%"></s>`}</div>`;
@@ -156,7 +156,7 @@ const askCard = r => { const k = r.card, c = el('div', 'card ask', `<div class="
 // 接著可以問的，跳過剛問過的
 function nextAsk(q) {
   const T = !!q.T || q.earn, L = T ? [['m1', $t`那上個月呢？`], ['avg', $t`平均一次多少？`], ['cnt', $t`幾次？`], ['big', $t`最貴的是哪一筆？`], ['last', $t`上次是什麼時候？`], ['list', $t`列出明細`]] : [['why', $t`為什麼？`], ['cmp', $t`跟上個月比呢？`], ['rank', $t`哪類花最多？`], ['day', $t`哪天花最多？`], ['fore', $t`照這樣月底會剩多少？`], ['m1', $t`那上個月呢？`]];
-  return L.filter(([k]) => k !== q.kind && !(k === 'm1' && (q.P.k !== 'm' || q.P.m !== ym(new Date()))) && !(k === 'cmp' && !Brain.before(q.P)) && !(k === 'fore' && !Stat.now(q.P.m || 'x'))).slice(0, 4).map(q => q[1]);
+  return L.filter(([k]) => k !== q.kind && !(k === 'm1' && (q.P.k !== 'm' || q.P.m !== nowM())) && !(k === 'cmp' && !Brain.before(q.P)) && !(k === 'fore' && !Stat.now(q.P.m || 'x'))).slice(0, 4).map(q => q[1]);
 }
 async function answer(q) {
   const r = solve(q); r.q = q; r.find = q.T ? Brain.label(q.T) : ''; if (r.face) Mascot.setFace(r.face, 2500); Brain.remember({ q }); await bot(airy(r.t)); if (r.card) add(askCard(r)); chips(nextAsk(q));
@@ -194,7 +194,7 @@ async function doAmend({ del, F, set }) {
 }
 // 存到某個數字要多久：照最近三個完整月份的平均
 async function goalReply(g) {
-  const c = st().cur, M = Stat.full(ym(new Date()), 3), avg = M.length ? M.reduce((a, m) => a + Stat.in(m) - Stat.out(m), 0) / M.length : 0; if (!M.length) return bot($t`才剛開始記，記滿一個月後我就能算你每個月存多少。`); if (!(avg > 0)) { await bot($t`最近幾個月沒有存下錢，先看看哪裡可以少花。`); return chips([$t`怎麼省比較有感？`]); }
+  const c = st().cur, M = Stat.full(nowM(), 3), avg = M.length ? M.reduce((a, m) => a + Stat.in(m) - Stat.out(m), 0) / M.length : 0; if (!M.length) return bot($t`才剛開始記，記滿一個月後我就能算你每個月存多少。`); if (!(avg > 0)) { await bot($t`最近幾個月沒有存下錢，先看看哪裡可以少花。`); return chips([$t`怎麼省比較有感？`]); }
   const n = Math.ceil(g / avg), V = Array.from({ length: Math.min(12, n) }, (_, i) => ({ n: '', name: $t`${Math.round((i + 1) * n / Math.min(12, n))} 個月後`, v: Math.min(g, avg * Math.round((i + 1) * n / Math.min(12, n))), on: true })); await bot($t`你最近平均一個月存 ${money(whole(avg))}，存到 ${money(g)} 大約要 ${n} 個月。`); add(askCard({ card: { k: 'pocket', title: $t`存到 ${money(g)}`, c: '#e8aa47', big: $t`約 ${n} 個月`, fig: { type: 'bars', B: V, c: '#e8aa47' } } })); chips([$t`怎麼省比較有感？`]);
 }
 const sumText = raw => { if (LEX?.tidy) raw = LEX.tidy(raw); if (/\d\s+\d|^\s*\d+-\d+\s*$/.test(raw)) return null; const t = raw.replace(/\s/g, '').replace(/[×xX]/g, '*').replace(/÷/g, '/').replace(/[=?？]+$/, ''); if (!/^\d[\d.+\-*/()]*[+\-*/][\d.+\-*/()]*$/.test(t) || /^\d{1,2}\/\d{1,2}$/.test(t)) return null; let i = 0; const val = () => { if (t[i] === '(') { i++; const v = add_(); if (t[i++] !== ')') throw 0; return v; } const m = t.slice(i).match(/^\d+(?:\.\d+)?/); if (!m) throw 0; i += m[0].length; return +m[0]; }, mul = () => { let v = val(); while ('*/'.includes(t[i]) && t[i]) v = t[i++] === '*' ? v * val() : v / val(); return v; }, add_ = () => { let v = mul(); while ('+-'.includes(t[i]) && t[i]) v = t[i++] === '+' ? v + mul() : v - mul(); return v; }; try { const v = add_(); return i === t.length && isFinite(v) ? v : null; } catch { return null; } };

@@ -125,22 +125,22 @@ function miniFit() {
 }
 function refresh() {
   bigSide();
-  { const m = ym(new Date()); const q = Stat.plan(); const per = q ? q.now + q.vt : 0; $('#mini').innerHTML = `${q && per > 0 ? ring(Math.max(0, q.now) / per) : ''}${q ? $t`今天還能花 <b>${money(whole(Math.max(0, q.now)))}</b>` : $t`本月收入 <b>${money(Stat.in(m))}</b>`}<i></i>${$t`本月支出 <b>${money(Stat.out(m))}</b>`}`; miniFit(); }
+  { const m = nowM(); const q = Stat.plan(); const per = q ? q.now + q.vt : 0; $('#mini').innerHTML = `${q && per > 0 ? ring(Math.max(0, q.now) / per) : ''}${q ? $t`今天還能花 <b>${money(whole(Math.max(0, q.now)))}</b>` : $t`本月收入 <b>${money(Stat.in(m))}</b>`}<i></i>${$t`本月支出 <b>${money(Stat.out(m))}</b>`}`; miniFit(); }
   roll($('#bal'), money(Store.spendable())); const L = $('#bal').dataset.v.length; $('#bal').style.fontSize = L > 11 ? '38px' : '';
   $('#bell').classList.toggle('on', needBackup() || Store.idle().length > 0 || st().subs.some(b => b.todo) || trials().length > 0 || Debt.cards(st()).some(c => !c.auto && (q => q.bill > 0 && dayDiff(today(), q.last.due) <= 3)(Debt.card(st(), c)))); if (view === 'stats') renderStats(); if (view === 'debt' && debtPage !== 'edit') renderDebt(); duePill(); recent(); if (stage !== 'sheet') dress(); if (view === 'home' && !stage) reposition(); reward();
 }
 const trials = () => Store.active().filter(b => b.trial && dayDiff(today(), dueDate(b.next, b.day)) <= 3);
-const budget = (m = ym(new Date())) => { const b = st().budget, spent = Store.spent(m + '-01', m + '-31'); return b > 0 ? { b, spent, left: fix(b - spent, st().cur), pct: Math.round(spent / b * 100) } : null; };
+const budget = (m = nowM()) => { const b = st().budget, spent = Store.spent(moFrom(m), moTo(m)); return b > 0 ? { b, spent, left: fix(b - spent, st().cur), pct: Math.round(spent / b * 100) } : null; };
 const hello = (h = new Date().getHours()) => { const q = h < 5 ? $t`夜深了` : h < 11 ? $t`早安` : h < 14 ? $t`午安` : h < 18 ? $t`下午好` : $t`晚安`; return st().name ? $t`${q}，${st().name}！@@名字` : $t`${q}！@@招呼`; };
 let moodT; function mood(first) {
   clearTimeout(moodT); if (view !== 'home' || stage) return; const idle = Store.idle(), left = Store.spendable(), bg = budget();
-  const worry = left < 0 ? $t`這個月已經超支了…` : idle.length ? $t`每個月多付了 ${money(Store.sumMon(idle))}。` : trials().length ? $t`「${trials()[0].name}」試用快到期了！` : bg && bg.pct > 100 ? $t`超出預算 ${money(-bg.left)} 了…` : bg && bg.pct >= 80 ? $t`這個月預算用掉 ${bg.pct}% 了。` : (q => q?.left < 0 ? $t`${ITEMS[q.k].n}超過上限 ${money(-q.left)} 了…` : '')(Stat.caps(ym(new Date()))[0]);
+  const worry = left < 0 ? $t`這個月已經超支了…` : idle.length ? $t`每個月多付了 ${money(Store.sumMon(idle))}。` : trials().length ? $t`「${trials()[0].name}」試用快到期了！` : bg && bg.pct > 100 ? $t`超出預算 ${money(-bg.left)} 了…` : bg && bg.pct >= 80 ? $t`這個月預算用掉 ${bg.pct}% 了。` : (q => q?.left < 0 ? $t`${ITEMS[q.k].n}超過上限 ${money(-q.left)} 了…` : '')(Stat.caps(nowM())[0]);
   const say = () => { if (view !== 'home' || stage) return; if (worry) { Mascot.setFace(left < 0 ? 'cry' : idle.length || trials().length ? 'sad' : bg && bg.pct > 100 ? 'mad' : 'sad'); bubble(worry, 7000); } else if (!st().tx.length) bubble($t`記下第一筆，我們就開始！`, 6000); else if (!st().game.hi) { st().game.hi = true; Store.save(); bubble($t`我可以換裝了，點衣架看看！`, 6000); } else if (!st().game.hy) { st().game.hy = true; Store.save(); bubble($t`可以幫我佈置小窩了，點衣架看看！`, 6000); } else if (st().game.days[today()] === undefined) bubble($t`今天還沒打卡喔。`, 5000); };
   if (first) { bubble(hello(), 2000); moodT = setTimeout(say, 2700); } else say();
 }
 
 // 記到有設上限的項目時，順便說用了多少
-const capNote = k => { const q = k && Stat.caps(ym(new Date())).find(z => z.k === k); return q ? q.left < 0 ? $t`${ITEMS[k].n}超過上限 ${money(-q.left)} 了` : $t`${ITEMS[k].n}這個月還有 ${money(q.left)}` : ''; };
+const capNote = k => { const q = k && Stat.caps(nowM()).find(z => z.k === k); return q ? q.left < 0 ? $t`${ITEMS[k].n}超過上限 ${money(-q.left)} 了` : $t`${ITEMS[k].n}這個月還有 ${money(q.left)}` : ''; };
 
 /* ---------- 面板 ---------- */
 let sheetEnd, sheetAgain = null; // sheetAgain：滑動刪除之後重畫目前這一頁
@@ -197,9 +197,10 @@ const dayName = d => ({ 0: $t`今天`, 1: $t`昨天`, 2: $t`前天` })[dayDiff(d
 // 金額可以連加：120+35
 const total = t => Math.round(t.split('+').reduce((a, b) => a + (parseFloat(b) || 0), 0) * 100) / 100;
 const MEAL = () => { const h = new Date().getHours(); return h < 5 ? 'dinner' : h < 10 ? 'breakfast' : h < 14 ? 'lunch' : h < 17 ? 'drink' : 'dinner'; };
+let FAVS = ['lunch', 'dinner', 'breakfast', 'drink', 'coffee', 'metro', 'grocery', 'daily', 'clothes', 'movie', 'taxi', 'bus', 'fruit', 'snack', 'hair', 'gift', 'doctor'];
 function favorites() { // 最近 90 天最常記的排前面，不足的用一般人常用的補
   const n = {}, from = daysAgo(90); for (const x of st().tx) if (x.amt < 0 && !x.sub && !x.debt && !x.inc && !x.wk && x.date >= from) { const k = itemOf(x).k; n[k] = (n[k] || 0) + 1; }
-  return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'lunch', 'dinner', 'breakfast', 'drink', 'coffee', 'metro', 'grocery', 'daily', 'clothes', 'movie', 'taxi', 'bus', 'fruit', 'snack', 'hair', 'gift', 'doctor'])].slice(0, Math.max(10, FAV()));
+  return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), ...FAVS])].slice(0, Math.max(10, FAV()));
 }
 // 支出、收入、轉帳三選一；在轉帳頁也用同一排
 const segHtml = edit => `<div class="seg" role="group" aria-label="${edit ? $t`支出或收入` : $t`支出、收入或轉帳`}"><button type="button" data-i="">${$t`支出`}</button><button type="button" data-i="1">${$t`收入`}</button>${edit ? '' : `<button type="button" data-mv aria-pressed="false">${$t`轉帳`}</button>`}</div>`;
@@ -286,7 +287,7 @@ function txSheet(x = {}, income = x.amt > 0) {
       const a = total(v); curTag(cur.previousElementSibling, cur.value); padShow(out, v, pop); hint.classList.remove('bad');
       const L = lastOf(item), parts = [v.includes('+') ? `= ${cash(a, cur.value)}` : '', cur.value !== st().cur && a > 0 ? about(inBase(a, cur.value, income), income) : '', rp() ? repSay(rep, date) : ''].filter(Boolean);
       hint.textContent = parts.join(DOT); if (edit && repOf(x.inc || x.wk)) { const q = el('button', 'same', x.amt > 0 ? $t`改固定收入` : $t`改固定支出`); q.type = 'button'; q.dataset.mg = ''; q.onclick = () => incEdit(repOf(x.inc || x.wk)); hint.append(parts.length ? ' ' : '', q); } else if (!v && L && !rp()) { const q = el('button', 'same', $t`跟上次一樣 ${money(L.org?.amt || Math.abs(L.amt), L.org?.cur || st().cur)}`); q.type = 'button'; q.onclick = () => { v = String(L.org?.amt || Math.abs(L.amt)); cur.value = L.org?.cur || st().cur; if (!$('#xn').value && L.note !== ITEMS[item].n) $('#xn').value = L.note; show(true); }; hint.append(q); }
-      $('#xie').hidden = !ITEMS[item].my || !!v; tkFit(out); const mo = $('#xmo'); if (mo) { const M = st().tx.filter(t => t.date.slice(0, 7) === today().slice(0, 7) && t.id !== x.id && itemOf(t).k === item && t.amt > 0 === income); mo.innerHTML = M.length ? `<small>${$t`這個月`}${DOT}${$t`${M.length} 次`}</small><b>${money(Math.abs(M.reduce((a, t) => a + t.amt, 0)))}</b>` : ''; } };
+      $('#xie').hidden = !ITEMS[item].my || !!v; tkFit(out); const mo = $('#xmo'); if (mo) { const M = st().tx.filter(t => moOf(t.date) === nowM() && t.id !== x.id && itemOf(t).k === item && t.amt > 0 === income); mo.innerHTML = M.length ? `<small>${$t`這個月`}${DOT}${$t`${M.length} 次`}</small><b>${money(Math.abs(M.reduce((a, t) => a + t.amt, 0)))}</b>` : ''; } };
     const face = () => tkFace(item, ITEMS[item].n); $('#xie').onclick = () => mine(item); const open = tkWire(b);
     let wide_ = landOn; const more = () => { const g = $('#xg'); if (!g) return; if (wide_ !== landOn) { wide_ = landOn; return grid(); } const on = g.scrollWidth - g.clientWidth - g.scrollLeft > 12, bk = !on && g.scrollLeft > 12; $('#xm').hidden = !on && !bk; $('#xm').classList.toggle('bk', bk); g.classList.toggle('mo', on); g.classList.toggle('bk', bk); }; // 滑到底就換成往回的箭頭
     $('#xg').onscroll = more; new ResizeObserver(more).observe($('#xg')); $('#xm').onclick = () => { const g = $('#xg'); g.scrollTo({ left: g.classList.contains('bk') ? 0 : Math.min(g.scrollLeft + g.clientWidth - 90, g.scrollWidth - g.clientWidth), behavior: 'smooth' }); /* iPhone 不會自己停在底 */ };
@@ -348,13 +349,13 @@ const subHue = q => { const c = q.b ? svcOf(q.b)?.color || q.b.color : q.d ? q.d
 const calIcon = q => q.d ? evIcon({ d: q.d }) : q.b ? ic(q.b) : txIcon(q.x), calSum = Q => fix(Q.reduce((a, q) => a + q.v, 0), st().cur);
 // 訂閱和還款共用的月曆：上面是月份和這個月的進度，下面是正方形的格子
 function monthCal(m, L, on, move) {
-  const n = Stat.days(m).n, lead = new Date(m + '-01T12:00').getDay(), D = {}; for (const q of L) (D[q.date] ||= []).push(q);
+  const n = mDays(m), lead = lead0(m + '-01'), D = {}; for (const q of L) (D[q.date] ||= []).push(q);
   const left = L.filter(q => !q.paid), paid = L.filter(q => q.paid), mn = +m.slice(0, 4) === new Date().getFullYear() ? moName(+m.slice(5)) : ymName(m), all = calSum(L), t = today();
   // 一天只放一個圖示，同一天有好幾個就在角落寫數量
   const cell = i => { const d = `${m}-${pad(i + 1)}`, Q = D[d] || [], q = Q.find(z => !z.paid) || Q[0]; return `<button type="button" data-d="${d}" class="${d === t ? 'now ' : ''}${d < t ? 'past ' : ''}${q ? 'has' : ''}" ${q ? `style="--k:${shMix(subHue(q), '#ffffff', .19)}" aria-pressed="${d === on}"` : 'disabled'} aria-label="${md(d)}${q ? ' ' + Q.map(z => esc(z.name)).join(LIST) + (Q.every(z => z.paid) ? COMMA + $t`已扣款` : '') : ''}"><em>${i + 1}</em>${q ? calIcon(q) + (Q.length > 1 ? `<small>${Q.length}</small>` : '') + (Q.every(z => z.paid) ? '<u><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 6.3l2.3 2.3 4.5-5"/></svg></u>' : '') : ''}</button>`; };
   return `<div class="scal"><div class="sc-h"><div><h3>${mn}</h3>${L.length ? `<small>${$t`${L.length} 筆，共 ${money(all)}`}</small>` : ''}</div>${[[-1, $t`上個月`, I.prev], [1, $t`下個月`, I.next]].map(([v, a, i]) => `<button data-mv="${v}" aria-label="${a}" ${move(v) ? '' : 'disabled'}>${i}</button>`).join('')}</div>
   ${L.length ? `<div class="sc-b" aria-hidden="true">${[...paid, ...left].map(q => `<u style="flex:${Math.max(q.v, all * .05) || 1};--k:${shMix(subHue(q), '#ffffff', q.paid ? .74 : .27)}"></u>`).join('')}</div><div class="sc-l"><span>${$t`已扣 ${money(calSum(paid))}`}</span><span>${left.length ? $t`還沒扣 ${money(calSum(left))}` : $t`這個月都扣完了`}</span></div>` : ''}
-  <div class="sc-g">${WEEK.map(w => `<b>${w}</b>`).join('')}${'<s></s>'.repeat(lead)}${Array.from({ length: n }, (_, i) => cell(i)).join('')}</div></div>`;
+  <div class="sc-g">${weekRow(WEEK).map(w => `<b>${w}</b>`).join('')}${'<s></s>'.repeat(lead)}${Array.from({ length: n }, (_, i) => cell(i)).join('')}</div></div>`;
 }
 function subCal() {
   const m = subM, L = Stat.charges(m), D = subDay ? L.filter(q => q.date === subDay) : [], left = L.filter(q => !q.paid), paid = L.filter(q => q.paid), t = today(), next = left[0];
@@ -453,7 +454,7 @@ $('#asks').innerHTML = [['salary', $t`今天還能花多少？`, IN], ['shop', $
 // 大螢幕的聊天還沒開始講話時，四個問題各自畫出現在的樣子，中間才不會空一大塊
 function askPics() {
   const B = $('#asks').children, on = bigOn || body.classList.contains('xr'); if (!on) { document.querySelectorAll('#asks .aq').forEach(e => e.remove()); return; }
-  const m = ym(new Date()), q = Stat.plan(), per = q ? q.now + q.vt : 0, G = easyCuts(m), D = week7(), hi = Math.max(...D.map(d => d[1]), 1e-9), E = Stat.coming().E.filter(e => e.v < 0).slice(0, 5);
+  const m = nowM(), q = Stat.plan(), per = q ? q.now + q.vt : 0, G = easyCuts(m), D = week7(), hi = Math.max(...D.map(d => d[1]), 1e-9), E = Stat.coming().E.filter(e => e.v < 0).slice(0, 5);
   [q ? `<strong>${money(whole(Math.max(0, q.now)))}</strong><u class="aq-b"><s style="width:${per > 0 ? Math.max(0, Math.min(1, q.now / per)) * 100 : 0}%"></s></u>` : `<strong>${money(Store.spendable())}</strong>`,
     `<span class="aq-d">${easyPie(G)}</span><span class="aq-l">${G.slice(0, 5).map(g => `<span style="--k:${g.c}"><i></i>${g.n}<em>${g.pct < 1 ? '<1' : Math.round(g.pct)}%</em></span>`).join('')}</span>`,
     `<span class="aq-w">${D.map(([w, v]) => `<span><i style="height:${v ? Math.max(6, v / hi * 100) : 3}%"></i><small>${w}</small></span>`).join('')}</span>`,
@@ -469,11 +470,11 @@ let queue = Promise.resolve();
 function ask(t, q) { say(t); chips([]); queue = queue.then(() => { AI.hear(t); return q ? answer(q) : talk(t); }).catch(e => { console.error(e); return bot($t`我卡住了，請換個說法再試一次。`); }); }
 const MORE = [$t`今天還能花多少？`, $t`錢都花去哪了？`, $t`怎麼省比較有感？`, $t`接下來要付什麼？`];
 const helpText = $t`這個我還不會。你可以這樣跟我說：\n・午餐 120、昨天計程車 250\n・剛剛那筆改成 150\n・上個月咖啡花了多少？\n・這個月為什麼花這麼多？\n・上次剪髮是什麼時候？\n・可以買 3000 的鞋嗎？\n・存到 50000 要多久？\n・晚餐 1200 四個人分\n・拉麵 1200 日圓\n・每月預算 20000`;
-const openStats = t => { statAll = 2; statTab = t; statM = ym(new Date()); statP = 'm'; go('stats'); };
+const openStats = t => { statAll = 2; statTab = t; statM = nowM(); statP = 'm'; go('stats'); };
 const nice = n => { const p = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.max(1, Math.round(n / p) * p); };
 const rateNote = () => Rates.time ? $t`匯率更新於 ${md(ymd(new Date(Rates.time)))}` : $t`用的是內建匯率，連上網會更新`;
 async function reply(o) {
-  const now = ym(new Date()), base = st().cur; if (!CUR[o.cur]) o.cur = base; const org = o.cur !== base && o.amt ? { cur: o.cur, amt: o.amt } : undefined;
+  const now = nowM(), base = st().cur; if (!CUR[o.cur]) o.cur = base; const org = o.cur !== base && o.amt ? { cur: o.cur, amt: o.amt } : undefined;
   if (org && !['log', 'conv', 'addsub'].includes(o.intent)) o.amt = inBase(o.amt, o.cur);
   switch (o.intent) {
     case 'conv': { const to = o.cur === base ? otherCur(base) : base; await bot($t`${money(o.amt, o.cur)} 大約是 ${money(fix(Rates.conv(o.amt, o.cur, to), to), to)}。\n${rateNote()}`); return chips(MORE.slice(0, 2)); }
@@ -492,14 +493,14 @@ async function reply(o) {
       b.onclick = () => copy($t`這次一共 ${cash(o.amt)}，${n} 個人分，每人 ${cash(each)}，謝謝！`); return chips(MORE.slice(0, 2)); }
     case 'insight': { const m = now, h = Stat.health(m), F = Stat.finds(m).slice(0, 3); if (!h.inc && !h.out) return bot($t`這個月還沒有紀錄，記幾筆之後我就能分析。`); await bot($t`這個月收入 ${money(h.inc)}，支出 ${money(h.out)}${h.save === null ? '' : $t`，儲蓄率 ${Math.round(h.save)}%`}。${h.fund === null ? '' : `\n${$t`照平常的花法，餘額大約能撐 ${h.fund.toFixed(1)} 個月。`}`}`);
       if (F.length) add(el('div', 'card', F.map(q => `<div class="row">${tile(q.k)}<div><b class="wrap">${q.t}</b>${q.c ? pairRows(q.c.map(([n, v, on]) => [n, v, on ? ITEMS[q.k].c : REST])) : `<small>${q.s}</small>`}</div></div>`).join(''))); return chips([[$t`看完整分析`, () => { statView = 'do'; openStats('health'); }], [$t`看收支圖表`, () => { statView = 'chart'; openStats('health'); }], $t`錢都花去哪了？`, $t`今天還能花多少？`]); }
-    case 'coming': { const q = Stat.coming(), L = q.E.filter(e => e.v < 0).slice(0, 5), K = Debt.due(st(), now + '-01', dayAdd(today(), 30)).filter(e => e.card); await bot($t`${L.length ? $t`接下來 30 天要付 ${money(q.out)}。` : $t`接下來 30 天沒有已知要付的。`}\n餘額最低會剩 ${money(q.low)}${q.lowI ? $t`，在 ${md(q.at)}` : ''}。`); if (q.low < 0) Mascot.setFace('sad', 2500); if (L.length) add(el('div', 'card', `<div class="t">${$t`帳戶餘額`}${DOT}${$t`接下來 30 天`}</div>${dipLine(q)}` + L.map(e => `<div class="row">${evIcon(e)}<div><b>${evName(e)}</b><small>${$t`${md(e.date)}，${dayDiff(today(), e.date)} 天後`}</small></div><strong>${money(fix(-e.v, base))}</strong></div>`).join(''))); if (K.length) add(el('div', 'card', `<div class="t">${$t`還要繳卡費，刷的那天已經算過支出`}</div>` + K.map(e => `<div class="row">${evIcon(e)}<div><b>${esc(e.d.name)}</b><small>${md(e.date)}${COMMA}${inDays(e.date)}</small></div><strong>${money(e.v)}</strong></div>`).join(''))); return chips([[$t`看餘額變化`, () => { statView = 'do'; openStats('health'); }], $t`今天還能花多少？`]); }
+    case 'coming': { const q = Stat.coming(), L = q.E.filter(e => e.v < 0).slice(0, 5), K = Debt.due(st(), moFrom(now), dayAdd(today(), 30)).filter(e => e.card); await bot($t`${L.length ? $t`接下來 30 天要付 ${money(q.out)}。` : $t`接下來 30 天沒有已知要付的。`}\n餘額最低會剩 ${money(q.low)}${q.lowI ? $t`，在 ${md(q.at)}` : ''}。`); if (q.low < 0) Mascot.setFace('sad', 2500); if (L.length) add(el('div', 'card', `<div class="t">${$t`帳戶餘額`}${DOT}${$t`接下來 30 天`}</div>${dipLine(q)}` + L.map(e => `<div class="row">${evIcon(e)}<div><b>${evName(e)}</b><small>${$t`${md(e.date)}，${dayDiff(today(), e.date)} 天後`}</small></div><strong>${money(fix(-e.v, base))}</strong></div>`).join(''))); if (K.length) add(el('div', 'card', `<div class="t">${$t`還要繳卡費，刷的那天已經算過支出`}</div>` + K.map(e => `<div class="row">${evIcon(e)}<div><b>${esc(e.d.name)}</b><small>${md(e.date)}${COMMA}${inDays(e.date)}</small></div><strong>${money(e.v)}</strong></div>`).join(''))); return chips([[$t`看餘額變化`, () => { statView = 'do'; openStats('health'); }], $t`今天還能花多少？`]); }
     case 'cuts': { const L = Stat.cuts().slice(0, 3), I = Store.idle(); if (!L.length && !I.length) { await bot($t`目前沒看到明顯可以省的，多記幾週我再幫你看。`); return chips(MORE.slice(0, 2)); } await bot($t`這幾項最有感，後面是一年能多出來的錢。`);
       add(el('div', 'card', [...(I.length ? [['sub', $t`停掉 ${I.length} 個沒在用的訂閱`, $t`一個月 ${money(Store.sumMon(I))}`, Store.sumMon(I) * 12, x => x.cat === 'sub']] : []), ...L.map(q => [q.k, $t`${ITEMS[q.k].n}少三成`, $t`現在一個月約 ${money(whole(q.v))}`, q.v * .3 * 12, x => itemOf(x).k === q.k])].map(([k, t, s, v, f]) => `<div class="row">${tile(k)}<div><b>${t}</b><small>${s}</small></div>${spark(half(x => x.amt < 0 && f(x)), ITEMS[k].c)}<strong class="ok">+${money(whole(v))}</strong></div>`).join(''))); return chips([[$t`設定上限`, () => { statView = 'do'; openStats('health'); }], ...(I.length ? [[$t`看看是哪些`, review]] : [])]); }
     case 'where': { const a = Store.subMonth(addMonths(now, -11)), b = Store.subNow(); if (Store.idle().length && b > a * 1.3) return subsReply($t`是訂閱。這一年它們悄悄變多了。`); return cats(); }
     case 'subs': return st().subs.length ? subsReply(Store.idle().length ? $t`有幾個你很久沒用了。` : $t`目前的訂閱都有在用，很好。`) : (await bot($t`你還沒有加入訂閱，加進來我會幫你盯著。`), chips([[$t`新增訂閱`, pickSheet]]));
-    case 'balance': { const left = Store.spendable(), d = new Date(), days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() + 1; const q = Stat.plan(); await bot(left <= 0 ? $t`可花用是 ${money(left)}，已經超支了，先緩一緩。` : q ? (q.now > 0 ? `${$t`今天還能花 ${money(whole(q.now))}。`}\n` : `${$t`今天的份已經用完了${q.per > 0 ? $t`，接下來一天 ${money(whole(q.per))}` : ''}。`}\n`) + $t`${q.byBudget ? $t`照每月預算 ${money(q.limit)} 算的` : $t`這樣月底可以存下 ${money(q.goal)}`}，帳戶裡可花用是 ${money(left)}。` : $t`可花用還有 ${money(left)}，到月底還有 ${days} 天。\n記下收入或設定預算，我就能算出一天能花多少。`); if (q && q.pool > 0) add(askCard({ card: { k: 'salary', title: $t`這個月能花的`, big: money(whole(q.pool)), html: meter(q.used, q.time, '#ffb648', $t`用了 ${Math.round(q.used)}%`) + `<div class="mtk"><span>${$t`用了 ${money(q.va)}`}</span><span>${$t`這個月過了 ${Math.round(q.time)}%`}</span></div>` } })); if (q && left > 0) return chips([[$t`調整想存的錢`, () => { statView = 'do'; openStats('health'); }], $t`接下來要付什麼？`, $t`怎麼省比較有感？`]); if (left <= 0) Mascot.setFace('sad', 2500); return chips([$t`這個月花了多少？`, $t`錢都花去哪了？`]); }
+    case 'balance': { const left = Store.spendable(), d = Stat.days(now), days = d.n - d.past + 1; const q = Stat.plan(); await bot(left <= 0 ? $t`可花用是 ${money(left)}，已經超支了，先緩一緩。` : q ? (q.now > 0 ? `${$t`今天還能花 ${money(whole(q.now))}。`}\n` : `${$t`今天的份已經用完了${q.per > 0 ? $t`，接下來一天 ${money(whole(q.per))}` : ''}。`}\n`) + $t`${q.byBudget ? $t`照每月預算 ${money(q.limit)} 算的` : $t`這樣月底可以存下 ${money(q.goal)}`}，帳戶裡可花用是 ${money(left)}。` : $t`可花用還有 ${money(left)}，到月底還有 ${days} 天。\n記下收入或設定預算，我就能算出一天能花多少。`); if (q && q.pool > 0) add(askCard({ card: { k: 'salary', title: $t`這個月能花的`, big: money(whole(q.pool)), html: meter(q.used, q.time, '#ffb648', $t`用了 ${Math.round(q.used)}%`) + `<div class="mtk"><span>${$t`用了 ${money(q.va)}`}</span><span>${$t`這個月過了 ${Math.round(q.time)}%`}</span></div>` } })); if (q && left > 0) return chips([[$t`調整想存的錢`, () => { statView = 'do'; openStats('health'); }], $t`接下來要付什麼？`, $t`怎麼省比較有感？`]); if (left <= 0) Mascot.setFace('sad', 2500); return chips([$t`這個月花了多少？`, $t`錢都花去哪了？`]); }
     case 'afford': { const left = Store.spendable() - o.amt; if (left < 0) Mascot.setFace('sad', 2500); await bot(left < 0 ? $t`現在買會超出 ${money(-left)}，建議再等等。` : $t`付得起。買完可花用剩 ${money(left)}，用掉現在的 ${Math.round(o.amt / Store.spendable() * 100)}%。`); { const s = Store.spendable(); if (s > 0) add(askCard({ card: { k: 'shop', title: $t`可花用`, big: money(s), html: pairRows([[$t`這次要買`, o.amt, OUT], [left < 0 ? $t`不夠` : $t`買完還剩`, Math.abs(left), left < 0 ? '#cf3f2a' : IN]]) } })); } return chips(MORE.slice(0, 2)); }
-    case 'sum': { let from = now + '-01', to = today(), n = $t`這個月`; if (o.span === 'last') { const m = addMonths(now, -1); from = m + '-01'; to = m + '-31'; n = $t`上個月`; } else if (o.span === 'year') { from = now.slice(0, 4) + '-01-01'; n = $t`今年`; } else if (o.span === 'week') { from = daysAgo(6); n = $t`最近 7 天`; } else if (o.day) { from = to = o.date; n = o.day || $t`今天`; }
+    case 'sum': { let from = moFrom(now), to = today(), n = $t`這個月`; if (o.span === 'last') { const m = addMonths(now, -1); from = moFrom(m); to = moTo(m); n = $t`上個月`; } else if (o.span === 'year') { from = pFrom(now.slice(0, 4)); n = $t`今年`; } else if (o.span === 'week') { from = daysAgo(6); n = $t`最近 7 天`; } else if (o.day) { from = to = o.date; n = o.day || $t`今天`; }
       if (o.earn) { const s = st().tx.reduce((a, x) => a + (x.amt > 0 && x.date >= from && x.date <= to ? x.amt : 0), 0); return bot($t`${n}收入 ${money(s)}。`); }
       const cat = Object.keys(CATS).find(k => o.raw.toLowerCase().includes(CATS[k].n.toLowerCase())) || (['food', 'move', 'home', 'fun', 'health', 'sub'].includes(o.cat) ? o.cat : ''); await bot((v => cat ? $t`${n}在${CATS[cat].n}上花了 ${v}。` : $t`${n}一共花了 ${v}。`)(money(Store.spent(from, to, cat)))); return chips([$t`錢都花去哪了？`, $t`今天還能花多少？`]); }
     case 'save': return saving(o.amt || nice(Store.income(addMonths(now, -1)) * .1 || Rates.conv(1000, 'TWD', base)), o.trip ? $t`旅遊基金` : $t`存錢計畫`);
@@ -512,7 +513,7 @@ async function subsReply(text) {
   await bot(text); chartCard = dotCard(); add(chartCard); const L = Store.idle(); await wait(900);
   if (L.length) { reviewCard = add(el('div', 'card review', reviewRow(L))); reviewCard.querySelector('.pill').onclick = review; chips([[$t`看看是哪些`, review], $t`其他花費呢，哪類最多？`].map(x => x === $t`其他花費呢，哪類最多？` ? [$t`看其他花費`, cats] : x)); } else chips(MORE.slice(1, 3));
 }
-async function cats() { const now = ym(new Date()); await bot($t`這個月的錢，花在這些地方。`); const c = add(el('div', 'card', `<div class="t">${$t`這個月支出`}</div><div class="big"></div>${catBars(now)}`)); c.style.setProperty('--c', 'var(--blue)'); roll(c.querySelector('.big'), money(Store.spent(now + '-01', now + '-31'))); chips([$t`這個月花了多少？`, $t`今天還能花多少？`]); }
+async function cats() { const now = nowM(); await bot($t`這個月的錢，花在這些地方。`); const c = add(el('div', 'card', `<div class="t">${$t`這個月支出`}</div><div class="big"></div>${catBars(now)}`)); c.style.setProperty('--c', 'var(--blue)'); roll(c.querySelector('.big'), money(Store.spent(moFrom(now), moTo(now)))); chips([$t`這個月花了多少？`, $t`今天還能花多少？`]); }
 /* ---------- 點陣圖（可拖曳看每個月） ---------- */
 function dotCard() {
   const now = ym(new Date()), months = Array.from({ length: 12 }, (_, i) => addMonths(now, i - 11)), R = 8;
@@ -588,7 +589,7 @@ function pair() {
 // 大螢幕首頁多出來的地方：這個月花在哪（點了看分析）、四格重點。手機沒有這兩塊
 function bigSide() {
   const e = $('#hsum'), g = $('#hgl'); $('#hwk').hidden = $('#hnx').hidden = !dockOn; if (!bigOn) { e.hidden = g.hidden = true; e.innerHTML = g.innerHTML = ''; return; }
-  const m = ym(new Date()), L = easyCuts(m), out = Stat.out(m), T4 = easy() || body.classList.contains('xm') || dockOn ? [] : glance(m); e.hidden = false;
+  const m = nowM(), L = easyCuts(m), out = Stat.out(m), T4 = easy() || body.classList.contains('xm') || dockOn ? [] : glance(m); e.hidden = false;
   e.style.setProperty('--n', Math.max(3, Math.min(5, L.length))); e.innerHTML = `<span class="hs-d">${easyPie(L)}</span><span class="hs-l"><small>${$t`本月支出 <b>${money(out)}</b>`}</small>${L.length ? L.slice(0, 5).map(q => `<span style="--k:${q.c}"><i></i>${q.n}<em>${q.pct < 1 ? '<1' : Math.round(q.pct)}%</em></span>`).join('') : `<span>${$t`還沒有支出，記一筆就會出現在這裡。`}</span>`}</span>${I.next}`;
   e.onclick = () => { statM = m; statP = 'm'; statTab = 'sum'; statSel = ''; statAll = 0; go('stats'); };
   if (dockOn) dockHome();
@@ -598,7 +599,7 @@ function bigSide() {
 function dockHome() {
   const D = week7(), hi = Math.max(...D.map(d => d[1]), 1e-9), w = $('#hwk'), n = $('#hnx'), E = Stat.coming().E.filter(e => e.v < 0);
   w.innerHTML = `<span class="dkh"><b>${$t`最近 7 天`}</b><strong>${money(fix(D.reduce((a, d) => a + d[1], 0), st().cur))}</strong></span><span class="dkw">${D.map(([d, v]) => `<span><i style="height:${v ? Math.max(5, v / hi * 100) : 3}%"></i><small>${d}</small></span>`).join('')}</span>`;
-  w.onclick = () => { statM = ym(new Date()); statP = 'm'; statTab = easy() ? 'sum' : 'trend'; statSel = ''; statAll = 0; go('stats'); };
+  w.onclick = () => { statM = nowM(); statP = 'm'; statTab = easy() ? 'sum' : 'trend'; statSel = ''; statAll = 0; go('stats'); };
   n.innerHTML = `<span class="dkh"><b>${$t`接下來要付`}</b>${E.length ? I.next : ''}</span>${E.length ? E.slice(0, 10).map(e => `<span class="dkn">${evIcon(e)}<b>${evName(e)}<small>${md(e.date)}</small></b><strong>${money(-e.v)}</strong></span>`).join('') : `<span class="hs-0">${$t`接下來 30 天沒有已知要付的。`}</span>`}`;
   n.onclick = () => openDebt('all');
 }
@@ -632,7 +633,7 @@ let saving_ = false; async function backup() {
   if (saving_) return; saving_ = true; const ok = await saveFile($t`麻糬記帳備份-${today()}.json`, JSON.stringify({ ...st(), backup: today(), later: '' }, null, 1), 'application/json').finally(() => saving_ = false);
   if (ok) { st().backup = today(); st().later = ''; } else st().later = dayAdd(today(), 7); Store.save(); refresh(); if (ok) Mascot.setFace('happy', 1800); toast(ok ? $t`備份好了` : $t`這次沒有存，7 天後再提醒你`); return ok;
 }
-function freshStart(t, undo) { shut(); clearChat(); lastCur = null; statM = ym(new Date()); statP = 'm'; statTab = 'sum'; statSel = statDay = statPick = ''; go('home'); refresh(); mood(); toast(t, undo); } // 整份資料換掉之後，畫面回到起點
+function freshStart(t, undo) { shut(); clearChat(); lastCur = null; statM = nowM(); statP = 'm'; statTab = 'sum'; statSel = statDay = statPick = ''; go('home'); refresh(); mood(); toast(t, undo); } // 整份資料換掉之後，畫面回到起點
 // 選了檔案先說裡面有幾筆，確認了才換；換完可以復原
 async function restore(file, then) { // then：真的換了之後要做的事
   const text = await file.text(); let o; try { o = JSON.parse(text); } catch {} const no = () => toast($t`這個檔案不是麻糬記帳的備份`);
@@ -735,7 +736,7 @@ drawActs();
 $('nav').insertAdjacentHTML('beforeend', [['home', 'home', $t`首頁`], ['chat', 'face', $t`和麻糬聊天`], ['stats', 'stats', $t`統計`]].map(([v, i, n]) => `<button data-v="${v}" aria-label="${n}"${v === view ? ' aria-current="page"' : ''}>${I[i]}<span>${v === 'chat' ? NAME : n}</span></button>`).join(''));
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { const v = b.dataset.v; if (view !== v) { statAll = 0; return go(v); } navPop(v, false); if (v === 'stats' && easy() && statAll) easyBack(); });
 menuKey(); $('#bell').innerHTML = I.bell; $('#find').innerHTML = I.find; $('#send').innerHTML = I.mic;
-$('#menu').onclick = () => menuGear() ? menuSheet() : view === 'debt' ? debtBack() : view === 'stats' && easy() && statAll === 1 ? easyBack() : go('home'); $('#aTop').onclick = () => go('home'); $('#bell').onclick = bellSheet; $('#share').innerHTML = I.share; $('#share').onclick = () => shareHere(); $('#find').onclick = findSheet; $('#balance').onclick = balSheet; $('#eyw span').textContent = $('#balance>span').textContent; $('#eye').onclick = () => hideMoney(!hidden()); veiled(); $('#gm').onclick = () => gameSheet('day'); $('#dress').innerHTML = I.hanger; $('#dress').onclick = () => gameSheet('look'); $('#mini').onclick = () => { if (easy()) { statAll = 0; statM = ym(new Date()); statP = 'm'; return go('stats'); } statView = 'do'; openStats(Stat.plan() ? 'health' : 'sum'); };
+$('#menu').onclick = () => menuGear() ? menuSheet() : view === 'debt' ? debtBack() : view === 'stats' && easy() && statAll === 1 ? easyBack() : go('home'); $('#aTop').onclick = () => go('home'); $('#bell').onclick = bellSheet; $('#share').innerHTML = I.share; $('#share').onclick = () => shareHere(); $('#find').onclick = findSheet; $('#balance').onclick = balSheet; $('#eyw span').textContent = $('#balance>span').textContent; $('#eye').onclick = () => hideMoney(!hidden()); veiled(); $('#gm').onclick = () => gameSheet('day'); $('#dress').innerHTML = I.hanger; $('#dress').onclick = () => gameSheet('look'); $('#mini').onclick = () => { if (easy()) { statAll = 0; statM = nowM(); statP = 'm'; return go('stats'); } statView = 'do'; openStats(Stat.plan() ? 'health' : 'sum'); };
 $('#aHome').onclick = () => { FX.play('poke'); Mascot.poke(); Mascot.setFace(tapFace(), 1800); const d = Store.spent(today(), today()); bubble([$t`呵呵，好癢！`, d ? $t`今天花了 ${money(d)}。` : $t`今天還沒花錢，厲害！`, $t`要不要記一筆？`, $t`戳我也不會變有錢喔。`, d ? roast(Shot.data('d', today()), Math.floor(Math.random() * 60)).say : $t`要不要記一筆？`][Math.floor(Math.random() * 5)], 2800); };
 // 一直戳會癢，再戳就生氣；放著不管就睡著，一碰就嚇醒
 let taps = [], tapN = 0; function tapFace() { const n = Date.now(); taps = [...taps.filter(t => n - t < 2600), n]; return taps.length > 6 ? 'mad' : taps.length > 3 ? 'tick' : ['happy', 'wink', 'tick', 'smug', 'love'][tapN++ % 5]; }

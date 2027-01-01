@@ -2035,6 +2035,8 @@ Gemini 翻你最近的帳，找出你沒注意到的事¦Gemini reads your recen
 早安打開了¦Morning note is on¦毎朝のひとことをオンにしました¦아침 인사를 켰어요¦Nota de la mañana activada
 早安打開了，但手機沒有允許通知¦Morning note is on, but alerts aren't allowed¦オンにしましたが、通知が許可されていません¦켰지만 휴대폰에서 알림이 허용되지 않았어요¦Activada, pero el móvil no permite avisos
 上班日¦Workdays¦平日¦평일¦Laborables
+每兩週¦Every 2 weeks¦2週間ごと¦2주마다¦Cada 2 semanas
+每週@@領一次¦Every week¦毎週¦매주¦Cada semana
 每天¦Every day¦毎日¦매일¦Cada día
 每週{0}¦Every {0}¦毎週{0}¦매주 {0}¦Cada {0}
 每週選幾天¦By weekday¦曜日を選ぶ¦요일 선택¦Por días

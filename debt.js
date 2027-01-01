@@ -34,7 +34,7 @@ const Debt = {
   },
   pay(s, c, to, v, date) { if (v > 0 && s.wals.some(w => w.id === c.wal)) s.moves.push({ id: uid(), date, from: c.wal, to: '', amt: v, card: c.id, till: to }); c.paidTo = to; },
   // 這個月還沒扣的
-  pending(s) { const m = today().slice(0, 7), end = m + '-31', L = []; for (const d of Debt.loans(s)) { const q = Debt.see(d, s.cur); for (const r of q.L) { if (dueDate(r.m, d.day) > end) break; L.push({ d, v: r.v }); } } return L; },
+  pending(s) { const end = moTo(nowM()), L = []; for (const d of Debt.loans(s)) { const q = Debt.see(d, s.cur); for (const r of q.L) { if (dueDate(r.m, d.day) > end) break; L.push({ d, v: r.v }); } } return L; },
   // 以前某一天還沒繳的卡費：有記哪天繳的照那天，不然當作在繳款日繳
   owedAt: (s, t) => fix(Debt.cards(s).reduce((a, c) => { const till = s.moves.reduce((k, m) => m.card === c.id && m.date <= t && m.till > k ? m.till : k, ''); return a + [...s.tx.filter(x => x.card === c.id), ...Lend.onCard(s, c.id)].reduce((v, x) => v + (x.date <= t && x.date > till && Debt.cyc(c, x.date).due > t ? -x.amt : 0), 0); }, 0), s.cur),
   owed: s => fix(Debt.cards(s).reduce((a, c) => a + Debt.card(s, c).owed, 0), s.cur),
