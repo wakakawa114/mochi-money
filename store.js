@@ -228,6 +228,17 @@ const ISO = Object.keys(CUR).filter(c => c !== 'TRY' && c !== 'MOP').map(c => [c
 const SPENT_ALL = /^(?!.*(?:[?？]|嗎|多少|幾|how|what|いくら|どれ|얼마|몇|cu[aá]nt)).*(?:總共|一共|統計|\btotal\b|\bsum\b|合計|総額|총|합계|\bsuma\b)/i;
 // 沒說早餐、午餐還是晚餐時，看「早上、中午、晚上」
 const MEAL_AT = [[/早上|今早|早晨|\bthis morning\b|今朝|朝に|아침에|esta manana/, 'breakfast'], [/中午|\bnoon\b|昼|낮에|mediodia/, 'lunch'], [/晚上|今晚|昨晚|\btonight\b|\blast night\b|\bevening\b|夜|今晩|저녁에|밤에|\bnoche\b|anoche/, 'dinner']], MEAL_SAID = /[早午晚]餐|宵夜|breakfast|brunch|lunch|dinner|supper|[朝昼夕]食|[朝昼夜晩]ご|ランチ|ディナー|아침(?!에)|점심|저녁(?!에)|desayuno|almuerzo|comida|cena/;
+// 句子裡的幣別：[金額的幣別, 想換成的幣別]。有兩種時看哪個貼著數字、哪個前面有「換成、多少」。$ 這種好幾國共用的，先當成使用者的幣別
+const TO_CUR = /(?:[換轉兌成合折]|等於|多少|[幾何몇]|\b(?:to|in|into|how many|a|en|cu[aá]nt[oa]s))\s*$/, ONLY_CUR = /^(?:換成?|轉成?|兌|等於|to|in|into|a|en|[をはに]|으?로)?$/;
+function Two(t, L, asks) {
+  const wipe = (s, h) => s.slice(0, h.i) + ' '.repeat(h.n) + s.slice(h.i + h.n), find = s => { for (const [c, re] of L) { const m = s.match(re), many = Array.isArray(c); if (m) return { c: !many ? c : c.includes(Store.s.cur) ? Store.s.cur : c[0], many: many && c, i: m.index, n: m[0].length }; } };
+  const a = find(t); if (!a) return; let u = wipe(t, a), b = find(u);
+  const by = h => /\d\s*(?:[萬万千만천]|k|mil|thousand)?\s*$/.test(t.slice(0, h.i)) || /^\s*\d/.test(t.slice(h.i + h.n)), to = h => TO_CUR.test(t.slice(0, h.i)), rank = h => by(h) - to(h) * 3; asks ||= [a, b].some(h => h && /몇\s*$/.test(t.slice(0, h.i)));
+  while (b && b.c === a.c) { const d = a.many && !b.many ? a : b.many && !a.many ? b : a.many && String(a.many) !== String(b.many) ? (by(a) ? a : b) : null; if (d && by(d) && !by(d === a ? b : a)) { d.c = d.many.find(c => c !== a.c); break; } u = wipe(u, b); b = find(u); } // 「$100 換港幣」的 $ 不會也是港幣
+  if (!b && asks && to(a) && !by(a) && a.c !== Store.s.cur) return [{ c: Store.s.cur, i: -1, n: 0 }, a]; // 「500 是多少美金」：500 是自己的幣別
+  if (!b || !asks && !ONLY_CUR.test(wipe(u, b).replace(/\d+(?:\.\d+)?\s*(?:[萬万千만천]|k\b)?/, '').replace(/[\s=→>,，。.]/g, ''))) return [a];
+  return rank(b) > rank(a) || rank(b) === rank(a) && b.i < a.i ? [b, a] : [a, b];
+}
 function parse(raw) {
   const L = LEX?.people && !(LANG !== 'ja' && /[\u4e00-\u9fff]/.test(raw)) ? LEX : ZH_LEX; // 用別的語言時打中文也懂
   let src = raw.replace(/\u2060/g, '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/(\d),(?=\d{3})/g, '$1').trim(); if (L.tidy) src = L.tidy(src);
@@ -235,7 +246,7 @@ function parse(raw) {
   let t = norm(src); const q = norm(raw), o = { raw, date: today() }; let m, near = -1;
   const cut = (i, n) => { t = t.slice(0, i) + ' '.repeat(n) + t.slice(i + n); }; // 認過的字換成等長空白，最後照位置取回原文當備註
   if (m = t.match(L.people)) { const w = m.slice(1).find(Boolean); o.people = L.words[w] || +w; cut(m.index, m[0].length); }
-  let gap = 0; for (const [c, re] of L === ZH_LEX ? L.cur : [...L.cur, ...ISO]) if (m = t.match(re)) { o.cur = !Array.isArray(c) ? c : c.includes(Store.s.cur) ? Store.s.cur : c[0]; near = m.index; gap = m[0].length; cut(near, gap); break; } // $ 這種好幾國共用的，先當成使用者的幣別
+  let gap = 0; const two = Two(t, L === ZH_LEX ? L.cur : [...L.cur, ...ISO], L.conv.test(q)); if (two) { const [a, b] = two; o.cur = a.c; near = a.i; gap = a.n; if (gap) cut(near, gap); if (b) { o.to = b.c; cut(b.i, b.n); } }
   o.svc = findSvc(q) || findSvc(raw);
   for (const [re, n] of L.rel) if (m = t.match(re)) { o.date = daysAgo(n); o.day = ZH ? src.substr(m.index, m[0].length) : [$t`今天`, $t`昨天`, $t`前天`][n] || md(daysAgo(n)); cut(m.index, m[0].length); break; }
   // 有單位的數字優先，再來是緊貼著幣別的，否則取最後一個（「iPhone 15 手機殼 300」記 300）
@@ -260,7 +271,7 @@ function parse(raw) {
   // 使用者自己加的項目最優先；只有「保母退款」這種明明是收入的才不算進支出項目
   const my = Mine.find(raw); if (my && !(o.cat === 'income' && my.cat !== 'income' && !CATS.income.k.test(norm(my.n)))) { o.cat = my.cat; o.item = my.k; } const exact = my && o.item === my.k && o.amt > 0 && Mine.only(raw, my.n);
   o.span = L.last.test(q) ? 'last' : L.year.test(q) ? 'year' : L.week.test(q) ? 'week' : ''; o.earn = L.earn.test(q); o.trip = L.trip.test(q);
-  o.intent = exact ? 'log' : o.cur && o.amt && L.conv.test(q) ? 'conv'
+  o.intent = exact ? 'log' : o.cur && o.amt && (o.to || L.conv.test(q)) ? 'conv'
     : L.budget.test(q) ? 'budget'
     : o.svc && L.cancel.test(q) ? 'cancelsub'
     : (o.svc && L.sub.test(q)) || L.addsub.test(q) ? 'addsub'
